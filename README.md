@@ -164,15 +164,14 @@ Open **`http://localhost:8501`** in your browser.
 ## 🖥️ Using the Streamlit Command Center
 
 1. **Upload Video:** Drag & drop any `.mp4`, `.mov`, `.avi`, or `.mkv` file in the sidebar.
-2. **Tune Gate (Optional):** Adjust the P-Frame activity gate slider (default: `600 bytes`).
-3. **Compress & Index:** Click **"Compress & Index into Data Lake"**.
-   - Displays real-time entropy reduction metrics and bitstream compression progress.
-   - Shows how many frames passed the activity gate to the AI pipeline.
-4. **Natural Language Query:** Enter queries such as *"forklift moving pallets"*, *"person walking near door"*, or *"blue cart"*.
-5. **Scoped Search:** Use the *"Search only current video"* toggle to restrict results to the current ingest, or search across all indexed video history.
-6. **Video Snippets:** Expand the **"🎬 Play Video Snippet"** accordions to review the exact time window for each detected tracklet without loading the entire video.
-7. **VLM Verification:** Check *"Run MLX 4-bit VLM Verifier"* to execute on-demand forensic validation using `Qwen2.5-VL-3B-Instruct-4bit`.
-8. **Reset:** Click *"Clear Data Lake & Crops"* in the sidebar to purge indexed tracklets and start clean.
+2. **Fast Direct Ingestion:** Set sampling rate (default: `5 FPS`) and click **"🚀 Ingest & Index into Data Lake"** (finishes in ~1–2 seconds on M1 Neural Engine).
+3. **Tracklet Inspector (Sidebar):** Use the dropdown under *"📋 Tracklet Inspector"* to immediately browse all unique indexed object tracklets with crop thumbnails and cued video snippets.
+4. **Natural Language Search:** Enter queries such as *"person walking"*, *"worker"*, *"chair"*, or *"laptop"*.
+5. **Calibrated Relevance (0–100%):** Matches are scored using hybrid class verification and MobileCLIP alignment. Set the relevance slider (default: `50%`) to filter out weak matches.
+6. **Scoped Search:** Use the *"Search only current video"* toggle to restrict queries to the last ingested video, or search across all indexed video history.
+7. **Video Snippets:** Expand the **"🎬 Play Video Snippet"** accordions to review the exact time window for each detected tracklet without loading the entire video.
+8. **VLM Verification:** Check *"Run MLX 4-bit VLM Verifier"* to execute on-demand forensic validation using `Qwen2.5-VL-3B-Instruct-4bit`.
+9. **Reset:** Click *"Clear Data Lake & Crops"* in the sidebar to purge indexed tracklets and start clean.
 
 ---
 
