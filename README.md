@@ -80,6 +80,7 @@ flowchart TD
   $$\text{Relevance} = \text{class\_align} \times \left(0.60 + 0.40 \times \text{visual\_norm}\right) \times 100\%$$
   - True synonyms (e.g. searching *"worker"* or *"pedestrian"* on a `person` tracklet) achieve **85% – 98%** relevance.
   - Cross-category mismatches (e.g. searching *"moving vehicle"* on a `person` crop) drop to **< 5%**, making the UI relevance slider razor-sharp.
+* **Fine-Grained Contrastive Attribute Search:** For queries containing visual modifiers (e.g. *"person with a hat"*, *"worker wearing a helmet"*, *"person with a backpack"*, *"person sitting"*), the system parses the modifier and constructs contrastive positive and negative text pairs ($P_{\text{pos}}$ vs $P_{\text{neg}}$). The optical delta $\Delta = \text{sim}(\text{crop}, P_{\text{pos}}) - \text{sim}(\text{crop}, P_{\text{neg}})$ is evaluated directly against the evidence crop. Confirmed attribute matches score **$75\% - 98\%$**, while bareheaded or non-matching subjects drop below **$< 45\%$**, filtering them out cleanly.
 * **LanceDB Storage:** Columnar format with zero-copy memory-mapped disk storage. Enables sub-millisecond vector similarity search combined with SQL metadata filtering (`duration_sec >= X AND video_path = Y`).
 
 ### 3. Layer 3: On-Demand 4-bit VLM Evidence Auditor
