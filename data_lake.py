@@ -127,9 +127,17 @@ class SemanticVideoDataLake:
         self.detector = YOLO(model_path)
 
         # Load high-accuracy ViT-B-32 (OpenAI) - industry standard zero-shot model (~340MB, low memory)
-        self.clip_model, _, self.preprocess = open_clip.create_model_and_transforms(
-            "ViT-B-32", pretrained="openai"
-        )
+        try:
+            self.clip_model, _, self.preprocess = open_clip.create_model_and_transforms(
+                "ViT-B-32", pretrained="openai"
+            )
+        except Exception:
+            # If offline mode was set but weights are not yet cached, unblock network to download
+            os.environ.pop("HF_HUB_OFFLINE", None)
+            os.environ.pop("TRANSFORMERS_OFFLINE", None)
+            self.clip_model, _, self.preprocess = open_clip.create_model_and_transforms(
+                "ViT-B-32", pretrained="openai"
+            )
         self.tokenizer = open_clip.get_tokenizer("ViT-B-32")
         self.clip_model.eval()
 

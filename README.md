@@ -56,6 +56,21 @@ flowchart TD
 
 ---
 
+## 🤖 Pre-trained Models & Specifications
+
+To ensure reproducibility across different machines, the data lake relies on three explicit pre-trained models:
+
+| Component | Model Name / Hugging Face Tag | Size / Precision | Target Engine | Download & Setup Method |
+| :--- | :--- | :--- | :--- | :--- |
+| **Object Detector** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~65 MB CoreML INT8 | 16-Core Apple Neural Engine (`ANE`) | Automatically exported to `yolo11n.mlpackage` via `python setup_models.py` |
+| **Multimodal Vector Embeddings** | `ViT-B-32` (`openai` weights via `open_clip`) | ~340 MB (FP16 / 512-dim) | ARM CPU / Apple Metal GPU | Automatically downloaded & cached to `~/.cache/huggingface/hub/` via `python setup_models.py` |
+| **Layer 3 Forensic Evidence Auditor** | `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` | ~2.1 GB (4-bit AWQ) | Apple Metal GPU | Automatically fetched on-demand by `mlx-vlm` when *"Run MLX 4-bit VLM Verifier"* is enabled |
+
+> [!NOTE]
+> Heavy model weights (`*.mlpackage`, `*.pt`, `~/.cache/`) are excluded from Git via `.gitignore`. Running `python setup_models.py` on any newly cloned machine automatically configures all local weights with zero manual file downloads.
+
+---
+
 ## 🧠 Algorithms & Technical Deep Dive
 
 ### 1. Ingestion Pipeline
