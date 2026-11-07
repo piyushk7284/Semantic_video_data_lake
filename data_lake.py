@@ -10,10 +10,50 @@ from ultralytics import YOLO
 
 
 CATEGORY_SYNONYMS = {
-    "person": ["person", "people", "man", "woman", "worker", "pedestrian", "someone", "human", "crowd"],
-    "vehicle": ["vehicle", "car", "truck", "bus", "van", "motorcycle", "bike", "bicycle", "cart", "forklift", "automobile"],
+    "person": ["person", "people", "man", "woman", "worker", "pedestrian", "someone", "human", "crowd", "guy", "individual"],
+    "vehicle": ["vehicle", "car", "truck", "bus", "van", "motorcycle", "bike", "bicycle", "cart", "forklift", "automobile", "suv"],
+    "chair": ["chair", "seat", "stool", "bench", "armchair"],
+    "tv": ["tv", "television", "monitor", "screen", "display"],
+    "laptop": ["laptop", "computer", "notebook", "macbook", "pc"],
+    "dining table": ["table", "desk", "dining table", "counter"],
+    "bowl": ["bowl", "plate", "dish", "cup"],
     "animal": ["dog", "cat", "bird", "horse", "animal", "pet"],
 }
+
+
+def calculate_relevance_score(raw_sim: float, detected_class: str, query: str) -> float:
+    """Calculates an intuitive, calibrated 0-100% relevance score combining CLIP visual
+    similarity with object detector class verification."""
+    clip_normalized = float(np.clip((raw_sim - 0.14) / (0.32 - 0.14), 0.0, 1.0))
+    q_lower = query.lower().strip()
+    cls_lower = str(detected_class).lower()
+
+    # Check if detected class directly matches or is a category synonym
+    class_match = False
+    if cls_lower in q_lower:
+        class_match = True
+    else:
+        for cat, synonyms in CATEGORY_SYNONYMS.items():
+            if (cls_lower == cat or cls_lower in synonyms) and any(s in q_lower for s in synonyms):
+                class_match = True
+                break
+
+    if class_match:
+        # High confidence baseline (65%) boosted by visual alignment (up to 100%)
+        final_score = 0.65 + 0.35 * clip_normalized
+    else:
+        # Check if the query specifically targeted a different known category
+        target_category = None
+        for cat, synonyms in CATEGORY_SYNONYMS.items():
+            if any(s in q_lower for s in synonyms):
+                target_category = cat
+                break
+        if target_category and target_category != cls_lower:
+            final_score = 0.25 * clip_normalized  # Heavy penalty for category mismatch
+        else:
+            final_score = 0.50 * clip_normalized  # Generic descriptive query
+
+    return round(float(final_score * 100), 1)
 
 
 def expand_query(text: str) -> list[str]:
@@ -46,6 +86,14 @@ class SemanticVideoDataLake:
         self.db = lancedb.connect(db_path)
         self.table_name = "video_tracklets"
 
+    def table_exists(self) -> bool:
+        try:
+            res = self.db.list_tables()
+            tables = res.tables if hasattr(res, "tables") else res
+            return self.table_name in tables
+        except Exception:
+            return self.table_name in self.db.table_names()
+
     def embed_image(self, pil_img: Image.Image) -> list[float]:
         with torch.no_grad():
             tensor = self.preprocess(pil_img).unsqueeze(0)
@@ -67,7 +115,7 @@ class SemanticVideoDataLake:
             return feat.squeeze().cpu().numpy().astype(np.float32).tolist()
 
     def get_indexed_classes(self, video_path: str = None) -> list[str]:
-        if self.table_name not in self.db.table_names():
+        if not self.table_exists():
             return []
         tbl = self.db.open_table(self.table_name)
         df = tbl.to_pandas()
@@ -77,20 +125,34 @@ class SemanticVideoDataLake:
             df = df[df["video_path"] == video_path]
         return sorted(df["class_name"].dropna().unique().tolist())
 
+    def get_all_tracklets(self, video_path: str = None) -> list[dict]:
+        """Returns all unique indexed tracklets, optionally scoped to video_path."""
+        if not self.table_exists():
+            return []
+        tbl = self.db.open_table(self.table_name)
+        df = tbl.to_pandas()
+        if df.empty:
+            return []
+        if video_path:
+            df = df[df["video_path"] == video_path]
+        df = df.drop_duplicates(subset=["video_path", "track_id", "start_ts"])
+        df = df.sort_values(by="start_ts", ascending=True)
+        return df.to_dict(orient="records")
+
     def search_lake(
         self,
         query: str,
-        limit: int = 5,
+        limit: int = 6,
         min_dur: float = 0.0,
         video_path: str = None,
-        min_similarity: float = 0.18,
+        min_relevance: float = 50.0,
     ) -> list[dict]:
-        if self.table_name not in self.db.table_names():
+        if not self.table_exists():
             return []
 
         tbl = self.db.open_table(self.table_name)
         q_vec = self.embed_text(query)
-        search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 3, 20))
+        search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 4, 30))
 
         filters = []
         if min_dur > 0:
@@ -106,18 +168,24 @@ class SemanticVideoDataLake:
         if df.empty:
             return []
 
-        # Convert cosine distance to cosine similarity
+        # Convert cosine distance to raw cosine similarity
         if "_distance" in df.columns:
-            df["similarity"] = (1.0 - df["_distance"]).round(3)
+            df["raw_similarity"] = (1.0 - df["_distance"]).round(4)
         else:
-            df["similarity"] = 1.0
+            df["raw_similarity"] = 1.0
 
-        # Filter strictly by minimum similarity threshold
-        df = df[df["similarity"] >= min_similarity]
+        # Calculate calibrated hybrid relevance score (0-100%)
+        df["relevance_score"] = df.apply(
+            lambda r: calculate_relevance_score(float(r["raw_similarity"]), str(r["class_name"]), query),
+            axis=1,
+        )
+
+        # Filter strictly by minimum relevance percentage (e.g. >= 50%)
+        df = df[df["relevance_score"] >= min_relevance]
         if df.empty:
             return []
 
-        df = df.sort_values(by="similarity", ascending=False).head(limit)
+        df = df.sort_values(by="relevance_score", ascending=False).head(limit)
         return df.to_dict(orient="records")
 
     def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01") -> int:
@@ -182,7 +250,7 @@ class SemanticVideoDataLake:
             })
 
         if records:
-            if self.table_name in self.db.table_names():
+            if self.table_exists():
                 tbl = self.db.open_table(self.table_name)
                 tbl.add(records)
             else:
@@ -259,7 +327,7 @@ class SemanticVideoDataLake:
             })
 
         if records:
-            if self.table_name in self.db.table_names():
+            if self.table_exists():
                 tbl = self.db.open_table(self.table_name)
                 tbl.add(records)
             else:

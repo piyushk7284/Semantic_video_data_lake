@@ -115,7 +115,6 @@ with st.sidebar:
 
             st.session_state.last_indexed_video_path = video_source
             st.session_state.last_stats = d_stats
-            # Reset previous search results so they don't persist across ingestions
             st.session_state.search_results = None
             st.session_state.last_search_query = None
 
@@ -127,11 +126,52 @@ with st.sidebar:
 
     st.divider()
 
+    # ── Sidebar Tracklets Inspector Dropdown ───────────────────────────────────
+    st.subheader("📋 Tracklet Inspector")
+    active_path = st.session_state.last_indexed_video_path or video_source
+    tracklets = lake.get_all_tracklets(video_path=active_path)
+
+    if not tracklets and not active_path:
+        tracklets = lake.get_all_tracklets()
+
+    if not tracklets:
+        st.caption("No tracklets indexed yet.")
+    else:
+        st.caption(f"**{len(tracklets)} unique tracklet(s)** indexed.")
+        options = {
+            f"#{t['track_id']} · {t['class_name']} ({t['start_ts']}s – {t['end_ts']}s)": t
+            for t in tracklets
+        }
+        selected_label = st.selectbox(
+            "Select tracklet to inspect:",
+            options=list(options.keys()),
+            key="tracklet_inspector_select",
+        )
+        selected_t = options[selected_label]
+
+        with st.expander("👁️ Tracklet Preview", expanded=True):
+            if os.path.exists(selected_t["crop_path"]):
+                st.image(
+                    selected_t["crop_path"],
+                    caption=f"Track #{selected_t['track_id']} · {selected_t['class_name']}",
+                    width="stretch",
+                )
+            st.markdown(f"**Class:** `{selected_t['class_name']}` &nbsp;|&nbsp; **Camera:** `{selected_t['camera_id']}`")
+            st.markdown(f"**Window:** `{selected_t['start_ts']}s – {selected_t['end_ts']}s` (`{selected_t['duration_sec']}s duration`)")
+
+            vpath = selected_t.get("video_path", "")
+            if vpath and os.path.exists(vpath):
+                s_time = max(0, int(selected_t["start_ts"]))
+                e_time = max(s_time + 1, int(np.ceil(selected_t["end_ts"])))
+                st.video(vpath, start_time=s_time, end_time=e_time)
+
+    st.divider()
+
     # ── Clear Lake ────────────────────────────────────────────────────────────
     st.subheader("🗑️ Reset")
     if st.button("Clear Data Lake & Crops", type="secondary"):
         try:
-            if lake.table_name in lake.db.table_names():
+            if lake.table_exists():
                 lake.db.drop_table(lake.table_name)
         except Exception as e:
             st.warning(f"LanceDB clear error: {e}")
@@ -168,7 +208,7 @@ with col1:
     query = st.text_input(
         "Ask your cameras anything:",
         value=st.session_state.last_search_query or "person walking",
-        placeholder="e.g. person walking, worker, forklift, vehicle, red jacket",
+        placeholder="e.g. person walking, worker, chair, laptop, vehicle, red jacket",
     )
 with col2:
     min_dur = st.number_input("Min Duration (s):", min_value=0.0, value=0.0, step=0.5)
@@ -181,13 +221,14 @@ with col_ctrl1:
         help="Scopes query strictly to the current video. Toggle OFF to search across all historical indexed videos.",
     )
 with col_ctrl2:
-    min_sim = st.slider(
-        "Relevance Threshold:",
-        min_value=0.10,
-        max_value=0.35,
-        value=0.18,
-        step=0.01,
-        help="Filters out irrelevant objects. Increase to be stricter, decrease to be more lenient.",
+    min_relevance = st.slider(
+        "Relevance Threshold (%):",
+        min_value=10,
+        max_value=90,
+        value=50,
+        step=5,
+        format="%d%%",
+        help="Filters out objects below this relevance confidence. Default is 50%.",
     )
 with col_ctrl3:
     run_vlm = st.checkbox(
@@ -200,7 +241,7 @@ with col_ctrl3:
 if st.button("🚀 Search Video Data Lake", type="primary"):
     st.session_state.last_search_query = query
 
-    if lake.table_name not in lake.db.table_names():
+    if not lake.table_exists():
         st.warning("No tracklets indexed yet. Please ingest a video from the sidebar first.")
         st.session_state.search_results = None
     else:
@@ -211,7 +252,7 @@ if st.button("🚀 Search Video Data Lake", type="primary"):
                 limit=6,
                 min_dur=min_dur,
                 video_path=target_path,
-                min_similarity=min_sim,
+                min_relevance=float(min_relevance),
             )
         st.session_state.search_results = results
 
@@ -221,18 +262,17 @@ if st.session_state.search_results is not None:
     q_text = st.session_state.last_search_query or query
 
     if not results:
-        # Check what classes exist in the current video to provide helpful diagnostic
         target_path = st.session_state.last_indexed_video_path if current_only else None
         available_classes = lake.get_indexed_classes(target_path)
         avail_str = ", ".join(f"`{c}`" for c in available_classes) if available_classes else "none"
 
         st.info(
-            f"❌ No matching tracklets found for **'{q_text}'** above the {int(min_sim * 100)}% relevance threshold.\n\n"
+            f"❌ No matching tracklets found for **'{q_text}'** above the {min_relevance}% relevance threshold.\n\n"
             f"ℹ️ **Objects detected in this video:** {avail_str}. "
             f"Try adjusting your query or lowering the Relevance Threshold slider."
         )
     else:
-        st.success(f"Found **{len(results)}** matching tracklet(s) for **'{q_text}'**:")
+        st.success(f"Found **{len(results)}** matching tracklet(s) for **'{q_text}'** (Relevance $\\ge {min_relevance}\\%$):")
 
         for row in results:
             with st.container(border=True):
@@ -249,11 +289,10 @@ if st.session_state.search_results is not None:
                         st.caption("_(crop not found)_")
 
                 with c2:
-                    score_pct = int(min(max(row.get("similarity", 0.0) * 100, 0), 100))
                     st.markdown(
                         f"**Class:** `{row['class_name']}` &nbsp;|&nbsp; "
                         f"**Camera:** `{row['camera_id']}` &nbsp;|&nbsp; "
-                        f"🎯 **Relevance:** `{score_pct}%`"
+                        f"🎯 **Relevance Score:** **`{row.get('relevance_score', 0.0)}%`**"
                     )
                     st.markdown(
                         f"**Time Window:** `{row['start_ts']}s – {row['end_ts']}s` "

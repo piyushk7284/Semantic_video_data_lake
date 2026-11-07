@@ -58,12 +58,14 @@ flowchart TD
 
 ## 🧠 Algorithms & Technical Deep Dive
 
-### 1. Layer 1: Stale-Pixel Optical-Flow / MOG2 Compositor & P-Frame Gate
-* **Background Subtraction (MOG2):** Uses `cv2.createBackgroundSubtractorMOG2(history=200, varThreshold=25, detectShadows=False)` with a compact elliptical morphological kernel (`(5, 5)`) to isolate active motion masks without burning CPU cycles on high resolutions.
-* **Persistent Reference Accumulation:** Tracks a slow-moving running background average via `cv2.accumulateWeighted(frame, persistent_bg, 0.02)`.
-* **Stale-Pixel Replacement:** Replaces static pixels contaminated with sensor thermal noise with the smoothed persistent background reference before feeding into the encoder. This removes high-frequency entropy and saves substantial compression bitrate.
-* **Hardware HEVC Encoding:** Employs Apple's `hevc_videotoolbox` codec with a strict bitrate cap (`b:v=600k`, `maxrate=1200k`) to guarantee bounded output file sizes.
-* **P-Frame Byte-Size Gate:** Downstream AI only runs when compressed P-frame packet sizes or active pixel ratios cross an entropy threshold (`recent_pkt_size > p_frame_gate_bytes` or `active_ratio > 0.005`), filtering out up to 90% of redundant frames.
+### 1. Ingestion Pipeline
+* **Fast Direct Ingestion (Default in Web UI):** Bypasses synchronous pixel-level re-encoding by directly sampling frames at 5 FPS from the input video. Runs YOLO11n on the 16-Core Apple Neural Engine (`ANE`), associates tracklets with ByteTrack, crops representative objects, embeds them with MobileCLIP-S1, and indexes them into LanceDB in **1–2 seconds**.
+* **Layer 1: Stale-Pixel Codec (Optional Cold-Storage Module):**
+  * **Background Subtraction (MOG2):** Uses `cv2.createBackgroundSubtractorMOG2(history=200, varThreshold=25, detectShadows=False)` with a compact elliptical morphological kernel (`(5, 5)`) to isolate active motion masks.
+  * **Persistent Reference Accumulation:** Tracks a slow-moving running background average via `cv2.accumulateWeighted(frame, persistent_bg, 0.02)`.
+  * **Stale-Pixel Replacement:** Replaces static pixels contaminated with sensor thermal noise with the smoothed background model before encoding, drastically reducing high-frequency bitrate.
+  * **Hardware HEVC Encoding:** Employs Apple's `hevc_videotoolbox` codec (with fallback to `libx264`) with a strict bitrate cap (`b:v=600k`, `maxrate=1200k`).
+  * **P-Frame Byte-Size Gate:** Only frames whose compressed P-frame packet sizes or active pixel ratios cross an entropy threshold are forwarded downstream.
 
 ### 2. Layer 2: ANE Tracklet Extractor & Multimodal LanceDB Lakehouse
 * **Quantized CoreML Detector:** YOLO11n compiled to CoreML INT8 format with weight palettization targeting the Apple Neural Engine (`ANE`), providing sub-15ms inference with near-zero memory footprint.
