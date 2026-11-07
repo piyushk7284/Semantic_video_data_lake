@@ -5,7 +5,7 @@ from mlx_vlm.prompt_utils import apply_chat_template
 from mlx_vlm.utils import load_config
 
 
-class BlueVLMVerifierM1:
+class VLMVerifierM1:
     def __init__(self, model_id="mlx-community/Qwen2.5-VL-3B-Instruct-4bit"):
         self.model_id = model_id
         self.model = None

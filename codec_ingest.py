@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 
 
-class BlueSemanticCodecM1:
+class SemanticCodecM1:
     def __init__(self, input_source: str, output_dir: str = "./lake_videos"):
         self.input_source = input_source
         self.output_dir = Path(output_dir)

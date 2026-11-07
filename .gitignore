@@ -11,6 +11,8 @@ lake_videos/
 yolo11n.pt
 yolo11n.mlpackage/
 blue_lancedb/
+lance_db/
+*.lance
 lake_crops/
 
 # ── Python environment ────────────────────────────────────────────────────────

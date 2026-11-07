@@ -85,7 +85,8 @@ class SemanticVideoDataLake:
             if scale < 1.0:
                 crop_bgr = cv2.resize(crop_bgr, (int(cw * scale), int(ch * scale)))
 
-            crop_filename = f"{camera_id}_track_{tid}_{int(t['start_ts']*10)}.jpg"
+            video_stem = Path(video_path).stem
+            crop_filename = f"{video_stem}_{camera_id}_track_{tid}_{int(t['start_ts']*10)}.jpg"
             crop_path = str(self.crops_dir / crop_filename)
             cv2.imwrite(crop_path, crop_bgr)
 

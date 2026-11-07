@@ -1,13 +1,14 @@
 import os
 import shutil
+import numpy as np
 import streamlit as st
 from pathlib import Path
-from codec_ingest import BlueSemanticCodecM1
+from codec_ingest import SemanticCodecM1
 from data_lake import SemanticVideoDataLake
-from agent_query import BlueVLMVerifierM1
+from agent_query import VLMVerifierM1
 
-st.set_page_config(page_title="BLUE Semantic Video Data Lake (M1 8GB MVP)", layout="wide")
-st.title("BLUE AI-Native Video Data Lake — Apple M1 (8 GB) MVP")
+st.set_page_config(page_title="Semantic Video Data Lake (M1 8GB MVP)", layout="wide")
+st.title("AI-Native Video Data Lake — Apple M1 (8 GB) MVP")
 st.caption(
     "Layer 1: Stale-Pixel Semantic Codec (VideoToolbox) · "
     "Layer 2: ANE Tracklet Lakehouse (LanceDB) · "
@@ -18,7 +19,7 @@ UPLOAD_DIR = Path("./uploaded_videos")
 UPLOAD_DIR.mkdir(exist_ok=True)
 CROPS_DIR = Path("./lake_crops")
 LAKE_VIDEOS_DIR = Path("./lake_videos")
-LANCEDB_PATH = "./blue_lancedb"
+LANCEDB_PATH = "./lancedb"
 
 
 @st.cache_resource
@@ -28,7 +29,7 @@ def get_lake():
 
 @st.cache_resource
 def get_vlm():
-    return BlueVLMVerifierM1()
+    return VLMVerifierM1()
 
 
 lake = get_lake()
@@ -110,7 +111,7 @@ with st.sidebar:
         else:
             # Layer 1 ──────────────────────────────────────────────────────────
             with st.spinner("⏳ Layer 1: Stale-Pixel Compositor + Apple HEVC encoding…"):
-                codec = BlueSemanticCodecM1(video_source)
+                codec = SemanticCodecM1(video_source)
                 out_name = Path(video_source).stem + "_compressed.mp4"
                 stats, active_frames = codec.process_and_compress(
                     output_filename=out_name, p_frame_gate_bytes=p_gate
@@ -298,3 +299,11 @@ if st.button("🚀 Query Video Data Lake", type="primary"):
                                 vlm = get_vlm()
                                 verdict = vlm.verify_evidence(row["crop_path"], query)
                             st.success(f"**VLM Audit:** {verdict}")
+
+                        # Video snippet strictly for this tracklet's timewindow
+                        vpath = row.get("video_path", "")
+                        if vpath and os.path.exists(vpath):
+                            start_s = max(0, int(row["start_ts"]))
+                            end_s = max(start_s + 1, int(np.ceil(row["end_ts"])))
+                            with st.expander(f"🎬 Play Video Snippet ({start_s}s – {end_s}s)", expanded=False):
+                                st.video(vpath, start_time=start_s, end_time=end_s)

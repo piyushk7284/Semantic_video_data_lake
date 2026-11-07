@@ -1,0 +1,179 @@
+# BLUE Semantic Video Data Lake (Apple Silicon M1 8GB Edition)
+
+An AI-native, 3-layer semantic video lakehouse engineered to ingest, compress, index, and query CCTV/surveillance video locally on **Apple Silicon (M1/M2/M3/M4)** within an **8 GB Unified Memory envelope**.
+
+---
+
+## 🏗️ Architectural Overview
+
+Surveillance feeds often consume terabytes of storage recording static backgrounds and sensor thermal noise. Traditional NVRs either discard footage or compress blindly, degrading forensic fidelity.
+
+The **Semantic Video Data Lake** splits execution across **four specialized engines on Apple Silicon**:
+
+```mermaid
+flowchart TD
+    Video["Raw Video Feed (MP4/MOV/AVI)"] --> L1
+
+    subgraph L1["Layer 1: Stale-Pixel Codec & P-Frame Gate"]
+        MOG2["MOG2 Background Subtraction\n(ARM CPU)"]
+        Comp["Stale-Pixel Compositing\n(Noise Replacement)"]
+        VT["hevc_videotoolbox\n(Apple Hardware Encoder)"]
+        Gate["P-Frame Byte-Size Gate\n(Entropy Thresholding)"]
+        MOG2 --> Comp --> VT --> Gate
+    end
+
+    L1 -->|"Compressed Video Stream\n(lake_videos/)"| Disk[("Persistent Storage")]
+    L1 -->|"Gated High-Entropy Frames\n(Raw Keyframes & Bounding Boxes)"| L2
+
+    subgraph L2["Layer 2: ANE Tracklet Extractor & Multimodal Lakehouse"]
+        YOLO["YOLO11n CoreML INT8\n(16-Core Neural Engine ~65MB)"]
+        Tracker["ByteTrack Kalman Association\n(Object Tubes / Crop Extraction)"]
+        CLIP["MobileCLIP-S1\n(512-dim Multimodal Embeddings)"]
+        Lance["LanceDB Columnar Table\n(mmap Vector + SQL Filters)"]
+        YOLO --> Tracker --> CLIP --> Lance
+    end
+
+    Lance --> L3
+
+    subgraph L3["Layer 3: On-Demand VLM Evidence Auditor"]
+        Search["Natural Language Query\n('moving vehicle in dock')"]
+        VLM["mlx-community/Qwen2.5-VL-3B-Instruct-4bit\n(Metal GPU · <250MB KV-Cache)"]
+        Audit["Forensic Audit Verdict"]
+        Search --> Lance --> VLM --> Audit
+    end
+```
+
+---
+
+## ⚙️ Apple Silicon 4-Engine Distribution
+
+| Engine | Technology | Memory Footprint | Role |
+| :--- | :--- | :--- | :--- |
+| **Apple VideoToolbox** | `hevc_videotoolbox` | 0% CPU/GPU overhead | Hardware-accelerated H.265/HEVC encoding |
+| **ARM CPU** | `OpenCV MOG2` + `ByteTrack` + `LanceDB` | ~200 MB RAM | Background replacement, Kalman filtering, zero-copy `mmap` vector queries |
+| **16-Core Neural Engine (ANE)** | `yolo11n.mlpackage` (INT8) | ~65 MB RAM | High-throughput zero-GPU foreground object detection |
+| **Apple Metal GPU** | `MLX` + `MobileCLIP-S1` | ~1.8 GB RAM (transient) | Multimodal vector embeddings & on-demand 4-bit visual reasoning |
+
+---
+
+## 🧠 Algorithms & Technical Deep Dive
+
+### 1. Layer 1: Stale-Pixel Optical-Flow / MOG2 Compositor & P-Frame Gate
+* **Background Subtraction (MOG2):** Uses `cv2.createBackgroundSubtractorMOG2(history=200, varThreshold=25, detectShadows=False)` with a compact elliptical morphological kernel (`(5, 5)`) to isolate active motion masks without burning CPU cycles on high resolutions.
+* **Persistent Reference Accumulation:** Tracks a slow-moving running background average via `cv2.accumulateWeighted(frame, persistent_bg, 0.02)`.
+* **Stale-Pixel Replacement:** Replaces static pixels contaminated with sensor thermal noise with the smoothed persistent background reference before feeding into the encoder. This removes high-frequency entropy and saves substantial compression bitrate.
+* **Hardware HEVC Encoding:** Employs Apple's `hevc_videotoolbox` codec with a strict bitrate cap (`b:v=600k`, `maxrate=1200k`) to guarantee bounded output file sizes.
+* **P-Frame Byte-Size Gate:** Downstream AI only runs when compressed P-frame packet sizes or active pixel ratios cross an entropy threshold (`recent_pkt_size > p_frame_gate_bytes` or `active_ratio > 0.005`), filtering out up to 90% of redundant frames.
+
+### 2. Layer 2: ANE Tracklet Extractor & Multimodal LanceDB Lakehouse
+* **Quantized CoreML Detector:** YOLO11n compiled to CoreML INT8 format with weight palettization targeting the Apple Neural Engine (`ANE`), providing sub-15ms inference with near-zero memory footprint.
+* **ByteTrack Association:** Associates bounding boxes across consecutive frames using Kalman filter spatial prediction and Hungarian matching. Preserves object identities as temporal "tubes" and extracts the highest-area bounding box as the representative evidence crop.
+* **Industrial Motion Fallback:** Automatically captures non-COCO movement (e.g. specialized machinery, unmarked carts) using motion contour bounding boxes when object detectors do not fire.
+* **MobileCLIP-S1 Embeddings:** Projects cropped images and user search queries into a shared 512-dimensional unit sphere using Apple's lightweight `MobileCLIP-S1` (`datacompdr` weights).
+* **LanceDB Storage:** Columnar format with zero-copy memory-mapped disk storage. Enables sub-millisecond vector similarity search combined with SQL metadata filtering (`duration_sec >= X AND video_path = Y`).
+
+### 3. Layer 3: On-Demand 4-bit VLM Evidence Auditor
+* **MLX Quantization:** Powered by `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` on Apple Metal.
+* **Strict M1 8GB Memory Hygiene:**
+  * Model weights are loaded **lazily** only when visual verification is requested.
+  * Crop evidence images are scaled to a maximum of `384x384` to keep vision-token KV-cache below 250 MB.
+  * Metal cache is flushed and garbage collection is triggered after every inference call (`mx.metal.clear_cache()` and `gc.collect()`).
+
+---
+
+## 📂 Repository Structure
+
+```text
+.
+├── requirements.txt          # Python dependencies (PyTorch, MLX, LanceDB, CoreML, etc.)
+├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches MobileCLIP-S1
+├── generate_demo_video.py    # Generates synthetic CCTV video with thermal noise for testing
+├── codec_ingest.py           # Layer 1: MOG2 Compositor + VideoToolbox HEVC + P-Frame Gate
+├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + MobileCLIP + LanceDB
+├── agent_query.py            # Layer 3: MLX 4-bit Qwen2.5-VL Verifier with Metal hygiene
+├── test_pipeline.py          # Automated end-to-end verification script
+├── app.py                    # Streamlit Command Center UI
+├── .gitignore                # Excludes videos, crops, model weights, and virtualenvs
+└── README.md                 # System documentation & usage guide
+```
+
+---
+
+## 🚀 Setup & Execution Guide
+
+### Prerequisites
+* **Hardware:** Apple Silicon Mac (M1/M2/M3/M4) with at least 8 GB Unified Memory.
+* **OS:** macOS 12.0+ (macOS Sonoma / Sequoia recommended).
+* **System Packages:** `ffmpeg` and `pkg-config`.
+
+Install system tools using Homebrew:
+```bash
+brew install ffmpeg pkg-config
+```
+
+---
+
+### Step 1: Create Virtual Environment & Install Dependencies
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+---
+
+### Step 2: Compile CoreML ANE Model & Cache MobileCLIP
+Compiles `yolo11n.pt` into `yolo11n.mlpackage` (INT8 format for Apple Neural Engine) and downloads `MobileCLIP-S1`:
+```bash
+python setup_models.py
+```
+
+---
+
+### Step 3: Run Automated End-to-End Pipeline Verification
+Runs an automated smoke test across all three layers (synthesizes CCTV footage, compresses via VideoToolbox, indexes tracklets into LanceDB, and verifies vector search):
+```bash
+python test_pipeline.py
+```
+
+Expected output:
+```text
+=== STEP 1: Generating Synthetic CCTV Video ===
+✓ Generated synthetic noisy CCTV feed: sample_cctv.mp4 (160 frames)
+=== STEP 2: Running Layer 1 Semantic Codec (M1 VideoToolbox + P-Frame Gate) ===
+Compression Stats: {'total_frames': 160, 'gated_active_frames': 39, 'orig_mb': 6.19, 'comp_mb': 0.71, 'reduction_pct': 88.5, ...}
+=== STEP 3: Running Layer 2 ANE Tracklet Indexing into LanceDB ===
+Indexed 1 tracklets.
+=== STEP 4: Running Layer 2 Hybrid Vector + SQL Search ===
+✅ ALL CORE PIPELINE CHECKS PASSED ON M1!
+```
+
+---
+
+### Step 4: Launch the Streamlit Command Center
+```bash
+streamlit run app.py
+```
+Open **`http://localhost:8501`** in your browser.
+
+---
+
+## 🖥️ Using the Streamlit Command Center
+
+1. **Upload Video:** Drag & drop any `.mp4`, `.mov`, `.avi`, or `.mkv` file in the sidebar.
+2. **Tune Gate (Optional):** Adjust the P-Frame activity gate slider (default: `600 bytes`).
+3. **Compress & Index:** Click **"Compress & Index into Data Lake"**.
+   - Displays real-time entropy reduction metrics and bitstream compression progress.
+   - Shows how many frames passed the activity gate to the AI pipeline.
+4. **Natural Language Query:** Enter queries such as *"forklift moving pallets"*, *"person walking near door"*, or *"blue cart"*.
+5. **Scoped Search:** Use the *"Search only current video"* toggle to restrict results to the current ingest, or search across all indexed video history.
+6. **Video Snippets:** Expand the **"🎬 Play Video Snippet"** accordions to review the exact time window for each detected tracklet without loading the entire video.
+7. **VLM Verification:** Check *"Run MLX 4-bit VLM Verifier"* to execute on-demand forensic validation using `Qwen2.5-VL-3B-Instruct-4bit`.
+8. **Reset:** Click *"Clear Data Lake & Crops"* in the sidebar to purge indexed tracklets and start clean.
+
+---
+
+## 🛡️ License
+
+Built for privacy-first, edge-native video analytics on Apple Silicon.
