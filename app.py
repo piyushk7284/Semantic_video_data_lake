@@ -7,7 +7,7 @@ from data_lake import SemanticVideoDataLake
 from agent_query import VLMVerifierM1
 
 st.set_page_config(page_title="Semantic Video Data Lake (M1 8GB)", layout="wide")
-st.title("🎥 Semantic Video Data Lake — Apple M1 (8 GB)")
+st.title("🎥 Semantic Video Data Lake — MVP")
 st.caption(
     "Fast ANE Tracklet Lakehouse (LanceDB + CoreML INT8 YOLO11) · "
     "MobileCLIP-S1 Multimodal Embeddings · "
