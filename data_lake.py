@@ -58,13 +58,61 @@ def calculate_relevance_score(raw_sim: float, detected_class: str, query: str) -
     return round(float(final_score * 100), 1)
 
 
+def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, str, str, str]:
+    """Parses a query to determine if it targets specific visual attributes beyond a base category.
+    Returns: (is_attribute_query, base_class, attribute_phrase, negative_prompt)
+    """
+    q_clean = query.lower().strip()
+    words = q_clean.split()
+
+    matched_base = None
+    for cls in sorted(target_classes, key=len, reverse=True):
+        cls_clean = cls.replace("_", " ")
+        if cls_clean in q_clean:
+            matched_base = cls_clean
+            break
+
+    if not matched_base:
+        for cat, syns in CATEGORY_SYNONYMS.items():
+            if any(s in q_clean for s in syns):
+                matched_base = cat
+                break
+
+    if not matched_base:
+        matched_base = "person" if any(w in q_clean for w in ["worker", "man", "woman", "guy", "someone"]) else "object"
+
+    for prefix in ["with a ", "with ", "wearing a ", "wearing ", "carrying a ", "carrying ", "holding a ", "holding ", "in a ", "in "]:
+        if prefix in q_clean:
+            attr = q_clean.split(prefix, 1)[1].strip()
+            neg_p = f"a photo of a {matched_base} without a {attr}"
+            if any(h in attr for h in ["hat", "cap", "helmet"]):
+                neg_p = f"a photo of a {matched_base} without a {attr}, bareheaded, no headwear"
+            elif any(b in attr for b in ["bag", "backpack"]):
+                neg_p = f"a photo of a {matched_base} without any bag or backpack"
+            return True, matched_base, attr, neg_p
+
+    if "sitting" in words or "seated" in words:
+        return True, matched_base, "sitting", f"a photo of a {matched_base} standing upright"
+    if "standing" in words:
+        return True, matched_base, "standing", f"a photo of a {matched_base} sitting down"
+
+    return False, matched_base, "", ""
+
+
 def expand_query(text: str) -> list[str]:
     text_lower = text.lower().strip()
+    words = text_lower.split()
+
+    # If the user supplied a descriptive attribute query (e.g. "person with a hat", "red car"),
+    # preserve the descriptive phrase and do NOT dilute with generic base category words.
+    attribute_markers = ["with", "wearing", "in", "has", "having", "holding", "carrying", "sitting", "standing", "walking", "running", "red", "blue", "green", "yellow", "black", "white", "hat", "cap", "helmet", "glasses", "bag", "backpack"]
+    if any(m in words for m in attribute_markers) or len(words) > 1:
+        return [text_lower, f"a photo of a {text_lower}", f"a surveillance shot of a {text_lower}"]
+
     synonyms = [text_lower]
-    for cat, words in CATEGORY_SYNONYMS.items():
-        if any(w in text_lower for w in words):
-            synonyms.append(cat)
-            synonyms.extend(words[:3])
+    for cat, words_list in CATEGORY_SYNONYMS.items():
+        if text_lower == cat or text_lower in words_list:
+            synonyms.extend(words_list[:3])
             break
     return list(dict.fromkeys(synonyms))
 
@@ -196,8 +244,10 @@ class SemanticVideoDataLake:
             return []
 
         tbl = self.db.open_table(self.table_name)
+        is_attr, base_class, attr_term, neg_prompt = parse_attribute_query(query, self.target_classes)
+
         q_vec = self.embed_text(query)
-        search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 4, 30))
+        search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 6, 40))
 
         filters = []
         if min_dur > 0:
@@ -219,40 +269,96 @@ class SemanticVideoDataLake:
         else:
             df["raw_similarity"] = 1.0
 
+        # Contrastive attribute tokens if query specifies visual attributes
+        pos_feat, neg_feat = None, None
+        if is_attr:
+            with torch.no_grad():
+                toks = self.tokenizer([f"a photo of a {query}", neg_prompt])
+                feats = self.clip_model.encode_text(toks)
+                feats /= feats.norm(dim=-1, keepdim=True)
+                pos_feat, neg_feat = feats[0:1], feats[1:2]
+
         # Query tensor for target class semantic alignment
         with torch.no_grad():
             q_tok = self.tokenizer([f"a photo of a {query}", query])
             q_tensor = self.clip_model.encode_text(q_tok).mean(dim=0, keepdim=True)
             q_tensor /= q_tensor.norm(dim=-1, keepdim=True)
 
-        def calc_row_relevance(row):
-            raw_sim = float(row.get("raw_similarity", 0.0))
-            cls_name = str(row.get("class_name", ""))
+        results = []
+        for _, row in df.iterrows():
+            row_dict = row.to_dict()
+            cls_name = str(row_dict.get("class_name", ""))
+            raw_sim = float(row_dict.get("raw_similarity", 0.0))
+            crop_path = str(row_dict.get("crop_path", ""))
 
-            # 1. Target class alignment (0.0 to 1.0) using Gaussian kernel against target classes
+            # 1. Base class alignment
             class_align = self.compute_class_alignment(q_tensor, cls_name)
+            if class_align < 0.3:
+                # Heavy penalty if base category doesn't match
+                row_dict["relevance_score"] = round(class_align * 10.0, 1)
+                row_dict["matched_description"] = cls_name
+                row_dict["attribute_verified"] = False
+                row_dict["attribute_detail"] = "Mismatched Category"
+                results.append(row_dict)
+                continue
 
-            # 2. Normalized visual crop similarity (0.0 to 1.0) calibrated for ViT-B-32 fused vectors
-            # Baseline unrelated similarity ~0.58; high visual alignment ~0.68+
-            visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
+            if is_attr and pos_feat is not None and neg_feat is not None and os.path.exists(crop_path):
+                # 2. Contrastive fine-grained visual attribute test on the evidence crop
+                try:
+                    img = Image.open(crop_path).convert("RGB")
+                    tensor = self.preprocess(img).unsqueeze(0)
+                    with torch.no_grad():
+                        img_f = self.clip_model.encode_image(tensor)
+                        img_f /= img_f.norm(dim=-1, keepdim=True)
+                        sim_pos = float((img_f @ pos_feat.T).item())
+                        sim_neg = float((img_f @ neg_feat.T).item())
 
-            # 3. Hybrid blend gated by class alignment:
-            # When class matches (align=1.0), score scales smoothly between 60% and 100% based on visual match.
-            # When class is unrelated (e.g. searching 'vehicle' on 'person'), class_align -> 0.0,
-            # driving relevance down below 5% to eliminate false positives.
-            final_score = class_align * (0.60 + 0.40 * visual_norm)
-            return round(float(final_score * 100.0), 1)
+                    diff = sim_pos - sim_neg
+                    if diff >= 0.012:
+                        # Clear positive match for the attribute (e.g. wearing a hat)
+                        attr_score = 75.0 + (diff - 0.012) / 0.02 * 23.0
+                        attr_score = float(np.clip(attr_score, 75.0, 98.0))
+                        attr_verified = True
+                        detail = f"Confirmed {attr_term.title()}"
+                    elif diff >= 0.005:
+                        # Marginal match
+                        attr_score = 50.0 + (diff - 0.005) / 0.007 * 20.0
+                        attr_score = float(np.clip(attr_score, 50.0, 70.0))
+                        attr_verified = True
+                        detail = f"Likely {attr_term.title()}"
+                    else:
+                        # Clear negative (e.g. bareheaded person without hat)
+                        attr_score = 45.0 + (diff / 0.01) * 30.0
+                        attr_score = float(np.clip(attr_score, 5.0, 45.0))
+                        attr_verified = False
+                        detail = f"No {attr_term.title()}"
 
-        # Calculate calibrated hybrid relevance score (0-100%)
-        df["relevance_score"] = df.apply(calc_row_relevance, axis=1)
+                    final_score = round(float(class_align * attr_score), 1)
+                    row_dict["relevance_score"] = final_score
+                    row_dict["attribute_verified"] = attr_verified
+                    row_dict["attribute_detail"] = detail
+                    row_dict["matched_description"] = f"{base_class} with {attr_term}" if attr_verified else cls_name
+                except Exception:
+                    visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
+                    row_dict["relevance_score"] = round(float(class_align * (0.60 + 0.40 * visual_norm) * 100.0), 1)
+                    row_dict["matched_description"] = cls_name
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = ""
+            else:
+                # Mode A: Standard category query (e.g. "person", "vehicle", "chair")
+                visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
+                final_score = class_align * (0.60 + 0.40 * visual_norm)
+                row_dict["relevance_score"] = round(float(final_score * 100.0), 1)
+                row_dict["matched_description"] = query if class_align >= 0.8 else cls_name
+                row_dict["attribute_verified"] = True
+                row_dict["attribute_detail"] = f"Detected {cls_name}"
+
+            results.append(row_dict)
 
         # Filter strictly by minimum relevance percentage (e.g. >= 50%)
-        df = df[df["relevance_score"] >= min_relevance]
-        if df.empty:
-            return []
-
-        df = df.sort_values(by="relevance_score", ascending=False).head(limit)
-        return df.to_dict(orient="records")
+        filtered = [r for r in results if r["relevance_score"] >= min_relevance]
+        filtered.sort(key=lambda x: x["relevance_score"], reverse=True)
+        return filtered[:limit]
 
     def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01") -> int:
         tracklets = {}

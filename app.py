@@ -268,8 +268,8 @@ if st.session_state.search_results is not None:
 
         st.info(
             f"❌ No matching tracklets found for **'{q_text}'** above the {min_relevance}% relevance threshold.\n\n"
-            f"ℹ️ **Objects detected in this video:** {avail_str}. "
-            f"Try adjusting your query or lowering the Relevance Threshold slider."
+            f"ℹ️ **Base categories detected in this video:** {avail_str}. "
+            f"If searching for specific visual attributes (e.g. *'with a hat'*), ensure the footage contains subjects visibly wearing that attribute, or adjust the Relevance Threshold slider."
         )
     else:
         st.success(f"Found **{len(results)}** matching tracklet(s) for **'{q_text}'** (Relevance $\\ge {min_relevance}\\%$):")
@@ -277,23 +277,38 @@ if st.session_state.search_results is not None:
         for row in results:
             with st.container(border=True):
                 c1, c2 = st.columns([1, 3])
+                matched_label = row.get("matched_description", row["class_name"])
+                attr_detail = row.get("attribute_detail", "")
+                attr_verified = row.get("attribute_verified", False)
 
                 with c1:
                     if os.path.exists(row["crop_path"]):
                         st.image(
                             row["crop_path"],
-                            caption=f"Track #{row['track_id']} · {row['class_name']}",
+                            caption=f"Track #{row['track_id']} · {matched_label}",
                             width="stretch",
                         )
                     else:
                         st.caption("_(crop not found)_")
 
                 with c2:
-                    st.markdown(
-                        f"**Class:** `{row['class_name']}` &nbsp;|&nbsp; "
-                        f"**Camera:** `{row['camera_id']}` &nbsp;|&nbsp; "
-                        f"🎯 **Relevance Score:** **`{row.get('relevance_score', 0.0)}%`**"
-                    )
+                    if matched_label.lower() != row["class_name"].lower():
+                        st.markdown(
+                            f"🎯 **Matched:** **`{matched_label}`** &nbsp;|&nbsp; "
+                            f"**Base Class:** `{row['class_name']}` &nbsp;|&nbsp; "
+                            f"🎯 **Relevance:** **`{row.get('relevance_score', 0.0)}%`**"
+                        )
+                    else:
+                        st.markdown(
+                            f"🎯 **Class:** `{row['class_name']}` &nbsp;|&nbsp; "
+                            f"**Camera:** `{row['camera_id']}` &nbsp;|&nbsp; "
+                            f"🎯 **Relevance:** **`{row.get('relevance_score', 0.0)}%`**"
+                        )
+
+                    if attr_detail:
+                        badge = "✅" if attr_verified else "ℹ️"
+                        st.caption(f"{badge} **Visual Verification:** `{attr_detail}`")
+
                     st.markdown(
                         f"**Time Window:** `{row['start_ts']}s – {row['end_ts']}s` "
                         f"&nbsp;·&nbsp; `{row['duration_sec']}s duration`"
