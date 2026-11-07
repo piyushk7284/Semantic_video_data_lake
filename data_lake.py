@@ -9,6 +9,24 @@ from pathlib import Path
 from ultralytics import YOLO
 
 
+CATEGORY_SYNONYMS = {
+    "person": ["person", "people", "man", "woman", "worker", "pedestrian", "someone", "human", "crowd"],
+    "vehicle": ["vehicle", "car", "truck", "bus", "van", "motorcycle", "bike", "bicycle", "cart", "forklift", "automobile"],
+    "animal": ["dog", "cat", "bird", "horse", "animal", "pet"],
+}
+
+
+def expand_query(text: str) -> list[str]:
+    text_lower = text.lower().strip()
+    synonyms = [text_lower]
+    for cat, words in CATEGORY_SYNONYMS.items():
+        if any(w in text_lower for w in words):
+            synonyms.append(cat)
+            synonyms.extend(words[:3])
+            break
+    return list(dict.fromkeys(synonyms))
+
+
 class SemanticVideoDataLake:
     def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops"):
         self.crops_dir = Path(crops_dir)
@@ -36,11 +54,71 @@ class SemanticVideoDataLake:
             return feat.squeeze().cpu().numpy().astype(np.float32).tolist()
 
     def embed_text(self, text: str) -> list[float]:
+        expanded = expand_query(text)
+        prompts = []
+        for term in expanded[:3]:
+            prompts.extend([f"a photo of a {term}", f"a surveillance shot of {term}", term])
         with torch.no_grad():
-            tokens = self.tokenizer([text])
+            tokens = self.tokenizer(prompts)
             feat = self.clip_model.encode_text(tokens)
             feat /= feat.norm(dim=-1, keepdim=True)
+            feat = feat.mean(dim=0, keepdim=True)
+            feat /= feat.norm(dim=-1, keepdim=True)
             return feat.squeeze().cpu().numpy().astype(np.float32).tolist()
+
+    def get_indexed_classes(self, video_path: str = None) -> list[str]:
+        if self.table_name not in self.db.table_names():
+            return []
+        tbl = self.db.open_table(self.table_name)
+        df = tbl.to_pandas()
+        if df.empty:
+            return []
+        if video_path:
+            df = df[df["video_path"] == video_path]
+        return sorted(df["class_name"].dropna().unique().tolist())
+
+    def search_lake(
+        self,
+        query: str,
+        limit: int = 5,
+        min_dur: float = 0.0,
+        video_path: str = None,
+        min_similarity: float = 0.18,
+    ) -> list[dict]:
+        if self.table_name not in self.db.table_names():
+            return []
+
+        tbl = self.db.open_table(self.table_name)
+        q_vec = self.embed_text(query)
+        search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 3, 20))
+
+        filters = []
+        if min_dur > 0:
+            filters.append(f"duration_sec >= {min_dur}")
+        if video_path:
+            safe_path = video_path.replace("'", "''")
+            filters.append(f"video_path = '{safe_path}'")
+
+        if filters:
+            search_q = search_q.where(" AND ".join(filters))
+
+        df = search_q.to_pandas()
+        if df.empty:
+            return []
+
+        # Convert cosine distance to cosine similarity
+        if "_distance" in df.columns:
+            df["similarity"] = (1.0 - df["_distance"]).round(3)
+        else:
+            df["similarity"] = 1.0
+
+        # Filter strictly by minimum similarity threshold
+        df = df[df["similarity"] >= min_similarity]
+        if df.empty:
+            return []
+
+        df = df.sort_values(by="similarity", ascending=False).head(limit)
+        return df.to_dict(orient="records")
 
     def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01") -> int:
         tracklets = {}
@@ -111,6 +189,90 @@ class SemanticVideoDataLake:
                 self.db.create_table(self.table_name, data=records)
 
         return len(records)
+
+    def ingest_video_direct(self, video_path: str, camera_id="CAM_01", sample_fps: int = 5) -> tuple[int, dict]:
+        """Fast direct ingestion: samples frames at sample_fps directly from the video.
+        Bypasses slow per-pixel MOG2 re-encoding, indexing in 1-2 seconds."""
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            raise RuntimeError(f"Cannot open video source: {video_path}")
+
+        video_fps = cap.get(cv2.CAP_PROP_FPS) or 25
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        duration_sec = total_frames / max(1.0, video_fps)
+
+        step = max(1, int(round(video_fps / sample_fps)))
+        tracklets = {}
+        frame_idx = 0
+        sampled_count = 0
+
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
+
+            if frame_idx % step == 0:
+                sampled_count += 1
+                ts = round(frame_idx / video_fps, 2)
+                results = self.detector.track(frame, persist=True, verbose=False, conf=0.30)
+                if results and results[0].boxes is not None and results[0].boxes.id is not None:
+                    boxes = results[0].boxes.xyxy.cpu().numpy().astype(int)
+                    track_ids = results[0].boxes.id.cpu().numpy().astype(int)
+                    clss = results[0].boxes.cls.cpu().numpy().astype(int)
+
+                    for box, tid, cls_id in zip(boxes, track_ids, clss):
+                        x1, y1, x2, y2 = box
+                        cls_name = self.detector.names[cls_id]
+                        self._update_tracklet(
+                            tracklets, int(tid), camera_id, cls_name, ts, frame, (x1, y1, x2, y2), video_path
+                        )
+
+            frame_idx += 1
+
+        cap.release()
+
+        # Persist unique Object Tubes into LanceDB
+        records = []
+        for tid, t in tracklets.items():
+            crop_bgr = t["best_crop"]
+            ch, cw = crop_bgr.shape[:2]
+            scale = min(384 / max(1, cw), 384 / max(1, ch), 1.0)
+            if scale < 1.0:
+                crop_bgr = cv2.resize(crop_bgr, (int(cw * scale), int(ch * scale)))
+
+            video_stem = Path(video_path).stem
+            crop_filename = f"{video_stem}_{camera_id}_track_{tid}_{int(t['start_ts']*10)}.jpg"
+            crop_path = str(self.crops_dir / crop_filename)
+            cv2.imwrite(crop_path, crop_bgr)
+
+            pil_crop = Image.fromarray(cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB))
+            records.append({
+                "track_id": int(t["track_id"]),
+                "camera_id": str(t["camera_id"]),
+                "class_name": str(t["class_name"]),
+                "start_ts": float(t["start_ts"]),
+                "end_ts": float(t["end_ts"]),
+                "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
+                "video_path": str(t["video_path"]),
+                "crop_path": crop_path,
+                "vector": self.embed_image(pil_crop)
+            })
+
+        if records:
+            if self.table_name in self.db.table_names():
+                tbl = self.db.open_table(self.table_name)
+                tbl.add(records)
+            else:
+                self.db.create_table(self.table_name, data=records)
+
+        stats = {
+            "total_frames": frame_idx,
+            "sampled_frames": sampled_count,
+            "duration_sec": round(duration_sec, 2),
+            "num_tracklets": len(records),
+            "video_path": video_path
+        }
+        return len(records), stats
 
     def _update_tracklet(self, tracklets, tid, camera_id, cls_name, ts, frame, xyxy, video_path):
         x1, y1, x2, y2 = xyxy

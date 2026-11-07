@@ -30,20 +30,22 @@ class SemanticCodecM1:
         out_path = str(self.output_dir / output_filename)
         container = av.open(out_path, mode="w")
 
-        # Try Apple Silicon Hardware HEVC first; fallback to libx264 if unavailable.
-        # Use bitrate-based encoding (not quality-based q:v) so the output is
-        # always smaller than a standard H.264 source for the same content.
+        # Try Apple Silicon Hardware HEVC first; fallback to libx264 if hardware encoder fails
         try:
             stream = container.add_stream("hevc_videotoolbox", rate=fps)
-            # ~600 kbps target — well below typical H.264 camera streams
-            stream.options = {"b:v": "600k", "maxrate": "1200k", "bufsize": "1200k"}
+            stream.width = width
+            stream.height = height
+            stream.pix_fmt = "yuv420p"
+            test_frame = av.VideoFrame.from_ndarray(np.zeros((height, width, 3), dtype=np.uint8), format="bgr24")
+            list(stream.encode(test_frame))
         except Exception:
+            container.close()
+            container = av.open(out_path, mode="w")
             stream = container.add_stream("libx264", rate=fps)
             stream.options = {"crf": "28", "preset": "ultrafast"}
-
-        stream.width = width
-        stream.height = height
-        stream.pix_fmt = "yuv420p"
+            stream.width = width
+            stream.height = height
+            stream.pix_fmt = "yuv420p"
 
         active_frames_metadata = []
         total_frames = 0
@@ -114,4 +116,8 @@ class SemanticCodecM1:
             "output_path": out_path
         }
         return stats, active_frames_metadata
+
+
+# Alias for backward compatibility
+BlueSemanticCodecM1 = SemanticCodecM1
 

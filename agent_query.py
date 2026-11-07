@@ -41,3 +41,7 @@ class VLMVerifierM1:
         gc.collect()
         return res.text if hasattr(res, "text") else str(res)
 
+
+# Alias for backward compatibility
+BlueVLMVerifierM1 = VLMVerifierM1
+

@@ -177,3 +177,4 @@ Open **`http://localhost:8501`** in your browser.
 ## 🛡️ License
 
 Built for privacy-first, edge-native video analytics on Apple Silicon.
+
