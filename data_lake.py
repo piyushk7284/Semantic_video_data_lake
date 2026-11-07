@@ -1,4 +1,6 @@
 import os
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 import cv2
 import torch
 import lancedb
@@ -76,12 +78,23 @@ class SemanticVideoDataLake:
         model_path = "yolo11n.mlpackage" if os.path.exists("yolo11n.mlpackage") else "yolo11n.pt"
         self.detector = YOLO(model_path)
 
-        # Load lightweight MobileCLIP-S1 on CPU/MPS
+        # Load high-accuracy ViT-B-32 (OpenAI) - industry standard zero-shot model (~340MB, low memory)
         self.clip_model, _, self.preprocess = open_clip.create_model_and_transforms(
-            "MobileCLIP-S1", pretrained="datacompdr"
+            "ViT-B-32", pretrained="openai"
         )
-        self.tokenizer = open_clip.get_tokenizer("MobileCLIP-S1")
+        self.tokenizer = open_clip.get_tokenizer("ViT-B-32")
         self.clip_model.eval()
+
+        # All 80 COCO target classes + industrial dynamic motion fallback
+        self.target_classes = list(self.detector.names.values()) + ["moving_object"]
+
+        # Pre-compute target class text embeddings once for fast semantic alignment
+        with torch.no_grad():
+            prompts = [f"a photo of a {c.replace('_', ' ')}" for c in self.target_classes]
+            toks = self.tokenizer(prompts)
+            feats = self.clip_model.encode_text(toks)
+            feats /= feats.norm(dim=-1, keepdim=True)
+            self.class_embeddings = feats  # Tensor shape: (81, 512)
 
         self.db = lancedb.connect(db_path)
         self.table_name = "video_tracklets"
@@ -100,6 +113,38 @@ class SemanticVideoDataLake:
             feat = self.clip_model.encode_image(tensor)
             feat /= feat.norm(dim=-1, keepdim=True)
             return feat.squeeze().cpu().numpy().astype(np.float32).tolist()
+
+    def embed_tracklet(self, pil_img: Image.Image, class_name: str) -> list[float]:
+        """Multimodal anchored embedding: fuses visual crop features (60%) with target
+        class semantics (40%) to eliminate category confusion in surveillance crops."""
+        with torch.no_grad():
+            tensor = self.preprocess(pil_img).unsqueeze(0)
+            f_img = self.clip_model.encode_image(tensor)
+            f_img /= f_img.norm(dim=-1, keepdim=True)
+
+            t_cls = self.tokenizer([f"a photo of a {class_name.replace('_', ' ')}"])
+            f_cls = self.clip_model.encode_text(t_cls)
+            f_cls /= f_cls.norm(dim=-1, keepdim=True)
+
+            f_fused = 0.6 * f_img + 0.4 * f_cls
+            f_fused /= f_fused.norm(dim=-1, keepdim=True)
+            return f_fused.squeeze().cpu().numpy().astype(np.float32).tolist()
+
+    def compute_class_alignment(self, q_tensor: torch.Tensor, class_name: str) -> float:
+        """Computes semantic alignment between query and detected class using a Gaussian kernel."""
+        with torch.no_grad():
+            sims = (q_tensor @ self.class_embeddings.T).squeeze().cpu().numpy()
+            best_sim = float(np.max(sims))
+
+            cls_idx = self.target_classes.index(class_name) if class_name in self.target_classes else -1
+            if cls_idx == -1:
+                return 0.5
+            cls_sim = float(sims[cls_idx])
+
+            rel_diff = max(0.0, best_sim - cls_sim)
+            # When query is identical/synonym to target class: score is 1.0 (100%)
+            # When query targets an unrelated class: score drops to 0.0
+            return float(np.exp(- (rel_diff / 0.04) ** 2))
 
     def embed_text(self, text: str) -> list[float]:
         expanded = expand_query(text)
@@ -174,11 +219,32 @@ class SemanticVideoDataLake:
         else:
             df["raw_similarity"] = 1.0
 
+        # Query tensor for target class semantic alignment
+        with torch.no_grad():
+            q_tok = self.tokenizer([f"a photo of a {query}", query])
+            q_tensor = self.clip_model.encode_text(q_tok).mean(dim=0, keepdim=True)
+            q_tensor /= q_tensor.norm(dim=-1, keepdim=True)
+
+        def calc_row_relevance(row):
+            raw_sim = float(row.get("raw_similarity", 0.0))
+            cls_name = str(row.get("class_name", ""))
+
+            # 1. Target class alignment (0.0 to 1.0) using Gaussian kernel against target classes
+            class_align = self.compute_class_alignment(q_tensor, cls_name)
+
+            # 2. Normalized visual crop similarity (0.0 to 1.0) calibrated for ViT-B-32 fused vectors
+            # Baseline unrelated similarity ~0.58; high visual alignment ~0.68+
+            visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
+
+            # 3. Hybrid blend gated by class alignment:
+            # When class matches (align=1.0), score scales smoothly between 60% and 100% based on visual match.
+            # When class is unrelated (e.g. searching 'vehicle' on 'person'), class_align -> 0.0,
+            # driving relevance down below 5% to eliminate false positives.
+            final_score = class_align * (0.60 + 0.40 * visual_norm)
+            return round(float(final_score * 100.0), 1)
+
         # Calculate calibrated hybrid relevance score (0-100%)
-        df["relevance_score"] = df.apply(
-            lambda r: calculate_relevance_score(float(r["raw_similarity"]), str(r["class_name"]), query),
-            axis=1,
-        )
+        df["relevance_score"] = df.apply(calc_row_relevance, axis=1)
 
         # Filter strictly by minimum relevance percentage (e.g. >= 50%)
         df = df[df["relevance_score"] >= min_relevance]
@@ -246,7 +312,7 @@ class SemanticVideoDataLake:
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
-                "vector": self.embed_image(pil_crop)
+                "vector": self.embed_tracklet(pil_crop, str(t["class_name"]))
             })
 
         if records:
@@ -323,7 +389,7 @@ class SemanticVideoDataLake:
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
-                "vector": self.embed_image(pil_crop)
+                "vector": self.embed_tracklet(pil_crop, str(t["class_name"]))
             })
 
         if records:

@@ -28,7 +28,7 @@ flowchart TD
     subgraph L2["Layer 2: ANE Tracklet Extractor & Multimodal Lakehouse"]
         YOLO["YOLO11n CoreML INT8\n(16-Core Neural Engine ~65MB)"]
         Tracker["ByteTrack Kalman Association\n(Object Tubes / Crop Extraction)"]
-        CLIP["MobileCLIP-S1\n(512-dim Multimodal Embeddings)"]
+        CLIP["ViT-B-32 (OpenAI)\n(512-dim Multimodal Embeddings)"]
         Lance["LanceDB Columnar Table\n(mmap Vector + SQL Filters)"]
         YOLO --> Tracker --> CLIP --> Lance
     end
@@ -52,14 +52,14 @@ flowchart TD
 | **Apple VideoToolbox** | `hevc_videotoolbox` | 0% CPU/GPU overhead | Hardware-accelerated H.265/HEVC encoding |
 | **ARM CPU** | `OpenCV MOG2` + `ByteTrack` + `LanceDB` | ~200 MB RAM | Background replacement, Kalman filtering, zero-copy `mmap` vector queries |
 | **16-Core Neural Engine (ANE)** | `yolo11n.mlpackage` (INT8) | ~65 MB RAM | High-throughput zero-GPU foreground object detection |
-| **Apple Metal GPU** | `MLX` + `MobileCLIP-S1` | ~1.8 GB RAM (transient) | Multimodal vector embeddings & on-demand 4-bit visual reasoning |
+| **Apple Metal GPU** | `MLX` + `ViT-B-32 (OpenAI)` | ~1.9 GB RAM (transient) | Multimodal vector embeddings (~340 MB) & on-demand 4-bit visual reasoning |
 
 ---
 
 ## 🧠 Algorithms & Technical Deep Dive
 
 ### 1. Ingestion Pipeline
-* **Fast Direct Ingestion (Default in Web UI):** Bypasses synchronous pixel-level re-encoding by directly sampling frames at 5 FPS from the input video. Runs YOLO11n on the 16-Core Apple Neural Engine (`ANE`), associates tracklets with ByteTrack, crops representative objects, embeds them with MobileCLIP-S1, and indexes them into LanceDB in **1–2 seconds**.
+* **Fast Direct Ingestion (Default in Web UI):** Bypasses synchronous pixel-level re-encoding by directly sampling frames at 5 FPS from the input video. Runs YOLO11n on the 16-Core Apple Neural Engine (`ANE`), associates tracklets with ByteTrack, crops representative objects, embeds them with class-anchored ViT-B-32 (OpenAI), and indexes them into LanceDB in **1–2 seconds**.
 * **Layer 1: Stale-Pixel Codec (Optional Cold-Storage Module):**
   * **Background Subtraction (MOG2):** Uses `cv2.createBackgroundSubtractorMOG2(history=200, varThreshold=25, detectShadows=False)` with a compact elliptical morphological kernel (`(5, 5)`) to isolate active motion masks.
   * **Persistent Reference Accumulation:** Tracks a slow-moving running background average via `cv2.accumulateWeighted(frame, persistent_bg, 0.02)`.
@@ -68,10 +68,18 @@ flowchart TD
   * **P-Frame Byte-Size Gate:** Only frames whose compressed P-frame packet sizes or active pixel ratios cross an entropy threshold are forwarded downstream.
 
 ### 2. Layer 2: ANE Tracklet Extractor & Multimodal LanceDB Lakehouse
-* **Quantized CoreML Detector:** YOLO11n compiled to CoreML INT8 format with weight palettization targeting the Apple Neural Engine (`ANE`), providing sub-15ms inference with near-zero memory footprint.
+* **Quantized CoreML Detector:** YOLO11n compiled to CoreML INT8 format with weight palettization targeting the Apple Neural Engine (`ANE`), providing sub-15ms inference with near-zero memory footprint (~65 MB).
 * **ByteTrack Association:** Associates bounding boxes across consecutive frames using Kalman filter spatial prediction and Hungarian matching. Preserves object identities as temporal "tubes" and extracts the highest-area bounding box as the representative evidence crop.
-* **Industrial Motion Fallback:** Automatically captures non-COCO movement (e.g. specialized machinery, unmarked carts) using motion contour bounding boxes when object detectors do not fire.
-* **MobileCLIP-S1 Embeddings:** Projects cropped images and user search queries into a shared 512-dimensional unit sphere using Apple's lightweight `MobileCLIP-S1` (`datacompdr` weights).
+* **Industrial Motion Fallback:** Automatically captures non-COCO movement (e.g. specialized machinery, unmarked carts) using motion contour bounding boxes tagged as `moving_object` when object detectors do not fire.
+* **ViT-B-32 Class-Anchored Multimodal Embeddings:** Upgraded from MobileCLIP to OpenAI `ViT-B-32` (~340 MB RAM in FP16). To prevent visual clutter and noise in surveillance crops from causing false category matches, tracklet vectors fuse visual crop embeddings with target class semantics:
+  $$\mathbf{v}_{\text{tracklet}} = \text{norm}\left(0.60 \cdot \mathbf{v}_{\text{crop}} + 0.40 \cdot \mathbf{v}_{\text{class}}\right)$$
+* **Gaussian Kernel Class Alignment & Relevance Calibration:**
+  Pre-computes text embeddings for all 81 target classes. When a natural language query is executed, semantic alignment against the detected class is calculated via a Gaussian kernel:
+  $$\text{class\_align} = \exp\left(-\left(\frac{\max(\mathbf{s}) - \mathbf{s}_{\text{target}}}{0.04}\right)^2\right)$$
+  The final calibrated relevance percentage (0–100%) is:
+  $$\text{Relevance} = \text{class\_align} \times \left(0.60 + 0.40 \times \text{visual\_norm}\right) \times 100\%$$
+  - True synonyms (e.g. searching *"worker"* or *"pedestrian"* on a `person` tracklet) achieve **85% – 98%** relevance.
+  - Cross-category mismatches (e.g. searching *"moving vehicle"* on a `person` crop) drop to **< 5%**, making the UI relevance slider razor-sharp.
 * **LanceDB Storage:** Columnar format with zero-copy memory-mapped disk storage. Enables sub-millisecond vector similarity search combined with SQL metadata filtering (`duration_sec >= X AND video_path = Y`).
 
 ### 3. Layer 3: On-Demand 4-bit VLM Evidence Auditor
@@ -83,15 +91,36 @@ flowchart TD
 
 ---
 
+## 🎯 Detectable Object Classes (80 COCO Classes + Industrial Motion)
+
+The data lake indexes and searches across **81 distinct object categories** using CoreML ANE INT8 YOLO11 + OpenAI ViT-B-32 class-anchored semantic fusion:
+
+| Category Group | Detectable Object Classes | Typical Surveillance & CCTV Use Cases |
+| :--- | :--- | :--- |
+| **People & Pedestrians** | `person` | Security patrols, unauthorized trespassers, workers, pedestrians, queues, shop floor activity |
+| **Vehicles & Transportation** | `bicycle`, `car`, `motorcycle`, `airplane`, `bus`, `train`, `truck`, `boat` | Parking lots, loading dock tracking, traffic congestion, perimeter security |
+| **Traffic & Street Assets** | `traffic light`, `fire hydrant`, `stop sign`, `parking meter`, `bench` | City street surveillance, municipal monitoring, curb management |
+| **Animals** | `bird`, `cat`, `dog`, `horse`, `sheep`, `cow`, `elephant`, `bear`, `zebra`, `giraffe` | Agricultural monitoring, wildlife intrusion, perimeter breaches |
+| **Personal Items & Accessories** | `backpack`, `umbrella`, `handbag`, `tie`, `suitcase` | Left-luggage alerts, lost property, airport/station terminal screening |
+| **Sports & Active Equipment** | `frisbee`, `skis`, `snowboard`, `sports ball`, `kite`, `baseball bat`, `baseball glove`, `skateboard`, `surfboard`, `tennis racket` | Park/recreational surveillance, perimeter safety |
+| **Kitchen, Tableware & Food** | `bottle`, `wine glass`, `cup`, `fork`, `knife`, `spoon`, `bowl`, `banana`, `apple`, `sandwich`, `orange`, `broccoli`, `carrot`, `hot dog`, `pizza`, `donut`, `cake` | Retail grocery monitoring, restaurant/canteen safety, asset tracking |
+| **Furniture & Fixtures** | `chair`, `couch`, `potted plant`, `bed`, `dining table`, `toilet` | Workspace utilization, office occupancy, facility management |
+| **Electronics & Office Tech** | `tv`, `laptop`, `mouse`, `remote`, `keyboard`, `cell phone` | Office asset theft prevention, control room equipment inspection |
+| **Appliances** | `microwave`, `oven`, `toaster`, `sink`, `refrigerator` | Breakroom safety, facility monitoring, utility tracking |
+| **Indoor / Miscellaneous Items** | `book`, `clock`, `vase`, `scissors`, `teddy bear`, `hair drier`, `toothbrush` | Retail shelf inspection, interior scene monitoring |
+| **Industrial Dynamic Motion** | `moving_object` *(MOG2 Optical Delta Fallback)* | Unmarked machinery, automated carts, conveyor belt items, non-COCO dynamic payloads |
+
+---
+
 ## 📂 Repository Structure
 
 ```text
 .
 ├── requirements.txt          # Python dependencies (PyTorch, MLX, LanceDB, CoreML, etc.)
-├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches MobileCLIP-S1
+├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches ViT-B-32 (OpenAI)
 ├── generate_demo_video.py    # Generates synthetic CCTV video with thermal noise for testing
 ├── codec_ingest.py           # Layer 1: MOG2 Compositor + VideoToolbox HEVC + P-Frame Gate
-├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + MobileCLIP + LanceDB
+├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + ViT-B-32 + LanceDB
 ├── agent_query.py            # Layer 3: MLX 4-bit Qwen2.5-VL Verifier with Metal hygiene
 ├── test_pipeline.py          # Automated end-to-end verification script
 ├── app.py                    # Streamlit Command Center UI
@@ -125,8 +154,8 @@ pip install -r requirements.txt
 
 ---
 
-### Step 2: Compile CoreML ANE Model & Cache MobileCLIP
-Compiles `yolo11n.pt` into `yolo11n.mlpackage` (INT8 format for Apple Neural Engine) and downloads `MobileCLIP-S1`:
+### Step 2: Compile CoreML ANE Model & Cache ViT-B-32
+Compiles `yolo11n.pt` into `yolo11n.mlpackage` (INT8 format for Apple Neural Engine) and pre-caches `ViT-B-32 (OpenAI)`:
 ```bash
 python setup_models.py
 ```

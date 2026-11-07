@@ -36,4 +36,5 @@ build/
 .idea/
 *.swp
 *.swo
+.streamlit/
 

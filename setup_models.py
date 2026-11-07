@@ -1,4 +1,6 @@
 import os
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 from ultralytics import YOLO
 import open_clip
 
@@ -9,9 +11,9 @@ def main():
         model.export(format="coreml", int8=True, imgsz=640)
     print("✓ yolo11n.mlpackage ready.")
 
-    print("[2/2] Pre-caching MobileCLIP-S1 weights...")
-    open_clip.create_model_and_transforms("MobileCLIP-S1", pretrained="datacompdr")
-    print("✓ MobileCLIP-S1 cached.")
+    print("[2/2] Pre-caching ViT-B-32 (OpenAI) weights...")
+    open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai")
+    print("✓ ViT-B-32 cached.")
 
 if __name__ == "__main__":
     main()

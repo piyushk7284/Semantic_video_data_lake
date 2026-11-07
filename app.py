@@ -10,7 +10,7 @@ st.set_page_config(page_title="Semantic Video Data Lake (M1 8GB)", layout="wide"
 st.title("🎥 Semantic Video Data Lake — MVP")
 st.caption(
     "Fast ANE Tracklet Lakehouse (LanceDB + CoreML INT8 YOLO11) · "
-    "MobileCLIP-S1 Multimodal Embeddings · "
+    "ViT-B-32 (OpenAI) Multimodal Embeddings · "
     "MLX 4-bit VLM Verification"
 )
 
