@@ -395,7 +395,13 @@ class SemanticVideoDataLake:
         filtered.sort(key=lambda x: x["relevance_score"], reverse=True)
         return filtered[:limit]
 
+    def reset_tracker(self):
+        """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
+        if hasattr(self.detector, "predictor") and self.detector.predictor is not None:
+            self.detector.predictor.trackers = []
+
     def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01") -> int:
+        self.reset_tracker()
         tracklets = {}
 
         for item in active_frames:
@@ -404,7 +410,7 @@ class SemanticVideoDataLake:
             h, w, _ = frame.shape
 
             # 1. Run YOLO + ByteTrack on Apple Neural Engine
-            results = self.detector.track(frame, persist=True, verbose=False, conf=0.30)
+            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.30)
             detected_any = False
 
             if results and results[0].boxes is not None and results[0].boxes.id is not None:
@@ -469,6 +475,7 @@ class SemanticVideoDataLake:
     def ingest_video_direct(self, video_path: str, camera_id="CAM_01", sample_fps: int = 5) -> tuple[int, dict]:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
         Bypasses slow per-pixel MOG2 re-encoding, indexing in 1-2 seconds."""
+        self.reset_tracker()
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
             raise RuntimeError(f"Cannot open video source: {video_path}")
@@ -490,7 +497,7 @@ class SemanticVideoDataLake:
             if frame_idx % step == 0:
                 sampled_count += 1
                 ts = round(frame_idx / video_fps, 2)
-                results = self.detector.track(frame, persist=True, verbose=False, conf=0.30)
+                results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.30)
                 if results and results[0].boxes is not None and results[0].boxes.id is not None:
                     boxes = results[0].boxes.xyxy.cpu().numpy().astype(int)
                     track_ids = results[0].boxes.id.cpu().numpy().astype(int)

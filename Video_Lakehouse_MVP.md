@@ -297,7 +297,7 @@ class SemanticVideoDataLake:
             h, w, _ = frame.shape
 
             # 1. Run YOLO + ByteTrack on Apple Neural Engine
-            results = self.detector.track(frame, persist=True, verbose=False, conf=0.30)
+            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.30)
             detected_any = False
 
             if results and results[0].boxes is not None and results[0].boxes.id is not None:
