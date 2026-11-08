@@ -1,10 +1,14 @@
 import gc
 import os
+import threading
 import mlx.core as mx
 from mlx_vlm import load, generate
 from mlx_vlm.prompt_utils import apply_chat_template
 from mlx_vlm.utils import load_config
 from transformers.models.qwen2_vl.image_processing_qwen2_vl import Qwen2VLImageProcessor
+
+# Global mutex to serialize Metal command buffer submissions and prevent concurrent race conditions
+_VLM_LOCK = threading.Lock()
 
 
 class VLMVerifierM1:
@@ -15,23 +19,26 @@ class VLMVerifierM1:
         self.config = None
 
     def load_model(self):
-        if self.model is None:
-            self.model, self.processor = load(self.model_id)
-            # transformers >= 4.49 defaults to Qwen2VLImageProcessorFast which rejects non-PyTorch
-            # return_tensors (mlx). For Qwen models, swap to standard Qwen2VLImageProcessor (use_fast=False).
-            if "Qwen" in self.model_id:
-                try:
-                    self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
-                        self.model_id, local_files_only=True, use_fast=False
-                    )
-                except Exception:
+        with _VLM_LOCK:
+            if self.model is None:
+                self.model, self.processor = load(self.model_id)
+                # transformers >= 4.49 defaults to Qwen2VLImageProcessorFast which rejects non-PyTorch
+                # return_tensors (mlx). For Qwen models, swap to standard Qwen2VLImageProcessor (use_fast=False).
+                if "Qwen" in self.model_id:
                     try:
                         self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
-                            self.model_id, use_fast=False
+                            self.model_id, local_files_only=True, use_fast=False
                         )
-                    except Exception as e:
-                        print(f"[VLMVerifier] Warning swapping image processor: {e}")
-            self.config = load_config(self.model_id)
+                    except Exception:
+                        try:
+                            self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
+                                self.model_id, use_fast=False
+                            )
+                        except Exception as e:
+                            print(f"[VLMVerifier] Warning swapping image processor: {e}")
+                self.config = load_config(self.model_id)
+                if hasattr(mx, "synchronize"):
+                    mx.synchronize()
 
     def verify_evidence(self, crop_path: str, user_query: str) -> str:
         if not os.path.exists(crop_path):
@@ -48,24 +55,36 @@ class VLMVerifierM1:
             f"Output strictly 1-2 concise sentences in this exact format:\n"
             f"[MATCH or NO MATCH]: <Brief visual description of the subject and reason for verdict.>"
         )
-        formatted_prompt = apply_chat_template(
-            self.processor, self.config, prompt, num_images=1
-        )
-        res = generate(
-            self.model,
-            self.processor,
-            formatted_prompt,
-            [crop_path],
-            max_tokens=80,
-            temp=0.0,
-            verbose=False
-        )
-        if hasattr(mx, "clear_cache"):
-            mx.clear_cache()
-        elif hasattr(mx.metal, "clear_cache"):
-            mx.metal.clear_cache()
-        gc.collect()
-        return res.text if hasattr(res, "text") else str(res)
+
+        with _VLM_LOCK:
+            try:
+                formatted_prompt = apply_chat_template(
+                    self.processor, self.config, prompt, num_images=1
+                )
+                res = generate(
+                    self.model,
+                    self.processor,
+                    formatted_prompt,
+                    [crop_path],
+                    max_tokens=80,
+                    temp=0.0,
+                    verbose=False
+                )
+                output_text = res.text if hasattr(res, "text") else str(res)
+            finally:
+                # Synchronize GPU queue before clearing cache to prevent Metal command buffer aborts
+                if hasattr(mx, "synchronize"):
+                    try:
+                        mx.synchronize()
+                    except Exception:
+                        pass
+                if hasattr(mx, "clear_cache"):
+                    mx.clear_cache()
+                elif hasattr(mx.metal, "clear_cache"):
+                    mx.metal.clear_cache()
+                gc.collect()
+
+        return output_text
 
 
 # Alias for backward compatibility
