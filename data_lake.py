@@ -118,14 +118,17 @@ def expand_query(text: str) -> list[str]:
 
 
 class SemanticVideoDataLake:
-    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops", detector_model=None):
+    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops", detector_model=None, *args, **kwargs):
         self.crops_dir = Path(crops_dir)
         self.crops_dir.mkdir(parents=True, exist_ok=True)
 
+        if detector_model is None and "detector" in kwargs:
+            detector_model = kwargs.get("detector")
+
         # High-Accuracy Edge Detector Selection:
         # Default to YOLO11s (47.0 mAP) if present, fallback to YOLO11n (39.5 mAP)
-        if detector_model is not None and (os.path.exists(detector_model) or detector_model.endswith(".pt")):
-            model_path = detector_model
+        if detector_model is not None and (os.path.exists(str(detector_model)) or str(detector_model).endswith(".pt")):
+            model_path = str(detector_model)
         elif os.path.exists("yolo11s.mlpackage"):
             model_path = "yolo11s.mlpackage"
         elif os.path.exists("yolo11s.pt"):

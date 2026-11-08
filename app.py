@@ -23,7 +23,14 @@ LANCEDB_PATH = "./blue_lancedb"
 
 @st.cache_resource
 def get_lake(detector_model=None):
-    return SemanticVideoDataLake(detector_model=detector_model)
+    try:
+        import data_lake
+        return data_lake.SemanticVideoDataLake(detector_model=detector_model)
+    except TypeError:
+        import importlib
+        import data_lake
+        importlib.reload(data_lake)
+        return data_lake.SemanticVideoDataLake(detector_model=detector_model)
 
 
 @st.cache_resource
