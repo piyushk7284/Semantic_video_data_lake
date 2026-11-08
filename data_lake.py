@@ -118,12 +118,24 @@ def expand_query(text: str) -> list[str]:
 
 
 class SemanticVideoDataLake:
-    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops"):
+    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops", detector_model=None):
         self.crops_dir = Path(crops_dir)
         self.crops_dir.mkdir(parents=True, exist_ok=True)
 
-        # Load CoreML INT8 model if exported, otherwise fallback to yolo11n.pt
-        model_path = "yolo11n.mlpackage" if os.path.exists("yolo11n.mlpackage") else "yolo11n.pt"
+        # High-Accuracy Edge Detector Selection:
+        # Default to YOLO11s (47.0 mAP) if present, fallback to YOLO11n (39.5 mAP)
+        if detector_model is not None and (os.path.exists(detector_model) or detector_model.endswith(".pt")):
+            model_path = detector_model
+        elif os.path.exists("yolo11s.mlpackage"):
+            model_path = "yolo11s.mlpackage"
+        elif os.path.exists("yolo11s.pt"):
+            model_path = "yolo11s.pt"
+        elif os.path.exists("yolo11n.mlpackage"):
+            model_path = "yolo11n.mlpackage"
+        else:
+            model_path = "yolo11n.pt"
+
+        self.detector_model_path = model_path
         self.detector = YOLO(model_path)
 
         # Load high-accuracy ViT-B-32 (OpenAI) - industry standard zero-shot model (~340MB, low memory)

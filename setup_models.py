@@ -20,13 +20,30 @@ def main():
     print("Target Architecture: Apple Silicon (M1/M2/M3/M4) 8GB Unified Memory")
     print("=" * 60)
 
-    # 1. YOLO11n CoreML INT8 export for Apple Neural Engine
-    print("\n[1/3] Setting up YOLO11n object detector...")
+    # 1. YOLO11s (High-Accuracy, 47.0 mAP) & YOLO11n CoreML exports for Apple Neural Engine
+    print("\n[1/3] Setting up YOLO object detector (Apple Neural Engine accelerated)...")
+    if not os.path.exists("yolo11s.mlpackage"):
+        print("  -> Pre-caching YOLO11s (High-Accuracy 47.0 mAP)...")
+        if not os.path.exists("yolo11s.pt"):
+            try:
+                from huggingface_hub import hf_hub_download
+                import shutil
+                p = hf_hub_download(repo_id="Ultralytics/YOLO11", filename="yolo11s.pt")
+                shutil.copy(p, "yolo11s.pt")
+            except Exception:
+                pass
+        if os.path.exists("yolo11s.pt"):
+            model = YOLO("yolo11s.pt")
+            model.export(format="coreml", half=True, imgsz=640)
+            print("  ✓ Exported yolo11s.mlpackage for 16-Core Apple Neural Engine (ANE ~18MB).")
+    else:
+        print("  ✓ yolo11s.mlpackage already exists (High-Accuracy 47.0 mAP).")
+
     if not os.path.exists("yolo11n.mlpackage"):
-        print("  -> Downloading yolo11n.pt and compiling to CoreML INT8 (.mlpackage)...")
-        model = YOLO("yolo11n.pt")
-        model.export(format="coreml", int8=True, imgsz=640)
-        print("  ✓ Exported yolo11n.mlpackage for 16-Core Apple Neural Engine (ANE ~65MB).")
+        if os.path.exists("yolo11n.pt"):
+            model = YOLO("yolo11n.pt")
+            model.export(format="coreml", half=True, imgsz=640)
+            print("  ✓ Exported yolo11n.mlpackage for 16-Core Apple Neural Engine (ANE ~10MB).")
     else:
         print("  ✓ yolo11n.mlpackage already exists.")
 

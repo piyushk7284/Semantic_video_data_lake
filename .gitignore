@@ -8,8 +8,8 @@ uploaded_videos/
 lake_videos/
 
 # ── ML artefacts & model weights ─────────────────────────────────────────────
-yolo11n.pt
-yolo11n.mlpackage/
+*.pt
+*.mlpackage/
 blue_lancedb/
 lance_db/
 *.lance

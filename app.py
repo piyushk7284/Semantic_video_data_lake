@@ -22,16 +22,13 @@ LANCEDB_PATH = "./blue_lancedb"
 
 
 @st.cache_resource
-def get_lake():
-    return SemanticVideoDataLake()
+def get_lake(detector_model=None):
+    return SemanticVideoDataLake(detector_model=detector_model)
 
 
 @st.cache_resource
-def get_vlm():
-    return VLMVerifierM1()
-
-
-lake = get_lake()
+def get_vlm(model_id="mlx-community/Qwen2.5-VL-3B-Instruct-4bit"):
+    return VLMVerifierM1(model_id=model_id)
 
 # ── Session State Management ──────────────────────────────────────────────────
 for key, default in [
@@ -85,6 +82,34 @@ with st.sidebar:
 
     st.divider()
 
+    # ── Object Detector Selection ─────────────────────────────────────────────
+    st.subheader("🎯 Detection Engine")
+    detector_choices = {}
+    if os.path.exists("yolo11s.mlpackage"):
+        detector_choices["YOLO11s (High Accuracy, 47.0 mAP · CoreML)"] = "yolo11s.mlpackage"
+    elif os.path.exists("yolo11s.pt"):
+        detector_choices["YOLO11s (High Accuracy, 47.0 mAP · PyTorch)"] = "yolo11s.pt"
+
+    if os.path.exists("yolo11n.mlpackage"):
+        detector_choices["YOLO11n (Ultra Fast, 39.5 mAP · CoreML)"] = "yolo11n.mlpackage"
+    elif os.path.exists("yolo11n.pt"):
+        detector_choices["YOLO11n (Ultra Fast, 39.5 mAP · PyTorch)"] = "yolo11n.pt"
+
+    if not detector_choices:
+        detector_choices["YOLO11s (High Accuracy)"] = "yolo11s.pt"
+
+    selected_detector_label = st.selectbox(
+        "Detector Model:",
+        options=list(detector_choices.keys()),
+        index=0,
+        help="YOLO11s provides significantly higher detection precision (+7.5 mAP) on surveillance videos with virtually no memory difference (~18MB).",
+        key="selected_detector_key",
+    )
+    selected_detector_path = detector_choices[selected_detector_label]
+    lake = get_lake(selected_detector_path)
+
+    st.divider()
+
     # ── Fast Ingestion & Indexing ─────────────────────────────────────────────
     st.subheader("⚡ Ingestion & Indexing")
     camera_id = st.text_input("Camera Tag:", "CAM_DOCK_01")
@@ -93,7 +118,7 @@ with st.sidebar:
         min_value=1,
         max_value=10,
         value=5,
-        help="How many frames per second to inspect with CoreML YOLO11n on Apple Neural Engine.",
+        help="How many frames per second to inspect with CoreML YOLO on Apple Neural Engine.",
     )
 
     ingest_btn = st.button(
@@ -232,10 +257,27 @@ with col_ctrl2:
     )
 with col_ctrl3:
     run_vlm = st.checkbox(
-        "Run MLX 4-bit VLM Verifier",
+        "Run Local MLX VLM Verifier",
         value=False,
-        help="Runs Qwen2.5-VL-3B-Instruct-4bit on demand to verify evidence crops.",
+        help="Runs local Apple Silicon Vision-Language Model on demand to audit evidence crops.",
     )
+    vlm_options = {
+        "Qwen2.5-VL-3B-Instruct-4bit (~2.1GB · Fast & Accurate)": "mlx-community/Qwen2.5-VL-3B-Instruct-4bit",
+        "Qwen2.5-VL-7B-Instruct-4bit (~4.3GB · High Capacity)": "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
+        "SmolVLM2-2.2B-Instruct-mlx (~1.8GB · Ultra-Compact Edge)": "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
+        "PaliGemma-2-3B-mix-448-4bit (~2.2GB · Google PaliGemma 2)": "mlx-community/paligemma2-3b-mix-448-4bit",
+    }
+    if run_vlm:
+        selected_vlm_label = st.selectbox(
+            "VLM Engine:",
+            options=list(vlm_options.keys()),
+            index=0,
+            help="Choose the Vision-Language Model to audit evidence crops.",
+            key="vlm_model_select_key",
+        )
+        selected_vlm_id = vlm_options[selected_vlm_label]
+    else:
+        selected_vlm_id = "mlx-community/Qwen2.5-VL-3B-Instruct-4bit"
 
 # Execute Search
 if st.button("🚀 Search Video Data Lake", type="primary"):
@@ -317,10 +359,14 @@ if st.session_state.search_results is not None:
 
                     # VLM Audit
                     if run_vlm and os.path.exists(row["crop_path"]):
-                        with st.spinner("🧠 Auditing with Qwen2.5-VL-3B (MLX 4-bit)…"):
-                            vlm = get_vlm()
+                        vlm_shortname = selected_vlm_id.split("/")[-1]
+                        with st.spinner(f"🧠 Auditing with {vlm_shortname}…"):
+                            vlm = get_vlm(selected_vlm_id)
                             verdict = vlm.verify_evidence(row["crop_path"], q_text)
-                        st.success(f"**VLM Audit:** {verdict}")
+                        if verdict.startswith("[MATCH]") or verdict.startswith("MATCH:") or "MATCH" in verdict[:12]:
+                            st.success(f"**VLM Audit ({vlm_shortname}):** {verdict}")
+                        else:
+                            st.warning(f"**VLM Audit ({vlm_shortname}):** {verdict}")
 
                     # Video snippet player strictly for this tracklet's time window
                     vpath = row.get("video_path", "")

@@ -51,20 +51,21 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | **Apple VideoToolbox** | `hevc_videotoolbox` | 0% CPU/GPU overhead | Hardware-accelerated H.265/HEVC encoding |
 | **ARM CPU** | `OpenCV MOG2` + `ByteTrack` + `LanceDB` | ~200 MB RAM | Background replacement, Kalman filtering, zero-copy `mmap` vector queries |
-| **16-Core Neural Engine (ANE)** | `yolo11n.mlpackage` (INT8) | ~65 MB RAM | High-throughput zero-GPU foreground object detection |
+| **16-Core Neural Engine (ANE)** | `yolo11s.mlpackage` / `yolo11n.mlpackage` | ~18 MB – 65 MB RAM | High-precision foreground object detection (47.0 mAP on COCO) |
 | **Apple Metal GPU** | `MLX` + `ViT-B-32 (OpenAI)` | ~1.9 GB RAM (transient) | Multimodal vector embeddings (~340 MB) & on-demand 4-bit visual reasoning |
 
 ---
 
 ## 🤖 Pre-trained Models & Specifications
 
-To ensure reproducibility across different machines, the data lake relies on three explicit pre-trained models:
+To ensure reproducibility across different machines, the data lake relies on explicit, turnkey pre-trained models:
 
 | Component | Model Name / Hugging Face Tag | Size / Precision | Target Engine | Download & Setup Method |
 | :--- | :--- | :--- | :--- | :--- |
-| **Object Detector** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~65 MB CoreML INT8 | 16-Core Apple Neural Engine (`ANE`) | Automatically exported to `yolo11n.mlpackage` via `python setup_models.py` |
+| **Primary Object Detector** | `YOLO11s` (Ultralytics) | ~19 MB PyTorch $\rightarrow$ ~18.2 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Pre-cached from Hugging Face & compiled via `python setup_models.py` (**47.0 mAP**) |
+| **Ultra-Fast Detector (Option)** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~10 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Compiled to `yolo11n.mlpackage` via `python setup_models.py` (**39.5 mAP**) |
 | **Multimodal Vector Embeddings** | `ViT-B-32` (`openai` weights via `open_clip`) | ~340 MB (FP16 / 512-dim) | ARM CPU / Apple Metal GPU | Automatically downloaded & cached to `~/.cache/huggingface/hub/` via `python setup_models.py` |
-| **Layer 3 Forensic Evidence Auditor** | `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` | ~2.1 GB (4-bit AWQ) | Apple Metal GPU | Automatically fetched on-demand by `mlx-vlm` when *"Run MLX 4-bit VLM Verifier"* is enabled |
+| **Layer 3 Forensic Evidence Auditor** | `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` (or 7B / `SmolVLM2` / `PaliGemma-2`) | ~1.8 GB – ~4.3 GB (4-bit AWQ) | Apple Metal GPU | Automatically fetched on-demand by `mlx-vlm` when *"Run Local MLX VLM Verifier"* is enabled |
 
 > [!NOTE]
 > Heavy model weights (`*.mlpackage`, `*.pt`, `~/.cache/`) are excluded from Git via `.gitignore`. Running `python setup_models.py` on any newly cloned machine automatically configures all local weights with zero manual file downloads.
@@ -74,7 +75,7 @@ To ensure reproducibility across different machines, the data lake relies on thr
 ## 🧠 Algorithms & Technical Deep Dive
 
 ### 1. Ingestion Pipeline
-* **Fast Direct Ingestion (Default in Web UI):** Bypasses synchronous pixel-level re-encoding by directly sampling frames at 5 FPS from the input video. Runs YOLO11n on the 16-Core Apple Neural Engine (`ANE`), associates tracklets with ByteTrack, crops representative objects, embeds them with class-anchored ViT-B-32 (OpenAI), and indexes them into LanceDB in **1–2 seconds**.
+* **Fast Direct Ingestion (Default in Web UI):** Bypasses synchronous pixel-level re-encoding by directly sampling frames at 5 FPS from the input video. Runs YOLO11s (or YOLO11n) on the 16-Core Apple Neural Engine (`ANE`), associates tracklets with ByteTrack, crops representative objects, embeds them with class-anchored ViT-B-32 (OpenAI), and indexes them into LanceDB in **1–2 seconds**.
 * **Layer 1: Stale-Pixel Codec (Optional Cold-Storage Module):**
   * **Background Subtraction (MOG2):** Uses `cv2.createBackgroundSubtractorMOG2(history=200, varThreshold=25, detectShadows=False)` with a compact elliptical morphological kernel (`(5, 5)`) to isolate active motion masks.
   * **Persistent Reference Accumulation:** Tracks a slow-moving running background average via `cv2.accumulateWeighted(frame, persistent_bg, 0.02)`.
@@ -98,12 +99,17 @@ To ensure reproducibility across different machines, the data lake relies on thr
 * **Fine-Grained Contrastive Attribute Search:** For queries containing visual modifiers (e.g. *"person with a hat"*, *"worker wearing a helmet"*, *"person with a backpack"*, *"person sitting"*), the system parses the modifier and constructs contrastive positive and negative text pairs ($P_{\text{pos}}$ vs $P_{\text{neg}}$). The optical delta $\Delta = \text{sim}(\text{crop}, P_{\text{pos}}) - \text{sim}(\text{crop}, P_{\text{neg}})$ is evaluated directly against the evidence crop. Confirmed attribute matches score **$75\% - 98\%$**, while bareheaded or non-matching subjects drop below **$< 45\%$**, filtering them out cleanly.
 * **LanceDB Storage:** Columnar format with zero-copy memory-mapped disk storage. Enables sub-millisecond vector similarity search combined with SQL metadata filtering (`duration_sec >= X AND video_path = Y`).
 
-### 3. Layer 3: On-Demand 4-bit VLM Evidence Auditor
-* **MLX Quantization:** Powered by `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` on Apple Metal.
+### 3. Layer 3: On-Demand Local VLM Evidence Auditor
+* **Multi-Model Apple Silicon Support:** Selectable across leading local MLX vision models:
+  * `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` (Default: ~2.1 GB, fast and accurate)
+  * `mlx-community/Qwen2.5-VL-7B-Instruct-4bit` (~4.3 GB, high-capacity visual reasoning)
+  * `mlx-community/SmolVLM2-2.2B-Instruct-mlx` (~1.8 GB, ultra-compact edge video VLM)
+  * `mlx-community/paligemma2-3b-mix-448-4bit` (~2.2 GB, Google PaliGemma 2)
+* **Demographic & Semantic Equivalence Rules:** Built-in auditor system prompt enforces singular/plural equivalence (e.g. *"women"* matching an individual woman or female presentation), synonyms, apparel, and action awareness to eliminate false negatives.
 * **Strict M1 8GB Memory Hygiene:**
   * Model weights are loaded **lazily** only when visual verification is requested.
-  * Crop evidence images are scaled to a maximum of `384x384` to keep vision-token KV-cache below 250 MB.
-  * Metal cache is flushed and garbage collection is triggered after every inference call (`mx.metal.clear_cache()` and `gc.collect()`).
+  * Crop evidence images are scaled to preserve KV-cache memory limits.
+  * Metal cache is flushed and garbage collection is triggered after every inference call (`mx.clear_cache()` and `gc.collect()`).
 
 ---
 

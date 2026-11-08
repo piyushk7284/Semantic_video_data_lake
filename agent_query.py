@@ -18,18 +18,19 @@ class VLMVerifierM1:
         if self.model is None:
             self.model, self.processor = load(self.model_id)
             # transformers >= 4.49 defaults to Qwen2VLImageProcessorFast which rejects non-PyTorch
-            # return_tensors (mlx). We swap to standard Qwen2VLImageProcessor (use_fast=False) to support MLX tensors.
-            try:
-                self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
-                    self.model_id, local_files_only=True, use_fast=False
-                )
-            except Exception:
+            # return_tensors (mlx). For Qwen models, swap to standard Qwen2VLImageProcessor (use_fast=False).
+            if "Qwen" in self.model_id:
                 try:
                     self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
-                        self.model_id, use_fast=False
+                        self.model_id, local_files_only=True, use_fast=False
                     )
-                except Exception as e:
-                    print(f"[VLMVerifier] Warning swapping image processor: {e}")
+                except Exception:
+                    try:
+                        self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
+                            self.model_id, use_fast=False
+                        )
+                    except Exception as e:
+                        print(f"[VLMVerifier] Warning swapping image processor: {e}")
             self.config = load_config(self.model_id)
 
     def verify_evidence(self, crop_path: str, user_query: str) -> str:
@@ -37,10 +38,15 @@ class VLMVerifierM1:
             return f"Error: Evidence crop file not found at {crop_path}"
         self.load_model()
         prompt = (
-            f"You are an automated CCTV safety and operations auditor. "
-            f"Query: '{user_query}'. "
-            f"Examine this cropped evidence image. Reply in 1-2 short sentences: "
-            f"State whether it matches the query and describe the object/subject visible."
+            f"You are an automated CCTV surveillance and evidence verification system.\n"
+            f"Target Query: '{user_query}'\n\n"
+            f"Analyze this cropped surveillance evidence image to verify if it satisfies the query.\n"
+            f"Verification Rules:\n"
+            f"1. Treat singular and plural terms as equivalent (e.g. 'women' matches an individual woman/female; 'people' matches a person; 'vehicles' matches a car/truck/bike).\n"
+            f"2. Consider synonyms, visual attributes, apparel, actions, and evident demographic/gender presentation.\n"
+            f"3. If visual attributes match or are consistent with the query, conclude with MATCH. If the subject clearly belongs to an incompatible category (e.g. male when querying women, or vehicle when querying person), conclude with NO MATCH.\n\n"
+            f"Output strictly 1-2 concise sentences in this exact format:\n"
+            f"[MATCH or NO MATCH]: <Brief visual description of the subject and reason for verdict.>"
         )
         formatted_prompt = apply_chat_template(
             self.processor, self.config, prompt, num_images=1
@@ -50,7 +56,7 @@ class VLMVerifierM1:
             self.processor,
             formatted_prompt,
             [crop_path],
-            max_tokens=70,
+            max_tokens=80,
             temp=0.0,
             verbose=False
         )
