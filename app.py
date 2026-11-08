@@ -34,7 +34,7 @@ def get_lake(detector_model=None):
 
 
 @st.cache_resource
-def get_vlm(model_id="mlx-community/Qwen2.5-VL-3B-Instruct-4bit"):
+def get_vlm(model_id="mlx-community/gemma-3-4b-it-4bit"):
     return VLMVerifierM1(model_id=model_id)
 
 # ── Session State Management ──────────────────────────────────────────────────
@@ -269,10 +269,11 @@ with col_ctrl3:
         help="Runs local Apple Silicon Vision-Language Model on demand to audit evidence crops.",
     )
     vlm_options = {
+        "Gemma 3 4B-IT-4bit (~3.1GB · Google 2025 Flagship Vision) [Recommended]": "mlx-community/gemma-3-4b-it-4bit",
+        "Qwen2.5-VL-7B-Instruct-4bit (~4.3GB · High Capacity 7B)": "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
         "Qwen2.5-VL-3B-Instruct-4bit (~2.1GB · Fast & Accurate)": "mlx-community/Qwen2.5-VL-3B-Instruct-4bit",
-        "Qwen2.5-VL-7B-Instruct-4bit (~4.3GB · High Capacity)": "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
-        "SmolVLM2-2.2B-Instruct-mlx (~1.8GB · Ultra-Compact Edge)": "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
         "PaliGemma-2-3B-mix-448-4bit (~2.2GB · Google PaliGemma 2)": "mlx-community/paligemma2-3b-mix-448-4bit",
+        "SmolVLM2-2.2B-Instruct-mlx (~1.8GB · Ultra-Compact Edge)": "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
     }
     if run_vlm:
         selected_vlm_label = st.selectbox(

@@ -65,7 +65,7 @@ To ensure reproducibility across different machines, the data lake relies on exp
 | **Primary Object Detector** | `YOLO11s` (Ultralytics) | ~19 MB PyTorch $\rightarrow$ ~18.2 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Pre-cached from Hugging Face & compiled via `python setup_models.py` (**47.0 mAP**) |
 | **Ultra-Fast Detector (Option)** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~10 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Compiled to `yolo11n.mlpackage` via `python setup_models.py` (**39.5 mAP**) |
 | **Multimodal Vector Embeddings** | `ViT-B-32` (`openai` weights via `open_clip`) | ~340 MB (FP16 / 512-dim) | ARM CPU / Apple Metal GPU | Automatically downloaded & cached to `~/.cache/huggingface/hub/` via `python setup_models.py` |
-| **Layer 3 Forensic Evidence Auditor** | `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` (or 7B / `SmolVLM2` / `PaliGemma-2`) | ~1.8 GB – ~4.3 GB (4-bit AWQ) | Apple Metal GPU | Automatically fetched on-demand by `mlx-vlm` when *"Run Local MLX VLM Verifier"* is enabled |
+| **Layer 3 Forensic Evidence Auditor** | `mlx-community/gemma-3-4b-it-4bit` (Default Google 2025 Vision ~3.1GB) or `Qwen2.5-VL` (3B/7B), `PaliGemma-2`, `SmolVLM2` | ~1.8 GB – ~4.3 GB (4-bit) | Apple Metal GPU | Automatically fetched on-demand by `mlx-vlm` when *"Run Local MLX VLM Verifier"* is enabled |
 
 > [!NOTE]
 > Heavy model weights (`*.mlpackage`, `*.pt`, `~/.cache/`) are excluded from Git via `.gitignore`. Running `python setup_models.py` on any newly cloned machine automatically configures all local weights with zero manual file downloads.
@@ -101,8 +101,9 @@ To ensure reproducibility across different machines, the data lake relies on exp
 
 ### 3. Layer 3: On-Demand Local VLM Evidence Auditor
 * **Multi-Model Apple Silicon Support:** Selectable across leading local MLX vision models:
-  * `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` (Default: ~2.1 GB, fast and accurate)
-  * `mlx-community/Qwen2.5-VL-7B-Instruct-4bit` (~4.3 GB, high-capacity visual reasoning)
+  * `mlx-community/gemma-3-4b-it-4bit` (Default: ~3.1 GB, Google's 2025 flagship 4B multimodal vision model with superior reasoning)
+  * `mlx-community/Qwen2.5-VL-7B-Instruct-4bit` (~4.3 GB, high-capacity 7B visual reasoning)
+  * `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` (~2.1 GB, lightweight fast vision)
   * `mlx-community/SmolVLM2-2.2B-Instruct-mlx` (~1.8 GB, ultra-compact edge video VLM)
   * `mlx-community/paligemma2-3b-mix-448-4bit` (~2.2 GB, Google PaliGemma 2)
 * **Demographic & Semantic Equivalence Rules:** Built-in auditor system prompt enforces singular/plural equivalence (e.g. *"women"* matching an individual woman or female presentation), synonyms, apparel, and action awareness to eliminate false negatives.
@@ -221,7 +222,7 @@ Open **`http://localhost:8501`** in your browser.
 5. **Calibrated Relevance (0–100%):** Matches are scored using hybrid class verification and MobileCLIP alignment. Set the relevance slider (default: `50%`) to filter out weak matches.
 6. **Scoped Search:** Use the *"Search only current video"* toggle to restrict queries to the last ingested video, or search across all indexed video history.
 7. **Video Snippets:** Expand the **"🎬 Play Video Snippet"** accordions to review the exact time window for each detected tracklet without loading the entire video.
-8. **VLM Verification:** Check *"Run MLX 4-bit VLM Verifier"* to execute on-demand forensic validation using `Qwen2.5-VL-3B-Instruct-4bit`.
+8. **VLM Verification:** Check *"Run Local MLX VLM Verifier"* to execute on-demand forensic validation using `Gemma 3 4B-IT-4bit` (or Qwen2.5-VL 7B / 3B).
 9. **Reset:** Click *"Clear Data Lake & Crops"* in the sidebar to purge indexed tracklets and start clean.
 
 ---
