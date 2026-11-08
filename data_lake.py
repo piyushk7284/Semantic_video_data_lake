@@ -12,14 +12,26 @@ from ultralytics import YOLO
 
 
 CATEGORY_SYNONYMS = {
-    "person": ["person", "people", "man", "woman", "worker", "pedestrian", "someone", "human", "crowd", "guy", "individual"],
-    "vehicle": ["vehicle", "car", "truck", "bus", "van", "motorcycle", "bike", "bicycle", "cart", "forklift", "automobile", "suv"],
-    "chair": ["chair", "seat", "stool", "bench", "armchair"],
-    "tv": ["tv", "television", "monitor", "screen", "display"],
-    "laptop": ["laptop", "computer", "notebook", "macbook", "pc"],
-    "dining table": ["table", "desk", "dining table", "counter"],
-    "bowl": ["bowl", "plate", "dish", "cup"],
-    "animal": ["dog", "cat", "bird", "horse", "animal", "pet"],
+    "person": [
+        "person", "people", "man", "men", "woman", "women", "worker", "workers",
+        "pedestrian", "pedestrians", "someone", "human", "humans", "crowd", "guy", "guys",
+        "individual", "individuals", "female", "male", "lady", "ladies", "girl", "girls", "boy", "boys"
+    ],
+    "vehicle": [
+        "vehicle", "vehicles", "car", "cars", "truck", "trucks", "bus", "buses",
+        "van", "vans", "motorcycle", "motorcycles", "bike", "bikes", "bicycle", "bicycles",
+        "cart", "carts", "forklift", "forklifts", "automobile", "automobiles", "suv", "suvs"
+    ],
+    "car": [
+        "car", "cars", "vehicle", "vehicles", "automobile", "automobiles", "suv", "suvs",
+        "sedan", "sedans", "coupe", "coupes", "cab", "taxi"
+    ],
+    "chair": ["chair", "chairs", "seat", "seats", "stool", "stools", "bench", "benches", "armchair", "armchairs"],
+    "tv": ["tv", "tvs", "television", "televisions", "monitor", "monitors", "screen", "screens", "display", "displays"],
+    "laptop": ["laptop", "laptops", "computer", "computers", "notebook", "notebooks", "macbook", "macbooks", "pc", "pcs"],
+    "dining table": ["table", "tables", "desk", "desks", "dining table", "counter", "counters"],
+    "bowl": ["bowl", "bowls", "plate", "plates", "dish", "dishes", "cup", "cups"],
+    "animal": ["dog", "dogs", "cat", "cats", "bird", "birds", "horse", "horses", "animal", "animals", "pet", "pets"],
 }
 
 
@@ -419,6 +431,7 @@ class SemanticVideoDataLake:
         # Persist unique Object Tubes into LanceDB
         records = []
         for tid, t in tracklets.items():
+            final_cls = self._resolve_tracklet_class(t)
             # Resize evidence crop to max 384x384 to protect 8GB M1 RAM during VLM calls
             crop_bgr = t["best_crop"]
             ch, cw = crop_bgr.shape[:2]
@@ -435,13 +448,13 @@ class SemanticVideoDataLake:
             records.append({
                 "track_id": int(t["track_id"]),
                 "camera_id": str(t["camera_id"]),
-                "class_name": str(t["class_name"]),
+                "class_name": str(final_cls),
                 "start_ts": float(t["start_ts"]),
                 "end_ts": float(t["end_ts"]),
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
-                "vector": self.embed_tracklet(pil_crop, str(t["class_name"]))
+                "vector": self.embed_tracklet(pil_crop, str(final_cls))
             })
 
         if records:
@@ -497,6 +510,7 @@ class SemanticVideoDataLake:
         # Persist unique Object Tubes into LanceDB
         records = []
         for tid, t in tracklets.items():
+            final_cls = self._resolve_tracklet_class(t)
             crop_bgr = t["best_crop"]
             ch, cw = crop_bgr.shape[:2]
             scale = min(384 / max(1, cw), 384 / max(1, ch), 1.0)
@@ -512,13 +526,13 @@ class SemanticVideoDataLake:
             records.append({
                 "track_id": int(t["track_id"]),
                 "camera_id": str(t["camera_id"]),
-                "class_name": str(t["class_name"]),
+                "class_name": str(final_cls),
                 "start_ts": float(t["start_ts"]),
                 "end_ts": float(t["end_ts"]),
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
-                "vector": self.embed_tracklet(pil_crop, str(t["class_name"]))
+                "vector": self.embed_tracklet(pil_crop, str(final_cls))
             })
 
         if records:
@@ -537,6 +551,38 @@ class SemanticVideoDataLake:
         }
         return len(records), stats
 
+    HANDHELD_CLASSES = {
+        "cell phone", "remote", "mouse", "toothbrush", "hair drier",
+        "fork", "knife", "spoon", "scissors", "toaster", "book"
+    }
+
+    def _resolve_tracklet_class(self, t: dict) -> str:
+        """Resolves the most accurate class name using temporal voting and CLIP anomaly verification."""
+        class_votes = t.get("class_votes", {t.get("class_name", "object"): 1})
+        dominant_cls = max(class_votes, key=class_votes.get)
+
+        # Check if the object is physically too large to be a handheld item (e.g. car misclassified as cell phone)
+        w, h = t.get("frame_size", (768, 432))
+        frame_area = max(1, w * h)
+        area_ratio = t.get("max_area", 0) / frame_area
+
+        if dominant_cls in self.HANDHELD_CLASSES and area_ratio > 0.03:
+            try:
+                pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
+                with torch.no_grad():
+                    img_t = self.preprocess(pil_crop).unsqueeze(0)
+                    feat = self.clip_model.encode_image(img_t)
+                    feat /= feat.norm(dim=-1, keepdim=True)
+                    sims = (feat @ self.class_embeddings.T)[0]
+                    best_idx = int(torch.argmax(sims).item())
+                    visual_cls = self.target_classes[best_idx]
+                    if visual_cls not in self.HANDHELD_CLASSES:
+                        return visual_cls
+            except Exception:
+                pass
+
+        return dominant_cls
+
     def _update_tracklet(self, tracklets, tid, camera_id, cls_name, ts, frame, xyxy, video_path):
         x1, y1, x2, y2 = xyxy
         h, w, _ = frame.shape
@@ -553,14 +599,17 @@ class SemanticVideoDataLake:
                 "track_id": tid,
                 "camera_id": camera_id,
                 "class_name": cls_name,
+                "class_votes": {cls_name: 1},
                 "start_ts": ts,
                 "end_ts": ts,
                 "max_area": area,
                 "best_crop": crop.copy(),
+                "frame_size": (w, h),
                 "video_path": video_path
             }
         else:
             tracklets[tid]["end_ts"] = ts
+            tracklets[tid]["class_votes"][cls_name] = tracklets[tid]["class_votes"].get(cls_name, 0) + 1
             if area >= tracklets[tid]["max_area"]:
                 tracklets[tid]["max_area"] = area
                 tracklets[tid]["best_crop"] = crop.copy()
