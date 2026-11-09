@@ -33,6 +33,12 @@ CATEGORY_SYNONYMS = {
     "dining table": ["table", "tables", "desk", "desks", "dining table", "counter", "counters"],
     "bowl": ["bowl", "bowls", "plate", "plates", "dish", "dishes", "cup", "cups"],
     "animal": ["dog", "dogs", "cat", "cats", "bird", "birds", "horse", "horses", "animal", "animals", "pet", "pets"],
+    "cell phone": ["phone", "cellphone", "mobile", "smartphone", "cell phone", "telephone"],
+    "fire": [
+        "fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire",
+        "chemical fire", "industrial fire", "explosion", "spark", "sparks"
+    ],
+    "smoke": ["smoke", "smog", "fumes", "plume", "exhaust", "steam", "vapor"],
 }
 
 
@@ -76,14 +82,25 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
     Returns: (is_attribute_query, base_class, attribute_phrase, negative_prompt)
     """
     q_clean = query.lower().strip()
+    # Normalize common abbreviations and typos (e.g. "wile" -> "while")
+    q_clean = q_clean.replace("wile ", "while ")
     words = q_clean.split()
 
+    # 1. Identify primary base subject category
     matched_base = None
-    for cls in sorted(target_classes, key=len, reverse=True):
-        cls_clean = cls.replace("_", " ")
-        if cls_clean in q_clean:
-            matched_base = cls_clean
-            break
+    if any(w in words or w in q_clean for w in ["person", "people", "driver", "worker", "man", "woman", "guy", "someone", "pedestrian", "human"]):
+        matched_base = "person"
+    elif any(w in words or w in q_clean for w in ["fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire"]):
+        matched_base = "fire"
+    elif any(w in words or w in q_clean for w in ["car", "cars", "vehicle", "vehicles", "truck", "trucks", "bus", "van", "suv"]):
+        matched_base = "car"
+
+    if not matched_base:
+        for cls in sorted(target_classes, key=len, reverse=True):
+            cls_clean = cls.replace("_", " ")
+            if cls_clean in q_clean:
+                matched_base = cls_clean
+                break
 
     if not matched_base:
         for cat, syns in CATEGORY_SYNONYMS.items():
@@ -92,17 +109,28 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
                 break
 
     if not matched_base:
-        matched_base = "person" if any(w in q_clean for w in ["worker", "man", "woman", "guy", "someone"]) else "object"
+        matched_base = "object"
 
-    for prefix in ["with a ", "with ", "wearing a ", "wearing ", "carrying a ", "carrying ", "holding a ", "holding ", "in a ", "in "]:
+    # 2. Check for action, device, or attribute prefixes
+    prefixes = [
+        "using a ", "using ", "on a ", "on ", "talking on a ", "talking on ", "looking at a ", "looking at ",
+        "holding a ", "holding ", "carrying a ", "carrying ", "wearing a ", "wearing ",
+        "with a ", "with ", "in a ", "in ", "operating a ", "operating "
+    ]
+    for prefix in prefixes:
         if prefix in q_clean:
             attr = q_clean.split(prefix, 1)[1].strip()
-            neg_p = f"a photo of a {matched_base} without a {attr}"
-            if any(h in attr for h in ["hat", "cap", "helmet"]):
+            neg_p = f"a photo of a {matched_base} without {attr}"
+            if any(p in attr for p in ["phone", "cellphone", "cell phone", "mobile", "smartphone"]):
+                neg_p = f"a photo of a {matched_base} driving with hands on steering wheel without a phone, no cell phone, bare hands"
+            elif any(h in attr for h in ["hat", "cap", "helmet"]):
                 neg_p = f"a photo of a {matched_base} without a {attr}, bareheaded, no headwear"
             elif any(b in attr for b in ["bag", "backpack"]):
                 neg_p = f"a photo of a {matched_base} without any bag or backpack"
             return True, matched_base, attr, neg_p
+
+    if any(p in words for p in ["phone", "cellphone", "smartphone", "calling", "texting"]):
+        return True, matched_base, "phone", f"a photo of a {matched_base} driving with hands on steering wheel, no phone"
 
     if "sitting" in words or "seated" in words:
         return True, matched_base, "sitting", f"a photo of a {matched_base} standing upright"
@@ -171,12 +199,17 @@ class SemanticVideoDataLake:
         self.tokenizer = open_clip.get_tokenizer("ViT-B-32")
         self.clip_model.eval()
 
-        # All 80 COCO target classes + industrial dynamic motion fallback
-        self.target_classes = list(self.detector.names.values()) + ["moving_object"]
+        # All 80 COCO target classes + industrial dynamic motion fallback + open-vocabulary hazards
+        self.target_classes = list(self.detector.names.values()) + ["moving_object", "fire", "smoke"]
 
         # Pre-compute target class text embeddings once for fast semantic alignment
         with torch.no_grad():
             prompts = [f"a photo of a {c.replace('_', ' ')}" for c in self.target_classes]
+            for idx, c in enumerate(self.target_classes):
+                if c == "fire":
+                    prompts[idx] = "a photo of fire and burning flames"
+                elif c == "smoke":
+                    prompts[idx] = "a photo of thick smoke and fumes"
             toks = self.tokenizer(prompts)
             feats = self.clip_model.encode_text(toks)
             feats /= feats.norm(dim=-1, keepdim=True)
@@ -250,8 +283,22 @@ class SemanticVideoDataLake:
 
         return all_embeddings
 
-    def compute_class_alignment(self, q_tensor: torch.Tensor, class_name: str) -> float:
-        """Computes semantic alignment between query and detected class using a Gaussian kernel."""
+    def compute_class_alignment(self, q_tensor: torch.Tensor, class_name: str, base_class: str = None) -> float:
+        """Computes semantic alignment between query and detected class using a Gaussian kernel,
+        with strict category gating when a primary subject entity is targeted."""
+        if base_class:
+            valid_syns = CATEGORY_SYNONYMS.get(base_class, [base_class])
+            if class_name in valid_syns or any(s == class_name for s in valid_syns):
+                return 1.0
+            # Special case: If user queries "person using phone", a "cell phone" detection is directly related
+            if base_class == "person" and class_name in ["cell phone", "person"]:
+                return 1.0
+            # If user queries fire, smoke or moving_object is related
+            if base_class == "fire" and class_name in ["fire", "smoke", "moving_object"]:
+                return 1.0
+            # Incompatible class: e.g. "car" when querying "person", or "person" when querying "car"
+            return 0.0
+
         with torch.no_grad():
             sims = (q_tensor @ self.class_embeddings.T).squeeze().cpu().numpy()
             best_sim = float(np.max(sims))
@@ -364,7 +411,7 @@ class SemanticVideoDataLake:
             crop_path = str(row_dict.get("crop_path", ""))
 
             # 1. Base class alignment
-            class_align = self.compute_class_alignment(q_tensor, cls_name)
+            class_align = self.compute_class_alignment(q_tensor, cls_name, base_class=base_class)
             if class_align < 0.3:
                 # Heavy penalty if base category doesn't match
                 row_dict["relevance_score"] = round(class_align * 10.0, 1)
@@ -676,6 +723,30 @@ class SemanticVideoDataLake:
                     visual_cls = self.target_classes[best_idx]
                     if visual_cls not in self.HANDHELD_CLASSES:
                         return visual_cls
+            except Exception:
+                pass
+
+        # Check if crop depicts fire, flames, smoke, or chemical burning (which COCO mislabels as vase/fire hydrant/cup/moving_object)
+        FIRE_FALSE_CLASSES = {"vase", "fire hydrant", "cup", "bowl", "potted plant", "moving_object", "toilet", "traffic light"}
+        if dominant_cls in FIRE_FALSE_CLASSES:
+            try:
+                pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
+                with torch.no_grad():
+                    img_t = self.preprocess(pil_crop).unsqueeze(0)
+                    feat = self.clip_model.encode_image(img_t)
+                    feat /= feat.norm(dim=-1, keepdim=True)
+
+                    fire_idx = self.target_classes.index("fire") if "fire" in self.target_classes else -1
+                    smoke_idx = self.target_classes.index("smoke") if "smoke" in self.target_classes else -1
+
+                    sims = (feat @ self.class_embeddings.T)[0]
+                    fire_sim = float(sims[fire_idx].item()) if fire_idx >= 0 else 0.0
+                    smoke_sim = float(sims[smoke_idx].item()) if smoke_idx >= 0 else 0.0
+
+                    best_hazard_sim = max(fire_sim, smoke_sim)
+                    # If visual similarity to fire/smoke is strong
+                    if best_hazard_sim >= 0.22:
+                        return "fire" if fire_sim >= smoke_sim else "smoke"
             except Exception:
                 pass
 

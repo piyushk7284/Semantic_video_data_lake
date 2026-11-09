@@ -362,7 +362,17 @@ if st.session_state.search_results is not None:
                                 verdict = vlm.verify_evidence(row["crop_path"], q_text)
                                 st.session_state.vlm_cache[cache_key] = verdict
 
-                        if verdict.startswith("[MATCH]") or verdict.startswith("MATCH:") or "MATCH" in verdict[:12]:
+                        # Strictly check for positive match (avoid matching '[NO MATCH]')
+                        v_lower = verdict.lower()
+                        is_match = (
+                            (verdict.startswith("[MATCH]") or verdict.startswith("MATCH:"))
+                            and not verdict.startswith("[NO MATCH]")
+                            and not verdict.startswith("NO MATCH:")
+                            and "does not support the query" not in v_lower
+                            and "not supported" not in v_lower
+                            and "no phone" not in v_lower
+                        )
+                        if is_match:
                             st.success(f"**VLM Audit (Qwen3-VL):** {verdict}")
                         else:
                             st.warning(f"**VLM Audit (Qwen3-VL):** {verdict}")

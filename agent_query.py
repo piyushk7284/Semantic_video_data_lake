@@ -45,15 +45,15 @@ class VLMVerifierM1:
             input_image = crop_path
 
         prompt = (
-            f"You are an automated CCTV surveillance and evidence verification system.\n"
+            f"You are an automated CCTV surveillance forensic auditor and evidence verification system.\n"
             f"Target Query: '{user_query}'\n\n"
-            f"Analyze this cropped surveillance evidence image to verify if it satisfies the query.\n"
+            f"Carefully examine this cropped surveillance evidence image to verify if it specifically satisfies the query.\n"
             f"Verification Rules:\n"
-            f"1. Treat singular and plural terms as equivalent (e.g. 'women' matches an individual woman/female; 'people' matches a person; 'vehicles' matches a car/truck/bike).\n"
-            f"2. Consider synonyms, visual attributes, apparel, actions, and evident demographic/gender presentation.\n"
-            f"3. If visual attributes match or are consistent with the query, conclude with MATCH. If the subject clearly belongs to an incompatible category (e.g. male when querying women, or vehicle when querying person), conclude with NO MATCH.\n\n"
-            f"Output strictly 1-2 concise sentences in this exact format:\n"
-            f"[MATCH or NO MATCH]: <Brief visual description of the subject and reason for verdict.>"
+            f"1. Subject & Category: Singular/plural terms are equivalent ('women' matches an individual woman, 'vehicles' matches car/truck). Incompatible categories must be [NO MATCH].\n"
+            f"2. Specific Objects & Devices: If the query specifies an object, device, or accessory (e.g. 'phone', 'cell phone', 'helmet', 'hat', 'bag', 'backpack', 'fire', 'smoke'), that specific item MUST be clearly visible. If the requested item is absent, hidden, or not visible in the crop, you MUST conclude with [NO MATCH].\n"
+            f"3. Actions & Activities: If the query specifies an action or activity (e.g. 'using phone', 'talking on phone', 'looking at phone', 'running', 'sitting', 'eating'), the subject MUST actually be performing that specific action. If the subject is merely present without performing the requested action (e.g. a driver with hands on the steering wheel and no phone), you MUST conclude with [NO MATCH].\n"
+            f"4. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
+            f"IMPORTANT: If the requested action or object is absent, you must NEVER output [MATCH]. Output strictly [NO MATCH]: <reason>."
         )
 
         with _VLM_LOCK:
