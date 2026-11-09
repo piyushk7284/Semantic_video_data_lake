@@ -7,6 +7,7 @@
 uploaded_videos/
 lake_videos/
 sample_videos/
+sample_video_hf/
 
 # ── ML artefacts & model weights ─────────────────────────────────────────────
 *.pt
