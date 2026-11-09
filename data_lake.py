@@ -2,6 +2,7 @@ import os
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/ultralytics_cfg")
+import logging
 import cv2
 import torch
 import lancedb
@@ -10,6 +11,8 @@ import numpy as np
 from PIL import Image
 from pathlib import Path
 from ultralytics import YOLO
+
+logger = logging.getLogger(__name__)
 
 
 CATEGORY_SYNONYMS = {
@@ -35,10 +38,11 @@ CATEGORY_SYNONYMS = {
     "animal": ["dog", "dogs", "cat", "cats", "bird", "birds", "horse", "horses", "animal", "animals", "pet", "pets"],
     "cell phone": ["phone", "cellphone", "mobile", "smartphone", "cell phone", "telephone"],
     "fire": [
-        "fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire",
-        "chemical fire", "industrial fire", "explosion", "spark", "sparks"
+        "fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "blazes", "wildfire",
+        "chemical fire", "industrial fire", "explosion", "explosions", "blast", "spark", "sparks",
+        "arson", "arsonist", "fire hazard", "combustion"
     ],
-    "smoke": ["smoke", "smog", "fumes", "plume", "exhaust", "steam", "vapor"],
+    "smoke": ["smoke", "smog", "fumes", "plume", "plumes", "exhaust", "steam", "vapor", "haze"],
 }
 
 
@@ -90,7 +94,7 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
     matched_base = None
     if any(w in words or w in q_clean for w in ["person", "people", "driver", "worker", "man", "woman", "guy", "someone", "pedestrian", "human"]):
         matched_base = "person"
-    elif any(w in words or w in q_clean for w in ["fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire"]):
+    elif any(w in words or w in q_clean for w in ["fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire", "arson", "arsonist", "explosion", "blast"]):
         matched_base = "fire"
     elif any(w in words or w in q_clean for w in ["car", "cars", "vehicle", "vehicles", "truck", "trucks", "bus", "van", "suv"]):
         matched_base = "car"
@@ -159,7 +163,7 @@ def expand_query(text: str) -> list[str]:
 
 
 class SemanticVideoDataLake:
-    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops", detector_model=None, *args, **kwargs):
+    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops", detector_model=None, hazard_model=None, *args, **kwargs):
         self.crops_dir = Path(crops_dir)
         self.crops_dir.mkdir(parents=True, exist_ok=True)
 
@@ -183,6 +187,9 @@ class SemanticVideoDataLake:
 
         self.detector_model_path = model_path
         self.detector = YOLO(model_path)
+
+        # Specialized Fire, Smoke & Explosion Hazard Detector
+        self.hazard_detector = self._init_hazard_detector(hazard_model or kwargs.get("hazard_detector"))
 
         # Load high-accuracy ViT-B-32 (OpenAI) - industry standard zero-shot model (~340MB, low memory)
         try:
@@ -225,6 +232,40 @@ class SemanticVideoDataLake:
             return self.table_name in tables
         except Exception:
             return self.table_name in self.db.table_names()
+
+    def _init_hazard_detector(self, override_path=None):
+        """Initializes specialized YOLO hazard model for fire, explosion, and smoke detection."""
+        candidates = []
+        if override_path:
+            candidates.append(str(override_path))
+        candidates.extend([
+            "weights/firedetect-11s.pt",
+            "weights/fire_smoke_yolov8n.pt",
+            "firedetect-11s.pt",
+            "fire_smoke_yolov8n.pt",
+        ])
+        for p in candidates:
+            if os.path.exists(p):
+                try:
+                    logger.info(f"Loaded fire/smoke hazard model from {p}")
+                    return YOLO(p)
+                except Exception as e:
+                    logger.warning(f"Failed to load hazard model at {p}: {e}")
+
+        # Attempt download from Hugging Face if not found locally
+        try:
+            from huggingface_hub import hf_hub_download
+            os.makedirs("weights", exist_ok=True)
+            p = hf_hub_download(
+                repo_id="leeyunjai/yolo11-firedetect",
+                filename="firedetect-11s.pt",
+                local_dir="weights"
+            )
+            logger.info(f"Downloaded fire/smoke hazard model to {p}")
+            return YOLO(p)
+        except Exception as e:
+            logger.warning(f"Could not initialize hazard detector: {e}")
+            return None
 
     def embed_image(self, pil_img: Image.Image) -> list[float]:
         with torch.no_grad():
@@ -271,7 +312,14 @@ class SemanticVideoDataLake:
                 f_imgs = self.clip_model.encode_image(tensors)
                 f_imgs /= f_imgs.norm(dim=-1, keepdim=True)
 
-                prompts = [f"a photo of a {c.replace('_', ' ')}" for c in b_classes]
+                prompts = []
+                for c in b_classes:
+                    if c == "fire":
+                        prompts.append("a photo of fire and burning flames")
+                    elif c == "smoke":
+                        prompts.append("a photo of thick smoke and fumes")
+                    else:
+                        prompts.append(f"a photo of a {c.replace('_', ' ')}")
                 t_clss = self.tokenizer(prompts)
                 f_clss = self.clip_model.encode_text(t_clss)
                 f_clss /= f_clss.norm(dim=-1, keepdim=True)
@@ -295,6 +343,8 @@ class SemanticVideoDataLake:
                 return 1.0
             # If user queries fire, smoke or moving_object is related
             if base_class == "fire" and class_name in ["fire", "smoke", "moving_object"]:
+                return 1.0
+            if base_class == "smoke" and class_name in ["smoke", "fire", "moving_object"]:
                 return 1.0
             # Incompatible class: e.g. "car" when querying "person", or "person" when querying "car"
             return 0.0
@@ -483,8 +533,11 @@ class SemanticVideoDataLake:
         """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
         if hasattr(self.detector, "predictor") and self.detector.predictor is not None:
             self.detector.predictor.trackers = []
+        if hasattr(self, "hazard_detector") and self.hazard_detector is not None:
+            if hasattr(self.hazard_detector, "predictor") and self.hazard_detector.predictor is not None:
+                self.hazard_detector.predictor.trackers = []
 
-    def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01") -> int:
+    def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01", enable_hazards: bool = True) -> int:
         self.reset_tracker()
         tracklets = {}
 
@@ -510,7 +563,24 @@ class SemanticVideoDataLake:
                         tracklets, int(tid), camera_id, cls_name, ts, frame, (x1, y1, x2, y2), video_path
                     )
 
-            # 2. Fallback: If non-COCO synthetic/industrial motion occurred, log motion tracklet
+            # 2. Specialized Fire / Smoke Hazard Detection
+            if enable_hazards and getattr(self, "hazard_detector", None) is not None:
+                try:
+                    h_res = self.hazard_detector(frame, verbose=False, conf=0.20)[0]
+                    if h_res.boxes is not None and len(h_res.boxes) > 0:
+                        for b in h_res.boxes:
+                            detected_any = True
+                            raw_cls = self.hazard_detector.names[int(b.cls[0])]
+                            cls_name = "smoke" if "smoke" in str(raw_cls).lower() else "fire"
+                            xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
+                            x1, y1, x2, y2 = xyxy
+                            self._update_tracklet(
+                                tracklets, 50000 + int(b.cls[0]), camera_id, cls_name, ts, frame, (x1, y1, x2, y2), video_path
+                            )
+                except Exception as e:
+                    logger.warning(f"Hazard detection frame error: {e}")
+
+            # 3. Fallback: If non-COCO synthetic/industrial motion occurred, log motion tracklet
             if not detected_any and item.get("fg_bbox") is not None:
                 bx, by, bw, bh = item["fg_bbox"]
                 if bw * bh > 1500:
@@ -572,6 +642,7 @@ class SemanticVideoDataLake:
         camera_id="CAM_01",
         sample_fps: int = 5,
         batch_size: int = 8,
+        enable_hazards: bool = True,
     ) -> tuple[int, dict]:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
         Uses cap.grab() to avoid decoding skipped frames, buffers frames for batched tracking,
@@ -593,9 +664,15 @@ class SemanticVideoDataLake:
         batch_frames = []
         batch_timestamps = []
 
+        hazard_active_tracks = {}
+        next_hazard_id = 50001
+
         def _flush_batch():
+            nonlocal next_hazard_id
             if not batch_frames:
                 return
+
+            # 1. Primary COCO object tracking (people, vehicles, handheld items, etc.)
             results = self.detector.track(
                 batch_frames,
                 persist=True,
@@ -615,6 +692,56 @@ class SemanticVideoDataLake:
                         self._update_tracklet(
                             tracklets, int(tid), camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
                         )
+
+            # 2. Specialized Fire, Smoke & Explosion Hazard Detection
+            if enable_hazards and getattr(self, "hazard_detector", None) is not None:
+                try:
+                    h_results = self.hazard_detector(batch_frames, verbose=False, conf=0.20)
+                    for h_res, ts, frm in zip(h_results, batch_timestamps, batch_frames):
+                        if h_res.boxes is not None and len(h_res.boxes) > 0:
+                            for b in h_res.boxes:
+                                raw_cls = self.hazard_detector.names[int(b.cls[0])]
+                                cls_name = str(raw_cls).lower().strip()
+                                if "smoke" in cls_name:
+                                    cls_name = "smoke"
+                                elif "fire" in cls_name or "flame" in cls_name:
+                                    cls_name = "fire"
+                                else:
+                                    cls_name = "fire"
+
+                                xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
+                                x1, y1, x2, y2 = xyxy
+
+                                # Spatial & temporal continuity association for hazard plumes
+                                matched_tid = None
+                                best_match_iou = 0.0
+                                for tid, trk in list(hazard_active_tracks.items()):
+                                    if ts - trk["last_ts"] <= 3.0:
+                                        b1 = xyxy
+                                        b2 = trk["last_box"]
+                                        xA = max(b1[0], b2[0])
+                                        yA = max(b1[1], b2[1])
+                                        xB = min(b1[2], b2[2])
+                                        yB = min(b1[3], b2[3])
+                                        inter = max(0, xB - xA) * max(0, yB - yA)
+                                        area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                        area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                        v_iou = inter / max(1, area1 + area2 - inter)
+                                        if v_iou > 0.10 and v_iou > best_match_iou:
+                                            best_match_iou = v_iou
+                                            matched_tid = tid
+
+                                if matched_tid is None:
+                                    matched_tid = next_hazard_id
+                                    next_hazard_id += 1
+
+                                hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
+                                self._update_tracklet(
+                                    tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
+                                )
+                except Exception as e:
+                    logger.warning(f"Hazard detection error in batch: {e}")
+
             batch_frames.clear()
             batch_timestamps.clear()
 
@@ -705,6 +832,10 @@ class SemanticVideoDataLake:
         """Resolves the most accurate class name using temporal voting and CLIP anomaly verification."""
         class_votes = t.get("class_votes", {t.get("class_name", "object"): 1})
         dominant_cls = max(class_votes, key=class_votes.get)
+
+        # Directly preserve dedicated fire & smoke hazard classifications
+        if dominant_cls in ["fire", "smoke"]:
+            return dominant_cls
 
         # Check if the object is physically too large to be a handheld item (e.g. car misclassified as cell phone)
         w, h = t.get("frame_size", (768, 432))

@@ -128,6 +128,13 @@ with st.sidebar:
         help="How many frames per second to inspect with CoreML YOLO on Apple Neural Engine.",
     )
 
+    enable_hazards = st.checkbox(
+        "🔥 Detect Fire & Smoke Hazards",
+        value=True,
+        help="Enables specialized YOLO fire/smoke/explosion detector to index emergency hazard events alongside COCO objects.",
+        key="enable_hazards_checkbox",
+    )
+
     ingest_btn = st.button(
         "🚀 Ingest & Index into Data Lake",
         type="primary",
@@ -138,11 +145,12 @@ with st.sidebar:
         if not video_source or not os.path.exists(video_source):
             st.error("No valid video selected. Upload or specify a video path first.")
         else:
-            with st.spinner("⏳ Extracting tracklets (CoreML ANE YOLO + ByteTrack -> LanceDB)..."):
+            with st.spinner("⏳ Extracting tracklets (CoreML ANE YOLO + Hazard Detector + ByteTrack -> LanceDB)..."):
                 num_tracks, d_stats = lake.ingest_video_direct(
                     video_source,
                     camera_id=camera_id,
                     sample_fps=sample_fps,
+                    enable_hazards=enable_hazards,
                 )
 
             st.session_state.last_indexed_video_path = video_source
@@ -328,15 +336,21 @@ if st.session_state.search_results is not None:
                         st.caption("_(crop not found)_")
 
                 with c2:
+                    hazard_badge = ""
+                    if row["class_name"] == "fire":
+                        hazard_badge = "🔥 "
+                    elif row["class_name"] == "smoke":
+                        hazard_badge = "💨 "
+
                     if matched_label.lower() != row["class_name"].lower():
                         st.markdown(
-                            f"🎯 **Matched:** **`{matched_label}`** &nbsp;|&nbsp; "
+                            f"🎯 **Matched:** **`{hazard_badge}{matched_label}`** &nbsp;|&nbsp; "
                             f"**Base Class:** `{row['class_name']}` &nbsp;|&nbsp; "
                             f"🎯 **Relevance:** **`{row.get('relevance_score', 0.0)}%`**"
                         )
                     else:
                         st.markdown(
-                            f"🎯 **Class:** `{row['class_name']}` &nbsp;|&nbsp; "
+                            f"🎯 **Class:** `{hazard_badge}{row['class_name']}` &nbsp;|&nbsp; "
                             f"**Camera:** `{row['camera_id']}` &nbsp;|&nbsp; "
                             f"🎯 **Relevance:** **`{row.get('relevance_score', 0.0)}%`**"
                         )
