@@ -34,8 +34,8 @@ def get_lake(detector_model=None):
 
 
 @st.cache_resource
-def get_vlm(model_id="mlx-community/gemma-3-4b-it-4bit"):
-    return VLMVerifierM1(model_id=model_id)
+def get_vlm():
+    return VLMVerifierM1(model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit")
 
 # ── Session State Management ──────────────────────────────────────────────────
 for key, default in [
@@ -44,6 +44,7 @@ for key, default in [
     ("last_stats", None),
     ("search_results", None),
     ("last_search_query", None),
+    ("vlm_cache", {}),
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -217,8 +218,10 @@ with st.sidebar:
         st.session_state.last_stats = None
         st.session_state.search_results = None
         st.session_state.last_search_query = None
+        st.session_state.vlm_cache = {}
 
         get_lake.clear()
+        get_vlm.clear()
         st.success("✅ Data lake cleared. Upload a new video to start fresh.")
         st.rerun()
 
@@ -264,28 +267,12 @@ with col_ctrl2:
     )
 with col_ctrl3:
     run_vlm = st.checkbox(
-        "Run Local MLX VLM Verifier",
+        "Run Local Qwen3-VL Verifier",
         value=False,
-        help="Runs local Apple Silicon Vision-Language Model on demand to audit evidence crops.",
+        help="Runs local Qwen3-VL-4B on Apple Silicon to audit evidence crops on demand.",
     )
-    vlm_options = {
-        "Gemma 3 4B-IT-4bit (~3.1GB · Google 2025 Flagship Vision) [Recommended]": "mlx-community/gemma-3-4b-it-4bit",
-        "Qwen2.5-VL-7B-Instruct-4bit (~4.3GB · High Capacity 7B)": "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
-        "Qwen2.5-VL-3B-Instruct-4bit (~2.1GB · Fast & Accurate)": "mlx-community/Qwen2.5-VL-3B-Instruct-4bit",
-        "PaliGemma-2-3B-mix-448-4bit (~2.2GB · Google PaliGemma 2)": "mlx-community/paligemma2-3b-mix-448-4bit",
-        "SmolVLM2-2.2B-Instruct-mlx (~1.8GB · Ultra-Compact Edge)": "mlx-community/SmolVLM2-2.2B-Instruct-mlx",
-    }
     if run_vlm:
-        selected_vlm_label = st.selectbox(
-            "VLM Engine:",
-            options=list(vlm_options.keys()),
-            index=0,
-            help="Choose the Vision-Language Model to audit evidence crops.",
-            key="vlm_model_select_key",
-        )
-        selected_vlm_id = vlm_options[selected_vlm_label]
-    else:
-        selected_vlm_id = "mlx-community/Qwen2.5-VL-3B-Instruct-4bit"
+        st.caption("🧠 Engine: `Qwen3-VL-4B-Instruct-4bit`")
 
 # Execute Search
 if st.button("🚀 Search Video Data Lake", type="primary"):
@@ -365,16 +352,21 @@ if st.session_state.search_results is not None:
                     )
                     st.caption(f"Source: `{row['video_path']}`")
 
-                    # VLM Audit
+                    # VLM Audit (with session state caching to prevent repeated inference on reruns)
                     if run_vlm and os.path.exists(row["crop_path"]):
-                        vlm_shortname = selected_vlm_id.split("/")[-1]
-                        with st.spinner(f"🧠 Auditing with {vlm_shortname}…"):
-                            vlm = get_vlm(selected_vlm_id)
-                            verdict = vlm.verify_evidence(row["crop_path"], q_text)
-                        if verdict.startswith("[MATCH]") or verdict.startswith("MATCH:") or "MATCH" in verdict[:12]:
-                            st.success(f"**VLM Audit ({vlm_shortname}):** {verdict}")
+                        cache_key = (row["crop_path"], q_text)
+                        if cache_key in st.session_state.vlm_cache:
+                            verdict = st.session_state.vlm_cache[cache_key]
                         else:
-                            st.warning(f"**VLM Audit ({vlm_shortname}):** {verdict}")
+                            with st.spinner("🧠 Auditing with Qwen3-VL…"):
+                                vlm = get_vlm()
+                                verdict = vlm.verify_evidence(row["crop_path"], q_text)
+                                st.session_state.vlm_cache[cache_key] = verdict
+
+                        if verdict.startswith("[MATCH]") or verdict.startswith("MATCH:") or "MATCH" in verdict[:12]:
+                            st.success(f"**VLM Audit (Qwen3-VL):** {verdict}")
+                        else:
+                            st.warning(f"**VLM Audit (Qwen3-VL):** {verdict}")
 
                     # Video snippet player strictly for this tracklet's time window
                     vpath = row.get("video_path", "")

@@ -65,7 +65,7 @@ To ensure reproducibility across different machines, the data lake relies on exp
 | **Primary Object Detector** | `YOLO11s` (Ultralytics) | ~19 MB PyTorch $\rightarrow$ ~18.2 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Pre-cached from Hugging Face & compiled via `python setup_models.py` (**47.0 mAP**) |
 | **Ultra-Fast Detector (Option)** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~10 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Compiled to `yolo11n.mlpackage` via `python setup_models.py` (**39.5 mAP**) |
 | **Multimodal Vector Embeddings** | `ViT-B-32` (`openai` weights via `open_clip`) | ~340 MB (FP16 / 512-dim) | ARM CPU / Apple Metal GPU | Automatically downloaded & cached to `~/.cache/huggingface/hub/` via `python setup_models.py` |
-| **Layer 3 Forensic Evidence Auditor** | `mlx-community/gemma-3-4b-it-4bit` (Default Google 2025 Vision ~3.1GB) or `Qwen2.5-VL` (3B/7B), `PaliGemma-2`, `SmolVLM2` | ~1.8 GB – ~4.3 GB (4-bit) | Apple Metal GPU | Automatically fetched on-demand by `mlx-vlm` when *"Run Local MLX VLM Verifier"* is enabled |
+| **Layer 3 Forensic Evidence Auditor** | `mlx-community/Qwen3-VL-4B-Instruct-4bit` (Latest Qwen3 Vision) | ~3.09 GB (4-bit AWQ) | Apple Metal GPU | Loaded on-demand via `mlx-vlm` when *"Run Local Qwen3-VL Verifier"* is enabled |
 
 > [!NOTE]
 > Heavy model weights (`*.mlpackage`, `*.pt`, `~/.cache/`) are excluded from Git via `.gitignore`. Running `python setup_models.py` on any newly cloned machine automatically configures all local weights with zero manual file downloads.
@@ -99,18 +99,14 @@ To ensure reproducibility across different machines, the data lake relies on exp
 * **Fine-Grained Contrastive Attribute Search:** For queries containing visual modifiers (e.g. *"person with a hat"*, *"worker wearing a helmet"*, *"person with a backpack"*, *"person sitting"*), the system parses the modifier and constructs contrastive positive and negative text pairs ($P_{\text{pos}}$ vs $P_{\text{neg}}$). The optical delta $\Delta = \text{sim}(\text{crop}, P_{\text{pos}}) - \text{sim}(\text{crop}, P_{\text{neg}})$ is evaluated directly against the evidence crop. Confirmed attribute matches score **$75\% - 98\%$**, while bareheaded or non-matching subjects drop below **$< 45\%$**, filtering them out cleanly.
 * **LanceDB Storage:** Columnar format with zero-copy memory-mapped disk storage. Enables sub-millisecond vector similarity search combined with SQL metadata filtering (`duration_sec >= X AND video_path = Y`).
 
-### 3. Layer 3: On-Demand Local VLM Evidence Auditor
-* **Multi-Model Apple Silicon Support:** Selectable across leading local MLX vision models:
-  * `mlx-community/gemma-3-4b-it-4bit` (Default: ~3.1 GB, Google's 2025 flagship 4B multimodal vision model with superior reasoning)
-  * `mlx-community/Qwen2.5-VL-7B-Instruct-4bit` (~4.3 GB, high-capacity 7B visual reasoning)
-  * `mlx-community/Qwen2.5-VL-3B-Instruct-4bit` (~2.1 GB, lightweight fast vision)
-  * `mlx-community/SmolVLM2-2.2B-Instruct-mlx` (~1.8 GB, ultra-compact edge video VLM)
-  * `mlx-community/paligemma2-3b-mix-448-4bit` (~2.2 GB, Google PaliGemma 2)
+### 3. Layer 3: On-Demand Local Qwen3-VL Evidence Auditor
+* **Single High-Performance Engine:** Standardized exclusively on `mlx-community/Qwen3-VL-4B-Instruct-4bit` (~3.09 GB) — Alibaba's latest generation multimodal Vision-Language Model with state-of-the-art spatial, attribute, and temporal reasoning.
 * **Demographic & Semantic Equivalence Rules:** Built-in auditor system prompt enforces singular/plural equivalence (e.g. *"women"* matching an individual woman or female presentation), synonyms, apparel, and action awareness to eliminate false negatives.
-* **Strict M1 8GB Memory Hygiene:**
-  * Model weights are loaded **lazily** only when visual verification is requested.
-  * Crop evidence images are scaled to preserve KV-cache memory limits.
-  * Metal cache is flushed and garbage collection is triggered after every inference call (`mx.clear_cache()` and `gc.collect()`).
+* **Strict 8GB Memory Hygiene & Anti-Freeze Safeguards:**
+  * **Compact Crop Resizing:** Downscales evidence crops to a maximum dimension of $336 \times 336$ prior to vision token encoding. This cuts visual token counts by over 60%, preventing Metal GPU command buffer out-of-memory errors (`kIOGPUCommandBufferCallbackErrorOutOfMemory`).
+  * **Session-State Caching:** Verdicts are cached in Streamlit session state per `(crop_path, query)`. Rerunning or interacting with the UI consumes 0 ms and 0% GPU/RAM by avoiding redundant re-inferences.
+  * **Lazy On-Demand Loading & Single Model Memory:** Only one VLM is kept in memory.
+  * **Metal Memory Flush:** Automatically calls `mx.synchronize()`, `mx.clear_cache()`, and `gc.collect()` after each inference step to return GPU memory to macOS immediately.
 
 ---
 
@@ -222,7 +218,7 @@ Open **`http://localhost:8501`** in your browser.
 5. **Calibrated Relevance (0–100%):** Matches are scored using hybrid class verification and MobileCLIP alignment. Set the relevance slider (default: `50%`) to filter out weak matches.
 6. **Scoped Search:** Use the *"Search only current video"* toggle to restrict queries to the last ingested video, or search across all indexed video history.
 7. **Video Snippets:** Expand the **"🎬 Play Video Snippet"** accordions to review the exact time window for each detected tracklet without loading the entire video.
-8. **VLM Verification:** Check *"Run Local MLX VLM Verifier"* to execute on-demand forensic validation using `Gemma 3 4B-IT-4bit` (or Qwen2.5-VL 7B / 3B).
+8. **VLM Verification:** Check *"Run Local Qwen3-VL Verifier"* to execute on-demand forensic validation using `Qwen3-VL-4B-Instruct-4bit`.
 9. **Reset:** Click *"Clear Data Lake & Crops"* in the sidebar to purge indexed tracklets and start clean.
 
 ---

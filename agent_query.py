@@ -12,7 +12,7 @@ _VLM_LOCK = threading.Lock()
 
 
 class VLMVerifierM1:
-    def __init__(self, model_id="mlx-community/gemma-3-4b-it-4bit"):
+    def __init__(self, model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit"):
         self.model_id = model_id
         self.model = None
         self.processor = None
@@ -22,20 +22,6 @@ class VLMVerifierM1:
         with _VLM_LOCK:
             if self.model is None:
                 self.model, self.processor = load(self.model_id)
-                # transformers >= 4.49 defaults to Qwen2VLImageProcessorFast which rejects non-PyTorch
-                # return_tensors (mlx). For Qwen models, swap to standard Qwen2VLImageProcessor (use_fast=False).
-                if "Qwen" in self.model_id:
-                    try:
-                        self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
-                            self.model_id, local_files_only=True, use_fast=False
-                        )
-                    except Exception:
-                        try:
-                            self.processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
-                                self.model_id, use_fast=False
-                            )
-                        except Exception as e:
-                            print(f"[VLMVerifier] Warning swapping image processor: {e}")
                 self.config = load_config(self.model_id)
                 if hasattr(mx, "synchronize"):
                     mx.synchronize()
@@ -44,6 +30,20 @@ class VLMVerifierM1:
         if not os.path.exists(crop_path):
             return f"Error: Evidence crop file not found at {crop_path}"
         self.load_model()
+
+        # Resize image to compact resolution (max 336x336) to prevent token explosion and Metal OOM on 8GB Mac
+        input_image = crop_path
+        try:
+            from PIL import Image
+            img = Image.open(crop_path).convert("RGB")
+            if max(img.size) > 336:
+                img.thumbnail((336, 336), Image.Resampling.LANCZOS)
+                compact_path = f"/tmp/vlm_crop_{os.path.basename(crop_path)}"
+                img.save(compact_path, quality=90)
+                input_image = compact_path
+        except Exception:
+            input_image = crop_path
+
         prompt = (
             f"You are an automated CCTV surveillance and evidence verification system.\n"
             f"Target Query: '{user_query}'\n\n"
@@ -65,8 +65,8 @@ class VLMVerifierM1:
                     self.model,
                     self.processor,
                     formatted_prompt,
-                    [crop_path],
-                    max_tokens=80,
+                    [input_image],
+                    max_tokens=60,
                     temp=0.0,
                     verbose=False
                 )

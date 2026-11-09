@@ -64,12 +64,12 @@ def main():
         sys.exit(1)
 
     # 3. Layer 3 MLX 4-bit VLM Verification
-    print("\n[3/3] Checking Layer 3 MLX VLM (mlx-community/gemma-3-4b-it-4bit)...")
+    print("\n[3/3] Checking Layer 3 MLX VLM (mlx-community/Qwen3-VL-4B-Instruct-4bit)...")
     try:
         import mlx_vlm
-        print("  ✓ mlx-vlm package is installed.")
-        print("  ℹ Default VLM: 'mlx-community/gemma-3-4b-it-4bit' (~3.1GB, Google 2025 Vision)")
-        print("    will be loaded on-demand whenever 'Run Local MLX VLM Verifier' is enabled.")
+        print(f"  ✓ mlx-vlm package is installed (v{mlx_vlm.__version__}).")
+        print("  ℹ Active VLM: 'mlx-community/Qwen3-VL-4B-Instruct-4bit' (~3.0GB, Latest Qwen3 Vision)")
+        print("    Loaded on-demand when 'Run Local Qwen3-VL Verifier' is enabled in Streamlit.")
     except ImportError:
         print("  ⚠️ mlx-vlm not found in environment. Install via: pip install mlx-vlm")
 
