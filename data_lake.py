@@ -43,6 +43,18 @@ CATEGORY_SYNONYMS = {
         "arson", "arsonist", "fire hazard", "combustion"
     ],
     "smoke": ["smoke", "smog", "fumes", "plume", "plumes", "exhaust", "steam", "vapor", "haze"],
+    "accident": [
+        "accident", "accidents", "crash", "crashes", "collision", "collisions",
+        "hit", "hit by car", "car hit", "car accident", "traffic accident", "road accident",
+        "motorcycle accident", "vehicle collision", "wreck", "knocked down", "overturn", "run over"
+    ],
+    "robbery": [
+        "robbery", "robberies", "robber", "robbers", "theft", "thefts", "stealing", "steal",
+        "burglary", "burglar", "thief", "thieves", "mugging", "break-in", "shoplifting", "looting", "pickpocketing"
+    ],
+    "fighting": [
+        "fight", "fighting", "fights", "assault", "violence", "brawl", "punching", "beating", "attack", "attacking"
+    ],
 }
 
 
@@ -90,12 +102,24 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
     q_clean = q_clean.replace("wile ", "while ")
     words = q_clean.split()
 
-    # 1. Identify primary base subject category
+    # 1. Identify primary base subject category (Check incident / event categories FIRST)
     matched_base = None
-    if any(w in words or w in q_clean for w in ["person", "people", "driver", "worker", "man", "woman", "guy", "someone", "pedestrian", "human"]):
-        matched_base = "person"
+    if any(term in q_clean for term in [
+        "accident", "crash", "collision", "hit by", "car hit", "wreck", "knocked down", "run over", "overturn"
+    ]):
+        matched_base = "accident"
+    elif any(term in q_clean for term in [
+        "robbery", "robber", "theft", "stealing", "steal", "burglary", "burglar", "thief", "thieves", "mugging", "break-in", "shoplifting", "looting", "pickpocketing"
+    ]):
+        matched_base = "robbery"
+    elif any(term in q_clean for term in [
+        "fight", "fighting", "fights", "assault", "violence", "brawl", "punching", "beating", "attack", "attacking"
+    ]):
+        matched_base = "fighting"
     elif any(w in words or w in q_clean for w in ["fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire", "arson", "arsonist", "explosion", "blast"]):
         matched_base = "fire"
+    elif any(w in words or w in q_clean for w in ["person", "people", "driver", "worker", "man", "woman", "guy", "someone", "pedestrian", "human"]):
+        matched_base = "person"
     elif any(w in words or w in q_clean for w in ["car", "cars", "vehicle", "vehicles", "truck", "trucks", "bus", "van", "suv"]):
         matched_base = "car"
 
@@ -338,6 +362,19 @@ class SemanticVideoDataLake:
             valid_syns = CATEGORY_SYNONYMS.get(base_class, [base_class])
             if class_name in valid_syns or any(s == class_name for s in valid_syns):
                 return 1.0
+            # Incident & event mappings:
+            if base_class == "accident":
+                if class_name in ["car", "motorcycle", "bicycle", "truck", "bus", "person", "moving_object"]:
+                    return 1.0
+                return 0.1
+            if base_class == "robbery":
+                if class_name in ["person", "backpack", "handbag", "suitcase", "car", "motorcycle", "moving_object"]:
+                    return 1.0
+                return 0.1
+            if base_class == "fighting":
+                if class_name in ["person", "moving_object"]:
+                    return 1.0
+                return 0.1
             # Special case: If user queries "person using phone", a "cell phone" detection is directly related
             if base_class == "person" and class_name in ["cell phone", "person"]:
                 return 1.0
@@ -459,6 +496,7 @@ class SemanticVideoDataLake:
             cls_name = str(row_dict.get("class_name", ""))
             raw_sim = float(row_dict.get("raw_similarity", 0.0))
             crop_path = str(row_dict.get("crop_path", ""))
+            event_tag = str(row_dict.get("event_tag", ""))
 
             # 1. Base class alignment
             class_align = self.compute_class_alignment(q_tensor, cls_name, base_class=base_class)
@@ -470,6 +508,15 @@ class SemanticVideoDataLake:
                 row_dict["attribute_detail"] = "Mismatched Category"
                 results.append(row_dict)
                 continue
+
+            # Incident & interaction event boost
+            incident_boost = 0.0
+            if base_class == "accident" and event_tag == "vehicle_collision":
+                incident_boost = 18.0
+            elif base_class in ["robbery", "fighting"] and event_tag == "person_interaction":
+                incident_boost = 15.0
+            elif base_class in ["fire", "smoke"] and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
+                incident_boost = 15.0
 
             if is_attr and pos_feat is not None and neg_feat is not None and os.path.exists(crop_path):
                 # 2. Contrastive fine-grained visual attribute test on the evidence crop
@@ -502,25 +549,31 @@ class SemanticVideoDataLake:
                         attr_verified = False
                         detail = f"No {attr_term.title()}"
 
-                    final_score = round(float(class_align * attr_score), 1)
-                    row_dict["relevance_score"] = final_score
+                    final_score = float(np.clip(class_align * attr_score + incident_boost, 0.0, 99.0))
+                    row_dict["relevance_score"] = round(final_score, 1)
                     row_dict["attribute_verified"] = attr_verified
                     row_dict["attribute_detail"] = detail
                     row_dict["matched_description"] = f"{base_class} with {attr_term}" if attr_verified else cls_name
                 except Exception:
                     visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
-                    row_dict["relevance_score"] = round(float(class_align * (0.60 + 0.40 * visual_norm) * 100.0), 1)
+                    final_score = float(np.clip(class_align * (0.60 + 0.40 * visual_norm) * 100.0 + incident_boost, 0.0, 99.0))
+                    row_dict["relevance_score"] = round(final_score, 1)
                     row_dict["matched_description"] = cls_name
                     row_dict["attribute_verified"] = False
                     row_dict["attribute_detail"] = ""
             else:
-                # Mode A: Standard category query (e.g. "person", "vehicle", "chair")
+                # Mode A: Standard category or incident query
                 visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
-                final_score = class_align * (0.60 + 0.40 * visual_norm)
-                row_dict["relevance_score"] = round(float(final_score * 100.0), 1)
-                row_dict["matched_description"] = query if class_align >= 0.8 else cls_name
-                row_dict["attribute_verified"] = True
-                row_dict["attribute_detail"] = f"Detected {cls_name}"
+                final_score = float(np.clip(class_align * (0.60 + 0.40 * visual_norm) * 100.0 + incident_boost, 0.0, 99.0))
+                row_dict["relevance_score"] = round(final_score, 1)
+                if incident_boost > 0:
+                    row_dict["matched_description"] = f"{query.title()} ({cls_name})"
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = f"Tagged {event_tag.replace('_', ' ').title()}"
+                else:
+                    row_dict["matched_description"] = query if class_align >= 0.8 else cls_name
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = f"Detected {cls_name}"
 
             results.append(row_dict)
 
@@ -620,6 +673,7 @@ class SemanticVideoDataLake:
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
+                "event_tag": str(t.get("event_tag", "")),
             })
 
         if pil_crops:
@@ -645,105 +699,214 @@ class SemanticVideoDataLake:
         enable_hazards: bool = True,
     ) -> tuple[int, dict]:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
-        Uses cap.grab() to avoid decoding skipped frames, buffers frames for batched tracking,
-        and applies vectorized CLIP embeddings."""
+        Uses dynamic resolution scaling (imgsz), hardware grab(), calibrated surveillance conf (0.15),
+        hybrid spatial IoU tracking fallback, subsampled hazard detection, and collision tagging."""
         self.reset_tracker()
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
             raise RuntimeError(f"Cannot open video source: {video_path}")
 
+        raw_w = cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 640
+        raw_h = cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 480
         video_fps = cap.get(cv2.CAP_PROP_FPS) or 25
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         duration_sec = total_frames / max(1.0, video_fps)
 
+        # Dynamic resolution scaling: optimal imgsz based on input dimensions
+        max_dim = max(raw_w, raw_h)
+        if max_dim <= 360:
+            optimal_imgsz = 320
+        elif max_dim <= 480:
+            optimal_imgsz = 384
+        elif max_dim <= 720:
+            optimal_imgsz = 512
+        else:
+            optimal_imgsz = 640
+
         step = max(1, int(round(video_fps / sample_fps)))
+        hazard_subsample_step = max(1, int(round(sample_fps / 2)))  # Evaluate hazards at ~2 FPS
+
         tracklets = {}
+        spatial_active_tracks = {}
+        next_spatial_id = 1
+        hazard_active_tracks = {}
+        next_hazard_id = 50001
+
         frame_idx = 0
         sampled_count = 0
 
         batch_frames = []
         batch_timestamps = []
-
-        hazard_active_tracks = {}
-        next_hazard_id = 50001
+        batch_sample_indices = []
 
         def _flush_batch():
-            nonlocal next_hazard_id
+            nonlocal next_spatial_id, next_hazard_id
             if not batch_frames:
                 return
 
             # 1. Primary COCO object tracking (people, vehicles, handheld items, etc.)
+            # Calibrated surveillance conf=0.15 with dynamic resolution scaling
             results = self.detector.track(
                 batch_frames,
                 persist=True,
                 tracker="bytetrack.yaml",
                 verbose=False,
-                conf=0.30,
+                conf=0.15,
+                imgsz=optimal_imgsz,
             )
-            for res, ts, frm in zip(results, batch_timestamps, batch_frames):
-                if res.boxes is not None and res.boxes.id is not None:
-                    boxes = res.boxes.xyxy.cpu().numpy().astype(int)
-                    track_ids = res.boxes.id.cpu().numpy().astype(int)
-                    clss = res.boxes.cls.cpu().numpy().astype(int)
 
-                    for box, tid, cls_id in zip(boxes, track_ids, clss):
-                        x1, y1, x2, y2 = box
+            for res, ts, frm in zip(results, batch_timestamps, batch_frames):
+                active_in_frame = []
+                if res.boxes is not None and len(res.boxes) > 0:
+                    boxes = res.boxes.xyxy.cpu().numpy().astype(int)
+                    clss = res.boxes.cls.cpu().numpy().astype(int)
+                    track_ids = res.boxes.id.cpu().numpy().astype(int) if res.boxes.id is not None else None
+
+                    for idx, (box, cls_id) in enumerate(zip(boxes, clss)):
                         cls_name = self.detector.names[cls_id]
+                        tid = None
+                        if track_ids is not None and idx < len(track_ids):
+                            assigned = int(track_ids[idx])
+                            if assigned >= 0:
+                                tid = assigned
+
+                        # Spatial IoU fallback for unassigned boxes
+                        if tid is None:
+                            best_iou = 0.0
+                            best_tid = None
+                            for atid, atrk in list(spatial_active_tracks.items()):
+                                if ts - atrk["last_ts"] <= 2.5:
+                                    b1 = box
+                                    b2 = atrk["last_box"]
+                                    xA = max(b1[0], b2[0])
+                                    yA = max(b1[1], b2[1])
+                                    xB = min(b1[2], b2[2])
+                                    yB = min(b1[3], b2[3])
+                                    inter = max(0, xB - xA) * max(0, yB - yA)
+                                    area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                    area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                    v_iou = inter / max(1, area1 + area2 - inter)
+                                    if v_iou >= 0.15 and v_iou > best_iou:
+                                        best_iou = v_iou
+                                        best_tid = atid
+
+                            if best_tid is not None:
+                                tid = best_tid
+                            else:
+                                tid = 20000 + next_spatial_id
+                                next_spatial_id += 1
+
+                        spatial_active_tracks[tid] = {
+                            "last_box": box,
+                            "last_ts": ts,
+                            "cls_name": cls_name,
+                        }
+                        active_in_frame.append((tid, cls_name, box))
                         self._update_tracklet(
-                            tracklets, int(tid), camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
+                            tracklets, tid, camera_id, cls_name, ts, frm, tuple(box), video_path
                         )
 
-            # 2. Specialized Fire, Smoke & Explosion Hazard Detection
+                # Collision & Incident Interaction Detection
+                for i in range(len(active_in_frame)):
+                    for j in range(i + 1, len(active_in_frame)):
+                        t1, c1, b1 = active_in_frame[i]
+                        t2, c2, b2 = active_in_frame[j]
+                        if t1 == t2:
+                            continue
+
+                        # Spatial overlap and center-distance proximity
+                        xA = max(b1[0], b2[0])
+                        yA = max(b1[1], b2[1])
+                        xB = min(b1[2], b2[2])
+                        yB = min(b1[3], b2[3])
+                        inter_area = max(0, xB - xA) * max(0, yB - yA)
+                        area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                        area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                        min_area = min(area1, area2)
+                        overlap_ratio = inter_area / max(1, min_area)
+
+                        cx1, cy1 = (b1[0] + b1[2]) / 2.0, (b1[1] + b1[3]) / 2.0
+                        cx2, cy2 = (b2[0] + b2[2]) / 2.0, (b2[1] + b2[3]) / 2.0
+                        diag = np.hypot(b1[2] - b1[0], b1[3] - b1[1]) + np.hypot(b2[2] - b2[0], b2[3] - b2[1])
+                        dist = np.hypot(cx1 - cx2, cy1 - cy2)
+                        is_close = dist < (diag * 0.45)
+
+                        if overlap_ratio > 0.04 or is_close:
+                            is_veh1 = c1 in {"car", "motorcycle", "bicycle", "truck", "bus"}
+                            is_veh2 = c2 in {"car", "motorcycle", "bicycle", "truck", "bus"}
+                            is_p1 = c1 == "person"
+                            is_p2 = c2 == "person"
+
+                            if (is_veh1 and is_veh2) or (is_veh1 and is_p2) or (is_veh2 and is_p1):
+                                tracklets[t1]["event_tag"] = "vehicle_collision"
+                                tracklets[t2]["event_tag"] = "vehicle_collision"
+                            elif is_p1 and is_p2:
+                                if tracklets[t1].get("event_tag") != "vehicle_collision":
+                                    tracklets[t1]["event_tag"] = "person_interaction"
+                                if tracklets[t2].get("event_tag") != "vehicle_collision":
+                                    tracklets[t2]["event_tag"] = "person_interaction"
+
+            # 2. Specialized Fire, Smoke & Explosion Hazard Detection (subsampled to ~2 FPS)
             if enable_hazards and getattr(self, "hazard_detector", None) is not None:
-                try:
-                    h_results = self.hazard_detector(batch_frames, verbose=False, conf=0.20)
-                    for h_res, ts, frm in zip(h_results, batch_timestamps, batch_frames):
-                        if h_res.boxes is not None and len(h_res.boxes) > 0:
-                            for b in h_res.boxes:
-                                raw_cls = self.hazard_detector.names[int(b.cls[0])]
-                                cls_name = str(raw_cls).lower().strip()
-                                if "smoke" in cls_name:
-                                    cls_name = "smoke"
-                                elif "fire" in cls_name or "flame" in cls_name:
-                                    cls_name = "fire"
-                                else:
-                                    cls_name = "fire"
+                hazard_frames = []
+                hazard_ts_list = []
+                for frm, ts, s_idx in zip(batch_frames, batch_timestamps, batch_sample_indices):
+                    if s_idx % hazard_subsample_step == 0:
+                        hazard_frames.append(frm)
+                        hazard_ts_list.append(ts)
 
-                                xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
-                                x1, y1, x2, y2 = xyxy
+                if hazard_frames:
+                    try:
+                        h_results = self.hazard_detector(hazard_frames, verbose=False, conf=0.18, imgsz=optimal_imgsz)
+                        for h_res, ts, frm in zip(h_results, hazard_ts_list, hazard_frames):
+                            if h_res.boxes is not None and len(h_res.boxes) > 0:
+                                for b in h_res.boxes:
+                                    raw_cls = self.hazard_detector.names[int(b.cls[0])]
+                                    cls_name = str(raw_cls).lower().strip()
+                                    if "smoke" in cls_name:
+                                        cls_name = "smoke"
+                                    elif "fire" in cls_name or "flame" in cls_name:
+                                        cls_name = "fire"
+                                    else:
+                                        cls_name = "fire"
 
-                                # Spatial & temporal continuity association for hazard plumes
-                                matched_tid = None
-                                best_match_iou = 0.0
-                                for tid, trk in list(hazard_active_tracks.items()):
-                                    if ts - trk["last_ts"] <= 3.0:
-                                        b1 = xyxy
-                                        b2 = trk["last_box"]
-                                        xA = max(b1[0], b2[0])
-                                        yA = max(b1[1], b2[1])
-                                        xB = min(b1[2], b2[2])
-                                        yB = min(b1[3], b2[3])
-                                        inter = max(0, xB - xA) * max(0, yB - yA)
-                                        area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
-                                        area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
-                                        v_iou = inter / max(1, area1 + area2 - inter)
-                                        if v_iou > 0.10 and v_iou > best_match_iou:
-                                            best_match_iou = v_iou
-                                            matched_tid = tid
+                                    xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
+                                    x1, y1, x2, y2 = xyxy
 
-                                if matched_tid is None:
-                                    matched_tid = next_hazard_id
-                                    next_hazard_id += 1
+                                    # Spatial & temporal continuity association for hazard plumes
+                                    matched_tid = None
+                                    best_match_iou = 0.0
+                                    for tid, trk in list(hazard_active_tracks.items()):
+                                        if ts - trk["last_ts"] <= 3.0:
+                                            b1 = xyxy
+                                            b2 = trk["last_box"]
+                                            xA = max(b1[0], b2[0])
+                                            yA = max(b1[1], b2[1])
+                                            xB = min(b1[2], b2[2])
+                                            yB = min(b1[3], b2[3])
+                                            inter = max(0, xB - xA) * max(0, yB - yA)
+                                            area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                            area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                            v_iou = inter / max(1, area1 + area2 - inter)
+                                            if v_iou > 0.10 and v_iou > best_match_iou:
+                                                best_match_iou = v_iou
+                                                matched_tid = tid
 
-                                hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
-                                self._update_tracklet(
-                                    tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
-                                )
-                except Exception as e:
-                    logger.warning(f"Hazard detection error in batch: {e}")
+                                    if matched_tid is None:
+                                        matched_tid = next_hazard_id
+                                        next_hazard_id += 1
+
+                                    hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
+                                    self._update_tracklet(
+                                        tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
+                                    )
+                                    tracklets[matched_tid]["event_tag"] = "hazard"
+                    except Exception as e:
+                        logger.warning(f"Hazard detection error in batch: {e}")
 
             batch_frames.clear()
             batch_timestamps.clear()
+            batch_sample_indices.clear()
 
         while True:
             # Skip full video decoding on unneeded frames using hardware grab()
@@ -757,10 +920,11 @@ class SemanticVideoDataLake:
             if not ret:
                 break
 
-            sampled_count += 1
             ts = round(frame_idx / video_fps, 2)
             batch_frames.append(frame)
             batch_timestamps.append(ts)
+            batch_sample_indices.append(sampled_count)
+            sampled_count += 1
             frame_idx += 1
 
             if len(batch_frames) >= batch_size:
@@ -800,6 +964,7 @@ class SemanticVideoDataLake:
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
+                "event_tag": str(t.get("event_tag", "")),
             })
 
         if pil_crops:
@@ -881,12 +1046,31 @@ class SemanticVideoDataLake:
             except Exception:
                 pass
 
+        # Check if crop is on a road / street and was misclassified by COCO as indoor furniture
+        ROAD_FALSE_CLASSES = {"suitcase", "bench", "chair", "bed", "couch", "toilet", "umbrella"}
+        if dominant_cls in ROAD_FALSE_CLASSES:
+            try:
+                pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
+                with torch.no_grad():
+                    img_t = self.preprocess(pil_crop).unsqueeze(0)
+                    feat = self.clip_model.encode_image(img_t)
+                    feat /= feat.norm(dim=-1, keepdim=True)
+                    sims = (feat @ self.class_embeddings.T)[0]
+                    best_idx = int(torch.argmax(sims).item())
+                    visual_cls = self.target_classes[best_idx]
+                    if visual_cls in ["car", "motorcycle", "bicycle", "truck", "person"]:
+                        return visual_cls
+            except Exception:
+                pass
+
         return dominant_cls
 
     def _update_tracklet(self, tracklets, tid, camera_id, cls_name, ts, frame, xyxy, video_path):
         x1, y1, x2, y2 = xyxy
         h, w, _ = frame.shape
-        pad_x, pad_y = int((x2 - x1) * 0.15), int((y2 - y1) * 0.15)
+        # Expand evidence crop margin to 35% (minimum 20px) to capture situational and incident context
+        pad_x = max(20, int((x2 - x1) * 0.35))
+        pad_y = max(20, int((y2 - y1) * 0.35))
         cx1, cy1 = max(0, x1 - pad_x), max(0, y1 - pad_y)
         cx2, cy2 = min(w, x2 + pad_x), min(h, y2 + pad_y)
         crop = frame[cy1:cy2, cx1:cx2]
@@ -905,11 +1089,14 @@ class SemanticVideoDataLake:
                 "max_area": area,
                 "best_crop": crop.copy(),
                 "frame_size": (w, h),
-                "video_path": video_path
+                "video_path": video_path,
+                "last_box": xyxy,
+                "event_tag": "",
             }
         else:
             tracklets[tid]["end_ts"] = ts
             tracklets[tid]["class_votes"][cls_name] = tracklets[tid]["class_votes"].get(cls_name, 0) + 1
+            tracklets[tid]["last_box"] = xyxy
             if area >= tracklets[tid]["max_area"]:
                 tracklets[tid]["max_area"] = area
                 tracklets[tid]["best_crop"] = crop.copy()

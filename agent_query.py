@@ -52,7 +52,8 @@ class VLMVerifierM1:
             f"1. Subject & Category: Singular/plural terms are equivalent ('women' matches an individual woman, 'vehicles' matches car/truck). Incompatible categories must be [NO MATCH].\n"
             f"2. Specific Objects & Devices: If the query specifies an object, device, or accessory (e.g. 'phone', 'cell phone', 'helmet', 'hat', 'bag', 'backpack', 'fire', 'smoke'), that specific item MUST be clearly visible. If the requested item is absent, hidden, or not visible in the crop, you MUST conclude with [NO MATCH].\n"
             f"3. Actions & Activities: If the query specifies an action or activity (e.g. 'using phone', 'talking on phone', 'looking at phone', 'running', 'sitting', 'eating'), the subject MUST actually be performing that specific action. If the subject is merely present without performing the requested action (e.g. a driver with hands on the steering wheel and no phone), you MUST conclude with [NO MATCH].\n"
-            f"4. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
+            f"4. Incidents & Events: If the query asks about an incident or event (e.g. 'accident', 'collision', 'crash', 'hit', 'robbery', 'stealing', 'theft', 'fire', 'arson'), check if the evidence image depicts vehicles in a collision or impact state, a fallen or downed motorcycle/bicycle, an injured/downed person on the road, theft/robbery activity, or emergency incident conditions. Conclude with [MATCH]: if the event or incident evidence is present, or [NO MATCH]: if normal non-incident conditions are shown.\n"
+            f"5. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
             f"IMPORTANT: If the requested action or object is absent, you must NEVER output [MATCH]. Output strictly [NO MATCH]: <reason>."
         )
 

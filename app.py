@@ -197,6 +197,8 @@ with st.sidebar:
                     width="stretch",
                 )
             st.markdown(f"**Class:** `{selected_t['class_name']}` &nbsp;|&nbsp; **Camera:** `{selected_t['camera_id']}`")
+            if selected_t.get("event_tag"):
+                st.markdown(f"**Incident Tag:** `{selected_t['event_tag'].replace('_', ' ').title()}`")
             st.markdown(f"**Window:** `{selected_t['start_ts']}s – {selected_t['end_ts']}s` (`{selected_t['duration_sec']}s duration`)")
 
             vpath = selected_t.get("video_path", "")
@@ -342,15 +344,24 @@ if st.session_state.search_results is not None:
                     elif row["class_name"] == "smoke":
                         hazard_badge = "💨 "
 
+                    event_tag = str(row.get("event_tag", ""))
+                    event_badge = ""
+                    if event_tag == "vehicle_collision":
+                        event_badge = "💥 [Collision/Accident] "
+                    elif event_tag == "person_interaction":
+                        event_badge = "⚠️ [Incident Interaction] "
+                    elif event_tag == "hazard":
+                        event_badge = "🔥 [Hazard] "
+
                     if matched_label.lower() != row["class_name"].lower():
                         st.markdown(
-                            f"🎯 **Matched:** **`{hazard_badge}{matched_label}`** &nbsp;|&nbsp; "
+                            f"🎯 **Matched:** **`{hazard_badge}{event_badge}{matched_label}`** &nbsp;|&nbsp; "
                             f"**Base Class:** `{row['class_name']}` &nbsp;|&nbsp; "
                             f"🎯 **Relevance:** **`{row.get('relevance_score', 0.0)}%`**"
                         )
                     else:
                         st.markdown(
-                            f"🎯 **Class:** `{hazard_badge}{row['class_name']}` &nbsp;|&nbsp; "
+                            f"🎯 **Class:** `{hazard_badge}{event_badge}{row['class_name']}` &nbsp;|&nbsp; "
                             f"**Camera:** `{row['camera_id']}` &nbsp;|&nbsp; "
                             f"🎯 **Relevance:** **`{row.get('relevance_score', 0.0)}%`**"
                         )
