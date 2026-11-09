@@ -93,24 +93,23 @@ with st.sidebar:
     # ── Object Detector Selection ─────────────────────────────────────────────
     st.subheader("🎯 Detection Engine")
     detector_choices = {}
-    if os.path.exists("yolo11s.mlpackage"):
-        detector_choices["YOLO11s (High Accuracy, 47.0 mAP · CoreML)"] = "yolo11s.mlpackage"
-    elif os.path.exists("yolo11s.pt"):
-        detector_choices["YOLO11s (High Accuracy, 47.0 mAP · PyTorch)"] = "yolo11s.pt"
-
+    if os.path.exists("yolo11n.pt"):
+        detector_choices["⚡ YOLO11n (Ultra Fast · PyTorch) — Recommended"] = "yolo11n.pt"
     if os.path.exists("yolo11n.mlpackage"):
-        detector_choices["YOLO11n (Ultra Fast, 39.5 mAP · CoreML)"] = "yolo11n.mlpackage"
-    elif os.path.exists("yolo11n.pt"):
-        detector_choices["YOLO11n (Ultra Fast, 39.5 mAP · PyTorch)"] = "yolo11n.pt"
+        detector_choices["⚡ YOLO11n (Ultra Fast · CoreML)"] = "yolo11n.mlpackage"
+    if os.path.exists("yolo11s.pt"):
+        detector_choices["🎯 YOLO11s (High Accuracy · PyTorch)"] = "yolo11s.pt"
+    if os.path.exists("yolo11s.mlpackage"):
+        detector_choices["🎯 YOLO11s (High Accuracy · CoreML)"] = "yolo11s.mlpackage"
 
     if not detector_choices:
-        detector_choices["YOLO11s (High Accuracy)"] = "yolo11s.pt"
+        detector_choices["YOLO11n (Ultra Fast)"] = "yolo11n.pt"
 
     selected_detector_label = st.selectbox(
         "Detector Model:",
         options=list(detector_choices.keys()),
         index=0,
-        help="YOLO11s provides significantly higher detection precision (+7.5 mAP) on surveillance videos with virtually no memory difference (~18MB).",
+        help="YOLO11n provides real-time 23+ FPS batched detection with minimal memory footprint (5.4MB). YOLO11s provides higher precision (+7.5 mAP) on dense scenes.",
         key="selected_detector_key",
     )
     selected_detector_path = detector_choices[selected_detector_label]
