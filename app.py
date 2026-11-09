@@ -44,6 +44,7 @@ for key, default in [
     ("last_stats", None),
     ("search_results", None),
     ("last_search_query", None),
+    ("search_query_input", "person walking"),
     ("vlm_cache", {}),
 ]:
     if key not in st.session_state:
@@ -227,6 +228,7 @@ with st.sidebar:
         st.session_state.last_stats = None
         st.session_state.search_results = None
         st.session_state.last_search_query = None
+        st.session_state.search_query_input = "person walking"
         st.session_state.vlm_cache = {}
 
         get_lake.clear()
@@ -247,34 +249,39 @@ if st.session_state.last_stats:
         f"Tracklets: {s['num_tracklets']}"
     )
 
-col1, col2 = st.columns([3, 1])
-with col1:
-    query = st.text_input(
-        "Ask your cameras anything:",
-        value=st.session_state.last_search_query or "person walking",
-        placeholder="e.g. person walking, worker, chair, laptop, vehicle, red jacket",
-    )
-with col2:
-    min_dur = st.number_input("Min Duration (s):", min_value=0.0, value=0.0, step=0.5)
+with st.form("search_form", border=False):
+    col1, col2 = st.columns([3, 1])
+    with col1:
+        query = st.text_input(
+            "Ask your cameras anything:",
+            key="search_query_input",
+            placeholder="e.g. person walking, worker, chair, laptop, vehicle, red jacket",
+        )
+    with col2:
+        min_dur = st.number_input("Min Duration (s):", min_value=0.0, value=0.0, step=0.5)
 
-col_ctrl1, col_ctrl2, col_ctrl3 = st.columns([2, 2, 2])
-with col_ctrl1:
-    current_only = st.toggle(
-        "🔎 Search only current video",
-        value=True,
-        help="Scopes query strictly to the current video. Toggle OFF to search across all historical indexed videos.",
-    )
-with col_ctrl2:
-    min_relevance = st.slider(
-        "Relevance Threshold (%):",
-        min_value=10,
-        max_value=90,
-        value=50,
-        step=5,
-        format="%d%%",
-        help="Filters out objects below this relevance confidence. Default is 50%.",
-    )
-with col_ctrl3:
+    col_ctrl1, col_ctrl2 = st.columns([1, 1])
+    with col_ctrl1:
+        current_only = st.toggle(
+            "🔎 Search only current video",
+            value=True,
+            help="Scopes query strictly to the current video. Toggle OFF to search across all historical indexed videos.",
+        )
+    with col_ctrl2:
+        min_relevance = st.slider(
+            "Relevance Threshold (%):",
+            min_value=10,
+            max_value=90,
+            value=50,
+            step=5,
+            format="%d%%",
+            help="Filters out objects below this relevance confidence. Default is 50%.",
+        )
+
+    search_submitted = st.form_submit_button("🚀 Search Video Data Lake", type="primary")
+
+col_vlm, _ = st.columns([2, 2])
+with col_vlm:
     run_vlm = st.checkbox(
         "Run Local Qwen3-VL Verifier",
         value=False,
@@ -283,18 +290,20 @@ with col_ctrl3:
     if run_vlm:
         st.caption("🧠 Engine: `Qwen3-VL-4B-Instruct-4bit`")
 
-# Execute Search
-if st.button("🚀 Search Video Data Lake", type="primary"):
-    st.session_state.last_search_query = query
-
-    if not lake.table_exists():
+# Execute Search (Triggered immediately on Enter key or clicking Search button)
+if search_submitted:
+    active_query = (query or "").strip()
+    if not active_query:
+        st.warning("Please enter a search query.")
+    elif not lake.table_exists():
         st.warning("No tracklets indexed yet. Please ingest a video from the sidebar first.")
         st.session_state.search_results = None
     else:
+        st.session_state.last_search_query = active_query
         target_path = st.session_state.last_indexed_video_path if current_only else None
-        with st.spinner(f"Searching for '{query}' in LanceDB..."):
+        with st.spinner(f"Searching for '{active_query}' in LanceDB..."):
             results = lake.search_lake(
-                query=query,
+                query=active_query,
                 limit=6,
                 min_dur=min_dur,
                 video_path=target_path,
