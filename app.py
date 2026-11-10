@@ -1,5 +1,4 @@
 import os
-import time
 import shutil
 import numpy as np
 import streamlit as st
@@ -44,7 +43,6 @@ for key, default in [
     ("min_relevance", 50),
     ("sample_fps", 5),
     ("processed_videos", set()),
-    ("last_uploaded_sig", None),
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -62,18 +60,6 @@ if os.path.exists("yolo11s.mlpackage"):
 if not detector_choices:
     detector_choices["⚡ YOLO11n (Ultra Fast)"] = "yolo11n.pt"
 
-# Known Sample Surveillance Videos
-SAMPLE_VIDEOS = {
-    "🚗 Road Accident": "sample_video_hf/RoadAccidents001_x264.mp4",
-    "🦹 Robbery / Theft": "sample_video_hf/Robbery032_x264.mp4",
-    "🔥 Arson & Fire": "sample_video_hf/Arson014_x264.mp4",
-    "💥 Explosion": "sample_video_hf/Explosion005_x264.mp4",
-    "📱 Driver Phone Anomaly": "sample_videos/driver-phone-anomaly.mp4",
-    "💨 Chemical Fire & Smoke": "sample_videos/chemical-fire-smoke.mp4",
-}
-# Filter to existing files
-available_samples = {k: v for k, v in SAMPLE_VIDEOS.items() if os.path.exists(v)}
-
 
 # ── TOP MINIMAL NAVBAR ────────────────────────────────────────────────────────
 head_col, set_col, reset_col = st.columns([6, 2.5, 1.5], vertical_alignment="center")
@@ -82,12 +68,12 @@ with head_col:
     st.markdown("### 🎥 Video Lakehouse")
     if st.session_state.active_video_path:
         vname = Path(st.session_state.active_video_path).name
-        st.caption(f"Active Video: `{vname}` · ANE CoreML YOLO + LanceDB")
+        st.caption(f"Active Video: `{vname}`")
     else:
-        st.caption("Minimal Conversational Video Intelligence · ANE YOLO + Qwen3-VL")
+        st.caption("Minimal Video Intelligence Chat")
 
 with set_col:
-    with st.popover("⚙️ Models & Engine", use_container_width=True):
+    with st.popover("⚙️ Settings", use_container_width=True):
         st.markdown("**🎯 Detection Engine**")
         det_label = st.selectbox(
             "Detector:",
@@ -136,28 +122,6 @@ with set_col:
             key="popover_fps",
         )
 
-        if available_samples:
-            st.divider()
-            st.markdown("**📁 Quick Load Sample Video**")
-            sample_keys = ["-- Select a sample clip --"] + list(available_samples.keys())
-            sample_sel = st.selectbox(
-                "Sample Video:",
-                sample_keys,
-                index=0,
-                label_visibility="collapsed",
-                key="popover_sample_switch",
-            )
-            if sample_sel != "-- Select a sample clip --":
-                chosen_path = available_samples[sample_sel]
-                vname = Path(chosen_path).name
-                st.session_state.messages.append({
-                    "role": "user",
-                    "content": f"📹 Switched to sample video: `{vname}`",
-                    "video_preview": chosen_path,
-                })
-                ingest_video_now(chosen_path, vname)
-                st.rerun()
-
         st.divider()
         if st.button("🗑️ Clear LanceDB Storage", type="secondary", use_container_width=True):
             try:
@@ -174,7 +138,6 @@ with set_col:
             st.session_state.active_stats = None
             st.session_state.vlm_cache = {}
             st.session_state.processed_videos = set()
-            st.session_state.last_uploaded_sig = None
             get_lake.clear()
             get_vlm.clear()
             st.success("Data lake cleared.")
@@ -184,7 +147,6 @@ with reset_col:
     if st.button("🗑️ Reset", use_container_width=True, help="Clear conversation history"):
         st.session_state.messages = []
         st.session_state.vlm_cache = {}
-        st.session_state.last_uploaded_sig = None
         st.rerun()
 
 st.divider()
@@ -194,60 +156,33 @@ lake = get_lake(st.session_state.selected_detector_path)
 
 
 # ── CORE INGESTION & SEARCH HELPERS ───────────────────────────────────────────
-def ingest_video_now(video_path: str, filename: str):
-    """Ingests video immediately and posts the confirmation message in chat."""
-    t0 = time.time()
-    with st.spinner(f"⏳ Extracting tracklets from {filename} (YOLO + ByteTrack + Hazard Detector)..."):
-        num_tracks, d_stats = lake.ingest_video_direct(
-            video_path,
-            camera_id="CAM_01",
-            sample_fps=st.session_state.sample_fps,
-            enable_hazards=st.session_state.enable_hazards,
-        )
-    elapsed = max(0.01, time.time() - t0)
-    fps = d_stats["sampled_frames"] / elapsed
-
-    classes = lake.get_indexed_classes(video_path)
-    cls_str = ", ".join(f"`{c}`" for c in classes) if classes else "none"
-
+def ingest_video_background(video_path: str):
+    """Silently extracts and ingests video tracklets in background without progress circles."""
+    lake_inst = get_lake(st.session_state.selected_detector_path)
+    num_tracks, d_stats = lake_inst.ingest_video_direct(
+        video_path,
+        camera_id="CAM_01",
+        sample_fps=st.session_state.sample_fps,
+        enable_hazards=st.session_state.enable_hazards,
+    )
     st.session_state.active_video_path = video_path
     st.session_state.active_stats = d_stats
     st.session_state.processed_videos.add(video_path)
-
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": (
-            f"✅ **Ingestion Complete for `{filename}`!**\n\n"
-            f"• **Tracklets Indexed:** **{num_tracks}** unique object tubes\n"
-            f"• **Duration:** {d_stats['duration_sec']}s ({d_stats['sampled_frames']} sampled frames)\n"
-            f"• **Processing Speed:** **{elapsed:.2f}s** (**{fps:.1f} FPS**, {d_stats['duration_sec']/elapsed:.1f}x real-time)\n"
-            f"• **Detected Objects:** {cls_str}\n\n"
-            f"💬 **What would you like to find?** Ask me anything (e.g. *'car hit motorcycle'*, *'person running'*, *'fire'*, *'robbery'*)!"
-        ),
-        "video_preview": video_path,
-        "classes": classes,
-        "stats": d_stats,
-    })
+    return num_tracks, d_stats
 
 
 def search_and_respond(query_text: str):
-    """Executes query search and appends conversational results card."""
+    """Executes query search with a minimal 'Processing...' indicator and renders results."""
     video_path = st.session_state.active_video_path
     if not video_path or not os.path.exists(video_path):
         st.session_state.messages.append({
             "role": "assistant",
-            "content": "⚠️ Please upload or select a video first so I can analyze and search it for you!",
+            "content": "Please attach a video to the chat to begin analysis.",
         })
         return
 
-    # Add user message
-    st.session_state.messages.append({
-        "role": "user",
-        "content": query_text,
-    })
-
-    vname = Path(video_path).name
-    with st.spinner(f"🔍 Searching for '{query_text}' in {vname}..."):
+    # Minimal processing indicator shown only after query is sent
+    with st.spinner("Processing..."):
         results = lake.search_lake(
             query=query_text,
             limit=6,
@@ -271,22 +206,16 @@ def search_and_respond(query_text: str):
                         r["vlm_verdict"] = verdict
 
     if not results:
-        classes = lake.get_indexed_classes(video_path)
-        cls_str = ", ".join(f"`{c}`" for c in classes) if classes else "none"
         st.session_state.messages.append({
             "role": "assistant",
-            "content": (
-                f"❌ No matching tracklets found for **'{query_text}'** above the {st.session_state.min_relevance}% relevance threshold.\n\n"
-                f"ℹ️ **Categories detected in this video:** {cls_str}.\n"
-                f"Try searching for one of the detected categories or lower the relevance threshold in settings."
-            ),
+            "content": f"No matching results found for **'{query_text}'**.",
             "query": query_text,
             "results": [],
         })
     else:
         st.session_state.messages.append({
             "role": "assistant",
-            "content": f"Found **{len(results)}** matching event(s) for **'{query_text}'** (Relevance $\\ge {st.session_state.min_relevance}\\%$):",
+            "content": f"Found **{len(results)}** match(es) for **'{query_text}'**:",
             "query": query_text,
             "results": results,
         })
@@ -368,85 +297,11 @@ def render_result_cards(results: list[dict]):
 
 
 # ── CHAT MESSAGE STREAM ───────────────────────────────────────────────────────
-# Instant Video Upload Area (Ingestion starts immediately upon adding video)
-direct_upload = None
-if not st.session_state.active_video_path:
-    with st.container(border=True):
-        st.markdown("#### 📹 Add a Video to Begin Analysis")
-        st.caption("Extraction and ingestion will begin immediately as soon as the video is added — no query required.")
-        direct_upload = st.file_uploader(
-            "Upload Video",
-            type=["mp4", "mov", "avi", "mkv", "webm"],
-            key="direct_file_uploader",
-            label_visibility="collapsed",
+if not st.session_state.messages:
+    with st.chat_message("assistant"):
+        st.markdown(
+            "Attach a video clip in the chat below to begin."
         )
-        if available_samples:
-            st.markdown("**Or pick a sample surveillance video:**")
-            sample_selected = st.pills(
-                "Sample Videos:",
-                options=list(available_samples.keys()),
-                key="welcome_sample_pills",
-                label_visibility="collapsed",
-            )
-            if sample_selected:
-                chosen_path = available_samples[sample_selected]
-                vname = Path(chosen_path).name
-                st.session_state.messages.append({
-                    "role": "user",
-                    "content": f"📹 Selected sample video: `{vname}`",
-                    "video_preview": chosen_path,
-                })
-                ingest_video_now(chosen_path, vname)
-                st.rerun()
-else:
-    with st.expander("➕ Upload / Switch Video", expanded=False):
-        c_up, c_samp = st.columns([1.5, 1])
-        with c_up:
-            direct_upload = st.file_uploader(
-                "Upload new video (MP4, MOV, AVI, MKV, WEBM):",
-                type=["mp4", "mov", "avi", "mkv", "webm"],
-                key="switch_file_uploader",
-            )
-        with c_samp:
-            if available_samples:
-                st.markdown("**Sample Videos:**")
-                sample_keys = ["-- Switch sample --"] + list(available_samples.keys())
-                sw_choice = st.selectbox(
-                    "Sample:",
-                    sample_keys,
-                    index=0,
-                    label_visibility="collapsed",
-                    key="switch_sample_select_inline",
-                )
-                if sw_choice != "-- Switch sample --":
-                    chosen_path = available_samples[sw_choice]
-                    vname = Path(chosen_path).name
-                    st.session_state.messages.append({
-                        "role": "user",
-                        "content": f"📹 Switched to sample video: `{vname}`",
-                        "video_preview": chosen_path,
-                    })
-                    ingest_video_now(chosen_path, vname)
-                    st.rerun()
-
-# Trigger extraction and ingestion immediately as soon as file is added!
-if direct_upload is not None:
-    file_sig = f"{direct_upload.name}_{direct_upload.size}"
-    if file_sig != st.session_state.get("last_uploaded_sig"):
-        st.session_state.last_uploaded_sig = file_sig
-        save_path = UPLOAD_DIR / direct_upload.name
-        with open(save_path, "wb") as f:
-            f.write(direct_upload.getbuffer())
-
-        video_path_str = str(save_path)
-        st.session_state.messages.append({
-            "role": "user",
-            "content": f"📹 Added video: `{direct_upload.name}`",
-            "video_preview": video_path_str,
-        })
-        # EXTRACTION AND INGESTION BEGINS IMMEDIATELY!
-        ingest_video_now(video_path_str, direct_upload.name)
-        st.rerun()
 
 # Render all existing conversation messages
 for msg in st.session_state.messages:
@@ -459,15 +314,14 @@ for msg in st.session_state.messages:
             render_result_cards(msg["results"])
 
 
-# ── CHAT INPUT (INDEPENDENT CONVERSATIONAL QUERY) ───────────────────────────────
+# ── CHAT INPUT (VIDEO UPLOAD & CONVERSATIONAL QUERY) ───────────────────────────
 user_input = st.chat_input(
-    "Ask anything about the video (e.g. 'car hit motorcycle', 'fire', 'person')...",
+    "Ask a question or attach a video clip...",
     accept_file=True,
     file_type=["mp4", "mov", "avi", "mkv", "webm"],
 )
 
 if user_input:
-    # Handle files attached to the chat input (if user attached via paperclip)
     files = getattr(user_input, "files", []) if hasattr(user_input, "files") else []
     query_text = user_input.text if hasattr(user_input, "text") else str(user_input)
     query_text = query_text.strip()
@@ -479,22 +333,28 @@ if user_input:
             f.write(uploaded_file.getbuffer())
 
         video_path_str = str(save_path)
-        st.session_state.messages.append({
+        user_msg = {
             "role": "user",
-            "content": f"📹 Added video: `{uploaded_file.name}`",
             "video_preview": video_path_str,
-        })
+        }
+        if query_text:
+            user_msg["content"] = query_text
+        st.session_state.messages.append(user_msg)
 
-        # Ingest immediately upon upload!
-        ingest_video_now(video_path_str, uploaded_file.name)
+        # Ingest in background silently (no progress circle)
+        ingest_video_background(video_path_str)
 
-        # If user also typed a query with the upload, process it immediately!
+        # If a query was sent along with the video, process it now
         if query_text:
             search_and_respond(query_text)
 
         st.rerun()
 
     elif query_text:
-        # User submitted a query via chat independently
+        # User submitted a query via chat
+        st.session_state.messages.append({
+            "role": "user",
+            "content": query_text,
+        })
         search_and_respond(query_text)
         st.rerun()
