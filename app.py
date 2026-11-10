@@ -44,6 +44,7 @@ for key, default in [
     ("min_relevance", 50),
     ("sample_fps", 5),
     ("processed_videos", set()),
+    ("last_uploaded_sig", None),
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -173,6 +174,7 @@ with set_col:
             st.session_state.active_stats = None
             st.session_state.vlm_cache = {}
             st.session_state.processed_videos = set()
+            st.session_state.last_uploaded_sig = None
             get_lake.clear()
             get_vlm.clear()
             st.success("Data lake cleared.")
@@ -182,6 +184,7 @@ with reset_col:
     if st.button("🗑️ Reset", use_container_width=True, help="Clear conversation history"):
         st.session_state.messages = []
         st.session_state.vlm_cache = {}
+        st.session_state.last_uploaded_sig = None
         st.rerun()
 
 st.divider()
@@ -365,18 +368,20 @@ def render_result_cards(results: list[dict]):
 
 
 # ── CHAT MESSAGE STREAM ───────────────────────────────────────────────────────
-# Welcome Card if no messages yet
-if not st.session_state.messages:
-    with st.chat_message("assistant"):
-        st.markdown(
-            "👋 **Welcome to the Video Lakehouse Assistant!**\n\n"
-            "I analyze and index video footage in real-time, allowing you to search for objects, "
-            "actions, accidents, hazards, and interactions using natural language.\n\n"
-            "**To start:**\n"
-            "1. **Attach a video clip** using the clip icon 📎 in the chat bar below.\n"
-            "2. **Or pick a sample surveillance video:**"
+# Instant Video Upload Area (Ingestion starts immediately upon adding video)
+direct_upload = None
+if not st.session_state.active_video_path:
+    with st.container(border=True):
+        st.markdown("#### 📹 Add a Video to Begin Analysis")
+        st.caption("Extraction and ingestion will begin immediately as soon as the video is added — no query required.")
+        direct_upload = st.file_uploader(
+            "Upload Video",
+            type=["mp4", "mov", "avi", "mkv", "webm"],
+            key="direct_file_uploader",
+            label_visibility="collapsed",
         )
         if available_samples:
+            st.markdown("**Or pick a sample surveillance video:**")
             sample_selected = st.pills(
                 "Sample Videos:",
                 options=list(available_samples.keys()),
@@ -393,6 +398,55 @@ if not st.session_state.messages:
                 })
                 ingest_video_now(chosen_path, vname)
                 st.rerun()
+else:
+    with st.expander("➕ Upload / Switch Video", expanded=False):
+        c_up, c_samp = st.columns([1.5, 1])
+        with c_up:
+            direct_upload = st.file_uploader(
+                "Upload new video (MP4, MOV, AVI, MKV, WEBM):",
+                type=["mp4", "mov", "avi", "mkv", "webm"],
+                key="switch_file_uploader",
+            )
+        with c_samp:
+            if available_samples:
+                st.markdown("**Sample Videos:**")
+                sample_keys = ["-- Switch sample --"] + list(available_samples.keys())
+                sw_choice = st.selectbox(
+                    "Sample:",
+                    sample_keys,
+                    index=0,
+                    label_visibility="collapsed",
+                    key="switch_sample_select_inline",
+                )
+                if sw_choice != "-- Switch sample --":
+                    chosen_path = available_samples[sw_choice]
+                    vname = Path(chosen_path).name
+                    st.session_state.messages.append({
+                        "role": "user",
+                        "content": f"📹 Switched to sample video: `{vname}`",
+                        "video_preview": chosen_path,
+                    })
+                    ingest_video_now(chosen_path, vname)
+                    st.rerun()
+
+# Trigger extraction and ingestion immediately as soon as file is added!
+if direct_upload is not None:
+    file_sig = f"{direct_upload.name}_{direct_upload.size}"
+    if file_sig != st.session_state.get("last_uploaded_sig"):
+        st.session_state.last_uploaded_sig = file_sig
+        save_path = UPLOAD_DIR / direct_upload.name
+        with open(save_path, "wb") as f:
+            f.write(direct_upload.getbuffer())
+
+        video_path_str = str(save_path)
+        st.session_state.messages.append({
+            "role": "user",
+            "content": f"📹 Added video: `{direct_upload.name}`",
+            "video_preview": video_path_str,
+        })
+        # EXTRACTION AND INGESTION BEGINS IMMEDIATELY!
+        ingest_video_now(video_path_str, direct_upload.name)
+        st.rerun()
 
 # Render all existing conversation messages
 for msg in st.session_state.messages:
@@ -405,15 +459,15 @@ for msg in st.session_state.messages:
             render_result_cards(msg["results"])
 
 
-# ── CHAT INPUT (VIDEO UPLOAD & CONVERSATIONAL QUERY) ───────────────────────────
+# ── CHAT INPUT (INDEPENDENT CONVERSATIONAL QUERY) ───────────────────────────────
 user_input = st.chat_input(
-    "Ask a question (e.g. 'car hit motorcycle', 'fire') or attach a video clip...",
+    "Ask anything about the video (e.g. 'car hit motorcycle', 'fire', 'person')...",
     accept_file=True,
     file_type=["mp4", "mov", "avi", "mkv", "webm"],
 )
 
 if user_input:
-    # Handle files attached to the chat input
+    # Handle files attached to the chat input (if user attached via paperclip)
     files = getattr(user_input, "files", []) if hasattr(user_input, "files") else []
     query_text = user_input.text if hasattr(user_input, "text") else str(user_input)
     query_text = query_text.strip()
@@ -427,7 +481,7 @@ if user_input:
         video_path_str = str(save_path)
         st.session_state.messages.append({
             "role": "user",
-            "content": f"📹 Uploaded video: `{uploaded_file.name}`",
+            "content": f"📹 Added video: `{uploaded_file.name}`",
             "video_preview": video_path_str,
         })
 
@@ -441,6 +495,6 @@ if user_input:
         st.rerun()
 
     elif query_text:
-        # User submitted a query via chat
+        # User submitted a query via chat independently
         search_and_respond(query_text)
         st.rerun()
