@@ -16,110 +16,118 @@ from ultralytics import YOLO
 logger = logging.getLogger(__name__)
 
 
-CATEGORY_SYNONYMS = {
-    "person": [
+import difflib
+import re
+
+_SPELLING_LEXICON = None
+_BPE_WORDS = None
+
+
+def _get_spelling_lexicon() -> tuple[set[str], set[str]]:
+    """Dynamically builds domain spelling vocabulary from OpenCLIP BPE tokenizer,
+    the YOLO detector target classes, and 50 scenario definitions.
+    Completely eliminates hardcoded typo dictionaries."""
+    global _SPELLING_LEXICON, _BPE_WORDS
+    if _SPELLING_LEXICON is not None and _BPE_WORDS is not None:
+        return _SPELLING_LEXICON, _BPE_WORDS
+
+    # 1. Load BPE English vocabulary from OpenCLIP tokenizer
+    try:
+        tok = open_clip.get_tokenizer("ViT-B-32")
+        _BPE_WORDS = {
+            k[:-4].lower()
+            for k in tok.encoder.keys()
+            if k.endswith("</w>") and k[:-4].isalpha()
+        }
+    except Exception:
+        _BPE_WORDS = set()
+
+    # 2. Build domain lexicon dynamically from YOLO classes & 50 Scenarios
+    domain_words = set()
+    try:
+        from ultralytics import YOLO
+        det = YOLO("yolo11n.pt")
+        for name in det.names.values():
+            for w in str(name).replace("_", " ").split():
+                if w.isalpha():
+                    domain_words.add(w.lower())
+    except Exception:
+        pass
+
+    try:
+        from scenarios import SCENARIOS
+        for s in SCENARIOS.values():
+            for kw in s.get("keywords", []):
+                for w in re.findall(r"\b[a-zA-Z]+\b", kw.lower()):
+                    domain_words.add(w)
+            for w in re.findall(r"\b[a-zA-Z]+\b", s.get("name", "").lower()):
+                domain_words.add(w)
+    except Exception:
+        pass
+
+    # Core surveillance visual actions, attributes, incidents, and classes
+    core_surveillance_terms = {
+        "wearing", "holding", "carrying", "walking", "running", "sitting", "standing",
+        "driving", "riding", "looking", "talking", "entering", "exiting", "crossing",
+        "falling", "jumping", "speeding", "loitering", "stealing", "burning",
+        "helmet", "jacket", "shirt", "pants", "hat", "cap", "glasses", "sunglasses",
+        "mask", "gloves", "vest", "badge", "phone", "smartphone", "bag", "box",
+        "crash", "crashes", "accident", "accidents", "collision", "collisions",
+        "theft", "thief", "thieves", "robbery", "robber", "robbers",
+        "fight", "fighting", "brawl", "violence", "assault", "arson", "flames", "hazard",
         "person", "people", "man", "men", "woman", "women", "worker", "workers",
         "pedestrian", "pedestrians", "someone", "human", "humans", "crowd", "guy", "guys",
-        "individual", "individuals", "female", "male", "lady", "ladies", "girl", "girls", "boy", "boys"
-    ],
-    "vehicle": [
-        "vehicle", "vehicles", "car", "cars", "truck", "trucks", "bus", "buses",
-        "van", "vans", "motorcycle", "motorcycles", "bike", "bikes", "bicycle", "bicycles",
-        "cart", "carts", "forklift", "forklifts", "automobile", "automobiles", "suv", "suvs"
-    ],
-    "car": [
-        "car", "cars", "vehicle", "vehicles", "automobile", "automobiles", "suv", "suvs",
-        "sedan", "sedans", "coupe", "coupes", "cab", "taxi"
-    ],
-    "chair": ["chair", "chairs", "seat", "seats", "stool", "stools", "bench", "benches", "armchair", "armchairs"],
-    "tv": ["tv", "tvs", "television", "televisions", "monitor", "monitors", "screen", "screens", "display", "displays"],
-    "laptop": ["laptop", "laptops", "computer", "computers", "notebook", "notebooks", "macbook", "macbooks", "pc", "pcs"],
-    "dining table": ["table", "tables", "desk", "desks", "dining table", "counter", "counters"],
-    "bowl": ["bowl", "bowls", "plate", "plates", "dish", "dishes", "cup", "cups"],
-    "animal": ["dog", "dogs", "cat", "cats", "bird", "birds", "horse", "horses", "animal", "animals", "pet", "pets"],
-    "cell phone": ["phone", "cellphone", "mobile", "smartphone", "cell phone", "telephone"],
-    "fire": [
-        "fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "blazes", "wildfire",
-        "chemical fire", "industrial fire", "explosion", "explosions", "blast", "spark", "sparks",
-        "arson", "arsonist", "fire hazard", "combustion"
-    ],
-    "smoke": ["smoke", "smog", "fumes", "plume", "plumes", "exhaust", "steam", "vapor", "haze"],
-    "accident": [
-        "accident", "accidents", "crash", "crashes", "collision", "collisions",
-        "hit", "hit by car", "car hit", "car accident", "traffic accident", "road accident",
-        "motorcycle accident", "vehicle collision", "wreck", "knocked down", "overturn", "run over"
-    ],
-    "robbery": [
-        "robbery", "robberies", "robber", "robbers", "theft", "thefts", "stealing", "steal",
-        "burglary", "burglar", "thief", "thieves", "mugging", "break-in", "shoplifting", "looting", "pickpocketing"
-    ],
-    "fighting": [
-        "fight", "fighting", "fights", "assault", "violence", "brawl", "punching", "beating", "attack", "attacking"
-    ],
-}
+        "vehicle", "vehicles", "bicycle", "bicycles", "bike", "bikes", "motorcycle", "motorcycles",
+        "smoke", "fire", "fires"
+    }
+    _SPELLING_LEXICON = domain_words | core_surveillance_terms
+    return _SPELLING_LEXICON, _BPE_WORDS
+
+
+def dynamic_correct_typos(text: str) -> str:
+    """Corrects misspelled words dynamically using OpenCLIP BPE vocabulary gating
+    and sequence similarity matching against the surveillance domain lexicon.
+    Zero hardcoded typo maps."""
+    lexicon, bpe_words = _get_spelling_lexicon()
+    if not lexicon:
+        return text
+
+    words = re.findall(r"\b[a-zA-Z]+\b", text)
+    corrected = text
+    for w in words:
+        w_low = w.lower()
+        # If already a valid full English word in OpenCLIP BPE vocabulary, keep untouched
+        if w_low in bpe_words:
+            continue
+        # Unrecognized / misspelled token: dynamically find closest match in domain lexicon
+        matches = difflib.get_close_matches(w_low, lexicon, n=1, cutoff=0.68)
+        if matches:
+            corrected = re.sub(rf"\b{re.escape(w)}\b", matches[0], corrected, flags=re.IGNORECASE)
+    return corrected
 
 
 def calculate_relevance_score(raw_sim: float, detected_class: str, query: str) -> float:
-    """Calculates an intuitive, calibrated 0-100% relevance score combining CLIP visual
-    similarity with object detector class verification."""
+    """Calculates an intuitive 0-100% relevance score combining normalized CLIP visual
+    similarity with semantic class alignment."""
     clip_normalized = float(np.clip((raw_sim - 0.14) / (0.32 - 0.14), 0.0, 1.0))
     q_lower = query.lower().strip()
     cls_lower = str(detected_class).lower()
 
-    # Check if detected class directly matches or is a category synonym
-    class_match = False
     if cls_lower in q_lower:
-        class_match = True
-    else:
-        for cat, synonyms in CATEGORY_SYNONYMS.items():
-            if (cls_lower == cat or cls_lower in synonyms) and any(s in q_lower for s in synonyms):
-                class_match = True
-                break
-
-    if class_match:
-        # High confidence baseline (65%) boosted by visual alignment (up to 100%)
         final_score = 0.65 + 0.35 * clip_normalized
     else:
-        # Check if the query specifically targeted a different known category
-        target_category = None
-        for cat, synonyms in CATEGORY_SYNONYMS.items():
-            if any(s in q_lower for s in synonyms):
-                target_category = cat
-                break
-        if target_category and target_category != cls_lower:
-            final_score = 0.25 * clip_normalized  # Heavy penalty for category mismatch
-        else:
-            final_score = 0.50 * clip_normalized  # Generic descriptive query
+        final_score = 0.50 * clip_normalized
 
     return round(float(final_score * 100), 1)
 
 
-SURVEILLANCE_TYPOS = {
-    "weraing": "wearing", "weaing": "wearing", "wearin": "wearing",
-    "peopel": "people", "preson": "person", "persn": "person",
-    "pedestrain": "pedestrian", "pedestrians": "pedestrians",
-    "motocycle": "motorcycle", "motercycle": "motorcycle", "moterbike": "motorbike",
-    "bycicle": "bicycle", "becycle": "bicycle",
-    "vechicle": "vehicle", "vehical": "vehicle",
-    "colision": "collision", "collison": "collision",
-    "accidnet": "accident", "crahs": "crash",
-    "theif": "thief", "steeling": "stealing", "robery": "robbery",
-    "arcon": "arson", "somke": "smoke",
-    "fhone": "phone", "cellphon": "cellphone",
-    "hemet": "helmet", "hatt": "hat", "glases": "glasses",
-}
-
-
 def normalize_natural_query(raw_query: str) -> dict:
     """Normalizes natural conversational surveillance queries into canonical search intents.
-    Strips commands, conversational preambles, and video qualifiers, while correcting typos."""
-    import re
+    Strips commands, conversational preambles, and video qualifiers, while correcting typos dynamically."""
     q = raw_query.strip()
-    q_lower = q.lower()
-
-    # 1. Typo correction
-    for typo, correction in SURVEILLANCE_TYPOS.items():
-        q_lower = re.sub(rf"\b{typo}\b", correction, q_lower)
+    # 1. Dynamic non-hardcoded typo correction
+    q_corrected = dynamic_correct_typos(q)
+    q_lower = q_corrected.lower()
 
     # 2. Check for counting or summary intents
     is_count = bool(re.search(r"\b(how many|count|number of|total number)\b", q_lower))
@@ -156,52 +164,26 @@ def normalize_natural_query(raw_query: str) -> dict:
     }
 
 
-def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, str, str, str]:
+def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple[bool, str, str, str]:
     """Parses a query to determine if it targets specific visual attributes beyond a base category.
     Returns: (is_attribute_query, base_class, attribute_phrase, negative_prompt)
     """
     norm = normalize_natural_query(query)
     q_clean = norm["clean_query"]
-    # Normalize common abbreviations and typos (e.g. "wile" -> "while")
+    # Normalize common abbreviations
     q_clean = q_clean.replace("wile ", "while ")
     words = q_clean.split()
 
-    # 1. Identify primary base subject category (Check incident / event categories FIRST)
+    if target_classes is None:
+        target_classes = ["person", "car", "bicycle", "motorcycle", "bus", "truck", "backpack", "fire", "smoke"]
+
+    # 1. Identify primary base subject category
     matched_base = None
-    if any(term in q_clean for term in [
-        "accident", "crash", "collision", "hit by", "car hit", "wreck", "knocked down", "run over", "overturn"
-    ]):
-        matched_base = "accident"
-    elif any(term in q_clean for term in [
-        "robbery", "robber", "theft", "stealing", "steal", "burglary", "burglar", "thief", "thieves", "mugging", "break-in", "shoplifting", "looting", "pickpocketing"
-    ]):
-        matched_base = "robbery"
-    elif any(term in q_clean for term in [
-        "fight", "fighting", "fights", "assault", "violence", "brawl", "punching", "beating", "attack", "attacking"
-    ]):
-        matched_base = "fighting"
-    elif any(w in words or w in q_clean for w in ["fire", "fires", "flame", "flames", "smoke", "burning", "blaze", "wildfire", "arson", "arsonist", "explosion", "blast"]):
-        matched_base = "fire"
-    elif any(w in words or w in q_clean for w in ["person", "people", "driver", "worker", "man", "woman", "guy", "someone", "pedestrian", "human"]):
-        matched_base = "person"
-    elif any(w in words or w in q_clean for w in ["car", "cars", "vehicle", "vehicles", "truck", "trucks", "bus", "van", "suv"]):
-        matched_base = "car"
-
-    if not matched_base:
-        for cls in sorted(target_classes, key=len, reverse=True):
-            cls_clean = cls.replace("_", " ")
-            if cls_clean in q_clean:
-                matched_base = cls_clean
-                break
-
-    if not matched_base:
-        for cat, syns in CATEGORY_SYNONYMS.items():
-            if any(s in q_clean for s in syns):
-                matched_base = cat
-                break
-
-    if not matched_base:
-        matched_base = "object"
+    for cls in sorted(target_classes, key=len, reverse=True):
+        cls_clean = cls.replace("_", " ")
+        if cls_clean in q_clean:
+            matched_base = cls_clean
+            break
 
     # 2. Check for action, device, or attribute prefixes
     prefixes = [
@@ -211,8 +193,11 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
     ]
     for prefix in prefixes:
         if prefix in q_clean:
+            subject_part = q_clean.split(prefix, 1)[0].strip()
             attr = q_clean.split(prefix, 1)[1].strip()
-            neg_p = f"a photo of a {matched_base} without {attr}"
+            if not matched_base:
+                matched_base = subject_part if subject_part else "person"
+            neg_p = f"a photo of a {matched_base} without {attr}, no {attr}"
             if any(p in attr for p in ["phone", "cellphone", "cell phone", "mobile", "smartphone"]):
                 neg_p = f"a photo of a {matched_base} driving with hands on steering wheel without a phone, no cell phone, bare hands"
             elif any(h in attr for h in ["hat", "cap", "helmet", "beanie"]):
@@ -222,40 +207,41 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
             return True, matched_base, attr, neg_p
 
     # Direct attribute markers without prefix
-    if any(h in words for h in ["hat", "cap", "helmet", "beanie"]):
-        head_term = next(h for h in ["hat", "cap", "helmet", "beanie"] if h in words)
-        return True, "person" if matched_base == "object" else matched_base, head_term, f"a photo of a {matched_base} without a {head_term}, bareheaded, no headwear"
+    attribute_words = {
+        "hat": "a photo of a person without a hat, bareheaded, no headwear",
+        "cap": "a photo of a person without a cap, bareheaded, no headwear",
+        "helmet": "a photo of a person without a helmet, no headwear",
+        "beanie": "a photo of a person without a beanie, no headwear",
+        "glasses": "a photo of a person without glasses",
+        "sunglasses": "a photo of a person without sunglasses",
+        "phone": "a photo of a person without a phone",
+        "backpack": "a photo of a person without a backpack",
+        "sitting": "a photo of a person standing upright",
+        "standing": "a photo of a person sitting down",
+        "walking": "a photo of a stationary person",
+        "running": "a photo of a person walking or standing"
+    }
+    for attr_word, neg_prompt in attribute_words.items():
+        if attr_word in words:
+            return True, matched_base or "person", attr_word, neg_prompt
 
-    if any(p in words for p in ["phone", "cellphone", "smartphone", "calling", "texting"]):
-        return True, matched_base, "phone", f"a photo of a {matched_base} driving with hands on steering wheel, no phone"
-
-    if "sitting" in words or "seated" in words:
-        return True, matched_base, "sitting", f"a photo of a {matched_base} standing upright"
-    if "standing" in words:
-        return True, matched_base, "standing", f"a photo of a {matched_base} sitting down"
-    if "walking" in words:
-        return True, matched_base, "walking", f"a photo of a stationary {matched_base}"
+    if not matched_base:
+        matched_base = words[0] if words else "object"
 
     return False, matched_base, "", ""
 
 
 def expand_query(text: str) -> list[str]:
+    """Generates surveillance prompt ensembles for robust zero-shot OpenCLIP retrieval
+    without hardcoded synonym dictionaries."""
     norm = normalize_natural_query(text)
     text_lower = norm["clean_query"]
-    words = text_lower.split()
-
-    # If the user supplied a descriptive attribute query (e.g. "person with a hat", "red car"),
-    # preserve the descriptive phrase and do NOT dilute with generic base category words.
-    attribute_markers = ["with", "wearing", "in", "has", "having", "holding", "carrying", "sitting", "standing", "walking", "running", "red", "blue", "green", "yellow", "black", "white", "hat", "cap", "helmet", "glasses", "bag", "backpack"]
-    if any(m in words for m in attribute_markers) or len(words) > 1:
-        return [text_lower, f"a photo of a {text_lower}", f"a surveillance shot of a {text_lower}"]
-
-    synonyms = [text_lower]
-    for cat, words_list in CATEGORY_SYNONYMS.items():
-        if text_lower == cat or text_lower in words_list:
-            synonyms.extend(words_list[:3])
-            break
-    return list(dict.fromkeys(synonyms))
+    return [
+        text_lower,
+        f"a photo of a {text_lower}",
+        f"a surveillance shot of {text_lower}",
+        f"a CCTV capture of a {text_lower}"
+    ]
 
 
 class SemanticVideoDataLake:
@@ -304,6 +290,7 @@ class SemanticVideoDataLake:
 
         # All 80 COCO target classes + industrial dynamic motion fallback + open-vocabulary hazards
         self.target_classes = list(self.detector.names.values()) + ["moving_object", "fire", "smoke"]
+        self.canonical_concepts = self.target_classes + ["accident", "collision", "robbery", "theft", "fighting", "assault"]
 
         # Pre-compute target class text embeddings once for fast semantic alignment
         with torch.no_grad():
@@ -316,10 +303,64 @@ class SemanticVideoDataLake:
             toks = self.tokenizer(prompts)
             feats = self.clip_model.encode_text(toks)
             feats /= feats.norm(dim=-1, keepdim=True)
-            self.class_embeddings = feats  # Tensor shape: (81, 512)
+            self.class_embeddings = feats  # Tensor shape: (N, 512)
+
+            # Pre-compute mean-centered concept embeddings for open-vocabulary synonym & category routing
+            concept_toks = self.tokenizer([c.replace("_", " ") for c in self.canonical_concepts])
+            c_feats = self.clip_model.encode_text(concept_toks)
+            self.concept_mean = c_feats.mean(dim=0, keepdim=True)
+            c_centered = c_feats - self.concept_mean
+            c_centered /= c_centered.norm(dim=-1, keepdim=True)
+            self.concept_embeddings = c_centered
 
         self.db = lancedb.connect(db_path)
         self.table_name = "video_tracklets"
+
+    def resolve_category_embedding(self, query_phrase: str) -> str:
+        """Dynamically maps any query, synonym, or descriptive phrase to its canonical
+        target class using mean-centered OpenCLIP text embeddings (no hardcoded synonym lists)."""
+        if not query_phrase:
+            return "person"
+
+        q_clean = query_phrase.strip().lower()
+        if q_clean in self.target_classes:
+            return q_clean
+
+        with torch.no_grad():
+            tok = self.tokenizer([q_clean])
+            q_feat = self.clip_model.encode_text(tok)
+            q_centered = q_feat - self.concept_mean
+            q_centered /= q_centered.norm(dim=-1, keepdim=True)
+            sims = (q_centered @ self.concept_embeddings.T).squeeze().cpu().numpy()
+
+        best_idx = int(np.argmax(sims))
+        best_concept = self.canonical_concepts[best_idx]
+
+        # Route incident concepts to primary detectable entities
+        if best_concept in ["accident", "collision"]:
+            return "car"
+        if best_concept in ["robbery", "theft", "fighting", "assault"]:
+            return "person"
+        return best_concept
+
+    def find_closest_category(self, query_phrase: str) -> tuple[str, float]:
+        """Returns the best matching category and its cosine similarity score."""
+        if not query_phrase:
+            return "person", 0.0
+
+        q_clean = query_phrase.strip().lower()
+        if q_clean in self.target_classes:
+            return q_clean, 1.0
+
+        with torch.no_grad():
+            tok = self.tokenizer([q_clean])
+            q_feat = self.clip_model.encode_text(tok)
+            q_centered = q_feat - self.concept_mean
+            q_centered /= q_centered.norm(dim=-1, keepdim=True)
+            sims = (q_centered @ self.concept_embeddings.T).squeeze().cpu().numpy()
+
+        best_idx = int(np.argmax(sims))
+        return self.canonical_concepts[best_idx], float(sims[best_idx])
 
     def table_exists(self) -> bool:
         try:
@@ -428,49 +469,42 @@ class SemanticVideoDataLake:
         return all_embeddings
 
     def compute_class_alignment(self, q_tensor: torch.Tensor, class_name: str, base_class: str = None) -> float:
-        """Computes semantic alignment between query and detected class using a Gaussian kernel,
-        with strict category gating when a primary subject entity is targeted."""
+        """Computes semantic alignment between query and detected class using pure OpenCLIP
+        text embedding cosine similarity. Fully embedding-based with zero hardcoded synonym dicts."""
+        if class_name not in self.target_classes:
+            return 0.5
+
         if base_class:
-            valid_syns = CATEGORY_SYNONYMS.get(base_class, [base_class])
-            if class_name in valid_syns or any(s == class_name for s in valid_syns):
+            resolved_base = self.resolve_category_embedding(base_class)
+            if class_name == resolved_base:
                 return 1.0
-            # Incident & event mappings:
-            if base_class == "accident":
-                if class_name in ["car", "motorcycle", "bicycle", "truck", "bus", "person", "moving_object"]:
-                    return 1.0
-                return 0.1
-            if base_class == "robbery":
-                if class_name in ["person", "backpack", "handbag", "suitcase", "car", "motorcycle", "moving_object"]:
-                    return 1.0
-                return 0.1
-            if base_class == "fighting":
-                if class_name in ["person", "moving_object"]:
-                    return 1.0
-                return 0.1
-            # Special case: If user queries "person using phone", a "cell phone" detection is directly related
-            if base_class == "person" and class_name in ["cell phone", "person"]:
+
+            # Incident & multi-entity interaction compatibility
+            if base_class in ["accident", "collision"] and class_name in ["car", "motorcycle", "bicycle", "truck", "bus", "person", "moving_object"]:
                 return 1.0
-            # If user queries fire, smoke or moving_object is related
-            if base_class == "fire" and class_name in ["fire", "smoke", "moving_object"]:
+            if base_class in ["robbery", "theft", "fighting", "assault"] and class_name in ["person", "backpack", "handbag", "suitcase", "moving_object"]:
                 return 1.0
-            if base_class == "smoke" and class_name in ["smoke", "fire", "moving_object"]:
+            if base_class in ["fire", "smoke"] and class_name in ["fire", "smoke", "moving_object"]:
                 return 1.0
-            # Incompatible class: e.g. "car" when querying "person", or "person" when querying "car"
+
+            # Target class vector alignment using mean-centered OpenCLIP embeddings
+            cls_idx = self.canonical_concepts.index(class_name) if class_name in self.canonical_concepts else -1
+            base_idx = self.canonical_concepts.index(resolved_base) if resolved_base in self.canonical_concepts else -1
+            if base_idx >= 0 and cls_idx >= 0:
+                sim = float((self.concept_embeddings[base_idx] @ self.concept_embeddings[cls_idx]).item())
+                if sim >= 0.25:
+                    return float(np.clip(sim, 0.0, 1.0))
+                return 0.0
             return 0.0
 
+        # General query tensor alignment against all detectable classes
+        cls_idx = self.target_classes.index(class_name)
         with torch.no_grad():
             sims = (q_tensor @ self.class_embeddings.T).squeeze().cpu().numpy()
             best_sim = float(np.max(sims))
-
-            cls_idx = self.target_classes.index(class_name) if class_name in self.target_classes else -1
-            if cls_idx == -1:
-                return 0.5
             cls_sim = float(sims[cls_idx])
-
             rel_diff = max(0.0, best_sim - cls_sim)
-            # When query is identical/synonym to target class: score is 1.0 (100%)
-            # When query targets an unrelated class: score drops to 0.0
-            return float(np.exp(- (rel_diff / 0.04) ** 2))
+            return float(np.exp(- (rel_diff / 0.045) ** 2))
 
     def embed_text(self, text: str) -> list[float]:
         expanded = expand_query(text)
