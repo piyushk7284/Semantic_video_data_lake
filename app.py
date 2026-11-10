@@ -155,72 +155,7 @@ st.divider()
 lake = get_lake(st.session_state.selected_detector_path)
 
 
-# ── CORE INGESTION & SEARCH HELPERS ───────────────────────────────────────────
-def ingest_video_background(video_path: str):
-    """Silently extracts and ingests video tracklets in background without progress circles."""
-    lake_inst = get_lake(st.session_state.selected_detector_path)
-    num_tracks, d_stats = lake_inst.ingest_video_direct(
-        video_path,
-        camera_id="CAM_01",
-        sample_fps=st.session_state.sample_fps,
-        enable_hazards=st.session_state.enable_hazards,
-    )
-    st.session_state.active_video_path = video_path
-    st.session_state.active_stats = d_stats
-    st.session_state.processed_videos.add(video_path)
-    return num_tracks, d_stats
-
-
-def search_and_respond(query_text: str):
-    """Executes query search with a minimal 'Processing...' indicator and renders results."""
-    video_path = st.session_state.active_video_path
-    if not video_path or not os.path.exists(video_path):
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": "Please attach a video to the chat to begin analysis.",
-        })
-        return
-
-    # Minimal processing indicator shown only after query is sent
-    with st.spinner("Processing..."):
-        results = lake.search_lake(
-            query=query_text,
-            limit=6,
-            min_dur=0.0,
-            video_path=video_path,
-            min_relevance=float(st.session_state.min_relevance),
-        )
-
-        # Run Qwen3-VL auditor if enabled
-        if st.session_state.run_vlm and results:
-            vlm = get_vlm()
-            for r in results:
-                cpath = r.get("crop_path", "")
-                if os.path.exists(cpath):
-                    cache_key = (cpath, query_text)
-                    if cache_key in st.session_state.vlm_cache:
-                        r["vlm_verdict"] = st.session_state.vlm_cache[cache_key]
-                    else:
-                        verdict = vlm.verify_evidence(cpath, query_text)
-                        st.session_state.vlm_cache[cache_key] = verdict
-                        r["vlm_verdict"] = verdict
-
-    if not results:
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": f"No matching results found for **'{query_text}'**.",
-            "query": query_text,
-            "results": [],
-        })
-    else:
-        st.session_state.messages.append({
-            "role": "assistant",
-            "content": f"Found **{len(results)}** match(es) for **'{query_text}'**:",
-            "query": query_text,
-            "results": results,
-        })
-
-
+# ── CORE RESULT CARD RENDERER ─────────────────────────────────────────────────
 def render_result_cards(results: list[dict]):
     """Renders sleek, clean result cards inside the assistant chat bubble."""
     for row in results:
@@ -308,6 +243,10 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         if msg.get("video_preview") and os.path.exists(msg["video_preview"]):
             st.video(msg["video_preview"])
+        if msg.get("status_steps"):
+            with st.status(msg.get("status_summary", "Complete"), state="complete", expanded=False):
+                for step in msg["status_steps"]:
+                    st.write(step)
         if msg.get("content"):
             st.markdown(msg["content"])
         if msg.get("results"):
@@ -323,38 +262,147 @@ user_input = st.chat_input(
 
 if user_input:
     files = getattr(user_input, "files", []) if hasattr(user_input, "files") else []
-    query_text = user_input.text if hasattr(user_input, "text") else str(user_input)
-    query_text = query_text.strip()
+    raw_text = user_input.text if hasattr(user_input, "text") else str(user_input)
+    query_text = raw_text.strip() if raw_text else ""
 
+    new_video_path = None
     if files:
         uploaded_file = files[0]
         save_path = UPLOAD_DIR / uploaded_file.name
         with open(save_path, "wb") as f:
             f.write(uploaded_file.getbuffer())
+        new_video_path = str(save_path)
+        st.session_state.active_video_path = new_video_path
 
-        video_path_str = str(save_path)
-        user_msg = {
-            "role": "user",
-            "video_preview": video_path_str,
-        }
+    # Immediately render the user message container so video is playable right away
+    user_msg = {"role": "user"}
+    if new_video_path:
+        user_msg["video_preview"] = new_video_path
+    if query_text:
+        user_msg["content"] = query_text
+    st.session_state.messages.append(user_msg)
+
+    with st.chat_message("user"):
+        if new_video_path and os.path.exists(new_video_path):
+            st.video(new_video_path)
         if query_text:
-            user_msg["content"] = query_text
-        st.session_state.messages.append(user_msg)
+            st.markdown(query_text)
 
-        # Ingest in background silently (no progress circle)
-        ingest_video_background(video_path_str)
+    # Immediately render assistant message container with live status updates
+    active_video = st.session_state.active_video_path
+    with st.chat_message("assistant"):
+        if not active_video or not os.path.exists(active_video):
+            resp_text = "Please attach a video clip in the chat below to begin analysis."
+            st.markdown(resp_text)
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": resp_text,
+            })
+        else:
+            status_steps = []
+            results = None
+            d_stats = None
+            num_tracks = 0
 
-        # If a query was sent along with the video, process it now
-        if query_text:
-            search_and_respond(query_text)
+            with st.status("Working...", expanded=True) as status:
+                try:
+                    # Stage 1: Extraction & Ingestion if new video uploaded
+                    if new_video_path and new_video_path not in st.session_state.processed_videos:
+                        status.update(label="Extracting video tracklets...", state="running")
+                        st.write("📹 Extracting objects, tracking tracklets, and computing embeddings...")
 
-        st.rerun()
+                        num_tracks, d_stats = lake.ingest_video_direct(
+                            new_video_path,
+                            camera_id="CAM_01",
+                            sample_fps=st.session_state.sample_fps,
+                            enable_hazards=st.session_state.enable_hazards,
+                        )
+                        st.session_state.active_stats = d_stats
+                        st.session_state.processed_videos.add(new_video_path)
 
-    elif query_text:
-        # User submitted a query via chat
-        st.session_state.messages.append({
-            "role": "user",
-            "content": query_text,
-        })
-        search_and_respond(query_text)
-        st.rerun()
+                        step_str = (
+                            f"✅ Extracted **{num_tracks}** tracklets across "
+                            f"**{d_stats['processed_frames']}** frames ({d_stats['ingest_fps']:.1f} FPS)"
+                        )
+                        st.write(step_str)
+                        status_steps.append(step_str)
+                    elif new_video_path:
+                        st.write("⚡ Video already indexed in lakehouse.")
+                        status_steps.append("⚡ Video already indexed in lakehouse.")
+
+                    # Stage 2: Semantic Lakehouse Search (if query provided)
+                    if query_text:
+                        status.update(label="Querying video lakehouse...", state="running")
+                        st.write(f"🔍 Searching LanceDB for *'{query_text}'*...")
+                        status_steps.append(f"🔍 Searched lakehouse for '{query_text}'")
+
+                        results = lake.search_lake(
+                            query=query_text,
+                            limit=6,
+                            min_dur=0.0,
+                            video_path=active_video,
+                            min_relevance=float(st.session_state.min_relevance),
+                        )
+
+                        # Stage 3: Local VLM Verification (if enabled)
+                        if st.session_state.run_vlm and results:
+                            status.update(label="Auditing evidence crops with Qwen3-VL...", state="running")
+                            st.write("🧠 Verifying visual evidence with local VLM...")
+                            status_steps.append("🧠 Audited evidence crops with Qwen3-VL")
+                            vlm = get_vlm()
+                            for r in results:
+                                cpath = r.get("crop_path", "")
+                                if os.path.exists(cpath):
+                                    ckey = (cpath, query_text)
+                                    if ckey in st.session_state.vlm_cache:
+                                        r["vlm_verdict"] = st.session_state.vlm_cache[ckey]
+                                    else:
+                                        verdict = vlm.verify_evidence(cpath, query_text)
+                                        st.session_state.vlm_cache[ckey] = verdict
+                                        r["vlm_verdict"] = verdict
+
+                    status.update(label="Complete", state="complete", expanded=False)
+
+                except Exception as e:
+                    status.update(label="Error encountered", state="error", expanded=True)
+                    st.error(f"Pipeline error: {str(e)}")
+                    st.stop()
+
+            # Render assistant text & result cards
+            if query_text:
+                if results:
+                    resp_text = f"Found **{len(results)}** match(es) for **'{query_text}'**:"
+                    st.markdown(resp_text)
+                    render_result_cards(results)
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": resp_text,
+                        "results": results,
+                        "status_summary": f"Completed ({len(results)} matches)",
+                        "status_steps": status_steps,
+                    })
+                else:
+                    resp_text = f"No matching results found for **'{query_text}'**."
+                    st.markdown(resp_text)
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": resp_text,
+                        "results": [],
+                        "status_summary": "Completed (0 matches)",
+                        "status_steps": status_steps,
+                    })
+            else:
+                stat_line = ""
+                if d_stats:
+                    stat_line = f" Extracted **{num_tracks}** tracklets across **{d_stats['processed_frames']}** frames ({d_stats['ingest_fps']:.1f} FPS)."
+                resp_text = (
+                    f"Video indexed successfully!{stat_line}\n\n"
+                    "Ask me anything about this video (e.g. *'show cars'*, *'person in black'*, *'any accident or collision'*, *'fire or smoke'*)."
+                )
+                st.markdown(resp_text)
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": resp_text,
+                    "status_summary": f"Completed ({num_tracks} tracklets indexed)",
+                    "status_steps": status_steps,
+                })
