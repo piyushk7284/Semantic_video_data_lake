@@ -31,6 +31,9 @@ class VLMVerifierM1:
             return f"Error: Evidence crop file not found at {crop_path}"
         self.load_model()
 
+        from data_lake import normalize_natural_query
+        target_term = normalize_natural_query(user_query)["clean_query"]
+
         # Resize image to compact resolution (max 336x336) to prevent token explosion and Metal OOM on 8GB Mac
         input_image = crop_path
         try:
@@ -46,7 +49,7 @@ class VLMVerifierM1:
 
         prompt = (
             f"You are an automated CCTV surveillance forensic auditor and evidence verification system.\n"
-            f"Target Query: '{user_query}'\n\n"
+            f"Target Query: '{target_term}'\n\n"
             f"Carefully examine this cropped surveillance evidence image to verify if it specifically satisfies the query.\n"
             f"Verification Rules:\n"
             f"1. Subject & Category: Singular/plural terms are equivalent ('women' matches an individual woman, 'vehicles' matches car/truck). Incompatible categories must be [NO MATCH].\n"

@@ -94,11 +94,74 @@ def calculate_relevance_score(raw_sim: float, detected_class: str, query: str) -
     return round(float(final_score * 100), 1)
 
 
+SURVEILLANCE_TYPOS = {
+    "weraing": "wearing", "weaing": "wearing", "wearin": "wearing",
+    "peopel": "people", "preson": "person", "persn": "person",
+    "pedestrain": "pedestrian", "pedestrians": "pedestrians",
+    "motocycle": "motorcycle", "motercycle": "motorcycle", "moterbike": "motorbike",
+    "bycicle": "bicycle", "becycle": "bicycle",
+    "vechicle": "vehicle", "vehical": "vehicle",
+    "colision": "collision", "collison": "collision",
+    "accidnet": "accident", "crahs": "crash",
+    "theif": "thief", "steeling": "stealing", "robery": "robbery",
+    "arcon": "arson", "somke": "smoke",
+    "fhone": "phone", "cellphon": "cellphone",
+    "hemet": "helmet", "hatt": "hat", "glases": "glasses",
+}
+
+
+def normalize_natural_query(raw_query: str) -> dict:
+    """Normalizes natural conversational surveillance queries into canonical search intents.
+    Strips commands, conversational preambles, and video qualifiers, while correcting typos."""
+    import re
+    q = raw_query.strip()
+    q_lower = q.lower()
+
+    # 1. Typo correction
+    for typo, correction in SURVEILLANCE_TYPOS.items():
+        q_lower = re.sub(rf"\b{typo}\b", correction, q_lower)
+
+    # 2. Check for counting or summary intents
+    is_count = bool(re.search(r"\b(how many|count|number of|total number)\b", q_lower))
+    is_summary = bool(re.search(r"\b(what (is happening|happened|objects|entities|is in)|summarize|summary|overview|what do you see)\b", q_lower))
+
+    # 3. Strip conversational prefixes/commands
+    cleaned = q_lower
+    cleaned = re.sub(
+        r"^(can you |could you |please |i want to |i would like to |help me |go ahead and )?"
+        r"(detect|find|show me|show|locate|search for|look for|spot|identify|track|check for|see if there is|is there|are there|tell me if there is|tell me about|any)?\s*(a |an |the |any )?",
+        "",
+        cleaned
+    ).strip()
+
+    # 4. Strip trailing video/camera boilerplate
+    cleaned = re.sub(
+        r"\s+(in the video|in this video|in the clip|in this clip|in the footage|in this footage|on screen|in the camera|from the camera|on the camera|visible in the video|here)[\?\.\!]*$",
+        "",
+        cleaned
+    ).strip()
+
+    # Strip trailing punctuation
+    cleaned = cleaned.rstrip("?.! ").strip()
+
+    if not cleaned:
+        cleaned = q_lower
+
+    return {
+        "original": raw_query,
+        "corrected": q_lower,
+        "clean_query": cleaned,
+        "is_count": is_count,
+        "is_summary": is_summary,
+    }
+
+
 def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, str, str, str]:
     """Parses a query to determine if it targets specific visual attributes beyond a base category.
     Returns: (is_attribute_query, base_class, attribute_phrase, negative_prompt)
     """
-    q_clean = query.lower().strip()
+    norm = normalize_natural_query(query)
+    q_clean = norm["clean_query"]
     # Normalize common abbreviations and typos (e.g. "wile" -> "while")
     q_clean = q_clean.replace("wile ", "while ")
     words = q_clean.split()
@@ -152,11 +215,16 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
             neg_p = f"a photo of a {matched_base} without {attr}"
             if any(p in attr for p in ["phone", "cellphone", "cell phone", "mobile", "smartphone"]):
                 neg_p = f"a photo of a {matched_base} driving with hands on steering wheel without a phone, no cell phone, bare hands"
-            elif any(h in attr for h in ["hat", "cap", "helmet"]):
+            elif any(h in attr for h in ["hat", "cap", "helmet", "beanie"]):
                 neg_p = f"a photo of a {matched_base} without a {attr}, bareheaded, no headwear"
             elif any(b in attr for b in ["bag", "backpack"]):
                 neg_p = f"a photo of a {matched_base} without any bag or backpack"
             return True, matched_base, attr, neg_p
+
+    # Direct attribute markers without prefix
+    if any(h in words for h in ["hat", "cap", "helmet", "beanie"]):
+        head_term = next(h for h in ["hat", "cap", "helmet", "beanie"] if h in words)
+        return True, "person" if matched_base == "object" else matched_base, head_term, f"a photo of a {matched_base} without a {head_term}, bareheaded, no headwear"
 
     if any(p in words for p in ["phone", "cellphone", "smartphone", "calling", "texting"]):
         return True, matched_base, "phone", f"a photo of a {matched_base} driving with hands on steering wheel, no phone"
@@ -165,12 +233,15 @@ def parse_attribute_query(query: str, target_classes: list[str]) -> tuple[bool, 
         return True, matched_base, "sitting", f"a photo of a {matched_base} standing upright"
     if "standing" in words:
         return True, matched_base, "standing", f"a photo of a {matched_base} sitting down"
+    if "walking" in words:
+        return True, matched_base, "walking", f"a photo of a stationary {matched_base}"
 
     return False, matched_base, "", ""
 
 
 def expand_query(text: str) -> list[str]:
-    text_lower = text.lower().strip()
+    norm = normalize_natural_query(text)
+    text_lower = norm["clean_query"]
     words = text_lower.split()
 
     # If the user supplied a descriptive attribute query (e.g. "person with a hat", "red car"),
@@ -450,18 +521,23 @@ class SemanticVideoDataLake:
         if not self.table_exists():
             return []
 
-        tbl = self.db.open_table(self.table_name)
-        is_attr, base_class, attr_term, neg_prompt = parse_attribute_query(query, self.target_classes)
+        norm = normalize_natural_query(query)
+        clean_query = norm["clean_query"]
 
-        q_vec = self.embed_text(query)
+        tbl = self.db.open_table(self.table_name)
+        is_attr, base_class, attr_term, neg_prompt = parse_attribute_query(clean_query, self.target_classes)
+
+        q_vec = self.embed_text(clean_query)
         search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 6, 40))
 
         filters = []
         if min_dur > 0:
             filters.append(f"duration_sec >= {min_dur}")
         if video_path:
+            v_name = Path(video_path).name
+            safe_name = v_name.replace("'", "''")
             safe_path = video_path.replace("'", "''")
-            filters.append(f"video_path = '{safe_path}'")
+            filters.append(f"(video_path = '{safe_path}' OR video_path LIKE '%{safe_name}')")
 
         if filters:
             search_q = search_q.where(" AND ".join(filters))
@@ -480,14 +556,14 @@ class SemanticVideoDataLake:
         pos_feat, neg_feat = None, None
         if is_attr:
             with torch.no_grad():
-                toks = self.tokenizer([f"a photo of a {query}", neg_prompt])
+                toks = self.tokenizer([f"a photo of a {clean_query}", neg_prompt])
                 feats = self.clip_model.encode_text(toks)
                 feats /= feats.norm(dim=-1, keepdim=True)
                 pos_feat, neg_feat = feats[0:1], feats[1:2]
 
         # Query tensor for target class semantic alignment
         with torch.no_grad():
-            q_tok = self.tokenizer([f"a photo of a {query}", query])
+            q_tok = self.tokenizer([f"a photo of a {clean_query}", clean_query])
             q_tensor = self.clip_model.encode_text(q_tok).mean(dim=0, keepdim=True)
             q_tensor /= q_tensor.norm(dim=-1, keepdim=True)
 
@@ -554,7 +630,8 @@ class SemanticVideoDataLake:
                     row_dict["relevance_score"] = round(final_score, 1)
                     row_dict["attribute_verified"] = attr_verified
                     row_dict["attribute_detail"] = detail
-                    row_dict["matched_description"] = f"{base_class} with {attr_term}" if attr_verified else cls_name
+                    desc_attr = attr_term if attr_term.startswith(("wearing", "with", "holding", "carrying", "using", "in")) else f"with {attr_term}"
+                    row_dict["matched_description"] = f"{base_class} {desc_attr}" if attr_verified else cls_name
                 except Exception:
                     visual_norm = float(np.clip((raw_sim - 0.58) / (0.68 - 0.58), 0.0, 1.0))
                     final_score = float(np.clip(class_align * (0.60 + 0.40 * visual_norm) * 100.0 + incident_boost, 0.0, 99.0))

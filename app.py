@@ -3,7 +3,7 @@ import shutil
 import numpy as np
 import streamlit as st
 from pathlib import Path
-from data_lake import SemanticVideoDataLake
+from data_lake import SemanticVideoDataLake, normalize_natural_query, parse_attribute_query
 from agent_query import VLMVerifierM1
 
 st.set_page_config(
@@ -336,20 +336,29 @@ if user_input:
 
                     # Stage 2: Semantic Lakehouse Search (if query provided)
                     if query_text:
-                        status.update(label="Querying video lakehouse...", state="running")
-                        st.write(f"🔍 Searching LanceDB for *'{query_text}'*...")
-                        status_steps.append(f"🔍 Searched lakehouse for '{query_text}'")
+                        norm = normalize_natural_query(query_text)
+                        clean_query = norm["clean_query"]
+                        is_count = norm["is_count"]
+                        is_summary = norm["is_summary"]
 
-                        results = lake.search_lake(
-                            query=query_text,
-                            limit=6,
-                            min_dur=0.0,
-                            video_path=active_video,
-                            min_relevance=float(st.session_state.min_relevance),
-                        )
+                        status.update(label="Querying video lakehouse...", state="running")
+                        st.write(f"🔍 Analyzing intent: *'{clean_query}'*...")
+                        status_steps.append(f"🔍 Searched lakehouse for '{clean_query}'")
+
+                        if is_summary:
+                            all_tracks = lake.get_all_tracklets(video_path=active_video)
+                            results = all_tracks[:6]
+                        else:
+                            results = lake.search_lake(
+                                query=query_text,
+                                limit=6,
+                                min_dur=0.0,
+                                video_path=active_video,
+                                min_relevance=float(st.session_state.min_relevance),
+                            )
 
                         # Stage 3: Local VLM Verification (if enabled)
-                        if st.session_state.run_vlm and results:
+                        if st.session_state.run_vlm and results and not is_summary:
                             status.update(label="Auditing evidence crops with Qwen3-VL...", state="running")
                             st.write("🧠 Verifying visual evidence with local VLM...")
                             status_steps.append("🧠 Audited evidence crops with Qwen3-VL")
@@ -357,11 +366,11 @@ if user_input:
                             for r in results:
                                 cpath = r.get("crop_path", "")
                                 if os.path.exists(cpath):
-                                    ckey = (cpath, query_text)
+                                    ckey = (cpath, clean_query)
                                     if ckey in st.session_state.vlm_cache:
                                         r["vlm_verdict"] = st.session_state.vlm_cache[ckey]
                                     else:
-                                        verdict = vlm.verify_evidence(cpath, query_text)
+                                        verdict = vlm.verify_evidence(cpath, clean_query)
                                         st.session_state.vlm_cache[ckey] = verdict
                                         r["vlm_verdict"] = verdict
 
@@ -374,8 +383,40 @@ if user_input:
 
             # Render assistant text & result cards
             if query_text:
-                if results:
-                    resp_text = f"Found **{len(results)}** match(es) for **'{query_text}'**:"
+                norm = normalize_natural_query(query_text)
+                clean_query = norm["clean_query"]
+                is_count = norm["is_count"]
+                is_summary = norm["is_summary"]
+
+                if is_summary:
+                    all_tracks = lake.get_all_tracklets(video_path=active_video)
+                    if all_tracks:
+                        class_counts = {}
+                        for t in all_tracks:
+                            class_counts[t["class_name"]] = class_counts.get(t["class_name"], 0) + 1
+                        breakdown = ", ".join(f"**{c}** ({cnt})" for c, cnt in sorted(class_counts.items(), key=lambda x: x[1], reverse=True))
+                        resp_text = (
+                            f"📊 **Video Summary:** Detected **{len(all_tracks)}** unique tracklets across this video.\n\n"
+                            f"**Entities observed:** {breakdown}."
+                        )
+                    else:
+                        resp_text = "No tracklets currently indexed for this video."
+                    st.markdown(resp_text)
+                    if results:
+                        render_result_cards(results)
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": resp_text,
+                        "results": results,
+                        "status_summary": f"Completed (Summary of {len(all_tracks)} tracklets)",
+                        "status_steps": status_steps,
+                    })
+                elif results:
+                    count_prefix = f"I counted **{len(results)}** match(es)" if is_count else f"Found **{len(results)}** match(es)"
+                    if clean_query != query_text.lower().strip():
+                        resp_text = f"{count_prefix} for **'{clean_query}'** (interpreted from *'{query_text}'*):"
+                    else:
+                        resp_text = f"{count_prefix} for **'{clean_query}'**:"
                     st.markdown(resp_text)
                     render_result_cards(results)
                     st.session_state.messages.append({
@@ -386,7 +427,14 @@ if user_input:
                         "status_steps": status_steps,
                     })
                 else:
-                    resp_text = f"No matching results found for **'{query_text}'**."
+                    is_attr, base_class, attr_term, _ = parse_attribute_query(clean_query, lake.target_classes)
+                    if is_attr:
+                        resp_text = (
+                            f"I analyzed the video tracklets, but found no confident matches for **'{clean_query}'** "
+                            f"(the detected {base_class}s did not exhibit this visual attribute)."
+                        )
+                    else:
+                        resp_text = f"I analyzed this video, but found no matching tracklets for **'{clean_query}'**."
                     st.markdown(resp_text)
                     st.session_state.messages.append({
                         "role": "assistant",
