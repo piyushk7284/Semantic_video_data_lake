@@ -320,9 +320,13 @@ if user_input:
                         st.session_state.active_stats = d_stats
                         st.session_state.processed_videos.add(new_video_path)
 
+                        p_frames = d_stats.get("processed_frames", d_stats.get("sampled_frames", d_stats.get("total_frames", 0))) if d_stats else 0
+                        ingest_fps = d_stats.get("ingest_fps", 0.0) if d_stats else 0.0
+                        fps_badge = f" ({ingest_fps:.1f} FPS)" if ingest_fps > 0 else ""
+
                         step_str = (
                             f"✅ Extracted **{num_tracks}** tracklets across "
-                            f"**{d_stats['processed_frames']}** frames ({d_stats['ingest_fps']:.1f} FPS)"
+                            f"**{p_frames}** frames{fps_badge}"
                         )
                         st.write(step_str)
                         status_steps.append(step_str)
@@ -394,7 +398,10 @@ if user_input:
             else:
                 stat_line = ""
                 if d_stats:
-                    stat_line = f" Extracted **{num_tracks}** tracklets across **{d_stats['processed_frames']}** frames ({d_stats['ingest_fps']:.1f} FPS)."
+                    p_frames = d_stats.get("processed_frames", d_stats.get("sampled_frames", d_stats.get("total_frames", 0)))
+                    ingest_fps = d_stats.get("ingest_fps", 0.0)
+                    fps_badge = f" ({ingest_fps:.1f} FPS)" if ingest_fps > 0 else ""
+                    stat_line = f" Extracted **{num_tracks}** tracklets across **{p_frames}** frames{fps_badge}."
                 resp_text = (
                     f"Video indexed successfully!{stat_line}\n\n"
                     "Ask me anything about this video (e.g. *'show cars'*, *'person in black'*, *'any accident or collision'*, *'fire or smoke'*)."

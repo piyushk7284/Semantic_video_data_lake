@@ -2,6 +2,7 @@ import os
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/ultralytics_cfg")
+import time
 import logging
 import cv2
 import torch
@@ -701,6 +702,7 @@ class SemanticVideoDataLake:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
         Uses dynamic resolution scaling (imgsz), hardware grab(), calibrated surveillance conf (0.15),
         hybrid spatial IoU tracking fallback, subsampled hazard detection, and collision tagging."""
+        start_time = time.perf_counter()
         self.reset_tracker()
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
@@ -979,12 +981,18 @@ class SemanticVideoDataLake:
             else:
                 self.db.create_table(self.table_name, data=records)
 
+        elapsed_sec = max(0.001, time.perf_counter() - start_time)
+        sampled_frames = sampled_count
+        ingest_fps = round(sampled_frames / elapsed_sec, 1)
         stats = {
             "total_frames": frame_idx,
-            "sampled_frames": sampled_count,
+            "sampled_frames": sampled_frames,
+            "processed_frames": sampled_frames,
             "duration_sec": round(duration_sec, 2),
+            "elapsed_sec": round(elapsed_sec, 2),
+            "ingest_fps": ingest_fps,
             "num_tracklets": len(records),
-            "video_path": video_path
+            "video_path": video_path,
         }
         return len(records), stats
 
