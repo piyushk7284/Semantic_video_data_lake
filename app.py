@@ -5,6 +5,7 @@ import streamlit as st
 from pathlib import Path
 from data_lake import SemanticVideoDataLake, normalize_natural_query, parse_attribute_query
 from agent_query import VLMVerifierM1
+from scenarios import SCENARIOS, SCENARIO_ENGINE
 
 st.set_page_config(
     page_title="Video Lakehouse Chat",
@@ -62,7 +63,7 @@ if not detector_choices:
 
 
 # ── TOP MINIMAL NAVBAR ────────────────────────────────────────────────────────
-head_col, set_col, reset_col = st.columns([6, 2.5, 1.5], vertical_alignment="center")
+head_col, scen_col, set_col, reset_col = st.columns([4.5, 2.5, 2.0, 1.5], vertical_alignment="center")
 
 with head_col:
     st.markdown("### 🎥 Video Lakehouse")
@@ -71,6 +72,24 @@ with head_col:
         st.caption(f"Active Video: `{vname}`")
     else:
         st.caption("Minimal Video Intelligence Chat")
+
+with scen_col:
+    with st.popover("📋 50 Scenarios", use_container_width=True):
+        st.markdown("### 🎯 50 AI Surveillance Scenarios")
+        st.caption("Supported on-demand scenarios (Indoor & Outdoor). Query any in chat:")
+        t_in, t_out = st.tabs(["🏠 Indoor (25)", "🌆 Outdoor (25)"])
+        with t_in:
+            for cat_name, s_list in SCENARIO_ENGINE.get_categories("indoor").items():
+                st.markdown(f"**{cat_name}**")
+                for s in s_list:
+                    st.caption(f"{s['badge']} **{s['name']}**  \n*e.g.* `\"{s['keywords'][0]}\"`")
+                st.divider()
+        with t_out:
+            for cat_name, s_list in SCENARIO_ENGINE.get_categories("outdoor").items():
+                st.markdown(f"**{cat_name}**")
+                for s in s_list:
+                    st.caption(f"{s['badge']} **{s['name']}**  \n*e.g.* `\"{s['keywords'][0]}\"`")
+                st.divider()
 
 with set_col:
     with st.popover("⚙️ Settings", use_container_width=True):
@@ -192,8 +211,12 @@ def render_result_cards(results: list[dict]):
                 elif event_tag == "hazard":
                     event_badge = "🔥 [Hazard] "
 
+                scen_badge = str(row.get("scenario_badge", ""))
+                if scen_badge:
+                    scen_badge = f"{scen_badge} "
+
                 st.markdown(
-                    f"**Matched:** **`{hazard_badge}{event_badge}{matched_label}`** &nbsp;|&nbsp; "
+                    f"**Matched:** **`{hazard_badge}{event_badge}{scen_badge}{matched_label}`** &nbsp;|&nbsp; "
                     f"🎯 **`{row.get('relevance_score', 0.0)}%`**"
                 )
 
@@ -340,10 +363,15 @@ if user_input:
                         clean_query = norm["clean_query"]
                         is_count = norm["is_count"]
                         is_summary = norm["is_summary"]
+                        scen = SCENARIO_ENGINE.match_scenario(query_text)
 
                         status.update(label="Querying video lakehouse...", state="running")
-                        st.write(f"🔍 Analyzing intent: *'{clean_query}'*...")
-                        status_steps.append(f"🔍 Searched lakehouse for '{clean_query}'")
+                        if scen:
+                            st.write(f"🎯 Scenario Activated: **{scen['badge']} {scen['name']}**")
+                            status_steps.append(f"🎯 Evaluated {scen['badge']} {scen['name']}")
+                        else:
+                            st.write(f"🔍 Analyzing intent: *'{clean_query}'*...")
+                            status_steps.append(f"🔍 Searched lakehouse for '{clean_query}'")
 
                         if is_summary:
                             all_tracks = lake.get_all_tracklets(video_path=active_video)
@@ -387,6 +415,7 @@ if user_input:
                 clean_query = norm["clean_query"]
                 is_count = norm["is_count"]
                 is_summary = norm["is_summary"]
+                scen = SCENARIO_ENGINE.match_scenario(query_text)
 
                 if is_summary:
                     all_tracks = lake.get_all_tracklets(video_path=active_video)
@@ -413,7 +442,9 @@ if user_input:
                     })
                 elif results:
                     count_prefix = f"I counted **{len(results)}** match(es)" if is_count else f"Found **{len(results)}** match(es)"
-                    if clean_query != query_text.lower().strip():
+                    if scen:
+                        resp_text = f"{count_prefix} for **{scen['badge']} {scen['name']}**:"
+                    elif clean_query != query_text.lower().strip():
                         resp_text = f"{count_prefix} for **'{clean_query}'** (interpreted from *'{query_text}'*):"
                     else:
                         resp_text = f"{count_prefix} for **'{clean_query}'**:"
@@ -428,7 +459,11 @@ if user_input:
                     })
                 else:
                     is_attr, base_class, attr_term, _ = parse_attribute_query(clean_query, lake.target_classes)
-                    if is_attr:
+                    if scen:
+                        resp_text = (
+                            f"I analyzed the video tracklets, but found no confident matches for **{scen['badge']} {scen['name']}**."
+                        )
+                    elif is_attr:
                         resp_text = (
                             f"I analyzed the video tracklets, but found no confident matches for **'{clean_query}'** "
                             f"(the detected {base_class}s did not exhibit this visual attribute)."

@@ -527,6 +527,17 @@ class SemanticVideoDataLake:
         tbl = self.db.open_table(self.table_name)
         is_attr, base_class, attr_term, neg_prompt = parse_attribute_query(clean_query, self.target_classes)
 
+        # Match 50 Indoor & Outdoor AI Scenarios
+        from scenarios import SCENARIO_ENGINE
+        matched_scenario = SCENARIO_ENGINE.match_scenario(query)
+        pos_prompt_text = f"a photo of a {clean_query}"
+        if matched_scenario:
+            is_attr = True
+            base_class = matched_scenario["base_class"]
+            attr_term = matched_scenario["name"]
+            pos_prompt_text = matched_scenario["pos_prompt"]
+            neg_prompt = matched_scenario["neg_prompt"]
+
         q_vec = self.embed_text(clean_query)
         search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 6, 40))
 
@@ -556,7 +567,7 @@ class SemanticVideoDataLake:
         pos_feat, neg_feat = None, None
         if is_attr:
             with torch.no_grad():
-                toks = self.tokenizer([f"a photo of a {clean_query}", neg_prompt])
+                toks = self.tokenizer([pos_prompt_text, neg_prompt])
                 feats = self.clip_model.encode_text(toks)
                 feats /= feats.norm(dim=-1, keepdim=True)
                 pos_feat, neg_feat = feats[0:1], feats[1:2]
@@ -594,6 +605,16 @@ class SemanticVideoDataLake:
                 incident_boost = 15.0
             elif base_class in ["fire", "smoke"] and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
                 incident_boost = 15.0
+
+            # Scenario spatial & temporal heuristic evaluation
+            if matched_scenario:
+                heur_match, heur_detail, heur_boost = SCENARIO_ENGINE.evaluate_spatial_heuristic(row_dict, matched_scenario)
+                incident_boost += heur_boost
+                row_dict["scenario_id"] = matched_scenario["id"]
+                row_dict["scenario_badge"] = matched_scenario["badge"]
+                row_dict["scenario_name"] = matched_scenario["name"]
+                if heur_match and heur_detail:
+                    row_dict["attribute_detail"] = heur_detail
 
             if is_attr and pos_feat is not None and neg_feat is not None and os.path.exists(crop_path):
                 # 2. Contrastive fine-grained visual attribute test on the evidence crop
