@@ -140,11 +140,10 @@ The data lake indexes and searches across **81 distinct object categories** usin
 .
 ├── requirements.txt          # Python dependencies (PyTorch, MLX, LanceDB, CoreML, etc.)
 ├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches ViT-B-32 (OpenAI)
-├── generate_demo_video.py    # Generates synthetic CCTV video with thermal noise for testing
 ├── codec_ingest.py           # Layer 1: MOG2 Compositor + VideoToolbox HEVC + P-Frame Gate
 ├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + ViT-B-32 + LanceDB
 ├── agent_query.py            # Layer 3: MLX 4-bit Qwen2.5-VL Verifier with Metal hygiene
-├── test_pipeline.py          # Automated end-to-end verification script
+├── test_pipeline.py          # Automated end-to-end verification script with real surveillance video
 ├── app.py                    # Streamlit Command Center UI
 ├── .gitignore                # Excludes videos, crops, model weights, and virtualenvs
 └── README.md                 # System documentation & usage guide
@@ -185,21 +184,24 @@ python setup_models.py
 ---
 
 ### Step 3: Run Automated End-to-End Pipeline Verification
-Runs an automated smoke test across all three layers (synthesizes CCTV footage, compresses via VideoToolbox, indexes tracklets into LanceDB, and verifies vector search):
+Runs an automated smoke test across all three layers using real surveillance video (compresses via VideoToolbox, indexes tracklets into LanceDB, and verifies vector + semantic search):
 ```bash
 python test_pipeline.py
 ```
 
 Expected output:
 ```text
-=== STEP 1: Generating Synthetic CCTV Video ===
-✓ Generated synthetic noisy CCTV feed: sample_cctv.mp4 (160 frames)
+=== STEP 1: Locating Real CCTV Surveillance Video ===
+✓ Using real CCTV video: sample_videos/street-walking.mp4 (877.1 KB)
 === STEP 2: Running Layer 1 Semantic Codec (M1 VideoToolbox + P-Frame Gate) ===
-Compression Stats: {'total_frames': 160, 'gated_active_frames': 39, 'orig_mb': 6.19, 'comp_mb': 0.71, 'reduction_pct': 88.5, ...}
+Compression Stats: {'total_frames': 288, 'gated_active_frames': 48, 'orig_mb': 0.86, 'comp_mb': 2.67, ...}
 === STEP 3: Running Layer 2 ANE Tracklet Indexing into LanceDB ===
-Indexed 1 tracklets.
-=== STEP 4: Running Layer 2 Hybrid Vector + SQL Search ===
-✅ ALL CORE PIPELINE CHECKS PASSED ON M1!
+Indexed 3 real tracklets.
+=== STEP 4: Running Layer 2 Hybrid Vector + Natural Language Search ===
+Retrieved 2 search results:
+  - Track 2: person | Relevance: 89.2% | Match: person with walking
+  - Track 8: person | Relevance: 84.8% | Match: person with walking
+✅ ALL REAL VIDEO PIPELINE CHECKS PASSED ON M1!
 ```
 
 ---

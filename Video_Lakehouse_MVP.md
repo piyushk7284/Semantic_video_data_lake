@@ -23,8 +23,7 @@ Create the following files in the current workspace directory:
 ```text
 .
 ├── requirements.txt
-├── setup_models.py          # Compiles YOLO11n to CoreML INT8 + downloads MobileCLIP
-├── generate_demo_video.py   # Generates a synthetic 20s CCTV video for automated testing
+├── setup_models.py          # Compiles YOLO11n to CoreML INT8 + downloads OpenCLIP
 ├── codec_ingest.py          # Layer 1: Stale-Pixel Optical-Flow Compositor + P-Frame Gate
 ├── data_lake.py             # Layer 2: ANE Tracklet Extractor + LanceDB Multimodal Table
 ├── agent_query.py           # Layer 3: MLX 4-bit VLM Verifier + Standing Alert Engine
