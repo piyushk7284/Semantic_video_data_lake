@@ -62,6 +62,9 @@ if os.path.exists("yolo11s.mlpackage"):
 if not detector_choices:
     detector_choices["⚡ YOLO11n (Ultra Fast)"] = "yolo11n.pt"
 
+# Initialize Lake instance with active detector
+lake = get_lake(st.session_state.selected_detector_path)
+
 
 # ── TOP MINIMAL NAVBAR ────────────────────────────────────────────────────────
 head_col, scen_col, data_col, set_col, reset_col = st.columns([3.5, 2.3, 2.2, 1.8, 1.2], vertical_alignment="center")
