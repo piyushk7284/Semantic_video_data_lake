@@ -8,6 +8,11 @@ uploaded_videos/
 lake_videos/
 sample_videos/
 sample_video_hf/
+test_dataset/*
+!test_dataset/dataset_catalog.json
+!test_dataset/annotations
+test_dataset/annotations/*
+!test_dataset/annotations/*.json
 
 # ── ML artefacts & model weights ─────────────────────────────────────────────
 *.pt

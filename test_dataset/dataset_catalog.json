@@ -1,0 +1,6810 @@
+[
+  {
+    "id": 1,
+    "filename": "RoadAccidents002_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents002_x264.mp4",
+    "size_mb": 2.78,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          240,
+          300
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 2,
+    "filename": "RoadAccidents005_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents005_x264.mp4",
+    "size_mb": 1.62,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 3,
+    "filename": "RoadAccidents001_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4",
+    "size_mb": 9.0,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          210,
+          300
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 4,
+    "filename": "RoadAccidents004_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents004_x264.mp4",
+    "size_mb": 3.19,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          140,
+          189
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 5,
+    "filename": "RoadAccidents006_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents006_x264.mp4",
+    "size_mb": 10.15,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 6,
+    "filename": "RoadAccidents003_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents003_x264.mp4",
+    "size_mb": 11.62,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 7,
+    "filename": "RoadAccidents007_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents007_x264.mp4",
+    "size_mb": 8.65,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 8,
+    "filename": "RoadAccidents009_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents009_x264.mp4",
+    "size_mb": 7.12,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          210,
+          240
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 9,
+    "filename": "RoadAccidents010_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents010_x264.mp4",
+    "size_mb": 3.98,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          230,
+          270
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 10,
+    "filename": "RoadAccidents011_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents011_x264.mp4",
+    "size_mb": 17.96,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          260,
+          300
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 11,
+    "filename": "RoadAccidents012_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents012_x264.mp4",
+    "size_mb": 3.55,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          250,
+          390
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 12,
+    "filename": "RoadAccidents013_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents013_x264.mp4",
+    "size_mb": 13.82,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 13,
+    "filename": "RoadAccidents015_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents015_x264.mp4",
+    "size_mb": 9.81,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 14,
+    "filename": "RoadAccidents017_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents017_x264.mp4",
+    "size_mb": 1.6,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          60,
+          130
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 15,
+    "filename": "RoadAccidents008_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents008_x264.mp4",
+    "size_mb": 9.09,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 16,
+    "filename": "RoadAccidents016_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents016_x264.mp4",
+    "size_mb": 17.66,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          530,
+          720
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 17,
+    "filename": "RoadAccidents021_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents021_x264.mp4",
+    "size_mb": 0.87,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          30,
+          90
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 18,
+    "filename": "RoadAccidents018_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents018_x264.mp4",
+    "size_mb": 12.53,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "RoadAccidents",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 19,
+    "filename": "RoadAccidents020_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents020_x264.mp4",
+    "size_mb": 12.6,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          610,
+          730
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 20,
+    "filename": "Robbery001_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery001_x264.mp4",
+    "size_mb": 5.85,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 21,
+    "filename": "Robbery002_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
+    "size_mb": 8.31,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 22,
+    "filename": "Robbery003_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery003_x264.mp4",
+    "size_mb": 5.64,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 23,
+    "filename": "RoadAccidents019_x264.mp4",
+    "category": "01_road_accidents",
+    "path": "test_dataset/01_road_accidents/RoadAccidents019_x264.mp4",
+    "size_mb": 10.75,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Road Accidents",
+      "Vehicle Collision",
+      "Traffic Anomaly",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "car crash or accident",
+      "vehicle collision on road",
+      "motorcycle accident"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "RoadAccidents",
+      "temporal_spans_frames": [
+        [
+          750,
+          900
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 24,
+    "filename": "Robbery004_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery004_x264.mp4",
+    "size_mb": 8.18,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 25,
+    "filename": "Robbery005_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery005_x264.mp4",
+    "size_mb": 14.52,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 26,
+    "filename": "Robbery009_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery009_x264.mp4",
+    "size_mb": 18.86,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 27,
+    "filename": "Robbery007_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery007_x264.mp4",
+    "size_mb": 14.8,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 28,
+    "filename": "Robbery012_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery012_x264.mp4",
+    "size_mb": 5.99,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 29,
+    "filename": "Robbery008_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery008_x264.mp4",
+    "size_mb": 18.17,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 30,
+    "filename": "Robbery011_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery011_x264.mp4",
+    "size_mb": 10.85,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 31,
+    "filename": "Robbery010_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery010_x264.mp4",
+    "size_mb": 24.2,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 32,
+    "filename": "Robbery015_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery015_x264.mp4",
+    "size_mb": 14.9,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 33,
+    "filename": "Robbery013_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery013_x264.mp4",
+    "size_mb": 23.34,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 34,
+    "filename": "Robbery006_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery006_x264.mp4",
+    "size_mb": 25.34,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 35,
+    "filename": "Robbery017_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery017_x264.mp4",
+    "size_mb": 29.91,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 36,
+    "filename": "Robbery022_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery022_x264.mp4",
+    "size_mb": 19.3,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 37,
+    "filename": "Robbery023_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery023_x264.mp4",
+    "size_mb": 8.16,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 38,
+    "filename": "Robbery020_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery020_x264.mp4",
+    "size_mb": 30.49,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 39,
+    "filename": "Burglary002_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary002_x264.mp4",
+    "size_mb": 10.79,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 40,
+    "filename": "Burglary001_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
+    "size_mb": 28.25,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 41,
+    "filename": "Burglary003_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary003_x264.mp4",
+    "size_mb": 9.4,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 42,
+    "filename": "Burglary004_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary004_x264.mp4",
+    "size_mb": 14.93,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 43,
+    "filename": "Robbery016_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery016_x264.mp4",
+    "size_mb": 12.79,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 44,
+    "filename": "Burglary007_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary007_x264.mp4",
+    "size_mb": 9.06,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 45,
+    "filename": "Burglary009_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary009_x264.mp4",
+    "size_mb": 9.38,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 46,
+    "filename": "Burglary008_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary008_x264.mp4",
+    "size_mb": 23.52,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 47,
+    "filename": "Burglary012_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary012_x264.mp4",
+    "size_mb": 9.04,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 48,
+    "filename": "Robbery018_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Robbery018_x264.mp4",
+    "size_mb": 22.67,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Robbery",
+      "Mugging",
+      "Perimeter Breach",
+      "Night Intrusion"
+    ],
+    "recommended_queries": [
+      "robbery at counter",
+      "person with weapon robbing",
+      "mugging on street"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Robbery",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 49,
+    "filename": "Burglary011_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary011_x264.mp4",
+    "size_mb": 6.53,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 50,
+    "filename": "Burglary013_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary013_x264.mp4",
+    "size_mb": 17.52,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 51,
+    "filename": "Burglary015_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary015_x264.mp4",
+    "size_mb": 8.63,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 52,
+    "filename": "Burglary018_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary018_x264.mp4",
+    "size_mb": 2.48,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Burglary",
+      "temporal_spans_frames": [
+        [
+          720,
+          1050
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 53,
+    "filename": "Burglary017_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary017_x264.mp4",
+    "size_mb": 18.06,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Burglary",
+      "temporal_spans_frames": [
+        [
+          150,
+          600
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 54,
+    "filename": "Burglary021_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary021_x264.mp4",
+    "size_mb": 9.89,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Burglary",
+      "temporal_spans_frames": [
+        [
+          60,
+          200
+        ],
+        [
+          840,
+          1340
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 55,
+    "filename": "Burglary020_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary020_x264.mp4",
+    "size_mb": 22.4,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 56,
+    "filename": "Burglary019_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary019_x264.mp4",
+    "size_mb": 20.85,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 57,
+    "filename": "Burglary014_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary014_x264.mp4",
+    "size_mb": 18.81,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 58,
+    "filename": "Burglary022_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary022_x264.mp4",
+    "size_mb": 22.13,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 59,
+    "filename": "Burglary024_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary024_x264.mp4",
+    "size_mb": 28.44,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Burglary",
+      "temporal_spans_frames": [
+        [
+          60,
+          1230
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 60,
+    "filename": "Fighting005_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting005_x264.mp4",
+    "size_mb": 8.14,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 61,
+    "filename": "Fighting006_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting006_x264.mp4",
+    "size_mb": 8.72,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 62,
+    "filename": "Fighting002_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
+    "size_mb": 16.17,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 63,
+    "filename": "Fighting007_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting007_x264.mp4",
+    "size_mb": 29.89,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 64,
+    "filename": "Fighting009_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting009_x264.mp4",
+    "size_mb": 17.03,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 65,
+    "filename": "Fighting013_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting013_x264.mp4",
+    "size_mb": 11.84,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 66,
+    "filename": "Fighting012_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting012_x264.mp4",
+    "size_mb": 9.07,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 67,
+    "filename": "Fighting016_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting016_x264.mp4",
+    "size_mb": 21.36,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 68,
+    "filename": "Fighting018_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting018_x264.mp4",
+    "size_mb": 5.26,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Fighting",
+      "temporal_spans_frames": [
+        [
+          80,
+          420
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 69,
+    "filename": "Fighting003_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting003_x264.mp4",
+    "size_mb": 26.78,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Fighting",
+      "temporal_spans_frames": [
+        [
+          1820,
+          3103
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 70,
+    "filename": "Fighting019_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting019_x264.mp4",
+    "size_mb": 24.83,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 71,
+    "filename": "Fighting020_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting020_x264.mp4",
+    "size_mb": 17.56,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 72,
+    "filename": "Burglary025_x264.mp4",
+    "category": "03_burglary_intrusion",
+    "path": "test_dataset/03_burglary_intrusion/Burglary025_x264.mp4",
+    "size_mb": 27.25,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Burglary",
+      "Door/Window Open",
+      "Intruder Alert",
+      "Unauthorized Entry"
+    ],
+    "recommended_queries": [
+      "burglary break in",
+      "intruder entering through door",
+      "person trespassing at night"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Burglary",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 73,
+    "filename": "Assault001_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault001_x264.mp4",
+    "size_mb": 20.09,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 74,
+    "filename": "Fighting014_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting014_x264.mp4",
+    "size_mb": 36.9,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 75,
+    "filename": "Fighting017_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting017_x264.mp4",
+    "size_mb": 18.05,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 76,
+    "filename": "Assault004_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault004_x264.mp4",
+    "size_mb": 25.52,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 77,
+    "filename": "Fighting021_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Fighting021_x264.mp4",
+    "size_mb": 28.97,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Fighting",
+      "Crowd Aggression",
+      "Physical Violence",
+      "Public Protest"
+    ],
+    "recommended_queries": [
+      "two people fighting",
+      "physical brawl or assault",
+      "crowd aggression"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Fighting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 78,
+    "filename": "Assault002_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault002_x264.mp4",
+    "size_mb": 21.44,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 79,
+    "filename": "Assault005_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault005_x264.mp4",
+    "size_mb": 6.81,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 80,
+    "filename": "Assault007_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault007_x264.mp4",
+    "size_mb": 17.79,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 81,
+    "filename": "Assault009_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault009_x264.mp4",
+    "size_mb": 29.04,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 82,
+    "filename": "Assault012_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault012_x264.mp4",
+    "size_mb": 4.76,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 83,
+    "filename": "Assault014_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault014_x264.mp4",
+    "size_mb": 10.57,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 84,
+    "filename": "Assault015_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault015_x264.mp4",
+    "size_mb": 12.47,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 85,
+    "filename": "Assault018_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault018_x264.mp4",
+    "size_mb": 1.01,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 86,
+    "filename": "Assault017_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault017_x264.mp4",
+    "size_mb": 23.6,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 87,
+    "filename": "Assault013_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault013_x264.mp4",
+    "size_mb": 14.65,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 88,
+    "filename": "Assault020_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault020_x264.mp4",
+    "size_mb": 3.73,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 89,
+    "filename": "Assault011_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault011_x264.mp4",
+    "size_mb": 19.18,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Assault",
+      "temporal_spans_frames": [
+        [
+          375,
+          960
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 90,
+    "filename": "Assault019_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Assault019_x264.mp4",
+    "size_mb": 16.14,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Assault",
+      "Violent Behavior",
+      "Physical Attack",
+      "Emergency Distress"
+    ],
+    "recommended_queries": [
+      "assault on person",
+      "physical attack",
+      "person hitting someone"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Assault",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 91,
+    "filename": "Arson001_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
+    "size_mb": 27.67,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 92,
+    "filename": "Arson005_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson005_x264.mp4",
+    "size_mb": 9.95,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 93,
+    "filename": "Arson009_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson009_x264.mp4",
+    "size_mb": 5.93,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arson",
+      "temporal_spans_frames": [
+        [
+          220,
+          315
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 94,
+    "filename": "Arson002_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson002_x264.mp4",
+    "size_mb": 34.49,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 95,
+    "filename": "Arson008_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson008_x264.mp4",
+    "size_mb": 6.67,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 96,
+    "filename": "Arson010_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson010_x264.mp4",
+    "size_mb": 12.11,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arson",
+      "temporal_spans_frames": [
+        [
+          885,
+          1230
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 97,
+    "filename": "Arson003_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson003_x264.mp4",
+    "size_mb": 23.11,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 98,
+    "filename": "Arson011_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson011_x264.mp4",
+    "size_mb": 8.03,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arson",
+      "temporal_spans_frames": [
+        [
+          150,
+          420
+        ],
+        [
+          680,
+          1267
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 99,
+    "filename": "Arson012_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson012_x264.mp4",
+    "size_mb": 3.93,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 100,
+    "filename": "Arson006_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson006_x264.mp4",
+    "size_mb": 12.49,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 101,
+    "filename": "Arson013_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson013_x264.mp4",
+    "size_mb": 31.88,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 102,
+    "filename": "Arson017_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson017_x264.mp4",
+    "size_mb": 4.88,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 103,
+    "filename": "Arson018_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson018_x264.mp4",
+    "size_mb": 6.47,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arson",
+      "temporal_spans_frames": [
+        [
+          270,
+          600
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 104,
+    "filename": "Explosion001_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion001_x264.mp4",
+    "size_mb": 1.13,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Eplosion",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 105,
+    "filename": "Explosion003_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion003_x264.mp4",
+    "size_mb": 4.43,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Eplosion",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 106,
+    "filename": "Explosion002_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion002_x264.mp4",
+    "size_mb": 18.32,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Explosion",
+      "temporal_spans_frames": [
+        [
+          1500,
+          2100
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 107,
+    "filename": "Explosion004_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion004_x264.mp4",
+    "size_mb": 8.04,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Explosion",
+      "temporal_spans_frames": [
+        [
+          75,
+          225
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 108,
+    "filename": "Arson016_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson016_x264.mp4",
+    "size_mb": 11.81,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arson",
+      "temporal_spans_frames": [
+        [
+          1000,
+          1796
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 109,
+    "filename": "Explosion006_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion006_x264.mp4",
+    "size_mb": 13.51,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Eplosion",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 110,
+    "filename": "Explosion009_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion009_x264.mp4",
+    "size_mb": 9.13,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Eplosion",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 111,
+    "filename": "Arson014_x264.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/Arson014_x264.mp4",
+    "size_mb": 16.17,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Arson",
+      "Fire Detection",
+      "Smoke Plume",
+      "Building Hazard"
+    ],
+    "recommended_queries": [
+      "fire and burning flames",
+      "smoke coming out of building",
+      "arsonist setting fire"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arson",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 112,
+    "filename": "Explosion008_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion008_x264.mp4",
+    "size_mb": 9.93,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Explosion",
+      "temporal_spans_frames": [
+        [
+          1005,
+          1245
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 113,
+    "filename": "Explosion010_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion010_x264.mp4",
+    "size_mb": 11.58,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Explosion",
+      "temporal_spans_frames": [
+        [
+          285,
+          1080
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 114,
+    "filename": "Explosion005_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion005_x264.mp4",
+    "size_mb": 5.46,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Eplosion",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 115,
+    "filename": "Stealing002_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing002_x264.mp4",
+    "size_mb": 14.53,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 116,
+    "filename": "Explosion012_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion012_x264.mp4",
+    "size_mb": 4.84,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Eplosion",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 117,
+    "filename": "Explosion011_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion011_x264.mp4",
+    "size_mb": 12.51,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Explosion",
+      "temporal_spans_frames": [
+        [
+          795,
+          945
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 118,
+    "filename": "Stealing003_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing003_x264.mp4",
+    "size_mb": 25.4,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 119,
+    "filename": "Stealing009_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing009_x264.mp4",
+    "size_mb": 11.05,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 120,
+    "filename": "Stealing007_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing007_x264.mp4",
+    "size_mb": 17.02,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 121,
+    "filename": "Explosion013_x264.mp4",
+    "category": "06_explosions",
+    "path": "test_dataset/06_explosions/Explosion013_x264.mp4",
+    "size_mb": 15.66,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Explosion",
+      "Industrial Blast",
+      "Firework/Explosion",
+      "Hazard"
+    ],
+    "recommended_queries": [
+      "explosion and blast",
+      "sudden explosion with smoke",
+      "fire blast hazard"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Explosion",
+      "temporal_spans_frames": [
+        [
+          2520,
+          2970
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 122,
+    "filename": "Stealing008_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing008_x264.mp4",
+    "size_mb": 18.89,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 123,
+    "filename": "Stealing011_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing011_x264.mp4",
+    "size_mb": 26.29,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 124,
+    "filename": "Stealing015_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing015_x264.mp4",
+    "size_mb": 9.25,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 125,
+    "filename": "Stealing010_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing010_x264.mp4",
+    "size_mb": 24.27,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 126,
+    "filename": "Stealing016_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing016_x264.mp4",
+    "size_mb": 8.16,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 127,
+    "filename": "Stealing012_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing012_x264.mp4",
+    "size_mb": 15.31,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 128,
+    "filename": "Stealing006_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing006_x264.mp4",
+    "size_mb": 26.66,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 129,
+    "filename": "Stealing018_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing018_x264.mp4",
+    "size_mb": 12.79,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 130,
+    "filename": "Stealing017_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing017_x264.mp4",
+    "size_mb": 15.26,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 131,
+    "filename": "Stealing014_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing014_x264.mp4",
+    "size_mb": 27.46,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 132,
+    "filename": "Stealing024_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing024_x264.mp4",
+    "size_mb": 17.53,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 133,
+    "filename": "Stealing020_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing020_x264.mp4",
+    "size_mb": 28.91,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 134,
+    "filename": "Stealing022_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing022_x264.mp4",
+    "size_mb": 18.22,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 135,
+    "filename": "Stealing019_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing019_x264.mp4",
+    "size_mb": 27.67,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Stealing",
+      "temporal_spans_frames": [
+        [
+          2730,
+          2790
+        ],
+        [
+          4170,
+          4350
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 136,
+    "filename": "Shoplifting005_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4",
+    "size_mb": 15.52,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          720,
+          930
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 137,
+    "filename": "Stealing021_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing021_x264.mp4",
+    "size_mb": 32.91,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 138,
+    "filename": "Shoplifting007_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting007_x264.mp4",
+    "size_mb": 43.33,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          550,
+          760
+        ],
+        [
+          4630,
+          4920
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 139,
+    "filename": "Shoplifting010_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting010_x264.mp4",
+    "size_mb": 21.37,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          750,
+          920
+        ],
+        [
+          1550,
+          1970
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 140,
+    "filename": "Stealing023_x264.mp4",
+    "category": "02_robbery_theft",
+    "path": "test_dataset/02_robbery_theft/Stealing023_x264.mp4",
+    "size_mb": 26.22,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Package Theft",
+      "Bag Snatching",
+      "Theft",
+      "Unattended Object"
+    ],
+    "recommended_queries": [
+      "person stealing package",
+      "thief snatching bag",
+      "someone taking object"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Stealing",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 141,
+    "filename": "Shoplifting013_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting013_x264.mp4",
+    "size_mb": 10.58,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Shoplifting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 142,
+    "filename": "Shoplifting006_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting006_x264.mp4",
+    "size_mb": 24.46,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Shoplifting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 143,
+    "filename": "Shoplifting015_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting015_x264.mp4",
+    "size_mb": 17.89,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          2010,
+          2160
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 144,
+    "filename": "Shoplifting009_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting009_x264.mp4",
+    "size_mb": 41.38,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Shoplifting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 145,
+    "filename": "Shoplifting017_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting017_x264.mp4",
+    "size_mb": 3.39,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          360,
+          420
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 146,
+    "filename": "Shoplifting001_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting001_x264.mp4",
+    "size_mb": 34.28,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          1550,
+          2000
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 147,
+    "filename": "Shoplifting019_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting019_x264.mp4",
+    "size_mb": 5.86,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Shoplifting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 148,
+    "filename": "Shoplifting021_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting021_x264.mp4",
+    "size_mb": 26.38,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          2070,
+          2220
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 149,
+    "filename": "Shoplifting016_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting016_x264.mp4",
+    "size_mb": 10.53,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          630,
+          720
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 150,
+    "filename": "Shoplifting018_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting018_x264.mp4",
+    "size_mb": 16.84,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Shoplifting",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 151,
+    "filename": "Vandalism002_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism002_x264.mp4",
+    "size_mb": 11.38,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 152,
+    "filename": "Vandalism003_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism003_x264.mp4",
+    "size_mb": 11.36,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 153,
+    "filename": "Vandalism004_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism004_x264.mp4",
+    "size_mb": 19.92,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 154,
+    "filename": "Vandalism005_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism005_x264.mp4",
+    "size_mb": 3.82,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 155,
+    "filename": "Vandalism006_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism006_x264.mp4",
+    "size_mb": 2.72,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 156,
+    "filename": "Vandalism007_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism007_x264.mp4",
+    "size_mb": 6.14,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Vandalism",
+      "temporal_spans_frames": [
+        [
+          240,
+          750
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 157,
+    "filename": "Shoplifting022_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting022_x264.mp4",
+    "size_mb": 15.35,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          270,
+          420
+        ],
+        [
+          1440,
+          1560
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 158,
+    "filename": "Vandalism001_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism001_x264.mp4",
+    "size_mb": 12.03,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 159,
+    "filename": "Vandalism009_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism009_x264.mp4",
+    "size_mb": 12.45,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 160,
+    "filename": "Vandalism014_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism014_x264.mp4",
+    "size_mb": 3.29,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 161,
+    "filename": "Vandalism010_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism010_x264.mp4",
+    "size_mb": 24.84,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 162,
+    "filename": "Vandalism012_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism012_x264.mp4",
+    "size_mb": 4.33,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 163,
+    "filename": "Vandalism013_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Vandalism013_x264.mp4",
+    "size_mb": 8.51,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Vandalism",
+      "Property Damage",
+      "Unsafe Behavior",
+      "Suspicious Activity"
+    ],
+    "recommended_queries": [
+      "vandalism or property damage",
+      "person breaking window or glass",
+      "damaging property"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Vandalism",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 164,
+    "filename": "Arrest001_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest001_x264.mp4",
+    "size_mb": 13.34,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arrest",
+      "temporal_spans_frames": [
+        [
+          1185,
+          1485
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 165,
+    "filename": "Arrest003_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest003_x264.mp4",
+    "size_mb": 14.84,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 166,
+    "filename": "Arrest006_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest006_x264.mp4",
+    "size_mb": 18.62,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 167,
+    "filename": "Arrest004_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest004_x264.mp4",
+    "size_mb": 21.67,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 168,
+    "filename": "Shoplifting020_x264.mp4",
+    "category": "07_shoplifting_retail",
+    "path": "test_dataset/07_shoplifting_retail/Shoplifting020_x264.mp4",
+    "size_mb": 44.54,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Shoplifting",
+      "Retail Surveillance",
+      "Suspicious Loitering",
+      "Store Aisle"
+    ],
+    "recommended_queries": [
+      "person shoplifting merchandise",
+      "theft in store aisle",
+      "suspicious customer hiding item"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Shoplifting",
+      "temporal_spans_frames": [
+        [
+          2340,
+          2460
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 169,
+    "filename": "Arrest002_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest002_x264.mp4",
+    "size_mb": 10.34,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 170,
+    "filename": "Arrest009_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest009_x264.mp4",
+    "size_mb": 10.36,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 171,
+    "filename": "Arrest007_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest007_x264.mp4",
+    "size_mb": 18.74,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "temporal_frame_intervals",
+      "label": "Arrest",
+      "temporal_spans_frames": [
+        [
+          1530,
+          2160
+        ]
+      ],
+      "has_anomaly": true,
+      "source": "UCF-Crime CVPR Benchmark (Temporal Test Split)"
+    }
+  },
+  {
+    "id": 172,
+    "filename": "Arrest005_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest005_x264.mp4",
+    "size_mb": 29.51,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 173,
+    "filename": "Abuse002_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse002_x264.mp4",
+    "size_mb": 6.92,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 174,
+    "filename": "Arrest011_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest011_x264.mp4",
+    "size_mb": 14.89,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 175,
+    "filename": "Abuse005_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse005_x264.mp4",
+    "size_mb": 5.96,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 176,
+    "filename": "Arrest010_x264.mp4",
+    "category": "11_vandalism_arrest",
+    "path": "test_dataset/11_vandalism_arrest/Arrest010_x264.mp4",
+    "size_mb": 18.98,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Police Intervention",
+      "Arrest",
+      "Suspect Detention",
+      "Public Safety"
+    ],
+    "recommended_queries": [
+      "police arresting suspect",
+      "officers detaining person",
+      "handcuffing individual"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Arrest",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 177,
+    "filename": "Abuse001_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse001_x264.mp4",
+    "size_mb": 20.5,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 178,
+    "filename": "Abuse007_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse007_x264.mp4",
+    "size_mb": 8.07,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 179,
+    "filename": "16714831-hd_1080_1920_30fps.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/16714831-hd_1080_1920_30fps.mp4",
+    "size_mb": 1.64,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "fire",
+      "scene_type": "outdoor_urban",
+      "sensors": {
+        "wind_speed": 5.2,
+        "wind_dir": "NE",
+        "humidity": 47,
+        "temp_c": 15
+      },
+      "summary": "1. SCENE: The setting appears to be an outdoor event at night, likely a music festival, rave, or large-scale concert.\n2. TERRAIN: The ground level is obscured by a large crowd of people and low lighti...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 180,
+    "filename": "1838133792.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/1838133792.mp4",
+    "size_mb": 2.44,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "fire",
+      "scene_type": "outdoor_urban",
+      "sensors": {
+        "wind_speed": 10.3,
+        "wind_dir": "SE",
+        "humidity": 60,
+        "temp_c": 30
+      },
+      "summary": "1. SCENE: The scene is outdoors in an urban or commercial setting.\n2. TERRAIN: The ground is paved, appearing to be asphalt for the roadway and sidewalk areas.\n3. WEATHER: The sky is overcast and fill...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 181,
+    "filename": "Abuse009_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse009_x264.mp4",
+    "size_mb": 8.34,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 182,
+    "filename": "Abuse011_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse011_x264.mp4",
+    "size_mb": 14.49,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 183,
+    "filename": "Abuse003_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse003_x264.mp4",
+    "size_mb": 24.74,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 184,
+    "filename": "Abuse010_x264.mp4",
+    "category": "04_fighting_violence",
+    "path": "test_dataset/04_fighting_violence/Abuse010_x264.mp4",
+    "size_mb": 9.61,
+    "source_repo": "ertiaM/Anomaly_Detection_in_Surveillance_Videos",
+    "scenario_tags": [
+      "Abuse Detection",
+      "Sudden Collapse",
+      "Fall/Distress",
+      "Abnormal Motion"
+    ],
+    "recommended_queries": [
+      "person falling or distress",
+      "abnormal motion or abuse",
+      "person on the ground"
+    ],
+    "ground_truth": {
+      "tier": "video_level_category",
+      "label": "Abuse",
+      "has_anomaly": true,
+      "source": "UCF-Crime Ground Truth Class Split"
+    }
+  },
+  {
+    "id": 185,
+    "filename": "2202322837.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/2202322837.mp4",
+    "size_mb": 1.16,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "fire",
+      "scene_type": "wildland",
+      "sensors": {
+        "wind_speed": 22.5,
+        "wind_dir": "SW",
+        "humidity": 35,
+        "temp_c": 26
+      },
+      "summary": "1. SCENE: The scene is set outdoors in what appears to be a wildland or forest environment.\n2. TERRAIN: The ground is dark, uneven earth, likely covered with pine needles and small twigs.\n3. WEATHER: ...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 186,
+    "filename": "240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST.mp4",
+    "size_mb": 1.24,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "fire",
+      "scene_type": "wildland",
+      "sensors": {
+        "wind_speed": 13.6,
+        "wind_dir": "E",
+        "humidity": 25,
+        "temp_c": 27
+      },
+      "summary": "1. SCENE: The setting is outdoors, likely in an agricultural field or a dry grassland area.\n2. TERRAIN: The ground is covered with dry, straw-like material, such as crop residue (stubble) from harvest...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 187,
+    "filename": "700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST.mp4",
+    "size_mb": 4.48,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "fire",
+      "scene_type": "indoor",
+      "sensors": {
+        "wind_speed": 0.3,
+        "wind_dir": "E",
+        "humidity": 48,
+        "temp_c": 22
+      },
+      "summary": "1. SCENE: The scene is an indoor setting, specifically focused on a wood-burning fireplace or stove.\n2. TERRAIN: As this is an indoor shot, there is no ground or vegetation visible.\n3. WEATHER: The pr...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 188,
+    "filename": "1816720483_clip_001.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4",
+    "size_mb": 1.06,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "non_fire",
+      "scene_type": "coastal",
+      "sensors": {
+        "wind_speed": 16.2,
+        "wind_dir": "N",
+        "humidity": 75,
+        "temp_c": 25
+      },
+      "summary": "1. SCENE: This is an outdoor scene set at a waterfront, specifically on a sandy beach.\n2. TERRAIN: The ground consists of fine, damp brown sand.\n3. WEATHER: The lighting suggests it is either sunrise ...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 189,
+    "filename": "2392279700.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/2392279700.mp4",
+    "size_mb": 1.69,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "fire",
+      "scene_type": "wildland",
+      "sensors": {
+        "wind_speed": 30.3,
+        "wind_dir": "NE",
+        "humidity": 33,
+        "temp_c": 37
+      },
+      "summary": "1. SCENE: The scene is set outdoors in a wildland or rustic campsite, likely near a waterfront given the body of water visible in the background.\n2. TERRAIN: The ground is an uneven mix of dirt and sh...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 190,
+    "filename": "1870284209_clip_003.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4",
+    "size_mb": 3.35,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "non_fire",
+      "scene_type": "industrial",
+      "sensors": {
+        "wind_speed": 12.7,
+        "wind_dir": "S",
+        "humidity": 35,
+        "temp_c": 34
+      },
+      "summary": "1. SCENE: This is an outdoor, high-angle aerial shot of a dense industrial zone situated next to a river.\n2. TERRAIN: The ground is primarily paved with concrete pads, asphalt roads, and industrial fl...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 191,
+    "filename": "1885952980_clip_003.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4",
+    "size_mb": 0.53,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "non_fire",
+      "scene_type": "wildland",
+      "sensors": {
+        "wind_speed": 33.1,
+        "wind_dir": "SE",
+        "humidity": 20,
+        "temp_c": 30
+      },
+      "summary": "1. SCENE: The scene is entirely outdoor, set in a natural environment such as a forest, jungle, or dense woodland.\n2. TERRAIN: The vegetation is lush and green, indicating a healthy, possibly tropical...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 192,
+    "filename": "normanniles1_2025-10-20-06-00-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4",
+    "size_mb": 2.27,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-00-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 193,
+    "filename": "normanniles1_2025-10-20-06-01-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4",
+    "size_mb": 2.33,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-01-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 194,
+    "filename": "normanniles1_2025-10-20-06-02-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4",
+    "size_mb": 2.28,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-02-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 195,
+    "filename": "fire28_clip_007.mp4",
+    "category": "05_fire_smoke_hazards",
+    "path": "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4",
+    "size_mb": 0.74,
+    "source_repo": "zwanderer/smolvlm2-fire-videos",
+    "scenario_tags": [
+      "Kitchen Fire",
+      "Smoke Detection",
+      "Flame Ignition",
+      "Appliance Overheating"
+    ],
+    "recommended_queries": [
+      "smoke and flames",
+      "fire burning",
+      "thick smoke plume"
+    ],
+    "ground_truth": {
+      "tier": "structured_vlm_annotations",
+      "label": "non_fire",
+      "scene_type": "outdoor_urban",
+      "sensors": {
+        "wind_speed": 11.3,
+        "wind_dir": "E",
+        "humidity": 49,
+        "temp_c": 19
+      },
+      "summary": "1. SCENE: The scene is outdoor, capturing a wide, elevated view of a landscape that appears to be a mix of wildland and residential or light industrial areas in the distance.\n2. TERRAIN: The foregroun...",
+      "source": "SmolVLM2 Fire/Hazard Dataset"
+    }
+  },
+  {
+    "id": 196,
+    "filename": "normanniles1_2025-10-20-06-03-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4",
+    "size_mb": 2.22,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-03-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 197,
+    "filename": "normanniles1_2025-10-20-06-04-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4",
+    "size_mb": 2.23,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-04-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 198,
+    "filename": "normanniles1_2025-10-20-06-06-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4",
+    "size_mb": 2.68,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-06-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 199,
+    "filename": "normanniles1_2025-10-20-06-05-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4",
+    "size_mb": 2.35,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-05-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 200,
+    "filename": "normanniles1_2025-10-20-06-07-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4",
+    "size_mb": 2.71,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-07-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 201,
+    "filename": "normanniles1_2025-10-20-06-09-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-09-45.mp4",
+    "size_mb": 2.19,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-09-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 202,
+    "filename": "normanniles1_2025-10-20-06-08-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-08-45.mp4",
+    "size_mb": 2.31,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-08-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 203,
+    "filename": "normanniles1_2025-10-20-06-11-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-11-45.mp4",
+    "size_mb": 2.22,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-11-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 204,
+    "filename": "normanniles1_2025-10-20-06-12-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-12-45.mp4",
+    "size_mb": 2.53,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-12-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 205,
+    "filename": "normanniles1_2025-10-20-06-10-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-10-45.mp4",
+    "size_mb": 2.52,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-10-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 206,
+    "filename": "normanniles1_2025-10-20-06-13-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-13-45.mp4",
+    "size_mb": 2.48,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-13-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 207,
+    "filename": "normanniles1_2025-10-20-06-14-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-14-45.mp4",
+    "size_mb": 2.52,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-14-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 208,
+    "filename": "normanniles1_2025-10-20-06-15-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-15-45.mp4",
+    "size_mb": 2.35,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-15-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 209,
+    "filename": "normanniles1_2025-10-20-06-16-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-16-45.mp4",
+    "size_mb": 2.61,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-16-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 210,
+    "filename": "normanniles1_2025-10-20-06-17-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-17-45.mp4",
+    "size_mb": 2.44,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-17-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 211,
+    "filename": "normanniles1_2025-10-20-06-18-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-18-45.mp4",
+    "size_mb": 2.56,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-18-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 212,
+    "filename": "normanniles1_2025-10-20-06-20-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-20-45.mp4",
+    "size_mb": 2.03,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-20-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 213,
+    "filename": "normanniles1_2025-10-20-06-19-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-19-45.mp4",
+    "size_mb": 2.5,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-19-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 214,
+    "filename": "normanniles1_2025-10-20-06-21-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-21-45.mp4",
+    "size_mb": 2.25,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-21-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 215,
+    "filename": "normanniles1_2025-10-20-06-23-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-23-45.mp4",
+    "size_mb": 2.19,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-23-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 216,
+    "filename": "normanniles1_2025-10-20-06-24-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-24-45.mp4",
+    "size_mb": 2.16,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-24-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 217,
+    "filename": "normanniles1_2025-10-20-06-25-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-25-45.mp4",
+    "size_mb": 2.85,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-25-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 218,
+    "filename": "normanniles1_2025-10-20-06-26-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-26-45.mp4",
+    "size_mb": 2.42,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-26-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 219,
+    "filename": "normanniles1_2025-10-20-06-22-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-22-45.mp4",
+    "size_mb": 2.47,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-22-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 220,
+    "filename": "normanniles1_2025-10-20-06-27-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-27-45.mp4",
+    "size_mb": 2.49,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-27-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 221,
+    "filename": "normanniles1_2025-10-20-06-29-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-29-45.mp4",
+    "size_mb": 2.72,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-29-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 222,
+    "filename": "normanniles1_2025-10-20-06-28-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-28-45.mp4",
+    "size_mb": 2.32,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-28-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 223,
+    "filename": "normanniles1_2025-10-20-06-30-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-30-45.mp4",
+    "size_mb": 2.3,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-30-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 224,
+    "filename": "normanniles1_2025-10-20-06-32-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-32-45.mp4",
+    "size_mb": 2.62,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-32-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 225,
+    "filename": "normanniles1_2025-10-20-06-31-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-31-45.mp4",
+    "size_mb": 2.83,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-31-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 226,
+    "filename": "normanniles1_2025-10-20-06-33-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-33-45.mp4",
+    "size_mb": 3.23,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-33-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 227,
+    "filename": "normanniles1_2025-10-20-06-34-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-34-45.mp4",
+    "size_mb": 2.83,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-34-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 228,
+    "filename": "normanniles1_2025-10-20-06-35-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-35-45.mp4",
+    "size_mb": 2.93,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-35-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 229,
+    "filename": "normanniles1_2025-10-20-06-37-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-37-45.mp4",
+    "size_mb": 2.62,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-37-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 230,
+    "filename": "normanniles1_2025-10-20-06-36-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-36-45.mp4",
+    "size_mb": 2.74,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-36-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 231,
+    "filename": "normanniles1_2025-10-20-06-38-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-38-45.mp4",
+    "size_mb": 2.45,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-38-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 232,
+    "filename": "normanniles1_2025-10-20-06-40-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-40-45.mp4",
+    "size_mb": 2.69,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-40-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 233,
+    "filename": "normanniles1_2025-10-20-06-41-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-41-45.mp4",
+    "size_mb": 2.82,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-41-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 234,
+    "filename": "normanniles1_2025-10-20-06-39-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-39-45.mp4",
+    "size_mb": 2.42,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-39-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 235,
+    "filename": "normanniles1_2025-10-20-06-43-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-43-45.mp4",
+    "size_mb": 2.53,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-43-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 236,
+    "filename": "normanniles1_2025-10-20-06-42-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-42-45.mp4",
+    "size_mb": 2.57,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-42-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 237,
+    "filename": "normanniles1_2025-10-20-06-44-45.mp4",
+    "category": "08_traffic_mobility",
+    "path": "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-44-45.mp4",
+    "size_mb": 2.58,
+    "source_repo": "EYEDOL/brb-traffic-videos",
+    "scenario_tags": [
+      "Traffic Flow",
+      "Highway Intersection",
+      "Vehicle Classification",
+      "Speeding"
+    ],
+    "recommended_queries": [
+      "cars driving on highway",
+      "truck and vehicle traffic",
+      "intersection traffic flow"
+    ],
+    "ground_truth": {
+      "tier": "camera_sensor_timestamp",
+      "label": "traffic_flow",
+      "recorded_timestamp": "2025-10-20-06-44-45",
+      "camera_id": "normanniles1",
+      "source": "EYEDOL BRB Traffic CCTV Dataset"
+    }
+  },
+  {
+    "id": 238,
+    "filename": "041896fb-20da-4625-9455-195172efc4d5.mp4_041896fb-20da-4625-9455-195172efc4d5.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/041896fb-20da-4625-9455-195172efc4d5.mp4_041896fb-20da-4625-9455-195172efc4d5.mp4",
+    "size_mb": 0.91,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 239,
+    "filename": "08b58fb1-2576-4949-b7d8-fb969d94a6fb.mp4_08b58fb1-2576-4949-b7d8-fb969d94a6fb.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/08b58fb1-2576-4949-b7d8-fb969d94a6fb.mp4_08b58fb1-2576-4949-b7d8-fb969d94a6fb.mp4",
+    "size_mb": 5.17,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 240,
+    "filename": "00477198-d980-4010-be20-097f2acb5bdf.mp4_00477198-d980-4010-be20-097f2acb5bdf.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/00477198-d980-4010-be20-097f2acb5bdf.mp4_00477198-d980-4010-be20-097f2acb5bdf.mp4",
+    "size_mb": 6.68,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 241,
+    "filename": "0ffe5a25-7489-4871-a7c5-fee995d7e718.mp4_0ffe5a25-7489-4871-a7c5-fee995d7e718.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/0ffe5a25-7489-4871-a7c5-fee995d7e718.mp4_0ffe5a25-7489-4871-a7c5-fee995d7e718.mp4",
+    "size_mb": 9.13,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 242,
+    "filename": "183623db-970e-43a8-8119-2974ad17c365.mp4_183623db-970e-43a8-8119-2974ad17c365.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/183623db-970e-43a8-8119-2974ad17c365.mp4_183623db-970e-43a8-8119-2974ad17c365.mp4",
+    "size_mb": 3.49,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 243,
+    "filename": "0a922523-59da-4226-bd32-7b98be0855eb.mp4_0a922523-59da-4226-bd32-7b98be0855eb.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/0a922523-59da-4226-bd32-7b98be0855eb.mp4_0a922523-59da-4226-bd32-7b98be0855eb.mp4",
+    "size_mb": 22.59,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 244,
+    "filename": "198eecc6-ca92-40b5-97da-0c79b77ced92.mp4_198eecc6-ca92-40b5-97da-0c79b77ced92.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/198eecc6-ca92-40b5-97da-0c79b77ced92.mp4_198eecc6-ca92-40b5-97da-0c79b77ced92.mp4",
+    "size_mb": 22.27,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 245,
+    "filename": "1508dbd8-4b45-4004-9ae8-37a436bab372.mp4_1508dbd8-4b45-4004-9ae8-37a436bab372.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1508dbd8-4b45-4004-9ae8-37a436bab372.mp4_1508dbd8-4b45-4004-9ae8-37a436bab372.mp4",
+    "size_mb": 7.02,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 246,
+    "filename": "1a5e458d-c37b-4226-b0aa-f8f18d4a1f00.mp4_1a5e458d-c37b-4226-b0aa-f8f18d4a1f00.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1a5e458d-c37b-4226-b0aa-f8f18d4a1f00.mp4_1a5e458d-c37b-4226-b0aa-f8f18d4a1f00.mp4",
+    "size_mb": 8.01,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 247,
+    "filename": "14ed6833-4e61-4f29-a37c-8d125cee73c9.mp4_14ed6833-4e61-4f29-a37c-8d125cee73c9.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/14ed6833-4e61-4f29-a37c-8d125cee73c9.mp4_14ed6833-4e61-4f29-a37c-8d125cee73c9.mp4",
+    "size_mb": 15.9,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 248,
+    "filename": "1b73f772-04b9-481b-ab34-3142bdb69559.mp4_1b73f772-04b9-481b-ab34-3142bdb69559.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1b73f772-04b9-481b-ab34-3142bdb69559.mp4_1b73f772-04b9-481b-ab34-3142bdb69559.mp4",
+    "size_mb": 20.54,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 249,
+    "filename": "1b16e61b-1529-48d1-a4d0-9c1e766dc266.mp4_1b16e61b-1529-48d1-a4d0-9c1e766dc266.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1b16e61b-1529-48d1-a4d0-9c1e766dc266.mp4_1b16e61b-1529-48d1-a4d0-9c1e766dc266.mp4",
+    "size_mb": 24.3,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 250,
+    "filename": "25fb4d4e-2807-460d-abd0-3fac93a2c43b.mp4_25fb4d4e-2807-460d-abd0-3fac93a2c43b.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/25fb4d4e-2807-460d-abd0-3fac93a2c43b.mp4_25fb4d4e-2807-460d-abd0-3fac93a2c43b.mp4",
+    "size_mb": 3.85,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 251,
+    "filename": "1dace93b-19d2-483e-9c1d-3134a81f1a27.mp4_1dace93b-19d2-483e-9c1d-3134a81f1a27.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1dace93b-19d2-483e-9c1d-3134a81f1a27.mp4_1dace93b-19d2-483e-9c1d-3134a81f1a27.mp4",
+    "size_mb": 19.63,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 252,
+    "filename": "1f1d90fd-f334-471e-a8de-73573256c9aa.mp4_1f1d90fd-f334-471e-a8de-73573256c9aa.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1f1d90fd-f334-471e-a8de-73573256c9aa.mp4_1f1d90fd-f334-471e-a8de-73573256c9aa.mp4",
+    "size_mb": 6.44,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 253,
+    "filename": "2a2273d4-0466-4a10-9652-a5a678a0e88c.mp4_2a2273d4-0466-4a10-9652-a5a678a0e88c.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/2a2273d4-0466-4a10-9652-a5a678a0e88c.mp4_2a2273d4-0466-4a10-9652-a5a678a0e88c.mp4",
+    "size_mb": 5.42,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 254,
+    "filename": "1c607007-7f4a-4456-bd58-7302916f5ea1.mp4_1c607007-7f4a-4456-bd58-7302916f5ea1.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/1c607007-7f4a-4456-bd58-7302916f5ea1.mp4_1c607007-7f4a-4456-bd58-7302916f5ea1.mp4",
+    "size_mb": 5.0,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 255,
+    "filename": "2b7670d3-0a81-4143-8dcf-b03ed1f592f3.mp4_2b7670d3-0a81-4143-8dcf-b03ed1f592f3.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/2b7670d3-0a81-4143-8dcf-b03ed1f592f3.mp4_2b7670d3-0a81-4143-8dcf-b03ed1f592f3.mp4",
+    "size_mb": 1.49,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 256,
+    "filename": "2babbcba-f48b-4065-8625-5917ab157157.mp4_2babbcba-f48b-4065-8625-5917ab157157.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/2babbcba-f48b-4065-8625-5917ab157157.mp4_2babbcba-f48b-4065-8625-5917ab157157.mp4",
+    "size_mb": 11.43,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  },
+  {
+    "id": 257,
+    "filename": "2c369a55-63d7-4de1-a33c-57d45a2af6a2.mp4_2c369a55-63d7-4de1-a33c-57d45a2af6a2.mp4",
+    "category": "09_street_pedestrians",
+    "path": "test_dataset/09_street_pedestrians/2c369a55-63d7-4de1-a33c-57d45a2af6a2.mp4_2c369a55-63d7-4de1-a33c-57d45a2af6a2.mp4",
+    "size_mb": 18.45,
+    "source_repo": "HumynLabs/Street-videos",
+    "scenario_tags": [
+      "Street Pedestrians",
+      "Crosswalk Activity",
+      "Urban Surveillance",
+      "Loitering"
+    ],
+    "recommended_queries": [
+      "pedestrians crossing street",
+      "people walking on sidewalk",
+      "street view with cars and people"
+    ],
+    "ground_truth": {
+      "tier": "urban_pedestrian_cctv",
+      "label": "pedestrian_walking",
+      "source": "HumynLabs Urban Street CCTV"
+    }
+  }
+]

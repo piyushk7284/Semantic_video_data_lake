@@ -1,4 +1,5 @@
 import os
+import json
 import shutil
 import numpy as np
 import streamlit as st
@@ -63,13 +64,13 @@ if not detector_choices:
 
 
 # ── TOP MINIMAL NAVBAR ────────────────────────────────────────────────────────
-head_col, scen_col, set_col, reset_col = st.columns([4.5, 2.5, 2.0, 1.5], vertical_alignment="center")
+head_col, scen_col, data_col, set_col, reset_col = st.columns([3.5, 2.3, 2.2, 1.8, 1.2], vertical_alignment="center")
 
 with head_col:
     st.markdown("### 🎥 Video Lakehouse")
     if st.session_state.active_video_path:
         vname = Path(st.session_state.active_video_path).name
-        st.caption(f"Active Video: `{vname}`")
+        st.caption(f"Active: `{vname}`")
     else:
         st.caption("Minimal Video Intelligence Chat")
 
@@ -90,6 +91,69 @@ with scen_col:
                 for s in s_list:
                     st.caption(f"{s['badge']} **{s['name']}**  \n*e.g.* `\"{s['keywords'][0]}\"`")
                 st.divider()
+
+with data_col:
+    with st.popover("📁 Test Videos", use_container_width=True):
+        st.markdown("### 🎬 Benchmark Test Videos")
+        catalog_path = Path("test_dataset/dataset_catalog.json")
+        if catalog_path.exists():
+            try:
+                with open(catalog_path, "r") as f:
+                    cat_items = json.load(f)
+
+                cat_groups = {}
+                for item in cat_items:
+                    folder = item.get("category", "General")
+                    clean_cat = folder.split("_", 1)[-1].replace("_", " ").title() if "_" in folder else folder.title()
+                    cat_groups.setdefault(clean_cat, []).append(item)
+
+                selected_cat_name = st.selectbox("Category:", list(cat_groups.keys()), key="catalog_cat_select")
+                cat_vids = cat_groups[selected_cat_name]
+
+                vid_map = {f"{v['filename']} ({v['size_mb']} MB)": v for v in cat_vids}
+                selected_vid_label = st.selectbox("Video:", list(vid_map.keys()), key="catalog_vid_select")
+                selected_vid = vid_map[selected_vid_label]
+
+                st.caption(f"**Tags:** {', '.join(selected_vid.get('scenario_tags', [])[:3])}")
+                gt_info = selected_vid.get("ground_truth", {})
+                if gt_info:
+                    spans = gt_info.get("temporal_spans_frames")
+                    gt_label = gt_info.get("label", "")
+                    if spans:
+                        spans_str = ", ".join(f"Frames {s[0]}-{s[1]}" for s in spans)
+                        st.caption(f"🎯 **Ground Truth:** `{gt_label}` ({spans_str})")
+                    elif gt_label:
+                        st.caption(f"🎯 **Ground Truth:** `{gt_label}` ({gt_info.get('tier', '').replace('_', ' ')})")
+                if selected_vid.get("recommended_queries"):
+                    st.caption(f"💡 *Suggested:* `\"{selected_vid['recommended_queries'][0]}\"`")
+
+                if st.button("▶️ Load Video into Chat", type="primary", use_container_width=True):
+                    v_path = selected_vid["path"]
+                    if os.path.exists(v_path):
+                        st.session_state.active_video_path = v_path
+                        suggested_q = selected_vid["recommended_queries"][0] if selected_vid.get("recommended_queries") else ""
+                        gt_msg = ""
+                        if gt_info:
+                            if gt_info.get("temporal_spans_frames"):
+                                spans_str = ", ".join(f"Frames {s[0]}-{s[1]}" for s in gt_info["temporal_spans_frames"])
+                                gt_msg = f"  \n🎯 **Ground Truth:** `{gt_info.get('label')}` ({spans_str})"
+                            elif gt_info.get("label"):
+                                gt_msg = f"  \n🎯 **Ground Truth:** `{gt_info.get('label')}`"
+
+                        st.session_state.messages.append({
+                            "role": "user",
+                            "content": f"Loaded `{selected_vid['filename']}` ({selected_cat_name}).{gt_msg}  \n*Suggested query:* `\"{suggested_q}\"`",
+                            "video_preview": v_path,
+                        })
+                        st.rerun()
+            except Exception as e:
+                st.warning(f"Could not load catalog: {e}")
+        else:
+            test_vids = list(Path("test_dataset").glob("**/*.mp4")) if Path("test_dataset").exists() else []
+            if test_vids:
+                st.info(f"Downloading in progress... {len(test_vids)} videos downloaded so far.")
+            else:
+                st.info("Run `python download_test_dataset.py` to populate test videos.")
 
 with set_col:
     with st.popover("⚙️ Settings", use_container_width=True):

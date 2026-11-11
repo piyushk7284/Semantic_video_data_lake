@@ -140,12 +140,16 @@ The data lake indexes and searches across **81 distinct object categories** usin
 .
 ├── requirements.txt          # Python dependencies (PyTorch, MLX, LanceDB, CoreML, etc.)
 ├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches ViT-B-32 (OpenAI)
+├── download_test_dataset.py  # Benchmark dataset downloader (257 videos, 3.05 GB under 5 GB budget)
 ├── codec_ingest.py           # Layer 1: MOG2 Compositor + VideoToolbox HEVC + P-Frame Gate
 ├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + ViT-B-32 + LanceDB
-├── agent_query.py            # Layer 3: MLX 4-bit Qwen2.5-VL Verifier with Metal hygiene
+├── agent_query.py            # Layer 3: MLX 4-bit Qwen3-VL Verifier with Metal hygiene
 ├── test_pipeline.py          # Automated end-to-end verification script with real surveillance video
-├── app.py                    # Streamlit Command Center UI
-├── .gitignore                # Excludes videos, crops, model weights, and virtualenvs
+├── app.py                    # Streamlit Command Center UI (with Test Videos Popover)
+├── test_dataset/
+│   ├── dataset_catalog.json  # Indexed metadata, scenario tags & 4-tier ground truth for all 257 videos
+│   └── annotations/          # Frame-level UCF-Crime temporal spans & SmolVLM2 JSONL ground truth
+├── .gitignore                # Excludes video binaries, crops, model weights, and virtualenvs
 └── README.md                 # System documentation & usage guide
 ```
 
