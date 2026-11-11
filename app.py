@@ -140,10 +140,37 @@ with data_col:
                             elif gt_info.get("label"):
                                 gt_msg = f"  \n🎯 **Ground Truth:** `{gt_info.get('label')}`"
 
+                        # Pre-index video if not already indexed
+                        is_indexed = (
+                            v_path in st.session_state.processed_videos
+                            or (lake.table_exists() and len(lake.get_all_tracklets(video_path=v_path)) > 0)
+                        )
+                        num_tr = 0
+                        if not is_indexed:
+                            with st.spinner(f"Indexing {selected_vid['filename']} into lakehouse..."):
+                                num_tr, d_stats = lake.ingest_video_direct(
+                                    v_path,
+                                    camera_id="CAM_01",
+                                    sample_fps=st.session_state.sample_fps,
+                                    enable_hazards=st.session_state.enable_hazards,
+                                )
+                                st.session_state.active_stats = d_stats
+                                st.session_state.processed_videos.add(v_path)
+                        else:
+                            st.session_state.processed_videos.add(v_path)
+                            num_tr = len(lake.get_all_tracklets(video_path=v_path))
+
                         st.session_state.messages.append({
                             "role": "user",
                             "content": f"Loaded `{selected_vid['filename']}` ({selected_cat_name}).{gt_msg}  \n*Suggested query:* `\"{suggested_q}\"`",
                             "video_preview": v_path,
+                        })
+                        st.session_state.messages.append({
+                            "role": "assistant",
+                            "content": (
+                                f"🎬 **{selected_vid['filename']}** is ready! Indexed **{num_tr}** tracklets.\n\n"
+                                f"💡 You can query for objects, visual attributes, or incidents (e.g. *\"{suggested_q}\"*, *\"car\"*, *\"fire\"*)."
+                            ),
                         })
                         st.rerun()
             except Exception as e:
@@ -393,19 +420,26 @@ if user_input:
 
             with st.status("Working...", expanded=True) as status:
                 try:
-                    # Stage 1: Extraction & Ingestion if new video uploaded
-                    if new_video_path and new_video_path not in st.session_state.processed_videos:
-                        status.update(label="Extracting video tracklets...", state="running")
-                        st.write("📹 Extracting objects, tracking tracklets, and computing embeddings...")
+                    # Stage 1: Extraction & Ingestion for active video
+                    target_video = active_video or new_video_path
+                    is_indexed = (
+                        target_video in st.session_state.processed_videos
+                        or (lake.table_exists() and len(lake.get_all_tracklets(video_path=target_video)) > 0)
+                    )
+
+                    if target_video and os.path.exists(target_video) and not is_indexed:
+                        v_name = Path(target_video).name
+                        status.update(label=f"Extracting tracklets from {v_name}...", state="running")
+                        st.write(f"📹 Ingesting `{v_name}` into lakehouse (YOLO + ByteTrack + CLIP)...")
 
                         num_tracks, d_stats = lake.ingest_video_direct(
-                            new_video_path,
+                            target_video,
                             camera_id="CAM_01",
                             sample_fps=st.session_state.sample_fps,
                             enable_hazards=st.session_state.enable_hazards,
                         )
                         st.session_state.active_stats = d_stats
-                        st.session_state.processed_videos.add(new_video_path)
+                        st.session_state.processed_videos.add(target_video)
 
                         p_frames = d_stats.get("processed_frames", d_stats.get("sampled_frames", d_stats.get("total_frames", 0))) if d_stats else 0
                         ingest_fps = d_stats.get("ingest_fps", 0.0) if d_stats else 0.0
@@ -417,7 +451,8 @@ if user_input:
                         )
                         st.write(step_str)
                         status_steps.append(step_str)
-                    elif new_video_path:
+                    elif target_video:
+                        st.session_state.processed_videos.add(target_video)
                         st.write("⚡ Video already indexed in lakehouse.")
                         status_steps.append("⚡ Video already indexed in lakehouse.")
 

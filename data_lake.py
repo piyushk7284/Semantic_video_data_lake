@@ -527,7 +527,8 @@ class SemanticVideoDataLake:
         if df.empty:
             return []
         if video_path:
-            df = df[df["video_path"] == video_path]
+            v_name = Path(video_path).name
+            df = df[(df["video_path"] == video_path) | (df["video_path"].astype(str).str.endswith(v_name))]
         return sorted(df["class_name"].dropna().unique().tolist())
 
     def get_all_tracklets(self, video_path: str = None) -> list[dict]:
@@ -539,7 +540,8 @@ class SemanticVideoDataLake:
         if df.empty:
             return []
         if video_path:
-            df = df[df["video_path"] == video_path]
+            v_name = Path(video_path).name
+            df = df[(df["video_path"] == video_path) | (df["video_path"].astype(str).str.endswith(v_name))]
         df = df.drop_duplicates(subset=["video_path", "track_id", "start_ts"])
         df = df.sort_values(by="start_ts", ascending=True)
         return df.to_dict(orient="records")
