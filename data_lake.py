@@ -506,6 +506,27 @@ class SemanticVideoDataLake:
             rel_diff = max(0.0, best_sim - cls_sim)
             return float(np.exp(- (rel_diff / 0.045) ** 2))
 
+    @staticmethod
+    def ensure_crop_exists(crop_path: str, video_path: str = None, start_ts: float = 0.0) -> str:
+        """Self-heals missing evidence crops on the fly by seeking to start_ts in video_path."""
+        if crop_path and os.path.exists(crop_path):
+            return crop_path
+        if not video_path or not os.path.exists(video_path):
+            return crop_path or ""
+        try:
+            target_path = Path(crop_path) if crop_path else Path("lake_crops") / f"crop_{Path(video_path).stem}_{int(start_ts*10)}.jpg"
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            cap = cv2.VideoCapture(str(video_path))
+            cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, float(start_ts) * 1000.0))
+            ret, frame = cap.read()
+            cap.release()
+            if ret and frame is not None:
+                cv2.imwrite(str(target_path), frame)
+                return str(target_path)
+        except Exception:
+            pass
+        return crop_path or ""
+
     def embed_text(self, text: str) -> list[float]:
         expanded = expand_query(text)
         prompts = []
@@ -621,6 +642,12 @@ class SemanticVideoDataLake:
             raw_sim = float(row_dict.get("raw_similarity", 0.0))
             crop_path = str(row_dict.get("crop_path", ""))
             event_tag = str(row_dict.get("event_tag", ""))
+            video_path_row = str(row_dict.get("video_path", ""))
+            start_ts_row = float(row_dict.get("start_ts", 0.0))
+
+            # Auto self-heal crop if missing on disk
+            crop_path = self.ensure_crop_exists(crop_path, video_path_row, start_ts_row)
+            row_dict["crop_path"] = crop_path
 
             # 1. Base class alignment
             class_align = self.compute_class_alignment(q_tensor, cls_name, base_class=base_class)

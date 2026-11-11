@@ -278,6 +278,11 @@ def render_result_cards(results: list[dict]):
             attr_detail = row.get("attribute_detail", "")
             attr_verified = row.get("attribute_verified", False)
             crop_path = row.get("crop_path", "")
+            if not os.path.exists(crop_path):
+                crop_path = lake.ensure_crop_exists(
+                    crop_path, row.get("video_path", ""), row.get("start_ts", 0.0)
+                )
+                row["crop_path"] = crop_path
 
             with c1:
                 if os.path.exists(crop_path):
@@ -495,6 +500,11 @@ if user_input:
                             vlm = get_vlm()
                             for r in results:
                                 cpath = r.get("crop_path", "")
+                                if not os.path.exists(cpath):
+                                    cpath = lake.ensure_crop_exists(
+                                        cpath, r.get("video_path", ""), r.get("start_ts", 0.0)
+                                    )
+                                    r["crop_path"] = cpath
                                 if os.path.exists(cpath):
                                     ckey = (cpath, clean_query)
                                     if ckey in st.session_state.vlm_cache:
