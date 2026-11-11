@@ -482,9 +482,9 @@ class SemanticVideoDataLake:
             # Incident & multi-entity interaction compatibility
             if base_class in ["accident", "collision"] and class_name in ["car", "motorcycle", "bicycle", "truck", "bus", "person", "moving_object"]:
                 return 1.0
-            if base_class in ["robbery", "theft", "fighting", "assault"] and class_name in ["person", "backpack", "handbag", "suitcase", "moving_object"]:
+            if base_class in ["robbery", "theft", "fighting", "assault", "vandalism", "arrest", "burglary", "shoplifting", "stealing"] and class_name in ["person", "backpack", "handbag", "suitcase", "moving_object"]:
                 return 1.0
-            if base_class in ["fire", "smoke"] and class_name in ["fire", "smoke", "moving_object"]:
+            if base_class in ["fire", "smoke", "explosion", "arson"] and class_name in ["fire", "smoke", "moving_object"]:
                 return 1.0
 
             # Target class vector alignment using mean-centered OpenCLIP embeddings
@@ -664,9 +664,9 @@ class SemanticVideoDataLake:
             incident_boost = 0.0
             if base_class == "accident" and event_tag == "vehicle_collision":
                 incident_boost = 18.0
-            elif base_class in ["robbery", "fighting"] and event_tag == "person_interaction":
+            elif base_class in ["robbery", "fighting", "vandalism", "arrest", "burglary", "shoplifting", "assault"] and event_tag == "person_interaction":
                 incident_boost = 15.0
-            elif base_class in ["fire", "smoke"] and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
+            elif base_class in ["fire", "smoke", "explosion", "arson"] and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
                 incident_boost = 15.0
 
             # Scenario spatial & temporal heuristic evaluation

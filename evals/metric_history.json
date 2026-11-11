@@ -1,0 +1,228 @@
+[
+  {
+    "run_id": "eval_20261111_213904",
+    "timestamp": "2026-11-11T21:39:04.529151",
+    "git_commit": "91164a3",
+    "suite_name": "quick",
+    "notes": "",
+    "config": {
+      "sample_fps": 2,
+      "enable_hazards": true,
+      "detector": "yolo11n.pt",
+      "total_test_videos": 10
+    },
+    "summary_metrics": {
+      "mAP": 0.95,
+      "p_at_1": 0.95,
+      "p_at_3": 0.85,
+      "p_at_5": 0.76,
+      "mrr": 0.95,
+      "temporal_iou": 0.001,
+      "pass_rate_pct": 95.0,
+      "avg_latency_ms": 553.2
+    },
+    "category_metrics": {
+      "01_road_accidents": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "02_robbery_theft": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.8,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "03_burglary_intrusion": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "04_fighting_violence": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.8,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "05_fire_smoke_hazards": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "06_explosions": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.4,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "07_shoplifting_retail": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "11_vandalism_arrest": {
+        "mAP": 0.5,
+        "p_at_1": 0.5,
+        "p_at_5": 0.5,
+        "mrr": 0.5,
+        "queries_tested": 2,
+        "pass_rate_pct": 50.0
+      },
+      "08_traffic_mobility": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "09_street_pedestrians": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.9,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      }
+    },
+    "total_queries": 20,
+    "failure_count": 1,
+    "failure_cases": [
+      {
+        "video": "Vandalism002_x264.mp4",
+        "category": "11_vandalism_arrest",
+        "query": "vandalism or property damage",
+        "ground_truth": "Vandalism",
+        "retrieved_top1": "None",
+        "relevance": 0.0,
+        "reason": "No tracklets returned (below relevance threshold)"
+      }
+    ]
+  },
+  {
+    "run_id": "eval_20261111_214053",
+    "timestamp": "2026-11-11T21:40:53.612864",
+    "git_commit": "91164a3",
+    "suite_name": "quick",
+    "notes": "",
+    "config": {
+      "sample_fps": 2,
+      "enable_hazards": true,
+      "detector": "yolo11n.pt",
+      "total_test_videos": 10
+    },
+    "summary_metrics": {
+      "mAP": 1.0,
+      "p_at_1": 1.0,
+      "p_at_3": 0.9,
+      "p_at_5": 0.81,
+      "mrr": 1.0,
+      "temporal_iou": 0.001,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 555.9
+    },
+    "category_metrics": {
+      "01_road_accidents": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "02_robbery_theft": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.8,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "03_burglary_intrusion": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "04_fighting_violence": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.8,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "05_fire_smoke_hazards": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "06_explosions": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.4,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "07_shoplifting_retail": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "11_vandalism_arrest": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 1.0,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "08_traffic_mobility": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "09_street_pedestrians": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.9,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      }
+    },
+    "total_queries": 20,
+    "failure_count": 0,
+    "failure_cases": []
+  }
+]

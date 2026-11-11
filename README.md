@@ -141,11 +141,16 @@ The data lake indexes and searches across **81 distinct object categories** usin
 ├── requirements.txt          # Python dependencies (PyTorch, MLX, LanceDB, CoreML, etc.)
 ├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches ViT-B-32 (OpenAI)
 ├── download_test_dataset.py  # Benchmark dataset downloader (257 videos, 3.05 GB under 5 GB budget)
+├── run_evals.py              # CLI benchmark evaluation runner (evals, scoreboards, diff comparisons)
 ├── codec_ingest.py           # Layer 1: MOG2 Compositor + VideoToolbox HEVC + P-Frame Gate
 ├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + ViT-B-32 + LanceDB
 ├── agent_query.py            # Layer 3: MLX 4-bit Qwen3-VL Verifier with Metal hygiene
 ├── test_pipeline.py          # Automated end-to-end verification script with real surveillance video
-├── app.py                    # Streamlit Command Center UI (with Test Videos Popover)
+├── app.py                    # Streamlit Command Center UI (with Test Videos Popover & Evals Dashboard)
+├── evals/
+│   ├── eval_engine.py        # Benchmark evaluation suite & metrics (mAP, P@1, P@5, MRR, tIoU)
+│   ├── metric_tracker.py     # Persistent metric tracker & historical regression analysis
+│   └── metric_history.json   # Chronological evaluation run logs with git commit hashes
 ├── test_dataset/
 │   ├── dataset_catalog.json  # Indexed metadata, scenario tags & 4-tier ground truth for all 257 videos
 │   └── annotations/          # Frame-level UCF-Crime temporal spans & SmolVLM2 JSONL ground truth
@@ -215,6 +220,44 @@ Retrieved 2 search results:
 streamlit run app.py
 ```
 Open **`http://localhost:8501`** in your browser.
+
+---
+
+### Step 5: Run Benchmark Evals & Track System Metrics
+Execute automated ground-truth benchmarks against authentic surveillance videos:
+```bash
+# Run quick benchmark evaluation (10 videos, 1 from each scenario category)
+python run_evals.py --quick
+
+# Run standard benchmark (30 videos across all categories)
+python run_evals.py --standard
+
+# Run temporal interval benchmark (videos with exact frame annotations)
+python run_evals.py --temporal
+
+# Compare the latest 2 evaluation runs to inspect metric improvements
+python run_evals.py --compare
+
+# Display chronological evaluation history
+python run_evals.py --history
+```
+
+---
+
+## 📊 Evaluation & Metric Tracking Architecture
+
+The system includes a dedicated ground-truth evaluation harness ([`evals/eval_engine.py`](evals/eval_engine.py)) and persistent metric tracker ([`evals/metric_tracker.py`](evals/metric_tracker.py)):
+
+* **Information Retrieval Metrics:**
+  * **Mean Average Precision (mAP):** Evaluates ranked relevance across all scenario categories.
+  * **Top-1 Precision (P@1):** Verifies that the top-ranked tracklet directly matches the ground-truth concept.
+  * **Top-5 Precision (P@5):** Measures density of relevant tracklets in the retrieved set.
+  * **Mean Reciprocal Rank (MRR):** Measures how early the first correct detection appears in the result list ($1/\text{rank}$).
+  * **Temporal IoU (tIoU):** Overlap between detected tracklet timestamp spans and ground-truth anomaly frame windows.
+* **Metric History Tracker:** Every run logs metadata (git commit hash, timestamp, detector model, sampling FPS, latency) to `evals/metric_history.json`.
+* **Regression & Improvement Detection (`--compare`):** Automatically computes deltas ($\Delta \text{mAP}$, $\Delta \text{P@1}$, $\Delta \text{Latency}$) between experimental runs.
+* **Failure Analysis:** Automatically isolates queries that failed top-1 retrieval with root-cause diagnostics, allowing developers to target model and heuristic improvements.
+* **Interactive UI Dashboard:** Open the **`📊 Evals`** popover in the top navbar of the Streamlit app to view live KPI metric cards, category breakdown tables, and click **▶️ Run Quick Benchmark** with a single click.
 
 ---
 

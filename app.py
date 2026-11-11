@@ -67,7 +67,7 @@ lake = get_lake(st.session_state.selected_detector_path)
 
 
 # ── TOP MINIMAL NAVBAR ────────────────────────────────────────────────────────
-head_col, scen_col, data_col, set_col, reset_col = st.columns([3.5, 2.3, 2.2, 1.8, 1.2], vertical_alignment="center")
+head_col, scen_col, data_col, eval_col, set_col, reset_col = st.columns([3.2, 2.0, 2.0, 1.8, 1.7, 1.1], vertical_alignment="center")
 
 with head_col:
     st.markdown("### 🎥 Video Lakehouse")
@@ -184,6 +184,72 @@ with data_col:
                 st.info(f"Downloading in progress... {len(test_vids)} videos downloaded so far.")
             else:
                 st.info("Run `python download_test_dataset.py` to populate test videos.")
+
+with eval_col:
+    with st.popover("📊 Evals", use_container_width=True):
+        st.markdown("### 📊 Benchmark Evals & Metrics")
+        from evals.metric_tracker import MetricTracker
+        from evals.eval_engine import run_benchmark
+
+        tracker = MetricTracker()
+        latest = tracker.get_latest()
+
+        if latest:
+            m = latest.get("summary_metrics", {})
+            st.caption(f"Run `{latest.get('run_id')}` · Commit `{latest.get('git_commit')}`")
+
+            # 4 Key Metrics in Columns
+            kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+            kpi1.metric("mAP", f"{m.get('mAP', 0.0) * 100:.1f}%")
+            kpi2.metric("P@1", f"{m.get('p_at_1', 0.0) * 100:.1f}%")
+            kpi3.metric("MRR", f"{m.get('mrr', 0.0):.3f}")
+            kpi4.metric("Latency", f"{m.get('avg_latency_ms', 0.0):.0f}ms")
+
+            # Comparison with previous run if available
+            comp = tracker.compare_latest()
+            if comp and "metric_deltas" in comp:
+                d_map = comp["metric_deltas"].get("mAP", {}).get("delta", 0.0)
+                d_p1 = comp["metric_deltas"].get("p_at_1", {}).get("delta", 0.0)
+                delta_str = f"mAP: {d_map:+.1%} · P@1: {d_p1:+.1%}"
+                st.caption(f"📈 **vs Previous Run:** {delta_str}")
+
+            st.divider()
+
+            # Category Breakdown
+            st.markdown("**📁 Category Breakdown**")
+            cat_metrics = latest.get("category_metrics", {})
+            if cat_metrics:
+                cat_rows = []
+                for cat, c_data in sorted(cat_metrics.items()):
+                    c_name = cat.split("_", 1)[-1].replace("_", " ").title() if "_" in cat else cat.title()
+                    cat_rows.append({
+                        "Category": c_name,
+                        "mAP": f"{c_data.get('mAP', 0.0)*100:.1f}%",
+                        "P@1": f"{c_data.get('p_at_1', 0.0)*100:.1f}%",
+                        "Pass Rate": f"{c_data.get('pass_rate_pct', 0.0):.0f}%",
+                    })
+                st.dataframe(cat_rows, use_container_width=True, hide_index=True)
+
+            # Failure Cases for targeted improvements
+            failures = latest.get("failure_cases", [])
+            if failures:
+                with st.expander(f"⚠️ {len(failures)} Failure Cases (Areas for Improvement)"):
+                    for f_case in failures[:6]:
+                        st.markdown(
+                            f"• **{f_case.get('video')}** (`{f_case.get('category')}`):  \n"
+                            f"  Query: *\"{f_case.get('query')}\"* → Predicted: `{f_case.get('retrieved_top1')}` ({f_case.get('relevance')}%)  \n"
+                            f"  *Reason:* {f_case.get('reason')}"
+                        )
+            else:
+                st.success("✅ 100% of tested queries passed Top-1 Precision!")
+        else:
+            st.info("No evaluations recorded yet. Click below to run a benchmark.")
+
+        st.divider()
+        if st.button("▶️ Run Quick Benchmark (10 videos)", type="primary", use_container_width=True):
+            with st.spinner("Running benchmark evaluation across scenario categories..."):
+                run_benchmark(lake=lake, suite_name="quick", sample_fps=st.session_state.sample_fps)
+                st.rerun()
 
 with set_col:
     with st.popover("⚙️ Settings", use_container_width=True):
