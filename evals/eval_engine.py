@@ -383,3 +383,4 @@ def run_benchmark(
         "category_metrics": category_metrics,
         "query_results": query_results,
     }
+

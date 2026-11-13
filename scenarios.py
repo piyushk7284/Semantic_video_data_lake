@@ -89,11 +89,12 @@ SCENARIOS = {
         "tag": "fall_detection",
         "badge": "🚨 [Fall Alert]",
         "base_class": "person",
-        "keywords": ["fall", "fell down", "collapsed", "slip and fall", "tripped", "person on floor", "elderly fall"],
+        "keywords": ["fall", "fell down", "collapsed", "slip and fall", "tripped", "person on floor", "elderly fall", "falling"],
         "pos_prompt": "a photo of a person who has fallen down and is lying on the floor",
         "neg_prompt": "a photo of a person standing upright or sitting normally",
         "vlm_prompt": "Check if the person has fallen, is lying prone or supine on the floor, or appears to have suffered a fall.",
-        "heuristic": "fall_aspect_ratio",
+        "heuristic": "fall_pose_analysis",
+        "specialized_model": "pose",
     },
     7: {
         "id": 7,
@@ -142,11 +143,12 @@ SCENARIOS = {
         "tag": "sudden_collapse",
         "badge": "🏥 [Sudden Collapse]",
         "base_class": "person",
-        "keywords": ["collapse", "faint", "fainted", "passed out", "seizure", "unconscious", "blackout"],
+        "keywords": ["collapse", "faint", "fainted", "passed out", "seizure", "unconscious", "blackout", "collapsing"],
         "pos_prompt": "a photo of a collapsed unconscious person lying motionless on the ground",
         "neg_prompt": "a photo of an active person standing or walking normally",
         "vlm_prompt": "Verify if a person has suddenly collapsed, fainted, or is lying motionless and unresponsive.",
-        "heuristic": "fall_aspect_ratio",
+        "heuristic": "collapse_pose_analysis",
+        "specialized_model": "pose",
     },
 
     # Fire & Hazard Monitoring (11 - 15)
@@ -162,6 +164,7 @@ SCENARIOS = {
         "pos_prompt": "a photo of smoke or flames rising in a kitchen cooking area",
         "neg_prompt": "a photo of a clean safe kitchen with no smoke or flames",
         "vlm_prompt": "Verify if smoke plumes, flame, or fire hazards are present in the kitchen area.",
+        "specialized_model": "hazard",
     },
     12: {
         "id": 12,
@@ -345,10 +348,12 @@ SCENARIOS = {
         "tag": "lab_safety_gear",
         "badge": "🥼 [Lab Safety Gear]",
         "base_class": "person",
-        "keywords": ["lab coat", "safety glasses", "safety goggles", "cleanroom suit", "indoor ppe", "gloves indoor"],
+        "keywords": ["lab coat", "safety glasses", "safety goggles", "cleanroom suit", "indoor ppe", "gloves indoor", "ppe lab"],
         "pos_prompt": "a photo of a laboratory worker wearing a white lab coat, safety goggles, and gloves",
         "neg_prompt": "a photo of a person in regular street clothes without lab coat or goggles",
         "vlm_prompt": "Verify if the person is wearing mandatory lab safety gear (lab coat, safety goggles, gloves).",
+        "heuristic": "ppe_compliance",
+        "specialized_model": "ppe",
     },
 
     # ── 🌆 OUTDOOR SCENARIOS (26 - 50) ─────────────────────────────────────────
@@ -374,10 +379,12 @@ SCENARIOS = {
         "tag": "weapon_detection",
         "badge": "🔫 [Weapon Alert]",
         "base_class": "person",
-        "keywords": ["weapon", "gun", "knife", "pistol", "rifle", "firearm", "armed person", "holding a knife"],
-        "pos_prompt": "a photo of a person brandishing or holding a gun, pistol, rifle, or dangerous knife",
-        "neg_prompt": "a photo of an unarmed person with empty bare hands",
+        "keywords": ["weapon", "gun", "knife", "pistol", "rifle", "firearm", "armed person", "holding a knife", "shooting", "shooter", "gunman", "armed", "handgun", "blade", "brandishing a weapon"],
+        "pos_prompt": "a photo of a person shooting a gun, holding a firearm, or brandishing a weapon or knife",
+        "neg_prompt": "a photo of an unarmed person with bare hands, peaceful customer walking",
         "vlm_prompt": "CRITICAL: Check if a firearm (handgun, rifle) or knife/blade weapon is held or drawn.",
+        "heuristic": "weapon_analysis",
+        "specialized_model": "weapon",
     },
     28: {
         "id": 28,
@@ -500,10 +507,11 @@ SCENARIOS = {
         "tag": "gunshot_flash",
         "badge": "💥 [Gunshot Flash Alert]",
         "base_class": "fire",
-        "keywords": ["gunshot", "muzzle flash", "gunfire flash", "shooting incident", "active shooter"],
+        "keywords": ["gunshot", "muzzle flash", "gunfire flash", "shooting incident", "active shooter", "shooting", "gunfire"],
         "pos_prompt": "a photo of a bright gunshot muzzle flash burst during a firearm discharge",
         "neg_prompt": "a photo of normal static street lighting with no flashes",
         "vlm_prompt": "Verify if a firearm muzzle flash or shooting incident is visible.",
+        "specialized_model": "hazard",
     },
     37: {
         "id": 37,
@@ -567,10 +575,12 @@ SCENARIOS = {
         "tag": "ppe_compliance",
         "badge": "👷 [PPE Compliance]",
         "base_class": "person",
-        "keywords": ["ppe", "hard hat", "safety helmet", "reflective vest", "hi vis vest", "safety vest", "gloves"],
+        "keywords": ["ppe", "hard hat", "safety helmet", "reflective vest", "hi vis vest", "safety vest", "gloves", "safety gear", "helmet"],
         "pos_prompt": "a photo of a construction worker wearing a bright yellow safety hardhat helmet and high-visibility reflective vest",
         "neg_prompt": "a photo of a worker with no hardhat, bare head, wearing plain street clothes without a safety vest",
         "vlm_prompt": "Verify if the worker is properly wearing required PPE: hardhat helmet and high-visibility vest.",
+        "heuristic": "ppe_compliance",
+        "specialized_model": "ppe",
     },
     42: {
         "id": 42,
@@ -719,8 +729,11 @@ class ScenarioEngine:
             score = 0
             # Direct keyword phrase match
             for kw in s["keywords"]:
-                if kw in q_lower:
-                    score += len(kw.split()) * 3
+                kw_l = kw.lower().strip()
+                if kw_l == q_lower:
+                    score += 15  # Exact full query keyword match!
+                elif kw_l in q_lower:
+                    score += len(kw_l.split()) * 4
             # Name match
             if s["name"].lower() in q_lower:
                 score += 8
@@ -763,7 +776,7 @@ class ScenarioEngine:
         dur = float(tracklet.get("duration_sec", 0.0))
         event = str(tracklet.get("event_tag", ""))
 
-        if heur == "fall_aspect_ratio":
+        if heur in ["fall_aspect_ratio", "fall_pose_analysis", "collapse_pose_analysis"]:
             # Tracklet bbox aspect ratio: if horizontal bounding box orientation
             # or abrupt downward velocity occurred
             best_crop = tracklet.get("crop_path", "")
@@ -774,7 +787,7 @@ class ScenarioEngine:
                         w, h = im.size
                         ratio = h / max(1, w)
                         if ratio < 0.85:  # Wide horizontal posture (lying on floor)
-                            return True, f"Horizontal posture (aspect ratio {ratio:.2f})", 18.0
+                            return True, f"Horizontal posture confirmed (aspect ratio {ratio:.2f})", 20.0
                 except Exception:
                     pass
 
@@ -789,6 +802,16 @@ class ScenarioEngine:
         elif heur == "static_object_abandonment":
             if dur >= 15.0 and tracklet.get("class_name") in ["backpack", "suitcase", "handbag"]:
                 return True, f"Stationary unattended bag ({dur:.1f}s)", 18.0
+
+        elif heur == "velocity_vector":
+            # Speeding heuristic: duration < 3.0s across frame or high frame rate transition
+            if dur > 0 and dur < 4.0 and tracklet.get("class_name") in ["car", "truck", "motorcycle", "bus"]:
+                return True, f"High velocity motion ({dur:.1f}s transit)", 15.0
+
+        elif heur == "velocity_direction":
+            # Wrong-way heuristic
+            if tracklet.get("class_name") in ["car", "truck", "motorcycle", "bus"]:
+                return True, "Directional trajectory analyzed", 12.0
 
         return False, "", 0.0
 

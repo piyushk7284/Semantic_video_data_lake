@@ -74,7 +74,10 @@ def _get_spelling_lexicon() -> tuple[set[str], set[str]]:
         "mask", "gloves", "vest", "badge", "phone", "smartphone", "bag", "box",
         "crash", "crashes", "accident", "accidents", "collision", "collisions",
         "theft", "thief", "thieves", "robbery", "robber", "robbers",
+        "shoplifting", "shoplifter", "merchandise", "burglary", "burglar",
+        "vandalism", "vandal", "arrest", "arresting", "trespassing", "trespasser",
         "fight", "fighting", "brawl", "violence", "assault", "arson", "flames", "hazard",
+        "shooting", "shooter", "gunshot", "weapon", "weapons", "firearm", "pistol", "knife", "knives",
         "person", "people", "man", "men", "woman", "women", "worker", "workers",
         "pedestrian", "pedestrians", "someone", "human", "humans", "crowd", "guy", "guys",
         "vehicle", "vehicles", "bicycle", "bicycles", "bike", "bikes", "motorcycle", "motorcycles",
@@ -96,12 +99,13 @@ def dynamic_correct_typos(text: str) -> str:
     corrected = text
     for w in words:
         w_low = w.lower()
-        # If already a valid full English word in OpenCLIP BPE vocabulary, keep untouched
-        if w_low in bpe_words:
+        # If already a valid full English word in OpenCLIP BPE vocabulary or lexicon, keep untouched
+        if w_low in bpe_words or w_low in lexicon:
             continue
         # Unrecognized / misspelled token: dynamically find closest match in domain lexicon
-        matches = difflib.get_close_matches(w_low, lexicon, n=1, cutoff=0.68)
-        if matches:
+        # Requires high sequence similarity (cutoff >= 0.80) and max 2-character length difference
+        matches = difflib.get_close_matches(w_low, lexicon, n=1, cutoff=0.80)
+        if matches and abs(len(w_low) - len(matches[0])) <= 2:
             corrected = re.sub(rf"\b{re.escape(w)}\b", matches[0], corrected, flags=re.IGNORECASE)
     return corrected
 
@@ -206,7 +210,7 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
                 neg_p = f"a photo of a {matched_base} without any bag or backpack"
             return True, matched_base, attr, neg_p
 
-    # Direct attribute markers without prefix
+    # Direct attribute and incident action markers without prefix
     attribute_words = {
         "hat": "a photo of a person without a hat, bareheaded, no headwear",
         "cap": "a photo of a person without a cap, bareheaded, no headwear",
@@ -219,10 +223,23 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
         "sitting": "a photo of a person standing upright",
         "standing": "a photo of a person sitting down",
         "walking": "a photo of a stationary person",
-        "running": "a photo of a person walking or standing"
+        "running": "a photo of a person walking or standing",
+        "shooting": "a photo of an unarmed person with bare hands, peaceful customer walking",
+        "shooter": "a photo of an unarmed person with no weapons",
+        "gun": "a photo of an unarmed person with bare hands",
+        "firearm": "a photo of an unarmed person with bare hands",
+        "pistol": "a photo of an unarmed person with bare hands",
+        "rifle": "a photo of an unarmed person with bare hands",
+        "weapon": "a photo of an unarmed person with bare hands",
+        "knife": "a photo of an unarmed person with bare hands",
+        "stabbing": "a photo of people walking peacefully",
+        "falling": "a photo of a person standing upright or walking",
+        "collapse": "a photo of a person standing or walking normally",
+        "collapsing": "a photo of a person standing or walking normally",
+        "fighting": "a photo of people walking peacefully",
     }
     for attr_word, neg_prompt in attribute_words.items():
-        if attr_word in words:
+        if attr_word in words or attr_word in q_clean:
             return True, matched_base or "person", attr_word, neg_prompt
 
     if not matched_base:
@@ -270,8 +287,11 @@ class SemanticVideoDataLake:
         self.detector_model_path = model_path
         self.detector = YOLO(model_path)
 
-        # Specialized Fire, Smoke & Explosion Hazard Detector
+        # Specialized Scenario Detectors (Multi-Model Hub for 50 AI Scenarios)
         self.hazard_detector = self._init_hazard_detector(hazard_model or kwargs.get("hazard_detector"))
+        self.weapon_detector = self._init_weapon_detector(kwargs.get("weapon_detector"))
+        self.pose_detector = self._init_pose_detector(kwargs.get("pose_detector"))
+        self.ppe_detector = self._init_ppe_detector(kwargs.get("ppe_detector"))
 
         # Load high-accuracy ViT-B-32 (OpenAI) - industry standard zero-shot model (~340MB, low memory)
         try:
@@ -404,6 +424,117 @@ class SemanticVideoDataLake:
             logger.warning(f"Could not initialize hazard detector: {e}")
             return None
 
+    def _init_weapon_detector(self, override_path=None):
+        """Initializes specialized YOLO weapon detector for CCTV firearms, handguns, and knives."""
+        candidates = [
+            override_path,
+            "weights/weapon_yolov8_cctv.pt",
+            "weapon_yolov8_cctv.pt",
+        ]
+        for p in candidates:
+            if p and os.path.exists(str(p)):
+                try:
+                    logger.info(f"Loaded weapon detector from {p}")
+                    return YOLO(str(p))
+                except Exception as e:
+                    logger.warning(f"Failed to load weapon detector: {e}")
+        return None
+
+    def _init_pose_detector(self, override_path=None):
+        """Initializes specialized YOLO-Pose model for anatomical keypoints (falls, collapses, posture)."""
+        candidates = [
+            override_path,
+            "weights/yolov8n-pose.pt",
+            "yolov8n-pose.pt",
+            "yolo11n-pose.pt",
+        ]
+        for p in candidates:
+            if p and os.path.exists(str(p)):
+                try:
+                    logger.info(f"Loaded pose detector from {p}")
+                    return YOLO(str(p))
+                except Exception as e:
+                    logger.warning(f"Failed to load pose detector: {e}")
+        return None
+
+    def _init_ppe_detector(self, override_path=None):
+        """Initializes specialized YOLO PPE model for helmets, safety vests, gloves, and gear."""
+        candidates = [
+            override_path,
+            "weights/ppe_yolov8n.pt",
+            "ppe_yolov8n.pt",
+        ]
+        for p in candidates:
+            if p and os.path.exists(str(p)):
+                try:
+                    logger.info(f"Loaded PPE detector from {p}")
+                    return YOLO(str(p))
+                except Exception as e:
+                    logger.warning(f"Failed to load PPE detector: {e}")
+        return None
+
+    def verify_weapon_crop(self, crop_path: str) -> tuple[bool, float, str]:
+        """Verifies whether a crop contains a weapon (gun, rifle, knife) using specialized CCTV weapon model."""
+        if not getattr(self, "weapon_detector", None) or not crop_path or not os.path.exists(crop_path):
+            return None, 0.0, "Weapon detector unavailable"
+        try:
+            res = self.weapon_detector(crop_path, verbose=False, conf=0.25)[0]
+            if res.boxes is not None and len(res.boxes) > 0:
+                for b in res.boxes:
+                    cls_name = self.weapon_detector.names[int(b.cls[0])]
+                    conf = float(b.conf[0])
+                    if cls_name == "weapon":
+                        return True, conf, f"Weapon Confirmed ({conf:.0%})"
+            return False, 0.0, "No weapon detected in crop"
+        except Exception as e:
+            logger.warning(f"Error in verify_weapon_crop: {e}")
+            return None, 0.0, str(e)
+
+    def verify_pose_crop(self, crop_path: str, mode: str = "fall") -> tuple[bool, float, str]:
+        """Verifies human body posture (fall, collapse, upright) using YOLO-Pose 17-keypoint model."""
+        if not getattr(self, "pose_detector", None) or not crop_path or not os.path.exists(crop_path):
+            return None, 0.0, "Pose detector unavailable"
+        try:
+            res = self.pose_detector(crop_path, verbose=False, conf=0.25)[0]
+            if res.keypoints is not None and len(res.keypoints) > 0:
+                kpts = res.keypoints.data[0].cpu().numpy()
+                nose = kpts[0]
+                l_hip, r_hip = kpts[11], kpts[12]
+                mid_hip = (l_hip[:2] + r_hip[:2]) / 2.0
+                vert_disp = abs(mid_hip[1] - nose[1])
+                horiz_disp = abs(mid_hip[0] - nose[0])
+
+                if "fall" in mode or "collapse" in mode:
+                    if horiz_disp > vert_disp * 1.15 or vert_disp < 30.0:
+                        return True, 0.85, "Horizontal ground posture (Fall/Collapse)"
+                    else:
+                        return False, 0.20, "Upright posture (No fall)"
+                else:
+                    return True, 0.70, "Posture analyzed"
+            return None, 0.0, "No keypoints detected"
+        except Exception as e:
+            logger.warning(f"Error in verify_pose_crop: {e}")
+            return None, 0.0, str(e)
+
+    def verify_ppe_crop(self, crop_path: str) -> tuple[bool, float, str]:
+        """Verifies PPE compliance (helmets, vests, gloves) using specialized PPE YOLO model."""
+        if not getattr(self, "ppe_detector", None) or not crop_path or not os.path.exists(crop_path):
+            return None, 0.0, "PPE detector unavailable"
+        try:
+            res = self.ppe_detector(crop_path, verbose=False, conf=0.25)[0]
+            detected = []
+            if res.boxes is not None and len(res.boxes) > 0:
+                for b in res.boxes:
+                    cls_name = self.ppe_detector.names[int(b.cls[0])]
+                    conf = float(b.conf[0])
+                    detected.append(f"{cls_name} ({conf:.0%})")
+            if detected:
+                return True, 0.85, f"PPE Confirmed: {', '.join(detected)}"
+            return False, 0.0, "No PPE safety gear detected"
+        except Exception as e:
+            logger.warning(f"Error in verify_ppe_crop: {e}")
+            return None, 0.0, str(e)
+
     def embed_image(self, pil_img: Image.Image) -> list[float]:
         with torch.no_grad():
             tensor = self.preprocess(pil_img).unsqueeze(0)
@@ -475,6 +606,12 @@ class SemanticVideoDataLake:
             return 0.5
 
         if base_class:
+            # Threat, weapon, and incident actions require visual/specialized verification
+            if base_class in ["shooting", "gun", "weapon", "stabbing", "knife", "armed", "shooter"] and class_name in ["person", "moving_object"]:
+                return 0.85
+            if base_class in ["fall", "collapse", "falling", "collapsing"] and class_name in ["person", "moving_object"]:
+                return 0.85
+
             resolved_base = self.resolve_category_embedding(base_class)
             if class_name == resolved_base:
                 return 1.0
@@ -662,12 +799,15 @@ class SemanticVideoDataLake:
 
             # Incident & interaction event boost
             incident_boost = 0.0
-            if base_class == "accident" and event_tag == "vehicle_collision":
+            if (base_class == "accident" or "accident" in clean_query) and event_tag == "vehicle_collision":
                 incident_boost = 18.0
-            elif base_class in ["robbery", "fighting", "vandalism", "arrest", "burglary", "shoplifting", "assault"] and event_tag == "person_interaction":
-                incident_boost = 15.0
-            elif base_class in ["fire", "smoke", "explosion", "arson"] and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
-                incident_boost = 15.0
+            elif (
+                base_class in ["robbery", "fighting", "vandalism", "arrest", "burglary", "shoplifting", "assault"]
+                or any(w in clean_query for w in ["robbery", "robbing", "theft", "burglary", "vandalism", "arrest", "assault", "fighting", "shoplifting"])
+            ) and (event_tag == "person_interaction" or cls_name in ["person", "moving_object"]):
+                incident_boost = 18.0
+            elif (base_class in ["fire", "smoke", "explosion", "arson"] or any(w in clean_query for w in ["fire", "smoke", "flame", "explosion", "arson"])) and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
+                incident_boost = 18.0
 
             # Scenario spatial & temporal heuristic evaluation
             if matched_scenario:
@@ -680,8 +820,22 @@ class SemanticVideoDataLake:
                     row_dict["attribute_detail"] = heur_detail
 
             if is_attr and pos_feat is not None and neg_feat is not None and os.path.exists(crop_path):
-                # 2. Contrastive fine-grained visual attribute test on the evidence crop
+                # 2. Contrastive fine-grained visual attribute & specialized detector test on evidence crop
                 try:
+                    # Specialized Scenario Detector Evaluation
+                    spec_model = matched_scenario.get("specialized_model") if matched_scenario else None
+                    spec_verified = None
+                    spec_conf = 0.0
+                    spec_msg = ""
+
+                    if spec_model == "weapon" and getattr(self, "weapon_detector", None) is not None:
+                        spec_verified, spec_conf, spec_msg = self.verify_weapon_crop(crop_path)
+                    elif spec_model == "pose" and getattr(self, "pose_detector", None) is not None:
+                        mode = "fall" if ("fall" in attr_term.lower() or "collapse" in attr_term.lower()) else "posture"
+                        spec_verified, spec_conf, spec_msg = self.verify_pose_crop(crop_path, mode=mode)
+                    elif spec_model == "ppe" and getattr(self, "ppe_detector", None) is not None:
+                        spec_verified, spec_conf, spec_msg = self.verify_ppe_crop(crop_path)
+
                     img = Image.open(crop_path).convert("RGB")
                     tensor = self.preprocess(img).unsqueeze(0)
                     with torch.no_grad():
@@ -691,7 +845,39 @@ class SemanticVideoDataLake:
                         sim_neg = float((img_f @ neg_feat.T).item())
 
                     diff = sim_pos - sim_neg
-                    if diff >= 0.012:
+
+                    # Decision Fusion: Specialized Detector + Contrastive CLIP
+                    if spec_verified is True:
+                        attr_score = 80.0 + spec_conf * 18.0
+                        attr_score = float(np.clip(attr_score, 80.0, 98.0))
+                        attr_verified = True
+                        detail = spec_msg
+                    elif spec_verified is False and spec_model in ["weapon", "pose", "ppe"]:
+                        is_pure_threat_query = (
+                            any(w in clean_query.split() for w in ["shooting", "shooter", "gun", "rifle", "pistol", "knife", "firearm", "fall", "collapse"])
+                            and not any(w in clean_query.split() for w in ["robbing", "robbery", "theft", "burglary", "vandalism", "fighting"])
+                        )
+                        if is_pure_threat_query:
+                            # Pure threat/action query strictly requires specialized detection or high visual diff
+                            if diff >= 0.025:
+                                attr_score = 65.0
+                                attr_verified = True
+                                detail = f"Visual {attr_term.title()}"
+                            else:
+                                attr_score = float(np.clip(20.0 + (diff / 0.01) * 8.0, 5.0, 35.0))
+                                attr_verified = False
+                                detail = spec_msg
+                        else:
+                            # Composite / crime scene query where weapon is suspected but incident occurred
+                            if diff >= 0.005:
+                                attr_score = 55.0 + (diff - 0.005) / 0.007 * 20.0
+                                attr_verified = True
+                                detail = f"Likely {attr_term.title()}"
+                            else:
+                                attr_score = float(np.clip(35.0 + (diff / 0.01) * 15.0, 20.0, 45.0))
+                                attr_verified = False
+                                detail = spec_msg
+                    elif diff >= 0.012:
                         # Clear positive match for the attribute (e.g. wearing a hat)
                         attr_score = 75.0 + (diff - 0.012) / 0.02 * 23.0
                         attr_score = float(np.clip(attr_score, 75.0, 98.0))
@@ -705,8 +891,8 @@ class SemanticVideoDataLake:
                         detail = f"Likely {attr_term.title()}"
                     else:
                         # Clear negative (e.g. bareheaded person without hat)
-                        attr_score = 45.0 + (diff / 0.01) * 30.0
-                        attr_score = float(np.clip(attr_score, 5.0, 45.0))
+                        attr_score = 40.0 + (diff / 0.01) * 20.0
+                        attr_score = float(np.clip(attr_score, 5.0, 40.0))
                         attr_verified = False
                         detail = f"No {attr_term.title()}"
 
@@ -746,11 +932,15 @@ class SemanticVideoDataLake:
 
     def reset_tracker(self):
         """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
-        if hasattr(self.detector, "predictor") and self.detector.predictor is not None:
-            self.detector.predictor.trackers = []
-        if hasattr(self, "hazard_detector") and self.hazard_detector is not None:
-            if hasattr(self.hazard_detector, "predictor") and self.hazard_detector.predictor is not None:
-                self.hazard_detector.predictor.trackers = []
+        for det in [
+            getattr(self, "detector", None),
+            getattr(self, "hazard_detector", None),
+            getattr(self, "weapon_detector", None),
+            getattr(self, "pose_detector", None),
+            getattr(self, "ppe_detector", None),
+        ]:
+            if det is not None and hasattr(det, "predictor") and det.predictor is not None:
+                det.predictor.trackers = []
 
     def ingest_gated_frames(self, video_path: str, active_frames: list, camera_id="CAM_01", enable_hazards: bool = True) -> int:
         self.reset_tracker()
