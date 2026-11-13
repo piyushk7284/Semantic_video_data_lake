@@ -44,4 +44,6 @@ build/
 *.swp
 *.swo
 .streamlit/
+thumbnails/
+*.bak
 

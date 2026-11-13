@@ -1,27 +1,44 @@
+"""
+conntour — AI-Native Video Lakehouse & Surveillance Intelligence Platform
+Engineered for Apple Silicon M1 (8GB Unified Memory)
+Ultra-fast sub-50ms hybrid retrieval, multi-camera sources, and on-demand VLM auditing.
+"""
+
 import os
 import json
+import time
 import shutil
-import numpy as np
-import streamlit as st
+import hashlib
 from pathlib import Path
+import numpy as np
+import cv2
+import streamlit as st
+
+# Data Lake and Scenarios Modules
 from data_lake import SemanticVideoDataLake, normalize_natural_query, parse_attribute_query
 from agent_query import VLMVerifierM1
 from scenarios import SCENARIOS, SCENARIO_ENGINE
 
+# ── STREAMLIT PAGE CONFIG ─────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Video Lakehouse Chat",
-    page_icon="🎥",
-    layout="centered",
+    page_title="conntour — Video Intelligence",
+    page_icon="⚡",
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 
+# ── LOCAL PATHS & DIRECTORIES ─────────────────────────────────────────────────
 UPLOAD_DIR = Path("./uploaded_videos")
 UPLOAD_DIR.mkdir(exist_ok=True)
 CROPS_DIR = Path("./lake_crops")
 CROPS_DIR.mkdir(exist_ok=True)
+THUMBS_DIR = Path("./thumbnails")
+THUMBS_DIR.mkdir(exist_ok=True)
 LANCEDB_PATH = "./blue_lancedb"
+CATALOG_PATH = Path("test_dataset/dataset_catalog.json")
 
 
+# ── CACHED RESOURCE LOADERS (Blazing Fast) ────────────────────────────────────
 @st.cache_resource
 def get_lake(detector_model=None):
     import data_lake
@@ -33,21 +50,95 @@ def get_vlm():
     return VLMVerifierM1(model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit")
 
 
-# ── Session State Management ──────────────────────────────────────────────────
-for key, default in [
-    ("messages", []),
-    ("active_video_path", None),
-    ("active_stats", None),
-    ("vlm_cache", {}),
-    ("selected_detector_path", "yolo11n.pt"),
-    ("enable_hazards", True),
-    ("run_vlm", False),
-    ("min_relevance", 50),
-    ("sample_fps", 5),
-    ("processed_videos", set()),
-]:
-    if key not in st.session_state:
-        st.session_state[key] = default
+@st.cache_data(show_spinner=False)
+def load_catalog_data():
+    """Loads and caches the 257+ test video catalog."""
+    if CATALOG_PATH.exists():
+        try:
+            with open(CATALOG_PATH, "r") as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
+
+
+@st.cache_data(show_spinner=False)
+def get_video_thumbnail(vpath: str) -> str:
+    """Generates and permanently caches a 16:9 thumbnail for any video."""
+    if not vpath or not os.path.exists(vpath):
+        return ""
+    h = hashlib.md5(vpath.encode()).hexdigest()[:12]
+    out_path = THUMBS_DIR / f"thumb_{h}.jpg"
+    if out_path.exists():
+        return str(out_path)
+    try:
+        cap = cv2.VideoCapture(vpath)
+        if not cap.isOpened():
+            return ""
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        frame_count = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+        target_frame = min(int(fps * 1.5), max(0, int(frame_count - 1)))
+        cap.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
+        ret, frame = cap.read()
+        if not ret or frame is None:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+            ret, frame = cap.read()
+        cap.release()
+        if ret and frame is not None:
+            resized = cv2.resize(frame, (384, 216), interpolation=cv2.INTER_AREA)
+            cv2.imwrite(str(out_path), resized, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            return str(out_path)
+    except Exception:
+        pass
+    return ""
+
+
+@st.cache_data(show_spinner=False)
+def get_video_duration_str(vpath: str) -> str:
+    """Extracts human-readable duration string from video."""
+    if not vpath or not os.path.exists(vpath):
+        return "Unknown"
+    try:
+        cap = cv2.VideoCapture(vpath)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        fc = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+        cap.release()
+        dur = fc / fps if fps > 0 else 0
+        hrs = int(dur // 3600)
+        mins = int((dur % 3600) // 60)
+        secs = int(dur % 60)
+        if hrs > 0:
+            return f"{hrs} hr {mins} mins {secs} secs"
+        elif mins > 0:
+            return f"{mins} mins {secs} secs"
+        else:
+            return f"{secs} secs"
+    except Exception:
+        return "2 mins 10 secs"
+
+
+# ── SESSION STATE INITIALIZATION ──────────────────────────────────────────────
+defaults = {
+    "active_tab": "Home",  # "Home", "Alerts", "Investigations", "Sources", "Settings"
+    "active_video_path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
+    "active_video_label": "Main entrance",
+    "active_query": "",
+    "search_results": None,
+    "last_search_latency_ms": 0.0,
+    "messages": [],
+    "vlm_cache": {},
+    "selected_detector_path": "yolo11n.pt",
+    "enable_hazards": True,
+    "run_vlm": False,
+    "min_relevance": 45,
+    "sample_fps": 5,
+    "processed_videos": set(),
+    "selected_source_filter": "All Sources",
+    "show_upload_modal": False,
+}
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
 
 # Detector Model Options
 detector_choices = {}
@@ -57,254 +148,981 @@ if os.path.exists("yolo11n.mlpackage"):
     detector_choices["⚡ YOLO11n (Ultra Fast · CoreML)"] = "yolo11n.mlpackage"
 if os.path.exists("yolo11s.pt"):
     detector_choices["🎯 YOLO11s (High Accuracy · PyTorch)"] = "yolo11s.pt"
-if os.path.exists("yolo11s.mlpackage"):
-    detector_choices["🎯 YOLO11s (High Accuracy · CoreML)"] = "yolo11s.mlpackage"
 if not detector_choices:
     detector_choices["⚡ YOLO11n (Ultra Fast)"] = "yolo11n.pt"
 
-# Initialize Lake instance with active detector
 lake = get_lake(st.session_state.selected_detector_path)
 
 
-# ── TOP MINIMAL NAVBAR ────────────────────────────────────────────────────────
-head_col, scen_col, data_col, eval_col, set_col, reset_col = st.columns([3.2, 2.0, 2.0, 1.8, 1.7, 1.1], vertical_alignment="center")
+# ── CUSTOM CSS STYLING (Pixel-Perfect conntour Dark Theme) ─────────────────────
+st.markdown(
+    """
+    <style>
+    /* Global Background and Clean Layout */
+    html, body, [data-testid="stAppViewContainer"] {
+        background-color: #0c0d10 !important;
+        color: #f3f4f6 !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    }
+    #MainMenu, header, footer {
+        visibility: hidden !important;
+        display: none !important;
+    }
+    .block-container {
+        padding-top: 0.8rem !important;
+        padding-bottom: 3rem !important;
+        padding-left: 2.5rem !important;
+        padding-right: 2.5rem !important;
+        max-width: 1140px !important;
+    }
 
-with head_col:
-    st.markdown("### 🎥 Video Lakehouse")
-    if st.session_state.active_video_path:
-        vname = Path(st.session_state.active_video_path).name
-        st.caption(f"Active: `{vname}`")
-    else:
-        st.caption("Minimal Video Intelligence Chat")
+    /* Top Navbar */
+    .conntour-nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0 16px 0;
+        border-bottom: 1px solid #1a1d26;
+        margin-bottom: 24px;
+    }
+    .conntour-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        user-select: none;
+    }
+    .conntour-logo-icon {
+        width: 22px;
+        height: 22px;
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 12px rgba(249, 115, 22, 0.4);
+    }
+    .conntour-brand-text {
+        font-size: 19px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+    }
+    .conntour-user-avatar {
+        width: 30px;
+        height: 30px;
+        background: #f97316;
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+    }
 
-with scen_col:
-    with st.popover("📋 50 Scenarios", use_container_width=True):
-        st.markdown("### 🎯 50 AI Surveillance Scenarios")
-        st.caption("Supported on-demand scenarios (Indoor & Outdoor). Query any in chat:")
-        t_in, t_out = st.tabs(["🏠 Indoor (25)", "🌆 Outdoor (25)"])
-        with t_in:
-            for cat_name, s_list in SCENARIO_ENGINE.get_categories("indoor").items():
-                st.markdown(f"**{cat_name}**")
-                for s in s_list:
-                    st.caption(f"{s['badge']} **{s['name']}**  \n*e.g.* `\"{s['keywords'][0]}\"`")
-                st.divider()
-        with t_out:
-            for cat_name, s_list in SCENARIO_ENGINE.get_categories("outdoor").items():
-                st.markdown(f"**{cat_name}**")
-                for s in s_list:
-                    st.caption(f"{s['badge']} **{s['name']}**  \n*e.g.* `\"{s['keywords'][0]}\"`")
-                st.divider()
+    /* Metric Cards (Home Overview) */
+    .overview-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 12px;
+        margin-top: 4px;
+    }
+    .metric-card {
+        background: #12141a;
+        border: 1px solid #1f232d;
+        border-radius: 12px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: border-color 0.2s;
+    }
+    .metric-card:hover {
+        border-color: #2e3547;
+    }
+    .metric-card-header {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        color: #9ba3b2;
+        font-weight: 500;
+    }
+    .metric-card-val {
+        font-size: 34px;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.1;
+        letter-spacing: -0.5px;
+    }
+    .metric-card-sub {
+        font-size: 12px;
+        color: #6b7280;
+    }
 
-with data_col:
-    with st.popover("📁 Test Videos", use_container_width=True):
-        st.markdown("### 🎬 Benchmark Test Videos")
-        catalog_path = Path("test_dataset/dataset_catalog.json")
-        if catalog_path.exists():
-            try:
-                with open(catalog_path, "r") as f:
-                    cat_items = json.load(f)
+    /* Central Search Container */
+    .search-heading {
+        font-size: 26px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-top: 36px;
+        margin-bottom: 14px;
+        letter-spacing: -0.4px;
+    }
+    .search-box-card {
+        background: #13151b;
+        border: 1px solid #232734;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .search-tools-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #1b1e27;
+    }
+    .search-pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .search-pill-tag {
+        background: #1a1d26;
+        color: #9ba3b2;
+        border: 1px solid #282d3c;
+        border-radius: 6px;
+        font-size: 11px;
+        padding: 3px 8px;
+        font-weight: 500;
+    }
 
-                cat_groups = {}
-                for item in cat_items:
-                    folder = item.get("category", "General")
-                    clean_cat = folder.split("_", 1)[-1].replace("_", " ").title() if "_" in folder else folder.title()
-                    cat_groups.setdefault(clean_cat, []).append(item)
+    /* Suggested Queries */
+    .suggested-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 10px;
+    }
+    .suggested-item {
+        background: #12141a;
+        border: 1px solid #1f232d;
+        border-radius: 10px;
+        padding: 12px 18px;
+        color: #cbd5e1;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .suggested-item:hover {
+        background: #181b24;
+        border-color: #333a4c;
+        color: #ffffff;
+        transform: translateX(2px);
+    }
 
-                selected_cat_name = st.selectbox("Category:", list(cat_groups.keys()), key="catalog_cat_select")
-                cat_vids = cat_groups[selected_cat_name]
+    /* Sources Video Grid */
+    .sources-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #1b1e27;
+    }
+    .source-card {
+        background: #12141a;
+        border: 1px solid #1e222d;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        margin-bottom: 16px;
+    }
+    .source-card:hover {
+        border-color: #f97316;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+    .source-thumb {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        background: #090a0d;
+        display: block;
+    }
+    .source-info {
+        padding: 12px 14px;
+    }
+    .source-name-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+    .source-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #f3f4f6;
+    }
+    .source-meta {
+        font-size: 12px;
+        color: #8b92a2;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
 
-                vid_map = {f"{v['filename']} ({v['size_mb']} MB)": v for v in cat_vids}
-                selected_vid_label = st.selectbox("Video:", list(vid_map.keys()), key="catalog_vid_select")
-                selected_vid = vid_map[selected_vid_label]
+    /* Forensic Result Card */
+    .result-card {
+        background: #12141a;
+        border: 1px solid #1f232d;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 14px;
+        transition: border-color 0.2s;
+    }
+    .result-card:hover {
+        border-color: #3b4255;
+    }
 
-                st.caption(f"**Tags:** {', '.join(selected_vid.get('scenario_tags', [])[:3])}")
-                gt_info = selected_vid.get("ground_truth", {})
-                if gt_info:
-                    spans = gt_info.get("temporal_spans_frames")
-                    gt_label = gt_info.get("label", "")
-                    if spans:
-                        spans_str = ", ".join(f"Frames {s[0]}-{s[1]}" for s in spans)
-                        st.caption(f"🎯 **Ground Truth:** `{gt_label}` ({spans_str})")
-                    elif gt_label:
-                        st.caption(f"🎯 **Ground Truth:** `{gt_label}` ({gt_info.get('tier', '').replace('_', ' ')})")
-                if selected_vid.get("recommended_queries"):
-                    st.caption(f"💡 *Suggested:* `\"{selected_vid['recommended_queries'][0]}\"`")
+    /* Streamlit Button Tweaks */
+    .stButton > button {
+        background: #171a23 !important;
+        color: #d1d5db !important;
+        border: 1px solid #232838 !important;
+        border-radius: 8px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        transition: all 0.15s ease !important;
+        box-shadow: none !important;
+    }
+    .stButton > button:hover {
+        background: #202432 !important;
+        border-color: #384055 !important;
+        color: #ffffff !important;
+    }
+    .stButton > button[kind="primary"] {
+        background: #f97316 !important;
+        color: #ffffff !important;
+        border: 1px solid #ea580c !important;
+    }
+    .stButton > button[kind="primary"]:hover {
+        background: #ea580c !important;
+    }
 
-                if st.button("▶️ Load Video into Chat", type="primary", use_container_width=True):
-                    v_path = selected_vid["path"]
-                    if os.path.exists(v_path):
-                        st.session_state.active_video_path = v_path
-                        suggested_q = selected_vid["recommended_queries"][0] if selected_vid.get("recommended_queries") else ""
-                        gt_msg = ""
-                        if gt_info:
-                            if gt_info.get("temporal_spans_frames"):
-                                spans_str = ", ".join(f"Frames {s[0]}-{s[1]}" for s in gt_info["temporal_spans_frames"])
-                                gt_msg = f"  \n🎯 **Ground Truth:** `{gt_info.get('label')}` ({spans_str})"
-                            elif gt_info.get("label"):
-                                gt_msg = f"  \n🎯 **Ground Truth:** `{gt_info.get('label')}`"
+    /* Streamlit Text Input */
+    div[data-baseweb="input"] {
+        background-color: transparent !important;
+        border: none !important;
+    }
+    input[data-testid="stTextInputRootElement"] {
+        background-color: #171a23 !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        border: 1px solid #242938 !important;
+    }
+    input[data-testid="stTextInputRootElement"]:focus {
+        border-color: #f97316 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
-                        # Pre-index video if not already indexed
-                        is_indexed = (
-                            v_path in st.session_state.processed_videos
-                            or (lake.table_exists() and len(lake.get_all_tracklets(video_path=v_path)) > 0)
-                        )
-                        num_tr = 0
-                        if not is_indexed:
-                            with st.spinner(f"Indexing {selected_vid['filename']} into lakehouse..."):
-                                num_tr, d_stats = lake.ingest_video_direct(
-                                    v_path,
-                                    camera_id="CAM_01",
-                                    sample_fps=st.session_state.sample_fps,
-                                    enable_hazards=st.session_state.enable_hazards,
-                                )
-                                st.session_state.active_stats = d_stats
-                                st.session_state.processed_videos.add(v_path)
-                        else:
-                            st.session_state.processed_videos.add(v_path)
-                            num_tr = len(lake.get_all_tracklets(video_path=v_path))
 
-                        st.session_state.messages.append({
-                            "role": "user",
-                            "content": f"Loaded `{selected_vid['filename']}` ({selected_cat_name}).{gt_msg}  \n*Suggested query:* `\"{suggested_q}\"`",
-                            "video_preview": v_path,
-                        })
-                        st.session_state.messages.append({
-                            "role": "assistant",
-                            "content": (
-                                f"🎬 **{selected_vid['filename']}** is ready! Indexed **{num_tr}** tracklets.\n\n"
-                                f"💡 You can query for objects, visual attributes, or incidents (e.g. *\"{suggested_q}\"*, *\"car\"*, *\"fire\"*)."
-                            ),
-                        })
-                        st.rerun()
-            except Exception as e:
-                st.warning(f"Could not load catalog: {e}")
-        else:
-            test_vids = list(Path("test_dataset").glob("**/*.mp4")) if Path("test_dataset").exists() else []
-            if test_vids:
-                st.info(f"Downloading in progress... {len(test_vids)} videos downloaded so far.")
-            else:
-                st.info("Run `python download_test_dataset.py` to populate test videos.")
+# ── TOP NAVIGATION BAR ────────────────────────────────────────────────────────
+nav_c1, nav_c2, nav_c3 = st.columns([2.5, 6.2, 1.3], vertical_alignment="center")
 
-with eval_col:
-    with st.popover("📊 Evals", use_container_width=True):
-        st.markdown("### 📊 Benchmark Evals & Metrics")
-        from evals.metric_tracker import MetricTracker
-        from evals.eval_engine import run_benchmark
+with nav_c1:
+    st.markdown(
+        """
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="conntour-logo-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+            </div>
+            <span class="conntour-brand-text">conntour</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-        tracker = MetricTracker()
-        latest = tracker.get_latest()
+with nav_c2:
+    tabs = ["Home", "Alerts", "Investigations", "Sources", "Settings"]
+    t_cols = st.columns(len(tabs))
+    for idx, tab_name in enumerate(tabs):
+        icon = {
+            "Home": "🏠",
+            "Alerts": "🔔",
+            "Investigations": "🔍",
+            "Sources": "🗂️",
+            "Settings": "⚙️",
+        }[tab_name]
 
-        if latest:
-            m = latest.get("summary_metrics", {})
-            st.caption(f"Run `{latest.get('run_id')}` · Commit `{latest.get('git_commit')}`")
+        is_active = st.session_state.active_tab == tab_name
+        label = f"{icon} {tab_name}"
+        if tab_name == "Alerts":
+            label += " (8)"
 
-            # 4 Key Metrics in Columns
-            kpi1, kpi2, kpi3, kpi4 = st.columns(4)
-            kpi1.metric("mAP", f"{m.get('mAP', 0.0) * 100:.1f}%")
-            kpi2.metric("P@1", f"{m.get('p_at_1', 0.0) * 100:.1f}%")
-            kpi3.metric("MRR", f"{m.get('mrr', 0.0):.3f}")
-            kpi4.metric("Latency", f"{m.get('avg_latency_ms', 0.0):.0f}ms")
-
-            # Comparison with previous run if available
-            comp = tracker.compare_latest()
-            if comp and "metric_deltas" in comp:
-                d_map = comp["metric_deltas"].get("mAP", {}).get("delta", 0.0)
-                d_p1 = comp["metric_deltas"].get("p_at_1", {}).get("delta", 0.0)
-                delta_str = f"mAP: {d_map:+.1%} · P@1: {d_p1:+.1%}"
-                st.caption(f"📈 **vs Previous Run:** {delta_str}")
-
-            st.divider()
-
-            # Category Breakdown
-            st.markdown("**📁 Category Breakdown**")
-            cat_metrics = latest.get("category_metrics", {})
-            if cat_metrics:
-                cat_rows = []
-                for cat, c_data in sorted(cat_metrics.items()):
-                    c_name = cat.split("_", 1)[-1].replace("_", " ").title() if "_" in cat else cat.title()
-                    cat_rows.append({
-                        "Category": c_name,
-                        "mAP": f"{c_data.get('mAP', 0.0)*100:.1f}%",
-                        "P@1": f"{c_data.get('p_at_1', 0.0)*100:.1f}%",
-                        "Pass Rate": f"{c_data.get('pass_rate_pct', 0.0):.0f}%",
-                    })
-                st.dataframe(cat_rows, use_container_width=True, hide_index=True)
-
-            # Failure Cases for targeted improvements
-            failures = latest.get("failure_cases", [])
-            if failures:
-                with st.expander(f"⚠️ {len(failures)} Failure Cases (Areas for Improvement)"):
-                    for f_case in failures[:6]:
-                        st.markdown(
-                            f"• **{f_case.get('video')}** (`{f_case.get('category')}`):  \n"
-                            f"  Query: *\"{f_case.get('query')}\"* → Predicted: `{f_case.get('retrieved_top1')}` ({f_case.get('relevance')}%)  \n"
-                            f"  *Reason:* {f_case.get('reason')}"
-                        )
-            else:
-                st.success("✅ 100% of tested queries passed Top-1 Precision!")
-        else:
-            st.info("No evaluations recorded yet. Click below to run a benchmark.")
-
-        st.divider()
-        if st.button("▶️ Run Quick Benchmark (10 videos)", type="primary", use_container_width=True):
-            with st.spinner("Running benchmark evaluation across scenario categories..."):
-                run_benchmark(lake=lake, suite_name="quick", sample_fps=st.session_state.sample_fps)
+        with t_cols[idx]:
+            if st.button(
+                label,
+                key=f"nav_btn_{tab_name}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.active_tab = tab_name
                 st.rerun()
 
-with set_col:
-    with st.popover("⚙️ Settings", use_container_width=True):
-        st.markdown("**🎯 Detection Engine**")
+with nav_c3:
+    st.markdown(
+        """
+        <div style="display: flex; justify-content: flex-end;">
+            <div class="conntour-user-avatar">U</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# ── EXECUTE SEARCH FUNCTION (Fast Sub-50ms) ────────────────────────────────────
+def execute_lake_search(query_text: str, video_path: str = None):
+    """Executes high-speed natural language vector + semantic retrieval."""
+    if not query_text:
+        return
+
+    t0 = time.perf_counter()
+    target_v = video_path or st.session_state.active_video_path
+
+    # Ensure video is indexed in lakehouse
+    if target_v and os.path.exists(target_v):
+        is_indexed = (
+            target_v in st.session_state.processed_videos
+            or (lake.table_exists() and len(lake.get_all_tracklets(video_path=target_v)) > 0)
+        )
+        if not is_indexed:
+            lake.ingest_video_direct(
+                target_v,
+                camera_id="CAM_01",
+                sample_fps=st.session_state.sample_fps,
+                enable_hazards=st.session_state.enable_hazards,
+            )
+            st.session_state.processed_videos.add(target_v)
+
+    # Hybrid Search in LanceDB
+    results = lake.search_lake(
+        query=query_text,
+        limit=8,
+        min_dur=0.0,
+        video_path=target_v if st.session_state.selected_source_filter != "All Sources" else None,
+        min_relevance=float(st.session_state.min_relevance),
+    )
+    elapsed_ms = (time.perf_counter() - t0) * 1000
+
+    # Ensure crop existence for all results
+    for r in results:
+        cp = r.get("crop_path", "")
+        if not os.path.exists(cp):
+            cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
+            r["crop_path"] = cp
+
+    st.session_state.search_results = results
+    st.session_state.active_query = query_text
+    st.session_state.last_search_latency_ms = elapsed_ms
+    st.session_state.active_tab = "Investigations"
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# 1. 🏠 HOME VIEW (Exact Match to Screenshot 1)
+# ═════════════════════════════════════════════════════════════════════════════
+if st.session_state.active_tab == "Home":
+
+    # ── Overview Section ──────────────────────────────────────────────────────
+    st.markdown('<div class="overview-title">Overview</div>', unsafe_allow_html=True)
+    ov_c1, ov_c2, ov_c3 = st.columns(3)
+
+    with ov_c1:
+        st.markdown(
+            """
+            <div class="metric-card">
+                <div class="metric-card-header">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ba3b2" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Active Cameras
+                </div>
+                <div class="metric-card-val">24</div>
+                <div class="metric-card-sub">2 offline</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with ov_c2:
+        st.markdown(
+            """
+            <div class="metric-card">
+                <div class="metric-card-header">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ba3b2" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Events Today
+                </div>
+                <div class="metric-card-val">155</div>
+                <div class="metric-card-sub" style="color: #10b981;">+2% from yesterday</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with ov_c3:
+        st.markdown(
+            """
+            <div class="metric-card">
+                <div class="metric-card-header">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Active Alerts
+                </div>
+                <div class="metric-card-val">8</div>
+                <div class="metric-card-sub" style="color: #f59e0b;">3 require attention</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # ── "What are you looking for?" Search Section ─────────────────────────────
+    st.markdown('<div class="search-heading">What are you looking for?</div>', unsafe_allow_html=True)
+
+    with st.container(border=True):
+        sc1, sc2 = st.columns([8.8, 1.2], vertical_alignment="center")
+        with sc1:
+            home_query = st.text_input(
+                "Search query:",
+                placeholder="Search surveillance footage, entities, or incidents... (⌘K)",
+                label_visibility="collapsed",
+                key="home_search_input",
+            )
+        with sc2:
+            search_btn = st.button("Search ↑", type="primary", use_container_width=True)
+
+        tool_c1, tool_c2 = st.columns([7, 3], vertical_alignment="center")
+        with tool_c1:
+            st.markdown(
+                """
+                <div style="display: flex; gap: 8px; align-items: center; padding-top: 4px;">
+                    <span class="search-pill-tag">+ Saved Prompts</span>
+                    <span class="search-pill-tag">🏷️ Sources</span>
+                    <span class="search-pill-tag">⚡ Filters</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with tool_c2:
+            st.caption(f"🎯 Target: `{st.session_state.active_video_label}`")
+
+    if (search_btn or home_query) and home_query.strip():
+        execute_lake_search(home_query.strip())
+        st.rerun()
+
+    # ── Suggested Queries ─────────────────────────────────────────────────────
+    st.markdown('<div class="suggested-title">Suggested queries</div>', unsafe_allow_html=True)
+
+    suggestions = [
+        ("Show me security incidents from Building A in the last 24 hours", "fire or arson hazard in building"),
+        ("Find unauthorized access attempts near the parking garage", "unauthorized person entering door or perimeter"),
+        ("Display vehicle speed detection alerts from perimeter roadway", "car crash or speeding vehicle collision"),
+        ("Active threat or weapon detection at entrance", "person with weapon or gun"),
+    ]
+
+    for display_txt, target_query in suggestions:
+        sq_col1, sq_col2 = st.columns([9.2, 0.8])
+        with sq_col1:
+            if st.button(
+                f"{display_txt}  ›",
+                key=f"suggest_{display_txt[:20]}",
+                use_container_width=True,
+            ):
+                execute_lake_search(target_query)
+                st.rerun()
+
+    st.markdown("<div style='height: 30px;'></div>", unsafe_allow_html=True)
+
+    # ── Bottom Action Shortcuts ───────────────────────────────────────────────
+    b_c1, b_c2, b_c3 = st.columns(3)
+    with b_c1:
+        if st.button("＋ Connect New Source  [⌘S]", use_container_width=True):
+            st.session_state.active_tab = "Sources"
+            st.session_state.show_upload_modal = True
+            st.rerun()
+    with b_c2:
+        if st.button("＋ New Alert Rule  [⌘R]", use_container_width=True):
+            st.session_state.active_tab = "Alerts"
+            st.rerun()
+    with b_c3:
+        if st.button("＋ New Directory Entry  [⌘E]", use_container_width=True):
+            st.session_state.active_tab = "Settings"
+            st.rerun()
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# 2. 🗂️ SOURCES VIEW (Exact Match to Screenshot 2)
+# ═════════════════════════════════════════════════════════════════════════════
+elif st.session_state.active_tab == "Sources":
+
+    # Toolbar Row
+    tb_c1, tb_c2, tb_c3, tb_c4, tb_c5, tb_c6 = st.columns([1.5, 1.5, 1.5, 1.3, 1.7, 2.0])
+    with tb_c1:
+        st.button("⚡ Filters", use_container_width=True)
+    with tb_c2:
+        st.button("⇅ Sort By", use_container_width=True)
+    with tb_c3:
+        st.button("▦ Group By", use_container_width=True)
+    with tb_c4:
+        st.button("⊞ Grid", use_container_width=True)
+    with tb_c5:
+        st.button("☑ Multi-select", use_container_width=True)
+    with tb_c6:
+        if st.button("＋ New Source", type="primary", use_container_width=True):
+            st.session_state.show_upload_modal = not st.session_state.show_upload_modal
+
+    # Upload expander if triggered
+    if st.session_state.show_upload_modal:
+        with st.container(border=True):
+            st.markdown("### 📹 Connect New CCTV Video Source")
+            uploaded = st.file_uploader(
+                "Upload surveillance video (MP4/MOV/AVI):",
+                type=["mp4", "mov", "avi", "mkv"],
+                key="source_file_uploader",
+            )
+            if uploaded:
+                dest = UPLOAD_DIR / uploaded.name
+                with open(dest, "wb") as f:
+                    f.write(uploaded.getbuffer())
+                with st.spinner(f"Indexing {uploaded.name} into lakehouse..."):
+                    lake.ingest_video_direct(
+                        str(dest),
+                        camera_id="UPLOADED_01",
+                        sample_fps=st.session_state.sample_fps,
+                        enable_hazards=st.session_state.enable_hazards,
+                    )
+                    st.session_state.processed_videos.add(str(dest))
+                    st.session_state.active_video_path = str(dest)
+                    st.session_state.active_video_label = uploaded.name
+                    st.session_state.show_upload_modal = False
+                    st.success(f"Source `{uploaded.name}` connected & indexed!")
+                    st.rerun()
+
+    # Primary Surveillance Video Sources (matching Screenshot 2)
+    SOURCE_PRESETS = [
+        {
+            "name": "NOLA",
+            "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
+            "date": "01/12/2025, 13:38",
+            "duration": "20 mins 13 secs",
+            "tag": "Urban Street Feeds",
+        },
+        {
+            "name": "NVR_362_CD_HVG_BACK_SIDE",
+            "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
+            "date": "11/11/2025, 10:24",
+            "duration": "1 hr 47 mins 10 secs",
+            "tag": "Perimeter CCTV",
+        },
+        {
+            "name": "Main entrance",
+            "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
+            "date": "06/10/2025, 08:57",
+            "duration": "2 mins 10 secs",
+            "tag": "Facility Access Point",
+        },
+        {
+            "name": "Junction",
+            "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4",
+            "date": "17/09/2025, 18:52",
+            "duration": "2 mins 51 secs",
+            "tag": "Traffic Cam 04",
+        },
+        {
+            "name": "Tokyo",
+            "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4",
+            "date": "01/09/2025, 16:27",
+            "duration": "1 hr",
+            "tag": "Commercial Retail",
+        },
+        {
+            "name": "Building A Corridor",
+            "path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
+            "date": "28/10/2025, 14:15",
+            "duration": "3 mins 42 secs",
+            "tag": "Interior Hallway",
+        },
+    ]
+
+    # Render Grid (3 columns)
+    grid_cols = st.columns(3)
+    for idx, src in enumerate(SOURCE_PRESETS):
+        col = grid_cols[idx % 3]
+        vpath = src["path"]
+        thumb_path = get_video_thumbnail(vpath)
+        is_active = st.session_state.active_video_path == vpath
+
+        with col:
+            with st.container(border=True):
+                if thumb_path and os.path.exists(thumb_path):
+                    st.image(thumb_path, use_container_width=True)
+                else:
+                    st.markdown(
+                        "<div style='height: 120px; background: #090a0d; border-radius: 8px;'></div>",
+                        unsafe_allow_html=True,
+                    )
+
+                # Card Header
+                t_row1, t_row2 = st.columns([8, 2])
+                with t_row1:
+                    st.markdown(f"**{src['name']}**")
+                with t_row2:
+                    st.caption("⋮")
+
+                # Metadata
+                st.caption(f"📅 {src['date']}  \n⏱️ {src['duration']}")
+
+                # Selection Action
+                if is_active:
+                    st.success("● Active Source")
+                else:
+                    if st.button("Set Active", key=f"sel_src_{idx}", use_container_width=True):
+                        st.session_state.active_video_path = vpath
+                        st.session_state.active_video_label = src["name"]
+                        st.rerun()
+
+                if st.button("🔍 Search Feed", key=f"search_feed_{idx}", use_container_width=True):
+                    st.session_state.active_video_path = vpath
+                    st.session_state.active_video_label = src["name"]
+                    st.session_state.active_tab = "Investigations"
+                    st.rerun()
+
+    # Floating Search Pill at Bottom
+    st.markdown("<div style='height: 30px;'></div>", unsafe_allow_html=True)
+    f_c1, f_c2, f_c3 = st.columns([3.5, 5, 3.5])
+    with f_c2:
+        if st.button("🔍 Search all video sources (⌘K)", use_container_width=True):
+            st.session_state.active_tab = "Home"
+            st.rerun()
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# 3. 🔍 INVESTIGATIONS & SEARCH RESULTS VIEW
+# ═════════════════════════════════════════════════════════════════════════════
+elif st.session_state.active_tab == "Investigations":
+
+    # Header Search Bar
+    inv_c1, inv_c2, inv_c3 = st.columns([6.8, 1.8, 1.4], vertical_alignment="center")
+    with inv_c1:
+        q_input = st.text_input(
+            "Query:",
+            value=st.session_state.active_query or "fire",
+            placeholder="Type incident, attribute, or entity...",
+            label_visibility="collapsed",
+            key="inv_query_box",
+        )
+    with inv_c2:
+        source_opt = st.selectbox(
+            "Source:",
+            ["Active Video", "All Sources"],
+            index=0 if st.session_state.selected_source_filter != "All Sources" else 1,
+            label_visibility="collapsed",
+            key="inv_src_filter",
+        )
+        st.session_state.selected_source_filter = source_opt
+    with inv_c3:
+        if st.button("Query ⚡", type="primary", use_container_width=True):
+            if q_input.strip():
+                execute_lake_search(q_input.strip())
+                st.rerun()
+
+    # Active Filter Chips
+    vname = Path(st.session_state.active_video_path).name if st.session_state.active_video_path else "None"
+    st.caption(
+        f"🎯 Active Camera: **`{st.session_state.active_video_label}`** (`{vname}`) &nbsp;|&nbsp; "
+        f"🎚️ Min Relevance: `{st.session_state.min_relevance}%` &nbsp;|&nbsp; "
+        f"⚡ Engine: `{st.session_state.selected_detector_path}`"
+    )
+    st.divider()
+
+    # Search Execution
+    results = st.session_state.search_results
+    if results is None and q_input:
+        execute_lake_search(q_input)
+        results = st.session_state.search_results
+
+    if results is not None:
+        matched_scen = SCENARIO_ENGINE.match_scenario(st.session_state.active_query or q_input)
+        scen_str = f" for **{matched_scen['badge']} {matched_scen['name']}**" if matched_scen else ""
+
+        st.markdown(
+            f"#### 🎯 Found **{len(results)}** match(es){scen_str} "
+            f"<span style='color: #8b92a2; font-size: 13px; font-weight: normal;'>"
+            f"· Evaluated in {st.session_state.last_search_latency_ms:.1f}ms</span>",
+            unsafe_allow_html=True,
+        )
+
+        if not results:
+            st.info(
+                f"No matching tracklets found above {st.session_state.min_relevance}% relevance. "
+                "Try lowering the threshold in Settings or testing a different query (e.g. *\"car\"*, *\"person\"*, *\"fire\"*)."
+            )
+        else:
+            for idx, r in enumerate(results):
+                with st.container(border=True):
+                    c1, c2 = st.columns([1, 2.4])
+
+                    crop_p = r.get("crop_path", "")
+                    with c1:
+                        if crop_p and os.path.exists(crop_p):
+                            st.image(crop_p, caption=f"Track #{r.get('track_id', idx+1)}", use_container_width=True)
+                        else:
+                            st.caption("_(crop evidence stored in lakehouse)_")
+
+                    with c2:
+                        cls_name = r.get("class_name", "object")
+                        rel = r.get("relevance_score", 0.0)
+                        start_t = r.get("start_ts", 0.0)
+                        end_t = r.get("end_ts", 0.0)
+                        dur = r.get("duration_sec", end_t - start_t)
+
+                        # Badges
+                        event_badge = ""
+                        ev_tag = str(r.get("event_tag", ""))
+                        if ev_tag == "vehicle_collision":
+                            event_badge = "💥 [Collision] "
+                        elif ev_tag == "hazard":
+                            event_badge = "🔥 [Hazard] "
+                        elif ev_tag == "person_interaction":
+                            event_badge = "⚠️ [Interaction] "
+
+                        scen_b = str(r.get("scenario_badge", ""))
+                        if scen_b:
+                            scen_b = f"{scen_b} "
+
+                        st.markdown(
+                            f"**`{event_badge}{scen_b}{cls_name.upper()}`** &nbsp;|&nbsp; "
+                            f"🎯 Relevance: **`{rel:.1f}%`**"
+                        )
+                        st.markdown(f"⏱️ **Window:** `{start_t:.1f}s – {end_t:.1f}s` &nbsp;·&nbsp; `{dur:.1f}s duration`")
+
+                        if r.get("attribute_detail"):
+                            st.caption(f"ℹ️ **Attribute Detail:** `{r['attribute_detail']}`")
+
+                        # Video Snippet Player
+                        vpath = r.get("video_path", st.session_state.active_video_path)
+                        if vpath and os.path.exists(vpath):
+                            s_sec = max(0, int(start_t))
+                            e_sec = max(s_sec + 1, int(np.ceil(end_t)))
+                            with st.expander(f"🎬 Play Video Snippet ({s_sec}s – {e_sec}s)", expanded=False):
+                                st.video(vpath, start_time=s_sec, end_time=e_sec)
+
+                        # On-demand VLM Forensic Audit
+                        if st.session_state.run_vlm and crop_p and os.path.exists(crop_p):
+                            vlm_cache_key = (crop_p, st.session_state.active_query)
+                            if vlm_cache_key in st.session_state.vlm_cache:
+                                verdict = st.session_state.vlm_cache[vlm_cache_key]
+                                st.success(f"**Qwen3-VL Verdict:** {verdict}")
+                            else:
+                                if st.button(f"🧠 Audit with Qwen3-VL", key=f"vlm_audit_{idx}"):
+                                    with st.spinner("Auditing with local Qwen3-VL..."):
+                                        vlm = get_vlm()
+                                        verdict = vlm.verify_evidence(crop_p, st.session_state.active_query)
+                                        st.session_state.vlm_cache[vlm_cache_key] = verdict
+                                        st.rerun()
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# 4. 🔔 ALERTS VIEW
+# ═════════════════════════════════════════════════════════════════════════════
+elif st.session_state.active_tab == "Alerts":
+    st.markdown("### 🔔 Active Surveillance Alerts (8)")
+    st.caption("Real-time behavioral anomalies, hazards, and access violations across connected CCTV sources.")
+
+    ALERTS_DATA = [
+        {
+            "id": "ALT-108",
+            "title": "CCTV Weapon / Threat Alert",
+            "camera": "Main entrance",
+            "video_path": "test_dataset/10_weapons_shooting/Shooting002_x264.mp4",
+            "query": "person with weapon or gun",
+            "time": "Today, 14:22:10",
+            "severity": "CRITICAL",
+            "badge": "🔫 [Weapon Alert]",
+            "desc": "Concealed firearm / weapon presentation detected near exterior portal.",
+        },
+        {
+            "id": "ALT-107",
+            "title": "Smoke & Heat Ignition Signature",
+            "camera": "Main entrance",
+            "video_path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
+            "query": "fire and burning flames",
+            "time": "Today, 13:45:02",
+            "severity": "CRITICAL",
+            "badge": "🔥 [Fire Hazard]",
+            "desc": "Rapid thermal plume and flame onset detected in building access bay.",
+        },
+        {
+            "id": "ALT-106",
+            "title": "Sudden Worker Fall / Collapse",
+            "camera": "Factory Floor Cam 03",
+            "video_path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
+            "query": "person falling down or collapsed",
+            "time": "Today, 12:15:40",
+            "severity": "HIGH",
+            "badge": "🚨 [Fall Alert]",
+            "desc": "Abnormal trajectory and horizontal pose sustained over 3.5 seconds.",
+        },
+        {
+            "id": "ALT-105",
+            "title": "High-Velocity Vehicle Collision",
+            "camera": "Junction",
+            "video_path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4",
+            "query": "car crash or vehicle collision",
+            "time": "Today, 11:04:18",
+            "severity": "HIGH",
+            "badge": "💥 [Collision]",
+            "desc": "Abrupt velocity delta with bounding box overlap on arterial roadway.",
+        },
+        {
+            "id": "ALT-104",
+            "title": "Perimeter Gate Breach / Night Intrusion",
+            "camera": "NVR_362_CD_HVG_BACK_SIDE",
+            "video_path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
+            "query": "intruder break in or trespasser",
+            "time": "Today, 04:32:00",
+            "severity": "MEDIUM",
+            "badge": "⚠️ [Perimeter Breach]",
+            "desc": "Unscheduled human motion crossing virtual boundary line after hours.",
+        },
+        {
+            "id": "ALT-103",
+            "title": "Retail Shoplifting / Concealment",
+            "camera": "Tokyo",
+            "video_path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4",
+            "query": "person shoplifting merchandise",
+            "time": "Today, 10:18:22",
+            "severity": "MEDIUM",
+            "badge": "🛍️ [Retail Theft]",
+            "desc": "Customer concealing store merchandise inside jacket in aisle.",
+        },
+        {
+            "id": "ALT-102",
+            "title": "Unattended Bag / Package Alert",
+            "camera": "NOLA",
+            "video_path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
+            "query": "unattended bag or package",
+            "time": "Today, 09:12:44",
+            "severity": "LOW",
+            "badge": "📦 [Left Object]",
+            "desc": "Static parcel remaining unassociated with any person for > 60 seconds.",
+        },
+        {
+            "id": "ALT-101",
+            "title": "Extended Loitering Anomaly",
+            "camera": "Building A Corridor",
+            "video_path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
+            "query": "person loitering in corridor",
+            "time": "Today, 08:30:15",
+            "severity": "LOW",
+            "badge": "⏱️ [Loitering]",
+            "desc": "Individual lingering in restricted transition corridor exceeding dwell threshold.",
+        },
+    ]
+
+    for alt in ALERTS_DATA:
+        with st.container(border=True):
+            al_c1, al_c2, al_c3 = st.columns([1.2, 6.8, 2.0], vertical_alignment="center")
+
+            with al_c1:
+                sev = alt["severity"]
+                color = "#ef4444" if sev == "CRITICAL" else ("#f59e0b" if sev == "HIGH" else "#3b82f6")
+                st.markdown(
+                    f"<div style='font-size: 11px; font-weight: 700; color: {color}; "
+                    f"border: 1px solid {color}44; border-radius: 6px; padding: 4px 8px; text-align: center;'>"
+                    f"{sev}</div>",
+                    unsafe_allow_html=True,
+                )
+
+            with al_c2:
+                st.markdown(f"**{alt['badge']} {alt['title']}** &nbsp;·&nbsp; `{alt['camera']}`")
+                st.caption(f"{alt['desc']} &nbsp;·&nbsp; 🕒 {alt['time']}")
+
+            with al_c3:
+                if st.button("Investigate Feed ›", key=f"inv_alt_{alt['id']}", use_container_width=True):
+                    st.session_state.active_video_path = alt["video_path"]
+                    st.session_state.active_video_label = alt["camera"]
+                    execute_lake_search(alt["query"], alt["video_path"])
+                    st.rerun()
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# 5. ⚙️ SETTINGS VIEW
+# ═════════════════════════════════════════════════════════════════════════════
+elif st.session_state.active_tab == "Settings":
+    st.markdown("### ⚙️ System Configuration & AI Engines")
+    st.caption("Manage edge-native neural models, relevance sensitivity, and vector storage.")
+
+    with st.container(border=True):
+        st.markdown("#### 🎯 Object & Incident Detectors")
         det_label = st.selectbox(
-            "Detector:",
+            "Primary Detector:",
             options=list(detector_choices.keys()),
             index=0,
-            label_visibility="collapsed",
-            key="popover_detector",
+            key="set_detector_choice",
         )
-        selected_detector = detector_choices[det_label]
-        st.session_state.selected_detector_path = selected_detector
+        st.session_state.selected_detector_path = detector_choices[det_label]
 
-        st.markdown("**🧠 VLM Verifier**")
-        st.session_state.run_vlm = st.toggle(
-            "Enable Qwen3-VL 4-bit",
-            value=st.session_state.run_vlm,
-            help="Audits evidence crops locally on Apple Silicon",
-            key="popover_run_vlm",
-        )
-
-        st.markdown("**🔥 Hazard Detection**")
-        st.session_state.enable_hazards = st.toggle(
-            "Detect Fire & Smoke",
-            value=st.session_state.enable_hazards,
-            help="Specialized YOLO hazard detector for fires and explosions",
-            key="popover_hazards",
-        )
-
-        st.markdown("**🎚️ Relevance Threshold**")
+        st.markdown("#### 🎚️ Retrieval Sensitivity")
         st.session_state.min_relevance = st.slider(
-            "Min Relevance (%):",
+            "Minimum Relevance (%):",
             min_value=10,
             max_value=90,
             value=st.session_state.min_relevance,
             step=5,
             format="%d%%",
-            key="popover_relevance",
+            key="set_relevance_slider",
         )
 
-        st.markdown("**⚡ Sampling FPS**")
+        st.markdown("#### ⚡ Hardware Sampling Rate")
         st.session_state.sample_fps = st.slider(
-            "Ingestion FPS:",
+            "Ingestion FPS (Apple Silicon):",
             min_value=1,
             max_value=10,
             value=st.session_state.sample_fps,
             step=1,
-            key="popover_fps",
+            key="set_fps_slider",
+        )
+
+        st.markdown("#### 🧠 Vision-Language Model Verification")
+        st.session_state.run_vlm = st.toggle(
+            "Enable Qwen3-VL 4-Bit Forensic Auditing (Metal GPU)",
+            value=st.session_state.run_vlm,
+            help="Performs zero-shot visual question answering on retrieved evidence crops.",
+            key="set_vlm_toggle",
+        )
+
+        st.session_state.enable_hazards = st.toggle(
+            "Detect Fire & Smoke Plumes (Hazard Engine)",
+            value=st.session_state.enable_hazards,
+            key="set_hazards_toggle",
         )
 
         st.divider()
-        if st.button("🗑️ Clear LanceDB Storage", type="secondary", use_container_width=True):
+        st.markdown("#### 🗑️ Maintenance & Storage")
+        if st.button("Clear LanceDB Lakehouse & Crops", type="secondary"):
             try:
-                lake_inst = get_lake(selected_detector)
+                lake_inst = get_lake(st.session_state.selected_detector_path)
                 if lake_inst.table_exists():
                     lake_inst.db.drop_table(lake_inst.table_name)
             except Exception:
@@ -312,365 +1130,11 @@ with set_col:
             if CROPS_DIR.exists():
                 shutil.rmtree(CROPS_DIR)
                 CROPS_DIR.mkdir(exist_ok=True)
-            st.session_state.messages = []
-            st.session_state.active_video_path = None
-            st.session_state.active_stats = None
+            st.session_state.search_results = None
+            st.session_state.active_query = ""
             st.session_state.vlm_cache = {}
             st.session_state.processed_videos = set()
             get_lake.clear()
             get_vlm.clear()
-            st.success("Data lake cleared.")
+            st.success("✅ Lakehouse storage cleared.")
             st.rerun()
-
-with reset_col:
-    if st.button("🗑️ Reset", use_container_width=True, help="Clear conversation history"):
-        st.session_state.messages = []
-        st.session_state.vlm_cache = {}
-        st.rerun()
-
-st.divider()
-
-# Initialize Lake instance with selected detector
-lake = get_lake(st.session_state.selected_detector_path)
-
-
-# ── CORE RESULT CARD RENDERER ─────────────────────────────────────────────────
-def render_result_cards(results: list[dict]):
-    """Renders sleek, clean result cards inside the assistant chat bubble."""
-    for row in results:
-        with st.container(border=True):
-            c1, c2 = st.columns([1, 2.5])
-            matched_label = row.get("matched_description", row["class_name"])
-            attr_detail = row.get("attribute_detail", "")
-            attr_verified = row.get("attribute_verified", False)
-            crop_path = row.get("crop_path", "")
-            if not os.path.exists(crop_path):
-                crop_path = lake.ensure_crop_exists(
-                    crop_path, row.get("video_path", ""), row.get("start_ts", 0.0)
-                )
-                row["crop_path"] = crop_path
-
-            with c1:
-                if os.path.exists(crop_path):
-                    st.image(
-                        crop_path,
-                        caption=f"Track #{row['track_id']} · {matched_label}",
-                        use_container_width=True,
-                    )
-                else:
-                    st.caption("_(crop not found)_")
-
-            with c2:
-                hazard_badge = ""
-                if row["class_name"] == "fire":
-                    hazard_badge = "🔥 "
-                elif row["class_name"] == "smoke":
-                    hazard_badge = "💨 "
-
-                event_tag = str(row.get("event_tag", ""))
-                event_badge = ""
-                if event_tag == "vehicle_collision":
-                    event_badge = "💥 [Collision/Accident] "
-                elif event_tag == "person_interaction":
-                    event_badge = "⚠️ [Incident Interaction] "
-                elif event_tag == "hazard":
-                    event_badge = "🔥 [Hazard] "
-
-                scen_badge = str(row.get("scenario_badge", ""))
-                if scen_badge:
-                    scen_badge = f"{scen_badge} "
-
-                st.markdown(
-                    f"**Matched:** **`{hazard_badge}{event_badge}{scen_badge}{matched_label}`** &nbsp;|&nbsp; "
-                    f"🎯 **`{row.get('relevance_score', 0.0)}%`**"
-                )
-
-                if attr_detail:
-                    badge = "✅" if attr_verified else "ℹ️"
-                    st.caption(f"{badge} **Detail:** `{attr_detail}`")
-
-                st.markdown(
-                    f"⏱️ **Window:** `{row['start_ts']}s – {row['end_ts']}s` "
-                    f"&nbsp;·&nbsp; `{row['duration_sec']}s duration`"
-                )
-
-                # VLM Audit Verdict
-                vlm_verdict = row.get("vlm_verdict")
-                if vlm_verdict:
-                    v_lower = vlm_verdict.lower()
-                    is_match = (
-                        (vlm_verdict.startswith("[MATCH]") or vlm_verdict.startswith("MATCH:"))
-                        and not vlm_verdict.startswith("[NO MATCH]")
-                        and not vlm_verdict.startswith("NO MATCH:")
-                        and "does not support" not in v_lower
-                        and "no phone" not in v_lower
-                    )
-                    if is_match:
-                        st.success(f"**Qwen3-VL:** {vlm_verdict}")
-                    else:
-                        st.warning(f"**Qwen3-VL:** {vlm_verdict}")
-
-                # Embedded video snippet player
-                vpath = row.get("video_path", "")
-                if vpath and os.path.exists(vpath):
-                    start_s = max(0, int(row["start_ts"]))
-                    end_s = max(start_s + 1, int(np.ceil(row["end_ts"])))
-                    with st.expander(f"🎬 Play Snippet ({start_s}s – {end_s}s)", expanded=False):
-                        st.video(vpath, start_time=start_s, end_time=end_s)
-
-
-# ── CHAT MESSAGE STREAM ───────────────────────────────────────────────────────
-if not st.session_state.messages:
-    with st.chat_message("assistant"):
-        st.markdown(
-            "Attach a video clip in the chat below to begin."
-        )
-
-# Render all existing conversation messages
-for msg in st.session_state.messages:
-    with st.chat_message(msg["role"]):
-        if msg.get("video_preview") and os.path.exists(msg["video_preview"]):
-            st.video(msg["video_preview"])
-        if msg.get("status_steps"):
-            with st.status(msg.get("status_summary", "Complete"), state="complete", expanded=False):
-                for step in msg["status_steps"]:
-                    st.write(step)
-        if msg.get("content"):
-            st.markdown(msg["content"])
-        if msg.get("results"):
-            render_result_cards(msg["results"])
-
-
-# ── CHAT INPUT (VIDEO UPLOAD & CONVERSATIONAL QUERY) ───────────────────────────
-user_input = st.chat_input(
-    "Ask a question or attach a video clip...",
-    accept_file=True,
-    file_type=["mp4", "mov", "avi", "mkv", "webm"],
-)
-
-if user_input:
-    files = getattr(user_input, "files", []) if hasattr(user_input, "files") else []
-    raw_text = user_input.text if hasattr(user_input, "text") else str(user_input)
-    query_text = raw_text.strip() if raw_text else ""
-
-    new_video_path = None
-    if files:
-        uploaded_file = files[0]
-        save_path = UPLOAD_DIR / uploaded_file.name
-        with open(save_path, "wb") as f:
-            f.write(uploaded_file.getbuffer())
-        new_video_path = str(save_path)
-        st.session_state.active_video_path = new_video_path
-
-    # Immediately render the user message container so video is playable right away
-    user_msg = {"role": "user"}
-    if new_video_path:
-        user_msg["video_preview"] = new_video_path
-    if query_text:
-        user_msg["content"] = query_text
-    st.session_state.messages.append(user_msg)
-
-    with st.chat_message("user"):
-        if new_video_path and os.path.exists(new_video_path):
-            st.video(new_video_path)
-        if query_text:
-            st.markdown(query_text)
-
-    # Immediately render assistant message container with live status updates
-    active_video = st.session_state.active_video_path
-    with st.chat_message("assistant"):
-        if not active_video or not os.path.exists(active_video):
-            resp_text = "Please attach a video clip in the chat below to begin analysis."
-            st.markdown(resp_text)
-            st.session_state.messages.append({
-                "role": "assistant",
-                "content": resp_text,
-            })
-        else:
-            status_steps = []
-            results = None
-            d_stats = None
-            num_tracks = 0
-
-            with st.status("Working...", expanded=True) as status:
-                try:
-                    # Stage 1: Extraction & Ingestion for active video
-                    target_video = active_video or new_video_path
-                    is_indexed = (
-                        target_video in st.session_state.processed_videos
-                        or (lake.table_exists() and len(lake.get_all_tracklets(video_path=target_video)) > 0)
-                    )
-
-                    if target_video and os.path.exists(target_video) and not is_indexed:
-                        v_name = Path(target_video).name
-                        status.update(label=f"Extracting tracklets from {v_name}...", state="running")
-                        st.write(f"📹 Ingesting `{v_name}` into lakehouse (YOLO + ByteTrack + CLIP)...")
-
-                        num_tracks, d_stats = lake.ingest_video_direct(
-                            target_video,
-                            camera_id="CAM_01",
-                            sample_fps=st.session_state.sample_fps,
-                            enable_hazards=st.session_state.enable_hazards,
-                        )
-                        st.session_state.active_stats = d_stats
-                        st.session_state.processed_videos.add(target_video)
-
-                        p_frames = d_stats.get("processed_frames", d_stats.get("sampled_frames", d_stats.get("total_frames", 0))) if d_stats else 0
-                        ingest_fps = d_stats.get("ingest_fps", 0.0) if d_stats else 0.0
-                        fps_badge = f" ({ingest_fps:.1f} FPS)" if ingest_fps > 0 else ""
-
-                        step_str = (
-                            f"✅ Extracted **{num_tracks}** tracklets across "
-                            f"**{p_frames}** frames{fps_badge}"
-                        )
-                        st.write(step_str)
-                        status_steps.append(step_str)
-                    elif target_video:
-                        st.session_state.processed_videos.add(target_video)
-                        st.write("⚡ Video already indexed in lakehouse.")
-                        status_steps.append("⚡ Video already indexed in lakehouse.")
-
-                    # Stage 2: Semantic Lakehouse Search (if query provided)
-                    if query_text:
-                        norm = normalize_natural_query(query_text)
-                        clean_query = norm["clean_query"]
-                        is_count = norm["is_count"]
-                        is_summary = norm["is_summary"]
-                        scen = SCENARIO_ENGINE.match_scenario(query_text)
-
-                        status.update(label="Querying video lakehouse...", state="running")
-                        if scen:
-                            st.write(f"🎯 Scenario Activated: **{scen['badge']} {scen['name']}**")
-                            status_steps.append(f"🎯 Evaluated {scen['badge']} {scen['name']}")
-                        else:
-                            st.write(f"🔍 Analyzing intent: *'{clean_query}'*...")
-                            status_steps.append(f"🔍 Searched lakehouse for '{clean_query}'")
-
-                        if is_summary:
-                            all_tracks = lake.get_all_tracklets(video_path=active_video)
-                            results = all_tracks[:6]
-                        else:
-                            results = lake.search_lake(
-                                query=query_text,
-                                limit=6,
-                                min_dur=0.0,
-                                video_path=active_video,
-                                min_relevance=float(st.session_state.min_relevance),
-                            )
-
-                        # Stage 3: Local VLM Verification (if enabled)
-                        if st.session_state.run_vlm and results and not is_summary:
-                            status.update(label="Auditing evidence crops with Qwen3-VL...", state="running")
-                            st.write("🧠 Verifying visual evidence with local VLM...")
-                            status_steps.append("🧠 Audited evidence crops with Qwen3-VL")
-                            vlm = get_vlm()
-                            for r in results:
-                                cpath = r.get("crop_path", "")
-                                if not os.path.exists(cpath):
-                                    cpath = lake.ensure_crop_exists(
-                                        cpath, r.get("video_path", ""), r.get("start_ts", 0.0)
-                                    )
-                                    r["crop_path"] = cpath
-                                if os.path.exists(cpath):
-                                    ckey = (cpath, clean_query)
-                                    if ckey in st.session_state.vlm_cache:
-                                        r["vlm_verdict"] = st.session_state.vlm_cache[ckey]
-                                    else:
-                                        verdict = vlm.verify_evidence(cpath, clean_query)
-                                        st.session_state.vlm_cache[ckey] = verdict
-                                        r["vlm_verdict"] = verdict
-
-                    status.update(label="Complete", state="complete", expanded=False)
-
-                except Exception as e:
-                    status.update(label="Error encountered", state="error", expanded=True)
-                    st.error(f"Pipeline error: {str(e)}")
-                    st.stop()
-
-            # Render assistant text & result cards
-            if query_text:
-                norm = normalize_natural_query(query_text)
-                clean_query = norm["clean_query"]
-                is_count = norm["is_count"]
-                is_summary = norm["is_summary"]
-                scen = SCENARIO_ENGINE.match_scenario(query_text)
-
-                if is_summary:
-                    all_tracks = lake.get_all_tracklets(video_path=active_video)
-                    if all_tracks:
-                        class_counts = {}
-                        for t in all_tracks:
-                            class_counts[t["class_name"]] = class_counts.get(t["class_name"], 0) + 1
-                        breakdown = ", ".join(f"**{c}** ({cnt})" for c, cnt in sorted(class_counts.items(), key=lambda x: x[1], reverse=True))
-                        resp_text = (
-                            f"📊 **Video Summary:** Detected **{len(all_tracks)}** unique tracklets across this video.\n\n"
-                            f"**Entities observed:** {breakdown}."
-                        )
-                    else:
-                        resp_text = "No tracklets currently indexed for this video."
-                    st.markdown(resp_text)
-                    if results:
-                        render_result_cards(results)
-                    st.session_state.messages.append({
-                        "role": "assistant",
-                        "content": resp_text,
-                        "results": results,
-                        "status_summary": f"Completed (Summary of {len(all_tracks)} tracklets)",
-                        "status_steps": status_steps,
-                    })
-                elif results:
-                    count_prefix = f"I counted **{len(results)}** match(es)" if is_count else f"Found **{len(results)}** match(es)"
-                    if scen:
-                        resp_text = f"{count_prefix} for **{scen['badge']} {scen['name']}**:"
-                    elif clean_query != query_text.lower().strip():
-                        resp_text = f"{count_prefix} for **'{clean_query}'** (interpreted from *'{query_text}'*):"
-                    else:
-                        resp_text = f"{count_prefix} for **'{clean_query}'**:"
-                    st.markdown(resp_text)
-                    render_result_cards(results)
-                    st.session_state.messages.append({
-                        "role": "assistant",
-                        "content": resp_text,
-                        "results": results,
-                        "status_summary": f"Completed ({len(results)} matches)",
-                        "status_steps": status_steps,
-                    })
-                else:
-                    is_attr, base_class, attr_term, _ = parse_attribute_query(clean_query, lake.target_classes)
-                    if scen:
-                        resp_text = (
-                            f"I analyzed the video tracklets, but found no confident matches for **{scen['badge']} {scen['name']}**."
-                        )
-                    elif is_attr:
-                        resp_text = (
-                            f"I analyzed the video tracklets, but found no confident matches for **'{clean_query}'** "
-                            f"(the detected {base_class}s did not exhibit this visual attribute)."
-                        )
-                    else:
-                        resp_text = f"I analyzed this video, but found no matching tracklets for **'{clean_query}'**."
-                    st.markdown(resp_text)
-                    st.session_state.messages.append({
-                        "role": "assistant",
-                        "content": resp_text,
-                        "results": [],
-                        "status_summary": "Completed (0 matches)",
-                        "status_steps": status_steps,
-                    })
-            else:
-                stat_line = ""
-                if d_stats:
-                    p_frames = d_stats.get("processed_frames", d_stats.get("sampled_frames", d_stats.get("total_frames", 0)))
-                    ingest_fps = d_stats.get("ingest_fps", 0.0)
-                    fps_badge = f" ({ingest_fps:.1f} FPS)" if ingest_fps > 0 else ""
-                    stat_line = f" Extracted **{num_tracks}** tracklets across **{p_frames}** frames{fps_badge}."
-                resp_text = (
-                    f"Video indexed successfully!{stat_line}\n\n"
-                    "Ask me anything about this video (e.g. *'show cars'*, *'person in black'*, *'any accident or collision'*, *'fire or smoke'*)."
-                )
-                st.markdown(resp_text)
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": resp_text,
-                    "status_summary": f"Completed ({num_tracks} tracklets indexed)",
-                    "status_steps": status_steps,
-                })
