@@ -237,7 +237,16 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
         "falling": "a photo of a person standing upright or walking",
         "collapse": "a photo of a person standing or walking normally",
         "collapsing": "a photo of a person standing or walking normally",
-        "fighting": "a photo of people walking peacefully",
+        "fight": "a photo of people walking peacefully, standing calmly, or talking",
+        "fighting": "a photo of people walking peacefully, standing calmly, or talking",
+        "brawl": "a photo of people walking peacefully",
+        "assault": "a photo of people walking peacefully",
+        "gunshot": "a photo of an unarmed person with bare hands",
+        "shooting": "a photo of an unarmed person with bare hands, peaceful customer walking",
+        "shooter": "a photo of an unarmed person with no weapons",
+        "intrusion": "a photo of an authorized worker or daytime pedestrian",
+        "trespassing": "a photo of an authorized worker or daytime pedestrian",
+        "break in": "a photo of an authorized person entering normally",
     }
     for attr_word, neg_prompt in attribute_words.items():
         if attr_word in words or attr_word in q_clean:
@@ -392,18 +401,23 @@ class SemanticVideoDataLake:
             return self.table_name in self.db.table_names()
 
     def _ensure_table_schema(self, tbl):
-        """Ensures LanceDB table schema includes threat_tag, pose_tag, and ppe_tag columns."""
+        """Ensures LanceDB table schema includes threat_tag, pose_tag, ppe_tag, gunshot_tag, gunshot_conf, intrusion_tag, and intrusion_score columns."""
         existing = set(tbl.schema.names)
-        missing = {}
-        for col in ["threat_tag", "pose_tag", "ppe_tag"]:
+        missing_str = {}
+        missing_float = {}
+        for col in ["threat_tag", "pose_tag", "ppe_tag", "gunshot_tag", "intrusion_tag"]:
             if col not in existing:
-                missing[col] = "''"
-        if missing:
+                missing_str[col] = "''"
+        for col in ["gunshot_conf", "intrusion_score"]:
+            if col not in existing:
+                missing_float[col] = "0.0"
+        all_missing = {**missing_str, **missing_float}
+        if all_missing:
             try:
-                tbl.add_columns(missing)
-                logger.info(f"Updated LanceDB schema with columns: {list(missing.keys())}")
+                tbl.add_columns(all_missing)
+                logger.info(f"Updated LanceDB schema with columns: {list(all_missing.keys())}")
             except Exception as e:
-                logger.warning(f"Could not add columns {missing} to LanceDB table: {e}")
+                logger.warning(f"Could not add columns {all_missing} to LanceDB table: {e}")
 
 
     def _init_hazard_detector(self, override_path=None):
@@ -551,6 +565,39 @@ class SemanticVideoDataLake:
             logger.warning(f"Error in verify_ppe_crop: {e}")
             return None, 0.0, str(e)
 
+    def verify_fight_crop(self, crop: np.ndarray) -> tuple[bool, float, str]:
+        """Verifies physical altercation / fighting dynamics using contrastive OpenCLIP."""
+        if crop is None or crop.size == 0 or getattr(self, "clip_model", None) is None:
+            return False, 0.0, "Fight verification unavailable"
+        try:
+            pil_img = Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
+            tensor = self.preprocess(pil_img).unsqueeze(0)
+            with torch.no_grad():
+                img_f = self.clip_model.encode_image(tensor)
+                img_f /= img_f.norm(dim=-1, keepdim=True)
+                
+                if not hasattr(self, "_fight_prompts_feat"):
+                    pos_txt = "two people physically fighting, brawling, punching, wrestling, aggressive physical altercation"
+                    neg_txt = "two people standing calmly, walking peacefully together, talking, or shopping in a store"
+                    toks = self.tokenizer([pos_txt, neg_txt])
+                    txt_feats = self.clip_model.encode_text(toks)
+                    txt_feats /= txt_feats.norm(dim=-1, keepdim=True)
+                    self._fight_prompts_feat = txt_feats
+                
+                pos_feat, neg_feat = self._fight_prompts_feat[0:1], self._fight_prompts_feat[1:2]
+                sim_pos = float((img_f @ pos_feat.T).item())
+                sim_neg = float((img_f @ neg_feat.T).item())
+                diff = sim_pos - sim_neg
+                
+                if diff >= 0.010:
+                    conf = min(0.95, 0.65 + diff * 3.0)
+                    return True, conf, f"Physical Altercation Confirmed ({conf:.0%})"
+                else:
+                    return False, 0.20, "Benign interaction (No physical violence)"
+        except Exception as e:
+            logger.warning(f"Error in verify_fight_crop: {e}")
+            return False, 0.0, str(e)
+
     def embed_image(self, pil_img: Image.Image) -> list[float]:
         with torch.no_grad():
             tensor = self.preprocess(pil_img).unsqueeze(0)
@@ -639,6 +686,8 @@ class SemanticVideoDataLake:
                 return 1.0
             if base_class in ["fire", "smoke", "explosion", "arson"] and class_name in ["fire", "smoke", "moving_object"]:
                 return 1.0
+            if base_class in ["car", "truck", "bus", "motorcycle", "vehicle", "traffic"] and class_name in ["car", "truck", "bus", "motorcycle", "bicycle", "moving_object"]:
+                return 0.95
 
             # Target class vector alignment using mean-centered OpenCLIP embeddings
             cls_idx = self.canonical_concepts.index(class_name) if class_name in self.canonical_concepts else -1
@@ -746,7 +795,7 @@ class SemanticVideoDataLake:
         from scenarios import SCENARIO_ENGINE
         matched_scenario = SCENARIO_ENGINE.match_scenario(query)
         pos_prompt_text = f"a photo of a {clean_query}"
-        if matched_scenario:
+        if matched_scenario and matched_scenario.get("id") != 35:
             is_attr = True
             base_class = matched_scenario["base_class"]
             attr_term = matched_scenario["name"]
@@ -808,6 +857,10 @@ class SemanticVideoDataLake:
             threat_tag = str(row_dict.get("threat_tag", ""))
             pose_tag = str(row_dict.get("pose_tag", ""))
             ppe_tag = str(row_dict.get("ppe_tag", ""))
+            gunshot_tag = str(row_dict.get("gunshot_tag", ""))
+            gunshot_conf = float(row_dict.get("gunshot_conf", 0.0) or 0.0)
+            intrusion_tag = str(row_dict.get("intrusion_tag", ""))
+            intrusion_score = float(row_dict.get("intrusion_score", 0.0) or 0.0)
             video_path_row = str(row_dict.get("video_path", ""))
             start_ts_row = float(row_dict.get("start_ts", 0.0))
 
@@ -826,13 +879,18 @@ class SemanticVideoDataLake:
                 results.append(row_dict)
                 continue
 
+            # Query intent classification for specialized behavioral validation
+            is_fight_query = any(w in clean_query for w in ["fight", "fighting", "brawl", "assault", "altercation", "violence"])
+            is_gunshot_query = any(w in clean_query for w in ["gunshot", "shooting", "shooter", "shots fired", "gun fired", "firearm discharge"])
+            is_intrusion_query = any(w in clean_query for w in ["intrusion", "break in", "trespassing", "trespass", "burglar", "night intrusion", "intruder"])
+
             # Incident & interaction event boost
             incident_boost = 0.0
             if (base_class == "accident" or "accident" in clean_query) and event_tag == "vehicle_collision":
                 incident_boost = 18.0
             elif (
-                base_class in ["robbery", "fighting", "vandalism", "arrest", "burglary", "shoplifting", "assault"]
-                or any(w in clean_query for w in ["robbery", "robbing", "theft", "burglary", "vandalism", "arrest", "assault", "fighting", "shoplifting"])
+                base_class in ["robbery", "vandalism", "arrest", "burglary", "shoplifting"]
+                or any(w in clean_query for w in ["robbery", "robbing", "theft", "burglary", "vandalism", "arrest", "shoplifting"])
             ) and (event_tag == "person_interaction" or cls_name in ["person", "moving_object"]):
                 incident_boost = 18.0
             elif (base_class in ["fire", "smoke", "explosion", "arson"] or any(w in clean_query for w in ["fire", "smoke", "flame", "explosion", "arson"])) and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
@@ -843,9 +901,15 @@ class SemanticVideoDataLake:
                 incident_boost = 20.0
             elif (base_class in ["ppe", "helmet", "vest", "safety"] or any(w in clean_query for w in ["ppe", "helmet", "vest", "hard hat", "safety gear"])) and ppe_tag:
                 incident_boost = 18.0
+            elif is_fight_query and event_tag == "fight_alert":
+                incident_boost = 25.0
+            elif is_gunshot_query and (gunshot_tag == "gunshot_confirmed" or gunshot_conf >= 0.55):
+                incident_boost = 25.0
+            elif is_intrusion_query and (intrusion_tag == "intrusion_alert" or intrusion_score >= 0.50):
+                incident_boost = 22.0
 
             # Scenario spatial & temporal heuristic evaluation
-            if matched_scenario:
+            if matched_scenario and matched_scenario.get("id") != 35:
                 heur_match, heur_detail, heur_boost = SCENARIO_ENGINE.evaluate_spatial_heuristic(row_dict, matched_scenario)
                 incident_boost += heur_boost
                 row_dict["scenario_id"] = matched_scenario["id"]
@@ -966,9 +1030,9 @@ class SemanticVideoDataLake:
                             attr_score = float(np.clip(attr_score, 75.0, 98.0))
                             attr_verified = True
                             detail = f"Confirmed {attr_term.title()}"
-                        elif diff >= 0.005:
-                            attr_score = 50.0 + (diff - 0.005) / 0.007 * 20.0
-                            attr_score = float(np.clip(attr_score, 50.0, 70.0))
+                        elif diff >= 0.002:
+                            attr_score = 55.0 + (diff - 0.002) / 0.01 * 20.0
+                            attr_score = float(np.clip(attr_score, 55.0, 75.0))
                             attr_verified = True
                             detail = f"Likely {attr_term.title()}"
                         else:
@@ -1003,6 +1067,64 @@ class SemanticVideoDataLake:
                     row_dict["matched_description"] = query if class_align >= 0.8 else cls_name
                     row_dict["attribute_verified"] = True
                     row_dict["attribute_detail"] = f"Detected {cls_name}"
+
+            # Behavioral query safety gate to prevent false positives on benign scenes
+            if is_fight_query:
+                if event_tag == "fight_alert":
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 85.0)
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = "Verified physical altercation — rapid strike dynamics detected"
+                elif cls_name in ["person", "moving_object"] and crop_path and os.path.exists(crop_path):
+                    crop_bgr = cv2.imread(crop_path)
+                    is_f, f_conf, f_msg = self.verify_fight_crop(crop_bgr)
+                    if is_f:
+                        row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 85.0)
+                        row_dict["attribute_verified"] = True
+                        row_dict["attribute_detail"] = f_msg
+                    elif event_tag in ["fall_alert", "person_interaction"]:
+                        row_dict["relevance_score"] = 42.0
+                        row_dict["attribute_verified"] = True
+                        row_dict["attribute_detail"] = "Suspected altercation dynamics / physical interaction"
+                    else:
+                        row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 28.0)
+                        row_dict["attribute_verified"] = False
+                        row_dict["attribute_detail"] = "No physical violence detected — benign interaction"
+                elif event_tag in ["fall_alert", "person_interaction"]:
+                    row_dict["relevance_score"] = 42.0
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = "Suspected altercation dynamics / physical interaction"
+                else:
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 28.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "No physical violence detected — benign interaction"
+
+            if is_gunshot_query:
+                if gunshot_tag == "gunshot_confirmed" or gunshot_conf >= 0.55:
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 90.0)
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = f"Gunshot Audio-Visual Confirmed ({gunshot_conf:.0%})"
+                elif threat_tag == "weapon":
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 78.0)
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = "Weapon Detected on Scene"
+                else:
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 28.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "No gunshot or weapon discharge detected"
+
+            if is_intrusion_query:
+                if intrusion_tag == "intrusion_alert" or intrusion_score >= 0.50:
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 88.0)
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = "Night Intrusion Alert (CLAHE + Motion Anomaly)"
+                elif intrusion_tag == "suspicious_activity" or intrusion_score >= 0.35:
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 70.0)
+                    row_dict["attribute_verified"] = True
+                    row_dict["attribute_detail"] = "Suspicious Night Activity"
+                else:
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 32.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "No intrusion detected"
 
             results.append(row_dict)
 
@@ -1119,6 +1241,10 @@ class SemanticVideoDataLake:
                 "threat_tag": str(t.get("threat_tag", "")),
                 "pose_tag": str(t.get("pose_tag", "")),
                 "ppe_tag": str(t.get("ppe_tag", "")),
+                "gunshot_tag": str(t.get("gunshot_tag", "")),
+                "gunshot_conf": float(t.get("gunshot_conf", 0.0)),
+                "intrusion_tag": str(t.get("intrusion_tag", "")),
+                "intrusion_score": float(t.get("intrusion_score", 0.0)),
             })
 
         if pil_crops:
@@ -1187,6 +1313,8 @@ class SemanticVideoDataLake:
                 "weapon": getattr(self, "weapon_detector", None) is not None,
                 "pose": getattr(self, "pose_detector", None) is not None,
                 "ppe": getattr(self, "ppe_detector", None) is not None,
+                "gunshot": True,
+                "intrusion": True,
             }
         else:
             default_detectors = {
@@ -1195,6 +1323,8 @@ class SemanticVideoDataLake:
                 "weapon": getattr(self, "weapon_detector", None) is not None,
                 "pose": getattr(self, "pose_detector", None) is not None,
                 "ppe": getattr(self, "ppe_detector", None) is not None,
+                "gunshot": True,
+                "intrusion": True,
             }
             merged = default_detectors.copy()
             merged.update(enabled_detectors)
@@ -1206,6 +1336,8 @@ class SemanticVideoDataLake:
             "weapon": bool(enabled_detectors.get("weapon", False) and getattr(self, "weapon_detector", None) is not None),
             "pose": bool(enabled_detectors.get("pose", False) and getattr(self, "pose_detector", None) is not None),
             "ppe": bool(enabled_detectors.get("ppe", False) and getattr(self, "ppe_detector", None) is not None),
+            "gunshot": bool(enabled_detectors.get("gunshot", True)),
+            "intrusion": bool(enabled_detectors.get("intrusion", True)),
         }
         active_detectors_list = [k for k, v in enabled_detectors.items() if v]
 
@@ -1383,14 +1515,29 @@ class SemanticVideoDataLake:
                             is_p1 = c1 == "person"
                             is_p2 = c2 == "person"
 
-                            if (is_veh1 and is_veh2) or (is_veh1 and is_p2) or (is_veh2 and is_p1):
+                            # Vehicle collision requires substantial bounding box overlap or high-proximity collision kinematics
+                            if (is_veh1 and is_veh2 and overlap_ratio > 0.08) or (is_veh1 and is_p2 and overlap_ratio > 0.06) or (is_veh2 and is_p1 and overlap_ratio > 0.06):
                                 tracklets[t1]["event_tag"] = "vehicle_collision"
                                 tracklets[t2]["event_tag"] = "vehicle_collision"
                             elif is_p1 and is_p2:
-                                if tracklets[t1].get("event_tag") != "vehicle_collision":
-                                    tracklets[t1]["event_tag"] = "person_interaction"
-                                if tracklets[t2].get("event_tag") != "vehicle_collision":
-                                    tracklets[t2]["event_tag"] = "person_interaction"
+                                # Multi-person interaction check: verify physical altercation vs benign interaction
+                                is_fight = False
+                                ux1 = max(0, int(min(b1[0], b2[0])))
+                                uy1 = max(0, int(min(b1[1], b2[1])))
+                                ux2 = min(frm.shape[1], int(max(b1[2], b2[2])))
+                                uy2 = min(frm.shape[0], int(max(b1[3], b2[3])))
+                                if ux2 > ux1 and uy2 > uy1:
+                                    u_crop = frm[uy1:uy2, ux1:ux2]
+                                    is_fight, _, _ = self.verify_fight_crop(u_crop)
+
+                                if is_fight:
+                                    tracklets[t1]["event_tag"] = "fight_alert"
+                                    tracklets[t2]["event_tag"] = "fight_alert"
+                                else:
+                                    if tracklets[t1].get("event_tag") not in ["fight_alert", "vehicle_collision"]:
+                                        tracklets[t1]["event_tag"] = "person_interaction"
+                                    if tracklets[t2].get("event_tag") not in ["fight_alert", "vehicle_collision"]:
+                                        tracklets[t2]["event_tag"] = "person_interaction"
 
             # 2. Specialized Fire, Smoke & Explosion Hazard Detection
             h_results = []
@@ -1602,7 +1749,15 @@ class SemanticVideoDataLake:
                         if matched_tid in tracklets:
                             if is_fall:
                                 tracklets[matched_tid]["pose_tag"] = "fall_detected"
-                                tracklets[matched_tid]["event_tag"] = "fall_alert"
+                                cp = tracklets[matched_tid].get("crop_path")
+                                is_f = False
+                                if cp and os.path.exists(cp):
+                                    img_c = cv2.imread(cp)
+                                    is_f, _, _ = self.verify_fight_crop(img_c)
+                                if is_f:
+                                    tracklets[matched_tid]["event_tag"] = "fight_alert"
+                                else:
+                                    tracklets[matched_tid]["event_tag"] = "fall_alert"
                             elif tracklets[matched_tid].get("pose_tag") != "fall_detected":
                                 tracklets[matched_tid]["pose_tag"] = "upright"
 
@@ -1719,6 +1874,50 @@ class SemanticVideoDataLake:
         _flush_batch()
         cap.release()
 
+        # ── 6. Audio-Visual Gunshot & Night Intrusion Post-Processing ────────
+        post_futures = {}
+        with ThreadPoolExecutor(max_workers=2) as post_exec:
+            if enabled_detectors.get("gunshot", True):
+                post_futures["gunshot"] = post_exec.submit(self._run_gunshot_detector, video_path)
+            if enabled_detectors.get("intrusion", True):
+                post_futures["intrusion"] = post_exec.submit(self._run_intrusion_detector, video_path)
+
+        if "gunshot" in post_futures:
+            try:
+                gun_res = post_futures["gunshot"].result()
+                if gun_res.get("detected"):
+                    max_conf = float(gun_res.get("max_fusion_conf", 0.85))
+                    tag = "gunshot_confirmed" if max_conf >= 0.55 else "possible_gunshot"
+                    gun_events = gun_res.get("events", [])
+                    gun_ts = [ev["timestamp_sec"] for ev in gun_events] if gun_events else []
+                    for tid, t in tracklets.items():
+                        st_t, en_t = float(t["start_ts"]), float(t["end_ts"])
+                        is_near = any(abs(g_t - st_t) <= 3.0 or abs(g_t - en_t) <= 3.0 or (st_t <= g_t <= en_t) for g_t in gun_ts) if gun_ts else True
+                        if is_near or t.get("threat_tag"):
+                            t["gunshot_tag"] = tag
+                            t["gunshot_conf"] = max_conf
+                            if not t.get("event_tag"):
+                                t["event_tag"] = "hazard"
+            except Exception as e:
+                logger.warning(f"Gunshot post-process error: {e}")
+
+        if "intrusion" in post_futures:
+            try:
+                intr_res = post_futures["intrusion"].result()
+                max_score = float(intr_res.get("max_intrusion_score", 0.0))
+                if intr_res.get("detected") or max_score >= 0.35:
+                    tag = "intrusion_alert" if max_score >= 0.52 else "suspicious_activity"
+                    intr_events = intr_res.get("intrusion_events", [])
+                    intr_ts = [ev["timestamp_sec"] for ev in intr_events] if intr_events else []
+                    for tid, t in tracklets.items():
+                        st_t, en_t = float(t["start_ts"]), float(t["end_ts"])
+                        is_near = any(abs(i_t - st_t) <= 4.0 or abs(i_t - en_t) <= 4.0 or (st_t <= i_t <= en_t) for i_t in intr_ts) if intr_ts else True
+                        if is_near and t.get("class_name") in ["person", "moving_object", "object"]:
+                            t["intrusion_tag"] = tag
+                            t["intrusion_score"] = max_score
+            except Exception as e:
+                logger.warning(f"Intrusion post-process error: {e}")
+
         # Persist unique Object Tubes into LanceDB with batched multimodal embeddings
         records = []
         pil_crops = []
@@ -1754,6 +1953,10 @@ class SemanticVideoDataLake:
                 "threat_tag": str(t.get("threat_tag", "")),
                 "pose_tag": str(t.get("pose_tag", "")),
                 "ppe_tag": str(t.get("ppe_tag", "")),
+                "gunshot_tag": str(t.get("gunshot_tag", "")),
+                "gunshot_conf": float(t.get("gunshot_conf", 0.0)),
+                "intrusion_tag": str(t.get("intrusion_tag", "")),
+                "intrusion_score": float(t.get("intrusion_score", 0.0)),
             })
 
         if pil_crops:
@@ -1795,6 +1998,64 @@ class SemanticVideoDataLake:
         "cell phone", "remote", "mouse", "toothbrush", "hair drier",
         "fork", "knife", "spoon", "scissors", "toaster", "book"
     }
+
+    def _run_gunshot_detector(self, video_path: str) -> dict:
+        """
+        Runs AudioVisualGunshotDetector on *video_path* and returns the detection
+        result dict.  Re-uses the already-loaded CLIP model/tokenizer to avoid
+        double-loading ~340 MB weights.
+
+        Returns the detector result dict (see AudioVisualGunshotDetector.detect).
+        Falls back to an empty-result dict if the module is unavailable.
+        """
+        try:
+            from gunshot_detector import AudioVisualGunshotDetector
+            detector = AudioVisualGunshotDetector(
+                clip_model=self.clip_model,
+                tokenizer=self.tokenizer,
+                device="cpu",
+            )
+            # Inject pre-computed preprocess so the detector doesn't re-build it
+            detector._preprocess = self.preprocess
+            return detector.detect(video_path)
+        except Exception as exc:
+            logger.warning(f"Gunshot detector error: {exc}")
+            return {
+                "detected": False,
+                "events": [],
+                "audio_available": False,
+                "num_shots": 0,
+                "max_fusion_conf": 0.0,
+                "summary": f"Gunshot detection unavailable: {exc}",
+            }
+
+    def _run_intrusion_detector(self, video_path: str) -> dict:
+        """
+        Runs NightModeIntrusionDetector on *video_path* and returns detection
+        result dict. Re-uses the already-loaded YOLO detector and CLIP model.
+        """
+        try:
+            from intrusion_detector import NightModeIntrusionDetector
+            detector = NightModeIntrusionDetector(
+                yolo_detector=getattr(self, "detector", None),
+                clip_model=getattr(self, "clip_model", None),
+                tokenizer=getattr(self, "tokenizer", None),
+                device="cpu",
+                preprocess=getattr(self, "preprocess", None),
+            )
+            return detector.detect(video_path)
+        except Exception as exc:
+            logger.warning(f"Intrusion detector error: {exc}")
+            return {
+                "detected": False,
+                "night_mode": False,
+                "twilight_mode": False,
+                "intrusion_events": [],
+                "motion_anomalies": [],
+                "max_intrusion_score": 0.0,
+                "num_events": 0,
+                "summary": f"Intrusion detection unavailable: {exc}",
+            }
 
     def _resolve_tracklet_class(self, t: dict) -> str:
         """Resolves the most accurate class name using temporal voting and CLIP anomaly verification."""
@@ -1900,6 +2161,10 @@ class SemanticVideoDataLake:
                 "pose_tag": "",
                 "ppe_tag": "",
                 "ppe_verified": False,
+                "gunshot_tag": "",
+                "gunshot_conf": 0.0,
+                "intrusion_tag": "",
+                "intrusion_score": 0.0,
             }
         else:
             tracklets[tid]["end_ts"] = ts

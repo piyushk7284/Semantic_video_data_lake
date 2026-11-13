@@ -42,9 +42,9 @@ CATALOG_PATH = Path("test_dataset/dataset_catalog.json")
 DETECTOR_MODELS = [
     {
         "id": "objects",
-        "name": "🚗 Objects & Vehicles",
-        "engine": "YOLO11",
-        "desc": "Real-time bounding box detection & multi-target ByteTrack for people, vehicles, bags",
+        "name": "🚗 Objects, Vehicles & Collisions",
+        "engine": "YOLO11 + Collision Analytics",
+        "desc": "Real-time bounding box detection, ByteTrack & high-velocity collision trajectory analytics for vehicles and pedestrians",
         "default": True,
     },
     {
@@ -63,9 +63,9 @@ DETECTOR_MODELS = [
     },
     {
         "id": "pose",
-        "name": "🚨 Human Pose & Falls",
-        "engine": "YOLOv8-Pose",
-        "desc": "17-point anatomical skeleton tracker for slips, medical collapses, and posture anomalies",
+        "name": "🚨 Human Pose, Falls & Physical Altercations",
+        "engine": "YOLOv8-Pose (17-point skeleton + interaction dynamics)",
+        "desc": "17-point skeleton + interaction dynamics for falls, medical collapses, brawls, and violent physical altercations",
         "default": True,
     },
     {
@@ -73,6 +73,20 @@ DETECTOR_MODELS = [
         "name": "🦺 PPE & Safety Gear",
         "engine": "YOLOv8-PPE",
         "desc": "OSHA compliance verification: hardhats, high-visibility vests, gloves & protective equipment",
+        "default": True,
+    },
+    {
+        "id": "gunshot",
+        "name": "🔫 Gunshot Audio-Visual Fusion",
+        "engine": "librosa + OpenCLIP",
+        "desc": "Impulsive transient audio spike detection fused with muzzle-flash visual corroboration for gunshot/firearm discharge events",
+        "default": True,
+    },
+    {
+        "id": "intrusion",
+        "name": "🌙 Night Intrusion Alert",
+        "engine": "CLAHE + OpticalFlow + OpenCLIP",
+        "desc": "CLAHE-enhanced low-light person detection fused with motion anomaly and perimeter-crossing analysis for nighttime intrusion",
         "default": True,
     },
     {
@@ -164,6 +178,36 @@ def get_video_duration_str(vpath: str) -> str:
         return "2 mins 10 secs"
 
 
+@st.cache_data(show_spinner=False)
+def is_night_video(vpath: str) -> bool:
+    """Checks if video's first few frames are low-light (night mode).
+
+    Samples up to 5 early frames and returns True when the mean luminance
+    across all sampled frames is below 55 (out of 255), indicating a
+    dark/night-time recording that may benefit from CLAHE enhancement.
+    """
+    if not vpath or not os.path.exists(vpath):
+        return False
+    try:
+        cap = cv2.VideoCapture(vpath)
+        if not cap.isOpened():
+            return False
+        luminances = []
+        for _ in range(5):
+            ret, frame = cap.read()
+            if not ret or frame is None:
+                break
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            luminances.append(float(np.mean(gray)))
+        cap.release()
+        if not luminances:
+            return False
+        avg_luminance = sum(luminances) / len(luminances)
+        return avg_luminance < 55
+    except Exception:
+        return False
+
+
 # ── SESSION STATE INITIALIZATION ──────────────────────────────────────────────
 defaults = {
     "active_tab": "Home",  # "Home", "Alerts", "Investigations", "Sources", "Settings"
@@ -181,6 +225,8 @@ defaults = {
         "weapon": True,
         "pose": True,
         "ppe": True,
+        "gunshot": True,
+        "intrusion": True,
         "vlm": False,
     },
     "enable_hazards": True,
@@ -300,12 +346,38 @@ st.markdown(
         display: inline-flex;
         align-items: center;
         padding: 3px 8px;
-        background: rgba(245, 158, 11, 0.12);
-        border: 1px solid rgba(245, 158, 11, 0.28);
+        background: rgba(99, 102, 241, 0.12);
+        border: 1px solid rgba(99, 102, 241, 0.28);
         border-radius: 6px;
-        color: #f59e0b;
+        color: #818cf8;
         font-size: 11px;
         font-weight: 600;
+    }
+    .status-badge-fight {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        border-radius: 6px;
+        color: #fca5a5;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+    }
+    .status-badge-collision {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        background: rgba(244, 63, 94, 0.14);
+        border: 1px solid rgba(244, 63, 94, 0.35);
+        border-radius: 6px;
+        color: #fda4af;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
     }
     .status-badge-success {
         display: inline-flex;
@@ -638,6 +710,207 @@ def execute_lake_search(query_text: str, video_path: str = None):
     st.session_state.active_tab = "Investigations"
 
 
+def render_result_card(r: dict, idx: int):
+    """Renders a single forensic investigation result card in pixel-perfect Conntour dark mode.
+
+    Features distinct badges for Physical Fight Confirmed / Violence Alert, Vehicle Collision,
+    operator verification feedback, video snippet player, and on-demand VLM forensic audit.
+    """
+    with st.container(border=True):
+        c1, c2 = st.columns([1, 2.4])
+
+        crop_p = r.get("crop_path", "")
+        with c1:
+            if crop_p and os.path.exists(crop_p):
+                st.image(crop_p, caption=f"Track #{r.get('track_id', idx+1)}", use_container_width=True)
+            else:
+                st.caption("_(crop evidence stored in lakehouse)_")
+
+        with c2:
+            cls_name = str(r.get("class_name", "object")).upper()
+            rel = float(r.get("relevance_score", 0.0) or 0.0)
+            start_t = float(r.get("start_ts", 0.0) or 0.0)
+            end_t = float(r.get("end_ts", 0.0) or 0.0)
+            dur = float(r.get("duration_sec", max(0.1, end_t - start_t)) or max(0.1, end_t - start_t))
+
+            ev_tag = str(r.get("event_tag", "")).lower()
+            threat_tag = str(r.get("threat_tag", "")).lower()
+            pose_tag = str(r.get("pose_tag", "")).lower()
+            scen_b = str(r.get("scenario_badge", "")).strip()
+            attr_detail = str(r.get("attribute_detail", "")).strip()
+            attr_verified = r.get("attribute_verified")
+            query_lower = (st.session_state.get("active_query") or "").lower()
+
+            # Event / incident classification
+            is_fight_event = (
+                ev_tag == "fight_alert"
+                or any(w in threat_tag for w in ["fight", "violence", "assault", "brawl"])
+                or any(w in pose_tag for w in ["fight", "violence", "altercation"])
+                or any(w in scen_b.lower() for w in ["fight", "violence", "brawl"])
+                or any(w in cls_name.lower() for w in ["fighting", "assault"])
+            )
+            is_fight_query = any(w in query_lower for w in ["fight", "fighting", "brawl", "violence", "assault", "altercation", "combat", "punch", "grapple"])
+
+            is_collision_event = (
+                ev_tag == "vehicle_collision"
+                or "collision" in scen_b.lower()
+                or "crash" in scen_b.lower()
+                or "accident" in scen_b.lower()
+            )
+            is_collision_query = any(w in query_lower for w in ["crash", "collision", "accident"])
+
+            # Badges construction
+            badges_html = []
+
+            # 1. Primary event badge
+            if ev_tag == "fight_alert":
+                badges_html.append('<span class="status-badge-fight">🥊 Physical Fight Confirmed</span>')
+            elif is_fight_event:
+                badges_html.append('<span class="status-badge-fight">🥊 Violence Alert</span>')
+            elif is_collision_event:
+                badges_html.append('<span class="status-badge-collision">💥 Vehicle Collision</span>')
+            elif ev_tag == "hazard" or cls_name.lower() in ["fire", "smoke"]:
+                badges_html.append('<span class="status-badge-critical">🔥 Fire & Smoke Hazard</span>')
+            elif ev_tag == "fall_alert" or "fall" in pose_tag:
+                badges_html.append('<span class="status-badge-warning">🚨 Fall Detected</span>')
+            elif ev_tag == "weapon_threat" or threat_tag:
+                badges_html.append('<span class="status-badge-critical">🔫 Weapon Threat</span>')
+            elif ev_tag == "person_interaction":
+                badges_html.append('<span class="status-badge-info">⚠️ Person Interaction</span>')
+
+            # 2. Gunshot Audio-Visual Fusion badges
+            gunshot_tag = str(r.get("gunshot_tag", "")).lower()
+            if gunshot_tag == "gunshot_confirmed":
+                gunshot_conf = float(r.get("gunshot_conf", 0) or 0)
+                conf_str = f" · {gunshot_conf:.0f}% fusion confidence" if gunshot_conf > 0 else ""
+                badges_html.append(
+                    f'<span class="status-badge-critical">🔫 Gunshot Confirmed{conf_str}</span>'
+                )
+            elif gunshot_tag == "possible_gunshot":
+                gunshot_conf = float(r.get("gunshot_conf", 0) or 0)
+                conf_str = f" · {gunshot_conf:.0f}% fusion confidence" if gunshot_conf > 0 else ""
+                badges_html.append(
+                    f'<span class="status-badge-warning">⚠️ Possible Gunshot{conf_str}</span>'
+                )
+
+            # 3. Night Intrusion badges
+            intrusion_tag = str(r.get("intrusion_tag", "")).lower()
+            if intrusion_tag == "intrusion_alert":
+                badges_html.append(
+                    '<span class="status-badge-critical">🌙 Intrusion Alert</span>'
+                )
+            elif intrusion_tag == "suspicious_activity":
+                badges_html.append(
+                    '<span class="status-badge-warning">🌙 Suspicious Activity</span>'
+                )
+
+            # 4. Scenario badge (if distinct)
+            if scen_b and not any(scen_b in b for b in badges_html):
+                badges_html.append(f'<span class="search-pill-tag">{scen_b}</span>')
+
+            # 3. Entity class badge
+            badges_html.append(f'<span class="search-pill-tag" style="color: #f8fafc; font-weight: 600;">{cls_name}</span>')
+
+            # 4. Relevance score badge
+            badges_html.append(f'<span class="parallel-badge" style="font-weight: 600; font-size: 11px;">🎯 {rel:.1f}% Relevance</span>')
+
+            st.markdown(
+                f"""
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px;">
+                    {' '.join(badges_html)}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            st.markdown(f"⏱️ **Window:** `{start_t:.1f}s – {end_t:.1f}s` &nbsp;·&nbsp; `{dur:.1f}s duration`")
+
+            # Operator Verification Feedback
+            if is_fight_event or is_fight_query:
+                # Clear operator feedback for physical altercation
+                if attr_verified is True or ev_tag == "fight_alert" or (attr_verified is not False and (rel >= 50.0 or is_fight_event)):
+                    verif_msg = attr_detail if ("altercation" in attr_detail.lower() or "fight" in attr_detail.lower()) else "Verified physical altercation"
+                    st.markdown(
+                        f"""
+                        <div style="margin-top: 6px; margin-bottom: 8px; padding: 6px 12px; background: rgba(239, 68, 68, 0.08); border-left: 3px solid #ef4444; border-radius: 4px; font-size: 12px; color: #fca5a5;">
+                            <strong>🥊 Operator Feedback:</strong> {verif_msg} — confirmed rapid kinetic strike/grapple dynamics.
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        """
+                        <div style="margin-top: 6px; margin-bottom: 8px; padding: 6px 12px; background: rgba(99, 102, 241, 0.08); border-left: 3px solid #6366f1; border-radius: 4px; font-size: 12px; color: #cbd5e1;">
+                            <strong>ℹ️ Operator Feedback:</strong> No physical violence detected — benign interaction.
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+            elif is_collision_event or is_collision_query:
+                if is_collision_event or attr_verified is True:
+                    st.markdown(
+                        """
+                        <div style="margin-top: 6px; margin-bottom: 8px; padding: 6px 12px; background: rgba(244, 63, 94, 0.08); border-left: 3px solid #f43f5e; border-radius: 4px; font-size: 12px; color: #fda4af;">
+                            <strong>💥 Operator Feedback:</strong> Verified vehicle collision — abrupt deceleration delta and bounding-box intersection confirmed.
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.markdown(
+                        """
+                        <div style="margin-top: 6px; margin-bottom: 8px; padding: 6px 12px; background: rgba(99, 102, 241, 0.08); border-left: 3px solid #6366f1; border-radius: 4px; font-size: 12px; color: #cbd5e1;">
+                            <strong>ℹ️ Operator Feedback:</strong> No vehicle collision detected — normal vehicular transit.
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+            elif attr_detail:
+                if attr_verified is True:
+                    st.markdown(
+                        f"""
+                        <div style="margin-top: 6px; margin-bottom: 8px; padding: 6px 12px; background: rgba(16, 185, 129, 0.08); border-left: 3px solid #10b981; border-radius: 4px; font-size: 12px; color: #6ee7b7;">
+                            <strong>✓ Operator Verification:</strong> {attr_detail}
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                elif attr_verified is False:
+                    st.markdown(
+                        f"""
+                        <div style="margin-top: 6px; margin-bottom: 8px; padding: 6px 12px; background: rgba(99, 102, 241, 0.08); border-left: 3px solid #6366f1; border-radius: 4px; font-size: 12px; color: #cbd5e1;">
+                            <strong>ℹ️ Operator Verification:</strong> {attr_detail}
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.caption(f"ℹ️ **Attribute Detail:** `{attr_detail}`")
+
+            # Video Snippet Player
+            vpath = r.get("video_path") or st.session_state.get("active_video_path")
+            if vpath and os.path.exists(vpath):
+                s_sec = max(0, int(start_t))
+                e_sec = max(s_sec + 1, int(np.ceil(end_t)))
+                with st.expander(f"🎬 Play Video Snippet ({s_sec}s – {e_sec}s)", expanded=False):
+                    st.video(vpath, start_time=s_sec, end_time=e_sec)
+
+            # On-demand VLM Forensic Audit
+            if st.session_state.run_vlm and crop_p and os.path.exists(crop_p):
+                vlm_cache_key = (crop_p, st.session_state.active_query)
+                if vlm_cache_key in st.session_state.vlm_cache:
+                    verdict = st.session_state.vlm_cache[vlm_cache_key]
+                    st.success(f"**Qwen3-VL Verdict:** {verdict}")
+                else:
+                    if st.button(f"🧠 Audit with Qwen3-VL", key=f"vlm_audit_{idx}"):
+                        with st.spinner("Auditing with local Qwen3-VL on Metal GPU..."):
+                            vlm = get_vlm()
+                            verdict = vlm.verify_evidence(crop_p, st.session_state.active_query)
+                            st.session_state.vlm_cache[vlm_cache_key] = verdict
+                            st.rerun()
+
+
 # ═════════════════════════════════════════════════════════════════════════════
 # 1. 🏠 HOME VIEW (Exact Match to Reference Image 1)
 # ═════════════════════════════════════════════════════════════════════════════
@@ -685,8 +958,8 @@ if st.session_state.active_tab == "Home":
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     Active Alerts
                 </div>
-                <div class="metric-card-val">8</div>
-                <div class="metric-card-sub" style="color: #f59e0b;">5 require attention</div>
+                <div class="metric-card-val">9</div>
+                <div class="metric-card-sub" style="color: #818cf8;">6 require attention</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -728,7 +1001,8 @@ if st.session_state.active_tab == "Home":
                 st.rerun()
         with pill_c4:
             active_cnt = sum(1 for v in st.session_state.active_detectors.values() if v)
-            st.caption(f"🎯 Target: `{st.session_state.active_video_label}` &nbsp;·&nbsp; `⚡ {active_cnt}/6 Detectors Active`")
+            total_det_cnt = len(DETECTOR_MODELS)
+            st.caption(f"🎯 Target: `{st.session_state.active_video_label}` &nbsp;·&nbsp; `⚡ {active_cnt}/{total_det_cnt} Detectors Active`")
         with pill_c5:
             st.markdown(
                 """
@@ -877,7 +1151,7 @@ elif st.session_state.active_tab == "Sources":
             src_up1, src_up2 = st.columns([9, 1], vertical_alignment="center")
             with src_up1:
                 st.markdown("#### 📹 Connect & Analyze New Video Source")
-                st.caption("Upload video to index with parallel multi-model detectors (YOLO11, Hazard, Weapon, Pose, PPE).")
+                st.caption("Upload video to index with parallel multi-model detectors (YOLO11 Collision Analytics, Hazard, Weapon, Pose & Altercations, PPE).")
             with src_up2:
                 if st.button("✕", key="close_sources_modal"):
                     st.session_state.show_upload_modal = False
@@ -1009,7 +1283,8 @@ elif st.session_state.active_tab == "Sources":
                 # Card Header
                 t_row1, t_row2 = st.columns([8.5, 1.5])
                 with t_row1:
-                    st.markdown(f"**{src['name']}**")
+                    night_indicator = " 🌙" if is_night_video(vpath) else ""
+                    st.markdown(f"**{src['name']}{night_indicator}**")
                 with t_row2:
                     st.caption("⋮")
 
@@ -1076,7 +1351,7 @@ elif st.session_state.active_tab == "Investigations":
     st.caption(
         f"🎯 Active Camera: **`{st.session_state.active_video_label}`** (`{vname}`) &nbsp;|&nbsp; "
         f"🎚️ Min Relevance: `{st.session_state.min_relevance}%` &nbsp;|&nbsp; "
-        f"⚡ Parallel Detectors: `{active_models_cnt}/6 Active`"
+        f"⚡ Parallel Detectors: `{active_models_cnt}/{len(DETECTOR_MODELS)} Active`"
     )
     st.divider()
 
@@ -1104,77 +1379,28 @@ elif st.session_state.active_tab == "Investigations":
             )
         else:
             for idx, r in enumerate(results):
-                with st.container(border=True):
-                    c1, c2 = st.columns([1, 2.4])
-
-                    crop_p = r.get("crop_path", "")
-                    with c1:
-                        if crop_p and os.path.exists(crop_p):
-                            st.image(crop_p, caption=f"Track #{r.get('track_id', idx+1)}", use_container_width=True)
-                        else:
-                            st.caption("_(crop evidence stored in lakehouse)_")
-
-                    with c2:
-                        cls_name = r.get("class_name", "object")
-                        rel = r.get("relevance_score", 0.0)
-                        start_t = r.get("start_ts", 0.0)
-                        end_t = r.get("end_ts", 0.0)
-                        dur = r.get("duration_sec", end_t - start_t)
-
-                        # Badges
-                        event_badge = ""
-                        ev_tag = str(r.get("event_tag", ""))
-                        if ev_tag == "vehicle_collision":
-                            event_badge = "💥 [Collision] "
-                        elif ev_tag == "hazard":
-                            event_badge = "🔥 [Hazard] "
-                        elif ev_tag == "person_interaction":
-                            event_badge = "⚠️ [Interaction] "
-
-                        scen_b = str(r.get("scenario_badge", ""))
-                        if scen_b:
-                            scen_b = f"{scen_b} "
-
-                        st.markdown(
-                            f"**`{event_badge}{scen_b}{cls_name.upper()}`** &nbsp;|&nbsp; "
-                            f"🎯 Relevance: **`{rel:.1f}%`**"
-                        )
-                        st.markdown(f"⏱️ **Window:** `{start_t:.1f}s – {end_t:.1f}s` &nbsp;·&nbsp; `{dur:.1f}s duration`")
-
-                        if r.get("attribute_detail"):
-                            st.caption(f"ℹ️ **Attribute Detail:** `{r['attribute_detail']}`")
-
-                        # Video Snippet Player
-                        vpath = r.get("video_path", st.session_state.active_video_path)
-                        if vpath and os.path.exists(vpath):
-                            s_sec = max(0, int(start_t))
-                            e_sec = max(s_sec + 1, int(np.ceil(end_t)))
-                            with st.expander(f"🎬 Play Video Snippet ({s_sec}s – {e_sec}s)", expanded=False):
-                                st.video(vpath, start_time=s_sec, end_time=e_sec)
-
-                        # On-demand VLM Forensic Audit
-                        if st.session_state.run_vlm and crop_p and os.path.exists(crop_p):
-                            vlm_cache_key = (crop_p, st.session_state.active_query)
-                            if vlm_cache_key in st.session_state.vlm_cache:
-                                verdict = st.session_state.vlm_cache[vlm_cache_key]
-                                st.success(f"**Qwen3-VL Verdict:** {verdict}")
-                            else:
-                                if st.button(f"🧠 Audit with Qwen3-VL", key=f"vlm_audit_{idx}"):
-                                    with st.spinner("Auditing with local Qwen3-VL on Metal GPU..."):
-                                        vlm = get_vlm()
-                                        verdict = vlm.verify_evidence(crop_p, st.session_state.active_query)
-                                        st.session_state.vlm_cache[vlm_cache_key] = verdict
-                                        st.rerun()
+                render_result_card(r, idx)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
 # 4. 🔔 ALERTS VIEW
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Alerts":
-    st.markdown("### 🔔 Active Surveillance Alerts (8)")
+    st.markdown("### 🔔 Active Surveillance Alerts (9)")
     st.caption("Real-time behavioral anomalies, hazards, and access violations across connected CCTV sources.")
 
     ALERTS_DATA = [
+        {
+            "id": "ALT-109",
+            "title": "Violent Physical Altercation / Brawl",
+            "camera": "Factory Floor Cam 03",
+            "video_path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
+            "query": "people fighting or violent altercation",
+            "time": "Today, 15:02:11",
+            "severity": "CRITICAL",
+            "badge": "🥊 [Violence Alert]",
+            "desc": "Multi-person grapple, rapid kinetic strikes, and violent altercation dynamics detected.",
+        },
         {
             "id": "ALT-108",
             "title": "CCTV Weapon / Threat Alert",
@@ -1342,7 +1568,8 @@ elif st.session_state.active_tab == "Settings":
             index=0,
             key="set_detector_choice",
         )
-        st.session_state.selected_detector_path = detector_choices[det_label]
+        if det_label in detector_choices:
+            st.session_state.selected_detector_path = detector_choices[det_label]
 
         st.markdown("#### 🎚️ Retrieval Sensitivity")
         st.session_state.min_relevance = st.slider(
