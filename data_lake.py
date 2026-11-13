@@ -11,6 +11,7 @@ import open_clip
 import numpy as np
 from PIL import Image
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from ultralytics import YOLO
 
 logger = logging.getLogger(__name__)
@@ -389,6 +390,21 @@ class SemanticVideoDataLake:
             return self.table_name in tables
         except Exception:
             return self.table_name in self.db.table_names()
+
+    def _ensure_table_schema(self, tbl):
+        """Ensures LanceDB table schema includes threat_tag, pose_tag, and ppe_tag columns."""
+        existing = set(tbl.schema.names)
+        missing = {}
+        for col in ["threat_tag", "pose_tag", "ppe_tag"]:
+            if col not in existing:
+                missing[col] = "''"
+        if missing:
+            try:
+                tbl.add_columns(missing)
+                logger.info(f"Updated LanceDB schema with columns: {list(missing.keys())}")
+            except Exception as e:
+                logger.warning(f"Could not add columns {missing} to LanceDB table: {e}")
+
 
     def _init_hazard_detector(self, override_path=None):
         """Initializes specialized YOLO hazard model for fire, explosion, and smoke detection."""
@@ -773,12 +789,16 @@ class SemanticVideoDataLake:
             q_tensor /= q_tensor.norm(dim=-1, keepdim=True)
 
         results = []
+        on_demand_eval_count = 0
         for _, row in df.iterrows():
             row_dict = row.to_dict()
             cls_name = str(row_dict.get("class_name", ""))
             raw_sim = float(row_dict.get("raw_similarity", 0.0))
             crop_path = str(row_dict.get("crop_path", ""))
             event_tag = str(row_dict.get("event_tag", ""))
+            threat_tag = str(row_dict.get("threat_tag", ""))
+            pose_tag = str(row_dict.get("pose_tag", ""))
+            ppe_tag = str(row_dict.get("ppe_tag", ""))
             video_path_row = str(row_dict.get("video_path", ""))
             start_ts_row = float(row_dict.get("start_ts", 0.0))
 
@@ -808,6 +828,12 @@ class SemanticVideoDataLake:
                 incident_boost = 18.0
             elif (base_class in ["fire", "smoke", "explosion", "arson"] or any(w in clean_query for w in ["fire", "smoke", "flame", "explosion", "arson"])) and (event_tag == "hazard" or cls_name in ["fire", "smoke"]):
                 incident_boost = 18.0
+            elif (base_class in ["fall", "collapse"] or any(w in clean_query for w in ["fall", "fell", "collapsed", "slip", "lying"])) and (event_tag == "fall_alert" or pose_tag == "fall_detected"):
+                incident_boost = 20.0
+            elif (base_class in ["weapon", "gun", "knife", "threat"] or any(w in clean_query for w in ["weapon", "gun", "pistol", "rifle", "knife", "threat", "firearm", "armed"])) and threat_tag:
+                incident_boost = 20.0
+            elif (base_class in ["ppe", "helmet", "vest", "safety"] or any(w in clean_query for w in ["ppe", "helmet", "vest", "hard hat", "safety gear"])) and ppe_tag:
+                incident_boost = 18.0
 
             # Scenario spatial & temporal heuristic evaluation
             if matched_scenario:
@@ -828,23 +854,50 @@ class SemanticVideoDataLake:
                     spec_conf = 0.0
                     spec_msg = ""
 
-                    if spec_model == "weapon" and getattr(self, "weapon_detector", None) is not None:
-                        spec_verified, spec_conf, spec_msg = self.verify_weapon_crop(crop_path)
-                    elif spec_model == "pose" and getattr(self, "pose_detector", None) is not None:
-                        mode = "fall" if ("fall" in attr_term.lower() or "collapse" in attr_term.lower()) else "posture"
-                        spec_verified, spec_conf, spec_msg = self.verify_pose_crop(crop_path, mode=mode)
-                    elif spec_model == "ppe" and getattr(self, "ppe_detector", None) is not None:
-                        spec_verified, spec_conf, spec_msg = self.verify_ppe_crop(crop_path)
-
-                    img = Image.open(crop_path).convert("RGB")
-                    tensor = self.preprocess(img).unsqueeze(0)
-                    with torch.no_grad():
-                        img_f = self.clip_model.encode_image(tensor)
-                        img_f /= img_f.norm(dim=-1, keepdim=True)
-                        sim_pos = float((img_f @ pos_feat.T).item())
-                        sim_neg = float((img_f @ neg_feat.T).item())
-
-                    diff = sim_pos - sim_neg
+                    # Fast-path check: Leverage pre-indexed tags from multi-model parallel ingestion
+                    if spec_model == "weapon":
+                        if threat_tag:
+                            spec_verified = True
+                            spec_conf = float(row_dict.get("threat_conf", 0.90) or 0.90)
+                            spec_msg = "Weapon Confirmed (Multi-Model Hub)"
+                        elif threat_tag == "" and "threat_tag" in row_dict:
+                            spec_verified = False
+                            spec_msg = "No weapon detected"
+                        elif getattr(self, "weapon_detector", None) is not None and on_demand_eval_count < 3:
+                            spec_verified, spec_conf, spec_msg = self.verify_weapon_crop(crop_path)
+                            on_demand_eval_count += 1
+                        else:
+                            spec_verified = False
+                            spec_msg = "No weapon detected"
+                    elif spec_model == "pose" and ("fall" in attr_term.lower() or "collapse" in attr_term.lower()):
+                        if pose_tag == "fall_detected" or event_tag == "fall_alert":
+                            spec_verified = True
+                            spec_conf = 0.90
+                            spec_msg = "Fall/Collapse Confirmed (Multi-Model Hub)"
+                        elif pose_tag != "" and pose_tag != "fall_detected":
+                            spec_verified = False
+                            spec_msg = "Upright posture (No fall)"
+                        elif getattr(self, "pose_detector", None) is not None and on_demand_eval_count < 3:
+                            mode = "fall"
+                            spec_verified, spec_conf, spec_msg = self.verify_pose_crop(crop_path, mode=mode)
+                            on_demand_eval_count += 1
+                        else:
+                            spec_verified = False
+                            spec_msg = "Upright posture (No fall)"
+                    elif spec_model == "ppe":
+                        if ppe_tag:
+                            spec_verified = True
+                            spec_conf = 0.85
+                            spec_msg = f"PPE Confirmed: {ppe_tag}"
+                        elif ppe_tag == "" and "ppe_tag" in row_dict:
+                            spec_verified = False
+                            spec_msg = "No PPE detected"
+                        elif getattr(self, "ppe_detector", None) is not None and on_demand_eval_count < 3:
+                            spec_verified, spec_conf, spec_msg = self.verify_ppe_crop(crop_path)
+                            on_demand_eval_count += 1
+                        else:
+                            spec_verified = False
+                            spec_msg = "No PPE detected"
 
                     # Decision Fusion: Specialized Detector + Contrastive CLIP
                     if spec_verified is True:
@@ -852,23 +905,31 @@ class SemanticVideoDataLake:
                         attr_score = float(np.clip(attr_score, 80.0, 98.0))
                         attr_verified = True
                         detail = spec_msg
+                        diff = 0.05
                     elif spec_verified is False and spec_model in ["weapon", "pose", "ppe"]:
                         is_pure_threat_query = (
-                            any(w in clean_query.split() for w in ["shooting", "shooter", "gun", "rifle", "pistol", "knife", "firearm", "fall", "collapse"])
+                            any(w in clean_query.split() for w in ["weapon", "shooting", "shooter", "gun", "rifle", "pistol", "knife", "firearm", "fall", "collapse"])
                             and not any(w in clean_query.split() for w in ["robbing", "robbery", "theft", "burglary", "vandalism", "fighting"])
                         )
                         if is_pure_threat_query:
-                            # Pure threat/action query strictly requires specialized detection or high visual diff
-                            if diff >= 0.025:
-                                attr_score = 65.0
-                                attr_verified = True
-                                detail = f"Visual {attr_term.title()}"
-                            else:
-                                attr_score = float(np.clip(20.0 + (diff / 0.01) * 8.0, 5.0, 35.0))
-                                attr_verified = False
-                                detail = spec_msg
+                            attr_score = 15.0
+                            attr_verified = False
+                            detail = spec_msg
+                            diff = -0.05
                         else:
-                            # Composite / crime scene query where weapon is suspected but incident occurred
+                            if on_demand_eval_count < 3:
+                                img = Image.open(crop_path).convert("RGB")
+                                tensor = self.preprocess(img).unsqueeze(0)
+                                with torch.no_grad():
+                                    img_f = self.clip_model.encode_image(tensor)
+                                    img_f /= img_f.norm(dim=-1, keepdim=True)
+                                    sim_pos = float((img_f @ pos_feat.T).item())
+                                    sim_neg = float((img_f @ neg_feat.T).item())
+                                diff = sim_pos - sim_neg
+                                on_demand_eval_count += 1
+                            else:
+                                diff = -0.01
+
                             if diff >= 0.005:
                                 attr_score = 55.0 + (diff - 0.005) / 0.007 * 20.0
                                 attr_verified = True
@@ -877,24 +938,35 @@ class SemanticVideoDataLake:
                                 attr_score = float(np.clip(35.0 + (diff / 0.01) * 15.0, 20.0, 45.0))
                                 attr_verified = False
                                 detail = spec_msg
-                    elif diff >= 0.012:
-                        # Clear positive match for the attribute (e.g. wearing a hat)
-                        attr_score = 75.0 + (diff - 0.012) / 0.02 * 23.0
-                        attr_score = float(np.clip(attr_score, 75.0, 98.0))
-                        attr_verified = True
-                        detail = f"Confirmed {attr_term.title()}"
-                    elif diff >= 0.005:
-                        # Marginal match
-                        attr_score = 50.0 + (diff - 0.005) / 0.007 * 20.0
-                        attr_score = float(np.clip(attr_score, 50.0, 70.0))
-                        attr_verified = True
-                        detail = f"Likely {attr_term.title()}"
                     else:
-                        # Clear negative (e.g. bareheaded person without hat)
-                        attr_score = 40.0 + (diff / 0.01) * 20.0
-                        attr_score = float(np.clip(attr_score, 5.0, 40.0))
-                        attr_verified = False
-                        detail = f"No {attr_term.title()}"
+                        if on_demand_eval_count < 4:
+                            img = Image.open(crop_path).convert("RGB")
+                            tensor = self.preprocess(img).unsqueeze(0)
+                            with torch.no_grad():
+                                img_f = self.clip_model.encode_image(tensor)
+                                img_f /= img_f.norm(dim=-1, keepdim=True)
+                                sim_pos = float((img_f @ pos_feat.T).item())
+                                sim_neg = float((img_f @ neg_feat.T).item())
+                            diff = sim_pos - sim_neg
+                            on_demand_eval_count += 1
+                        else:
+                            diff = 0.0
+
+                        if diff >= 0.012:
+                            attr_score = 75.0 + (diff - 0.012) / 0.02 * 23.0
+                            attr_score = float(np.clip(attr_score, 75.0, 98.0))
+                            attr_verified = True
+                            detail = f"Confirmed {attr_term.title()}"
+                        elif diff >= 0.005:
+                            attr_score = 50.0 + (diff - 0.005) / 0.007 * 20.0
+                            attr_score = float(np.clip(attr_score, 50.0, 70.0))
+                            attr_verified = True
+                            detail = f"Likely {attr_term.title()}"
+                        else:
+                            attr_score = 40.0 + (diff / 0.01) * 20.0
+                            attr_score = float(np.clip(attr_score, 5.0, 40.0))
+                            attr_verified = False
+                            detail = f"No {attr_term.title()}"
 
                     final_score = float(np.clip(class_align * attr_score + incident_boost, 0.0, 99.0))
                     row_dict["relevance_score"] = round(final_score, 1)
@@ -927,8 +999,17 @@ class SemanticVideoDataLake:
 
         # Filter strictly by minimum relevance percentage (e.g. >= 50%)
         filtered = [r for r in results if r["relevance_score"] >= min_relevance]
-        filtered.sort(key=lambda x: x["relevance_score"], reverse=True)
+        filtered.sort(
+            key=lambda x: (
+                x["relevance_score"],
+                1 if (x.get("threat_tag") or x.get("pose_tag") == "fall_detected" or x.get("event_tag") in ["hazard", "fall_alert", "weapon_threat"]) else 0,
+                x["raw_similarity"],
+            ),
+            reverse=True,
+        )
         return filtered[:limit]
+
+    search = search_lake
 
     def reset_tracker(self):
         """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
@@ -1026,6 +1107,9 @@ class SemanticVideoDataLake:
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
                 "event_tag": str(t.get("event_tag", "")),
+                "threat_tag": str(t.get("threat_tag", "")),
+                "pose_tag": str(t.get("pose_tag", "")),
+                "ppe_tag": str(t.get("ppe_tag", "")),
             })
 
         if pil_crops:
@@ -1036,7 +1120,13 @@ class SemanticVideoDataLake:
 
             if self.table_exists():
                 tbl = self.db.open_table(self.table_name)
-                tbl.add(records)
+                self._ensure_table_schema(tbl)
+                try:
+                    tbl.add(records)
+                except Exception:
+                    valid_keys = set(tbl.schema.names)
+                    sanitized = [{k: v for k, v in r.items() if k in valid_keys} for r in records]
+                    tbl.add(sanitized)
             else:
                 self.db.create_table(self.table_name, data=records)
 
@@ -1049,10 +1139,11 @@ class SemanticVideoDataLake:
         sample_fps: int = 5,
         batch_size: int = 8,
         enable_hazards: bool = True,
+        enabled_detectors: dict = None,
     ) -> tuple[int, dict]:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
-        Uses dynamic resolution scaling (imgsz), hardware grab(), calibrated surveillance conf (0.15),
-        hybrid spatial IoU tracking fallback, subsampled hazard detection, and collision tagging."""
+        Executes all active detectors in parallel using ThreadPoolExecutor across CPU/GPU cores on Apple Silicon.
+        Supports dynamic switching of Objects (YOLO11), Fire/Smoke Hazards, CCTV Weapons, Human Pose/Falls, and PPE Safety models."""
         start_time = time.perf_counter()
         self.reset_tracker()
         cap = cv2.VideoCapture(video_path)
@@ -1077,13 +1168,49 @@ class SemanticVideoDataLake:
             optimal_imgsz = 640
 
         step = max(1, int(round(video_fps / sample_fps)))
-        hazard_subsample_step = max(1, int(round(sample_fps / 2)))  # Evaluate hazards at ~2 FPS
+        hazard_subsample_step = max(1, int(round(sample_fps / 2)))  # Subsample specialized models to ~2 FPS
+
+        # Model Hub Configuration
+        if enabled_detectors is None:
+            enabled_detectors = {
+                "objects": True,
+                "hazard": enable_hazards and getattr(self, "hazard_detector", None) is not None,
+                "weapon": getattr(self, "weapon_detector", None) is not None,
+                "pose": getattr(self, "pose_detector", None) is not None,
+                "ppe": getattr(self, "ppe_detector", None) is not None,
+            }
+        else:
+            default_detectors = {
+                "objects": True,
+                "hazard": enable_hazards and getattr(self, "hazard_detector", None) is not None,
+                "weapon": getattr(self, "weapon_detector", None) is not None,
+                "pose": getattr(self, "pose_detector", None) is not None,
+                "ppe": getattr(self, "ppe_detector", None) is not None,
+            }
+            merged = default_detectors.copy()
+            merged.update(enabled_detectors)
+            enabled_detectors = merged
+
+        enabled_detectors = {
+            "objects": bool(enabled_detectors.get("objects", True) and getattr(self, "detector", None) is not None),
+            "hazard": bool(enabled_detectors.get("hazard", False) and getattr(self, "hazard_detector", None) is not None),
+            "weapon": bool(enabled_detectors.get("weapon", False) and getattr(self, "weapon_detector", None) is not None),
+            "pose": bool(enabled_detectors.get("pose", False) and getattr(self, "pose_detector", None) is not None),
+            "ppe": bool(enabled_detectors.get("ppe", False) and getattr(self, "ppe_detector", None) is not None),
+        }
+        active_detectors_list = [k for k, v in enabled_detectors.items() if v]
 
         tracklets = {}
         spatial_active_tracks = {}
         next_spatial_id = 1
         hazard_active_tracks = {}
         next_hazard_id = 50001
+        weapon_active_tracks = {}
+        next_weapon_id = 60001
+        pose_active_tracks = {}
+        next_pose_id = 70001
+        ppe_active_tracks = {}
+        next_ppe_id = 80001
 
         frame_idx = 0
         sampled_count = 0
@@ -1093,20 +1220,75 @@ class SemanticVideoDataLake:
         batch_sample_indices = []
 
         def _flush_batch():
-            nonlocal next_spatial_id, next_hazard_id
+            nonlocal next_spatial_id, next_hazard_id, next_weapon_id, next_pose_id, next_ppe_id
             if not batch_frames:
                 return
 
-            # 1. Primary COCO object tracking (people, vehicles, handheld items, etc.)
-            # Calibrated surveillance conf=0.15 with dynamic resolution scaling
-            results = self.detector.track(
-                batch_frames,
-                persist=True,
-                tracker="bytetrack.yaml",
-                verbose=False,
-                conf=0.15,
-                imgsz=optimal_imgsz,
-            )
+            hazard_frames = []
+            hazard_ts_list = []
+            for frm, ts, s_idx in zip(batch_frames, batch_timestamps, batch_sample_indices):
+                if s_idx % hazard_subsample_step == 0:
+                    hazard_frames.append(frm)
+                    hazard_ts_list.append(ts)
+            if not hazard_frames and batch_frames:
+                hazard_frames.append(batch_frames[0])
+                hazard_ts_list.append(batch_timestamps[0])
+
+            # Concurrent Multi-Model Parallel Inference across CPU/GPU cores on Apple Silicon
+            active_count = max(1, sum(1 for v in enabled_detectors.values() if v))
+            futures = {}
+            with ThreadPoolExecutor(max_workers=min(4, active_count)) as executor:
+                if enabled_detectors.get("objects", False) and getattr(self, "detector", None) is not None:
+                    futures["objects"] = executor.submit(
+                        self.detector.track,
+                        batch_frames,
+                        persist=True,
+                        tracker="bytetrack.yaml",
+                        verbose=False,
+                        conf=0.15,
+                        imgsz=optimal_imgsz,
+                    )
+                if enabled_detectors.get("hazard", False) and getattr(self, "hazard_detector", None) is not None and hazard_frames:
+                    futures["hazard"] = executor.submit(
+                        self.hazard_detector,
+                        hazard_frames,
+                        verbose=False,
+                        conf=0.18,
+                        imgsz=optimal_imgsz,
+                    )
+                if enabled_detectors.get("weapon", False) and getattr(self, "weapon_detector", None) is not None and hazard_frames:
+                    futures["weapon"] = executor.submit(
+                        self.weapon_detector,
+                        hazard_frames,
+                        verbose=False,
+                        conf=0.20,
+                        imgsz=optimal_imgsz,
+                    )
+                if enabled_detectors.get("pose", False) and getattr(self, "pose_detector", None) is not None and hazard_frames:
+                    futures["pose"] = executor.submit(
+                        self.pose_detector,
+                        hazard_frames,
+                        verbose=False,
+                        conf=0.25,
+                        imgsz=optimal_imgsz,
+                    )
+                if enabled_detectors.get("ppe", False) and getattr(self, "ppe_detector", None) is not None and hazard_frames:
+                    futures["ppe"] = executor.submit(
+                        self.ppe_detector,
+                        hazard_frames,
+                        verbose=False,
+                        conf=0.20,
+                        imgsz=optimal_imgsz,
+                    )
+
+            # 1. Harvest Object Tracking Results
+            active_by_ts = {}
+            results = []
+            if "objects" in futures:
+                try:
+                    results = futures["objects"].result()
+                except Exception as e:
+                    logger.warning(f"Object tracking error in batch: {e}")
 
             for res, ts, frm in zip(results, batch_timestamps, batch_frames):
                 active_in_frame = []
@@ -1159,6 +1341,8 @@ class SemanticVideoDataLake:
                             tracklets, tid, camera_id, cls_name, ts, frm, tuple(box), video_path
                         )
 
+                active_by_ts[ts] = active_in_frame
+
                 # Collision & Incident Interaction Detection
                 for i in range(len(active_in_frame)):
                     for j in range(i + 1, len(active_in_frame)):
@@ -1199,63 +1383,303 @@ class SemanticVideoDataLake:
                                 if tracklets[t2].get("event_tag") != "vehicle_collision":
                                     tracklets[t2]["event_tag"] = "person_interaction"
 
-            # 2. Specialized Fire, Smoke & Explosion Hazard Detection (subsampled to ~2 FPS)
-            if enable_hazards and getattr(self, "hazard_detector", None) is not None:
-                hazard_frames = []
-                hazard_ts_list = []
-                for frm, ts, s_idx in zip(batch_frames, batch_timestamps, batch_sample_indices):
-                    if s_idx % hazard_subsample_step == 0:
-                        hazard_frames.append(frm)
-                        hazard_ts_list.append(ts)
+            # 2. Specialized Fire, Smoke & Explosion Hazard Detection
+            h_results = []
+            if "hazard" in futures:
+                try:
+                    h_results = futures["hazard"].result()
+                except Exception as e:
+                    logger.warning(f"Hazard detection future error: {e}")
 
-                if hazard_frames:
-                    try:
-                        h_results = self.hazard_detector(hazard_frames, verbose=False, conf=0.18, imgsz=optimal_imgsz)
-                        for h_res, ts, frm in zip(h_results, hazard_ts_list, hazard_frames):
-                            if h_res.boxes is not None and len(h_res.boxes) > 0:
-                                for b in h_res.boxes:
-                                    raw_cls = self.hazard_detector.names[int(b.cls[0])]
-                                    cls_name = str(raw_cls).lower().strip()
-                                    if "smoke" in cls_name:
-                                        cls_name = "smoke"
-                                    elif "fire" in cls_name or "flame" in cls_name:
-                                        cls_name = "fire"
-                                    else:
-                                        cls_name = "fire"
+            for h_res, ts, frm in zip(h_results, hazard_ts_list, hazard_frames):
+                if h_res.boxes is not None and len(h_res.boxes) > 0:
+                    for b in h_res.boxes:
+                        raw_cls = self.hazard_detector.names[int(b.cls[0])]
+                        cls_name = str(raw_cls).lower().strip()
+                        if "smoke" in cls_name:
+                            cls_name = "smoke"
+                        elif "fire" in cls_name or "flame" in cls_name:
+                            cls_name = "fire"
+                        else:
+                            cls_name = "fire"
 
-                                    xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
-                                    x1, y1, x2, y2 = xyxy
+                        xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
+                        x1, y1, x2, y2 = xyxy
 
-                                    # Spatial & temporal continuity association for hazard plumes
-                                    matched_tid = None
-                                    best_match_iou = 0.0
-                                    for tid, trk in list(hazard_active_tracks.items()):
-                                        if ts - trk["last_ts"] <= 3.0:
-                                            b1 = xyxy
-                                            b2 = trk["last_box"]
-                                            xA = max(b1[0], b2[0])
-                                            yA = max(b1[1], b2[1])
-                                            xB = min(b1[2], b2[2])
-                                            yB = min(b1[3], b2[3])
-                                            inter = max(0, xB - xA) * max(0, yB - yA)
-                                            area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
-                                            area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
-                                            v_iou = inter / max(1, area1 + area2 - inter)
-                                            if v_iou > 0.10 and v_iou > best_match_iou:
-                                                best_match_iou = v_iou
-                                                matched_tid = tid
+                        # Spatial & temporal continuity association for hazard plumes
+                        matched_tid = None
+                        best_match_iou = 0.0
+                        for tid, trk in list(hazard_active_tracks.items()):
+                            if ts - trk["last_ts"] <= 3.0:
+                                b1 = xyxy
+                                b2 = trk["last_box"]
+                                xA = max(b1[0], b2[0])
+                                yA = max(b1[1], b2[1])
+                                xB = min(b1[2], b2[2])
+                                yB = min(b1[3], b2[3])
+                                inter = max(0, xB - xA) * max(0, yB - yA)
+                                area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                v_iou = inter / max(1, area1 + area2 - inter)
+                                if v_iou > 0.10 and v_iou > best_match_iou:
+                                    best_match_iou = v_iou
+                                    matched_tid = tid
 
-                                    if matched_tid is None:
-                                        matched_tid = next_hazard_id
-                                        next_hazard_id += 1
+                        if matched_tid is None:
+                            matched_tid = next_hazard_id
+                            next_hazard_id += 1
 
-                                    hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
-                                    self._update_tracklet(
-                                        tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
-                                    )
-                                    tracklets[matched_tid]["event_tag"] = "hazard"
-                    except Exception as e:
-                        logger.warning(f"Hazard detection error in batch: {e}")
+                        hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
+                        self._update_tracklet(
+                            tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
+                        )
+                        tracklets[matched_tid]["event_tag"] = "hazard"
+
+            # 3. Specialized CCTV Weapon & Threat Detection
+            w_results = []
+            if "weapon" in futures:
+                try:
+                    w_results = futures["weapon"].result()
+                except Exception as e:
+                    logger.warning(f"Weapon detection future error: {e}")
+
+            for w_res, ts, frm in zip(w_results, hazard_ts_list, hazard_frames):
+                if w_res.boxes is not None and len(w_res.boxes) > 0:
+                    for b in w_res.boxes:
+                        cls_id = int(b.cls[0])
+                        raw_cls = self.weapon_detector.names[cls_id]
+                        conf = float(b.conf[0])
+                        xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
+                        cls_str = str(raw_cls).lower()
+
+                        if cls_str == "weapon" or cls_id == 1 or "weapon" in cls_str:
+                            active_tracks = active_by_ts.get(ts, [])
+                            matched_tid = None
+
+                            best_overlap = 0.0
+                            for tid, c_name, c_box in active_tracks:
+                                if c_name == "person":
+                                    xA = max(xyxy[0], c_box[0])
+                                    yA = max(xyxy[1], c_box[1])
+                                    xB = min(xyxy[2], c_box[2])
+                                    yB = min(xyxy[3], c_box[3])
+                                    inter = max(0, xB - xA) * max(0, yB - yA)
+                                    w_area = max(1, (xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]))
+                                    overlap = inter / w_area
+                                    if overlap > best_overlap:
+                                        best_overlap = overlap
+                                        matched_tid = tid
+
+                            if matched_tid is None:
+                                w_cx = (xyxy[0] + xyxy[2]) / 2.0
+                                w_cy = (xyxy[1] + xyxy[3]) / 2.0
+                                min_dist = float("inf")
+                                for tid, c_name, c_box in active_tracks:
+                                    if c_name == "person":
+                                        p_cx = (c_box[0] + c_box[2]) / 2.0
+                                        p_cy = (c_box[1] + c_box[3]) / 2.0
+                                        dist = np.hypot(w_cx - p_cx, w_cy - p_cy)
+                                        p_diag = np.hypot(c_box[2] - c_box[0], c_box[3] - c_box[1])
+                                        if dist < p_diag * 0.85 and dist < min_dist:
+                                            min_dist = dist
+                                            matched_tid = tid
+
+                            if matched_tid is None:
+                                best_iou = 0.0
+                                for tid, trk in list(weapon_active_tracks.items()):
+                                    if ts - trk["last_ts"] <= 3.0:
+                                        b1 = xyxy
+                                        b2 = trk["last_box"]
+                                        xA = max(b1[0], b2[0])
+                                        yA = max(b1[1], b2[1])
+                                        xB = min(b1[2], b2[2])
+                                        yB = min(b1[3], b2[3])
+                                        inter = max(0, xB - xA) * max(0, yB - yA)
+                                        area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                        area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                        v_iou = inter / max(1, area1 + area2 - inter)
+                                        if v_iou > 0.10 and v_iou > best_iou:
+                                            best_iou = v_iou
+                                            matched_tid = tid
+
+                                if matched_tid is None:
+                                    matched_tid = next_weapon_id
+                                    next_weapon_id += 1
+
+                                weapon_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
+                                self._update_tracklet(
+                                    tracklets, matched_tid, camera_id, "weapon", ts, frm, tuple(xyxy), video_path
+                                )
+
+                            if matched_tid in tracklets:
+                                tracklets[matched_tid]["threat_tag"] = "weapon"
+                                tracklets[matched_tid]["threat_conf"] = max(
+                                    tracklets[matched_tid].get("threat_conf", 0.0), round(conf, 2)
+                                )
+
+            # 4. Specialized Human Pose & Fall Detection (17 keypoints)
+            p_results = []
+            if "pose" in futures:
+                try:
+                    p_results = futures["pose"].result()
+                except Exception as e:
+                    logger.warning(f"Pose detection future error: {e}")
+
+            for p_res, ts, frm in zip(p_results, hazard_ts_list, hazard_frames):
+                if p_res.keypoints is not None and len(p_res.keypoints) > 0:
+                    kpts_list = p_res.keypoints.data.cpu().numpy()
+                    boxes_list = (
+                        p_res.boxes.xyxy.cpu().numpy().astype(int)
+                        if p_res.boxes is not None and len(p_res.boxes) > 0
+                        else [None] * len(kpts_list)
+                    )
+
+                    for i, kpts in enumerate(kpts_list):
+                        nose = kpts[0]
+                        l_hip, r_hip = kpts[11], kpts[12]
+                        mid_hip = (l_hip[:2] + r_hip[:2]) / 2.0
+                        vert_disp = abs(mid_hip[1] - nose[1])
+                        horiz_disp = abs(mid_hip[0] - nose[0])
+
+                        is_fall = bool(horiz_disp > vert_disp * 1.15 or vert_disp < 30.0)
+
+                        p_box = boxes_list[i] if i < len(boxes_list) else None
+                        active_tracks = active_by_ts.get(ts, [])
+                        matched_tid = None
+
+                        if p_box is not None:
+                            best_iou = 0.0
+                            for tid, c_name, c_box in active_tracks:
+                                if c_name == "person":
+                                    xA = max(p_box[0], c_box[0])
+                                    yA = max(p_box[1], c_box[1])
+                                    xB = min(p_box[2], c_box[2])
+                                    yB = min(p_box[3], c_box[3])
+                                    inter = max(0, xB - xA) * max(0, yB - yA)
+                                    area1 = (p_box[2] - p_box[0]) * (p_box[3] - p_box[1])
+                                    area2 = (c_box[2] - c_box[0]) * (c_box[3] - c_box[1])
+                                    v_iou = inter / max(1, area1 + area2 - inter)
+                                    if v_iou > 0.15 and v_iou > best_iou:
+                                        best_iou = v_iou
+                                        matched_tid = tid
+
+                        if matched_tid is None and p_box is not None:
+                            best_iou = 0.0
+                            for tid, trk in list(pose_active_tracks.items()):
+                                if ts - trk["last_ts"] <= 3.0:
+                                    b1 = p_box
+                                    b2 = trk["last_box"]
+                                    xA = max(b1[0], b2[0])
+                                    yA = max(b1[1], b2[1])
+                                    xB = min(b1[2], b2[2])
+                                    yB = min(b1[3], b2[3])
+                                    inter = max(0, xB - xA) * max(0, yB - yA)
+                                    area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                    area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                    v_iou = inter / max(1, area1 + area2 - inter)
+                                    if v_iou > 0.15 and v_iou > best_iou:
+                                        best_iou = v_iou
+                                        matched_tid = tid
+
+                            if matched_tid is None:
+                                matched_tid = next_pose_id
+                                next_pose_id += 1
+
+                            pose_active_tracks[matched_tid] = {"last_box": p_box, "last_ts": ts}
+                            self._update_tracklet(
+                                tracklets, matched_tid, camera_id, "person", ts, frm, tuple(p_box), video_path
+                            )
+
+                        if matched_tid in tracklets:
+                            if is_fall:
+                                tracklets[matched_tid]["pose_tag"] = "fall_detected"
+                                tracklets[matched_tid]["event_tag"] = "fall_alert"
+                            elif tracklets[matched_tid].get("pose_tag") != "fall_detected":
+                                tracklets[matched_tid]["pose_tag"] = "upright"
+
+            # 5. Specialized PPE Safety Compliance Detection
+            ppe_results = []
+            if "ppe" in futures:
+                try:
+                    ppe_results = futures["ppe"].result()
+                except Exception as e:
+                    logger.warning(f"PPE detection future error: {e}")
+
+            for ppe_res, ts, frm in zip(ppe_results, hazard_ts_list, hazard_frames):
+                if ppe_res.boxes is not None and len(ppe_res.boxes) > 0:
+                    for b in ppe_res.boxes:
+                        cls_id = int(b.cls[0])
+                        cls_name = self.ppe_detector.names[cls_id]
+                        xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
+                        ppe_item = str(cls_name).lower().strip()
+
+                        active_tracks = active_by_ts.get(ts, [])
+                        matched_tid = None
+
+                        best_overlap = 0.0
+                        for tid, c_name, c_box in active_tracks:
+                            if c_name == "person":
+                                xA = max(xyxy[0], c_box[0])
+                                yA = max(xyxy[1], c_box[1])
+                                xB = min(xyxy[2], c_box[2])
+                                yB = min(xyxy[3], c_box[3])
+                                inter = max(0, xB - xA) * max(0, yB - yA)
+                                item_area = max(1, (xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]))
+                                overlap = inter / item_area
+                                if overlap > 0.15 and overlap > best_overlap:
+                                    best_overlap = overlap
+                                    matched_tid = tid
+
+                        if matched_tid is None:
+                            item_cx = (xyxy[0] + xyxy[2]) / 2.0
+                            item_cy = (xyxy[1] + xyxy[3]) / 2.0
+                            min_dist = float("inf")
+                            for tid, c_name, c_box in active_tracks:
+                                if c_name == "person":
+                                    p_cx = (c_box[0] + c_box[2]) / 2.0
+                                    p_cy = (c_box[1] + c_box[3]) / 2.0
+                                    dist = np.hypot(item_cx - p_cx, item_cy - p_cy)
+                                    p_diag = np.hypot(c_box[2] - c_box[0], c_box[3] - c_box[1])
+                                    if dist < p_diag * 0.75 and dist < min_dist:
+                                        min_dist = dist
+                                        matched_tid = tid
+
+                        if matched_tid is None:
+                            best_iou = 0.0
+                            for tid, trk in list(ppe_active_tracks.items()):
+                                if ts - trk["last_ts"] <= 3.0:
+                                    b1 = xyxy
+                                    b2 = trk["last_box"]
+                                    xA = max(b1[0], b2[0])
+                                    yA = max(b1[1], b2[1])
+                                    xB = min(b1[2], b2[2])
+                                    yB = min(b1[3], b2[3])
+                                    inter = max(0, xB - xA) * max(0, yB - yA)
+                                    area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
+                                    area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
+                                    v_iou = inter / max(1, area1 + area2 - inter)
+                                    if v_iou > 0.10 and v_iou > best_iou:
+                                        best_iou = v_iou
+                                        matched_tid = tid
+
+                            if matched_tid is None:
+                                matched_tid = next_ppe_id
+                                next_ppe_id += 1
+
+                            ppe_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
+                            self._update_tracklet(
+                                tracklets, matched_tid, camera_id, ppe_item, ts, frm, tuple(xyxy), video_path
+                            )
+
+                        if matched_tid in tracklets:
+                            existing_ppe = tracklets[matched_tid].get("ppe_tag", "")
+                            if existing_ppe:
+                                items = set(existing_ppe.split(", "))
+                                items.add(ppe_item)
+                                tracklets[matched_tid]["ppe_tag"] = ", ".join(sorted(items))
+                            else:
+                                tracklets[matched_tid]["ppe_tag"] = ppe_item
+                            tracklets[matched_tid]["ppe_verified"] = True
 
             batch_frames.clear()
             batch_timestamps.clear()
@@ -1318,6 +1742,9 @@ class SemanticVideoDataLake:
                 "video_path": str(t["video_path"]),
                 "crop_path": crop_path,
                 "event_tag": str(t.get("event_tag", "")),
+                "threat_tag": str(t.get("threat_tag", "")),
+                "pose_tag": str(t.get("pose_tag", "")),
+                "ppe_tag": str(t.get("ppe_tag", "")),
             })
 
         if pil_crops:
@@ -1328,7 +1755,13 @@ class SemanticVideoDataLake:
 
             if self.table_exists():
                 tbl = self.db.open_table(self.table_name)
-                tbl.add(records)
+                self._ensure_table_schema(tbl)
+                try:
+                    tbl.add(records)
+                except Exception:
+                    valid_keys = set(tbl.schema.names)
+                    sanitized = [{k: v for k, v in r.items() if k in valid_keys} for r in records]
+                    tbl.add(sanitized)
             else:
                 self.db.create_table(self.table_name, data=records)
 
@@ -1344,6 +1777,8 @@ class SemanticVideoDataLake:
             "ingest_fps": ingest_fps,
             "num_tracklets": len(records),
             "video_path": video_path,
+            "parallel_execution": True,
+            "active_detectors": active_detectors_list,
         }
         return len(records), stats
 
@@ -1451,6 +1886,11 @@ class SemanticVideoDataLake:
                 "video_path": video_path,
                 "last_box": xyxy,
                 "event_tag": "",
+                "threat_tag": "",
+                "threat_conf": 0.0,
+                "pose_tag": "",
+                "ppe_tag": "",
+                "ppe_verified": False,
             }
         else:
             tracklets[tid]["end_ts"] = ts

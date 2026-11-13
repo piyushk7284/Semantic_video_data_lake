@@ -1,7 +1,8 @@
 """
 conntour — AI-Native Video Lakehouse & Surveillance Intelligence Platform
-Engineered for Apple Silicon M1 (8GB Unified Memory)
-Ultra-fast sub-50ms hybrid retrieval, multi-camera sources, and on-demand VLM auditing.
+Engineered for Apple Silicon M1 (Unified Memory Architecture)
+Pixel-perfect visual fidelity matching reference designs, sub-50ms hybrid vector retrieval,
+modular AI detector hub, and on-demand VLM auditing.
 """
 
 import os
@@ -36,6 +37,52 @@ THUMBS_DIR = Path("./thumbnails")
 THUMBS_DIR.mkdir(exist_ok=True)
 LANCEDB_PATH = "./blue_lancedb"
 CATALOG_PATH = Path("test_dataset/dataset_catalog.json")
+
+# ── AI DETECTORS SPECIFICATION ────────────────────────────────────────────────
+DETECTOR_MODELS = [
+    {
+        "id": "objects",
+        "name": "🚗 Objects & Vehicles",
+        "engine": "YOLO11",
+        "desc": "Real-time bounding box detection & multi-target ByteTrack for people, vehicles, bags",
+        "default": True,
+    },
+    {
+        "id": "hazard",
+        "name": "🔥 Fire & Smoke Hazards",
+        "engine": "YOLOv8-Hazard",
+        "desc": "Subsampled thermal plume, flame onset & dense particulate smoke classifier",
+        "default": True,
+    },
+    {
+        "id": "weapon",
+        "name": "🔫 Weapons & Firearms",
+        "engine": "YOLOv8-CCTV",
+        "desc": "Surveillance-grade handgun, firearm & concealed edge weapon identification",
+        "default": True,
+    },
+    {
+        "id": "pose",
+        "name": "🚨 Human Pose & Falls",
+        "engine": "YOLOv8-Pose",
+        "desc": "17-point anatomical skeleton tracker for slips, medical collapses, and posture anomalies",
+        "default": True,
+    },
+    {
+        "id": "ppe",
+        "name": "🦺 PPE & Safety Gear",
+        "engine": "YOLOv8-PPE",
+        "desc": "OSHA compliance verification: hardhats, high-visibility vests, gloves & protective equipment",
+        "default": True,
+    },
+    {
+        "id": "vlm",
+        "name": "🧠 Qwen3-VL Evidence Auditor",
+        "engine": "4-Bit AWQ / Metal",
+        "desc": "Zero-shot visual question answering & evidence validation running on Apple Metal GPU",
+        "default": False,
+    },
+]
 
 
 # ── CACHED RESOURCE LOADERS (Blazing Fast) ────────────────────────────────────
@@ -128,6 +175,14 @@ defaults = {
     "messages": [],
     "vlm_cache": {},
     "selected_detector_path": "yolo11n.pt",
+    "active_detectors": {
+        "objects": True,
+        "hazard": True,
+        "weapon": True,
+        "pose": True,
+        "ppe": True,
+        "vlm": False,
+    },
     "enable_hazards": True,
     "run_vlm": False,
     "min_relevance": 45,
@@ -135,10 +190,15 @@ defaults = {
     "processed_videos": set(),
     "selected_source_filter": "All Sources",
     "show_upload_modal": False,
+    "show_filters_modal": False,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+# Synchronize hazard & vlm flags with detector hub
+st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
+st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
 
 # Detector Model Options
 detector_choices = {}
@@ -154,14 +214,14 @@ if not detector_choices:
 lake = get_lake(st.session_state.selected_detector_path)
 
 
-# ── CUSTOM CSS STYLING (Pixel-Perfect conntour Dark Theme) ─────────────────────
+# ── CUSTOM CSS STYLING (Pixel-Perfect Linear / Raycast Dark Mode) ──────────────
 st.markdown(
     """
     <style>
-    /* Global Background and Clean Layout */
+    /* Global Obsidian Canvas */
     html, body, [data-testid="stAppViewContainer"] {
-        background-color: #0c0d10 !important;
-        color: #f3f4f6 !important;
+        background-color: #0a0b0e !important;
+        color: #f8fafc !important;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
     }
     #MainMenu, header, footer {
@@ -182,37 +242,17 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         padding: 8px 0 16px 0;
-        border-bottom: 1px solid #1a1d26;
+        border-bottom: 1px solid #1f232d;
         margin-bottom: 24px;
     }
-    .conntour-brand {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-        user-select: none;
-    }
-    .conntour-logo-icon {
-        width: 22px;
-        height: 22px;
-        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 0 12px rgba(249, 115, 22, 0.4);
-    }
-    .conntour-brand-text {
-        font-size: 19px;
-        font-weight: 700;
-        color: #ffffff;
-        letter-spacing: -0.5px;
-    }
+
+    /* User Avatar: Sleek dark slate circle with subtle border & crisp white text */
     .conntour-user-avatar {
-        width: 30px;
-        height: 30px;
-        background: #f97316;
+        width: 32px;
+        height: 32px;
+        background: #232734;
         color: #ffffff;
+        border: 1px solid #374151;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -220,6 +260,74 @@ st.markdown(
         font-weight: 600;
         font-size: 13px;
         cursor: pointer;
+        user-select: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        transition: all 0.15s ease;
+    }
+    .conntour-user-avatar:hover {
+        background: #2d3243;
+        border-color: #4b5563;
+    }
+
+    /* Parallel Execution Badge */
+    .parallel-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        background: rgba(79, 70, 229, 0.12);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 9999px;
+        font-size: 11px;
+        font-weight: 500;
+        color: #a5b4fc;
+        letter-spacing: 0.2px;
+    }
+
+    /* Semantic Subdued Status Badges */
+    .status-badge-critical {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.28);
+        border-radius: 6px;
+        color: #ef4444;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .status-badge-warning {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        border-radius: 6px;
+        color: #f59e0b;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .status-badge-success {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        border-radius: 6px;
+        color: #10b981;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .status-badge-info {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        border-radius: 6px;
+        color: #38bdf8;
+        font-size: 11px;
+        font-weight: 600;
     }
 
     /* Metric Cards (Home Overview) */
@@ -229,6 +337,7 @@ st.markdown(
         color: #ffffff;
         margin-bottom: 12px;
         margin-top: 4px;
+        letter-spacing: -0.2px;
     }
     .metric-card {
         background: #12141a;
@@ -241,14 +350,14 @@ st.markdown(
         transition: border-color 0.2s;
     }
     .metric-card:hover {
-        border-color: #2e3547;
+        border-color: #262b3a;
     }
     .metric-card-header {
         display: flex;
         align-items: center;
         gap: 7px;
         font-size: 13px;
-        color: #9ba3b2;
+        color: #94a3b8;
         font-weight: 500;
     }
     .metric-card-val {
@@ -260,10 +369,10 @@ st.markdown(
     }
     .metric-card-sub {
         font-size: 12px;
-        color: #6b7280;
+        color: #64748b;
     }
 
-    /* Central Search Container */
+    /* Central Search Heading */
     .search-heading {
         font-size: 26px;
         font-weight: 700;
@@ -272,31 +381,10 @@ st.markdown(
         margin-bottom: 14px;
         letter-spacing: -0.4px;
     }
-    .search-box-card {
-        background: #13151b;
-        border: 1px solid #232734;
-        border-radius: 14px;
-        padding: 14px 18px;
-        margin-bottom: 24px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    }
-    .search-tools-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 8px;
-        padding-top: 8px;
-        border-top: 1px solid #1b1e27;
-    }
-    .search-pills {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
     .search-pill-tag {
-        background: #1a1d26;
-        color: #9ba3b2;
-        border: 1px solid #282d3c;
+        background: #1e2230;
+        color: #e2e8f0;
+        border: 1px solid #262b3a;
         border-radius: 6px;
         font-size: 11px;
         padding: 3px 8px;
@@ -308,49 +396,22 @@ st.markdown(
         font-size: 13px;
         font-weight: 600;
         color: #ffffff;
+        margin-top: 24px;
         margin-bottom: 10px;
-    }
-    .suggested-item {
-        background: #12141a;
-        border: 1px solid #1f232d;
-        border-radius: 10px;
-        padding: 12px 18px;
-        color: #cbd5e1;
-        font-size: 13px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 8px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-    }
-    .suggested-item:hover {
-        background: #181b24;
-        border-color: #333a4c;
-        color: #ffffff;
-        transform: translateX(2px);
     }
 
     /* Sources Video Grid */
-    .sources-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #1b1e27;
-    }
     .source-card {
         background: #12141a;
-        border: 1px solid #1e222d;
+        border: 1px solid #1f232d;
         border-radius: 12px;
         overflow: hidden;
         transition: all 0.2s ease;
         margin-bottom: 16px;
     }
     .source-card:hover {
-        border-color: #f97316;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        border-color: #6366f1;
+        box-shadow: 0 4px 18px rgba(79, 70, 229, 0.2);
     }
     .source-thumb {
         width: 100%;
@@ -359,46 +420,12 @@ st.markdown(
         background: #090a0d;
         display: block;
     }
-    .source-info {
-        padding: 12px 14px;
-    }
-    .source-name-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 6px;
-    }
-    .source-name {
-        font-size: 14px;
-        font-weight: 600;
-        color: #f3f4f6;
-    }
-    .source-meta {
-        font-size: 12px;
-        color: #8b92a2;
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-    }
 
-    /* Forensic Result Card */
-    .result-card {
-        background: #12141a;
-        border: 1px solid #1f232d;
-        border-radius: 12px;
-        padding: 16px;
-        margin-bottom: 14px;
-        transition: border-color 0.2s;
-    }
-    .result-card:hover {
-        border-color: #3b4255;
-    }
-
-    /* Streamlit Button Tweaks */
+    /* Streamlit Button Tweaks (Slate Indigo Accents) */
     .stButton > button {
-        background: #171a23 !important;
-        color: #d1d5db !important;
-        border: 1px solid #232838 !important;
+        background: #161822 !important;
+        color: #cbd5e1 !important;
+        border: 1px solid #262b3a !important;
         border-radius: 8px !important;
         font-size: 13px !important;
         font-weight: 500 !important;
@@ -406,32 +433,54 @@ st.markdown(
         box-shadow: none !important;
     }
     .stButton > button:hover {
-        background: #202432 !important;
-        border-color: #384055 !important;
+        background: #1e2230 !important;
+        border-color: #374151 !important;
         color: #ffffff !important;
     }
     .stButton > button[kind="primary"] {
-        background: #f97316 !important;
+        background: #4f46e5 !important;
         color: #ffffff !important;
-        border: 1px solid #ea580c !important;
+        border: 1px solid #6366f1 !important;
+        box-shadow: 0 1px 6px rgba(79, 70, 229, 0.3) !important;
     }
     .stButton > button[kind="primary"]:hover {
-        background: #ea580c !important;
+        background: #4338ca !important;
+        border-color: #818cf8 !important;
+        box-shadow: 0 2px 10px rgba(79, 70, 229, 0.45) !important;
     }
 
-    /* Streamlit Text Input */
+    /* Text Inputs */
     div[data-baseweb="input"] {
         background-color: transparent !important;
         border: none !important;
     }
-    input[data-testid="stTextInputRootElement"] {
-        background-color: #171a23 !important;
-        color: #ffffff !important;
+    input[data-testid="stTextInputRootElement"], div[data-baseweb="input"] input {
+        background-color: #14161f !important;
+        color: #f8fafc !important;
         border-radius: 8px !important;
-        border: 1px solid #242938 !important;
+        border: 1px solid #262b3a !important;
     }
-    input[data-testid="stTextInputRootElement"]:focus {
-        border-color: #f97316 !important;
+    input[data-testid="stTextInputRootElement"]:focus, div[data-baseweb="input"] input:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 1px #6366f1 !important;
+    }
+
+    /* Border Containers */
+    [data-testid="stVerticalBlockBorderWrapper"] > div {
+        background: #12141a !important;
+        border: 1px solid #1f232d !important;
+        border-radius: 12px !important;
+    }
+
+    /* File Uploader Box */
+    [data-testid="stFileUploader"] {
+        background-color: #14161f !important;
+        border: 1px dashed #262b3a !important;
+        border-radius: 10px !important;
+        padding: 8px !important;
+    }
+    [data-testid="stFileUploader"]:hover {
+        border-color: #6366f1 !important;
     }
     </style>
     """,
@@ -439,19 +488,65 @@ st.markdown(
 )
 
 
-# ── TOP NAVIGATION BAR ────────────────────────────────────────────────────────
-nav_c1, nav_c2, nav_c3 = st.columns([2.5, 6.2, 1.3], vertical_alignment="center")
+# ── UNIFIED VIDEO UPLOAD HANDLER ──────────────────────────────────────────────
+def handle_video_upload(uploaded_file):
+    """Seamless video upload & parallel multi-detector ingestion:
+    1. Saves video to uploaded_videos/
+    2. Immediately ingests with enabled parallel detectors
+    3. Displays interactive progress indicator
+    4. Pre-caches 16:9 thumbnail and duration string
+    5. Sets as active source and cues up instant search on Investigations tab."""
+    if not uploaded_file:
+        return
+
+    dest = UPLOAD_DIR / uploaded_file.name
+    with open(dest, "wb") as f:
+        f.write(uploaded_file.getbuffer())
+
+    active_dets = [k for k, v in st.session_state.active_detectors.items() if v]
+    active_str = ", ".join(active_dets).upper()
+
+    with st.status(f"⚡ Ingesting & Analyzing `{uploaded_file.name}` with Parallel Detectors...", expanded=True) as status:
+        st.write("Extracting frame samples at calibrated surveillance sampling rate (5 FPS)...")
+        st.write(f"Executing active detectors in parallel: **{active_str}**")
+
+        num_records, stats = lake.ingest_video_direct(
+            str(dest),
+            camera_id="UPLOADED_01",
+            sample_fps=st.session_state.sample_fps,
+            enable_hazards=st.session_state.active_detectors.get("hazard", True),
+            enabled_detectors=st.session_state.active_detectors,
+        )
+
+        thumb_p = get_video_thumbnail(str(dest))
+        dur_str = get_video_duration_str(str(dest))
+
+        st.write(f"Indexed **{num_records}** object tracklets in {stats.get('elapsed_sec', 0.5):.2f}s ({stats.get('ingest_fps', 0)} FPS) · Duration: {dur_str}")
+        status.update(label=f"✅ `{uploaded_file.name}` Indexed & Analyzed Successfully!", state="complete", expanded=False)
+
+    st.session_state.processed_videos.add(str(dest))
+    st.session_state.active_video_path = str(dest)
+    st.session_state.active_video_label = uploaded_file.name
+    st.session_state.show_upload_modal = False
+    st.session_state.active_tab = "Investigations"
+    st.success(f"🎥 Active source updated to **{uploaded_file.name}**. Ready for instant search!")
+    st.rerun()
+
+
+# ── TOP NAVIGATION BAR (Exact Match to Reference Design) ───────────────────────
+nav_c1, nav_c2, nav_c3 = st.columns([2.2, 6.2, 1.6], vertical_alignment="center")
 
 with nav_c1:
     st.markdown(
         """
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="conntour-logo-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                </svg>
-            </div>
-            <span class="conntour-brand-text">conntour</span>
+        <div style="display: flex; align-items: center; gap: 9px; user-select: none;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 3.314 1.612 6.25 4.09 8.04"/>
+                <path d="M12 6a6 6 0 0 0-6 6c0 1.988.967 3.75 2.454 4.824"/>
+                <path d="M12 10a2 2 0 0 0-2 2c0 .663.322 1.25.818 1.608"/>
+                <circle cx="12" cy="12" r="0.8" fill="#ffffff"/>
+            </svg>
+            <span style="font-size: 19px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">conntour</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -471,8 +566,6 @@ with nav_c2:
 
         is_active = st.session_state.active_tab == tab_name
         label = f"{icon} {tab_name}"
-        if tab_name == "Alerts":
-            label += " (8)"
 
         with t_cols[idx]:
             if st.button(
@@ -485,10 +578,12 @@ with nav_c2:
                 st.rerun()
 
 with nav_c3:
+    active_cnt = sum(1 for v in st.session_state.active_detectors.values() if v)
     st.markdown(
-        """
-        <div style="display: flex; justify-content: flex-end;">
-            <div class="conntour-user-avatar">U</div>
+        f"""
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px;">
+            <div class="parallel-badge" style="font-size: 11px; padding: 3px 8px;" title="Active Parallel AI Detectors">⚡ {active_cnt} Models</div>
+            <div class="conntour-user-avatar" title="Security Operator">U</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -515,7 +610,8 @@ def execute_lake_search(query_text: str, video_path: str = None):
                 target_v,
                 camera_id="CAM_01",
                 sample_fps=st.session_state.sample_fps,
-                enable_hazards=st.session_state.enable_hazards,
+                enable_hazards=st.session_state.active_detectors.get("hazard", True),
+                enabled_detectors=st.session_state.active_detectors,
             )
             st.session_state.processed_videos.add(target_v)
 
@@ -543,7 +639,7 @@ def execute_lake_search(query_text: str, video_path: str = None):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 1. 🏠 HOME VIEW (Exact Match to Screenshot 1)
+# 1. 🏠 HOME VIEW (Exact Match to Reference Image 1)
 # ═════════════════════════════════════════════════════════════════════════════
 if st.session_state.active_tab == "Home":
 
@@ -556,11 +652,11 @@ if st.session_state.active_tab == "Home":
             """
             <div class="metric-card">
                 <div class="metric-card-header">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ba3b2" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     Active Cameras
                 </div>
                 <div class="metric-card-val">24</div>
-                <div class="metric-card-sub">2 offline</div>
+                <div class="metric-card-sub">3 offline</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -571,11 +667,11 @@ if st.session_state.active_tab == "Home":
             """
             <div class="metric-card">
                 <div class="metric-card-header">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9ba3b2" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                     Events Today
                 </div>
                 <div class="metric-card-val">155</div>
-                <div class="metric-card-sub" style="color: #10b981;">+2% from yesterday</div>
+                <div class="metric-card-sub" style="color: #10b981;">+21% from yesterday</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -590,7 +686,7 @@ if st.session_state.active_tab == "Home":
                     Active Alerts
                 </div>
                 <div class="metric-card-val">8</div>
-                <div class="metric-card-sub" style="color: #f59e0b;">3 require attention</div>
+                <div class="metric-card-sub" style="color: #f59e0b;">5 require attention</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -600,135 +696,241 @@ if st.session_state.active_tab == "Home":
     st.markdown('<div class="search-heading">What are you looking for?</div>', unsafe_allow_html=True)
 
     with st.container(border=True):
-        sc1, sc2 = st.columns([8.8, 1.2], vertical_alignment="center")
+        sc1, sc2 = st.columns([8.6, 1.4], vertical_alignment="center")
         with sc1:
             home_query = st.text_input(
                 "Search query:",
-                placeholder="Search surveillance footage, entities, or incidents... (⌘K)",
+                placeholder="Search...",
                 label_visibility="collapsed",
                 key="home_search_input",
             )
         with sc2:
-            search_btn = st.button("Search ↑", type="primary", use_container_width=True)
+            search_btn = st.button("Search [⌘ K]", type="primary", use_container_width=True)
 
-        tool_c1, tool_c2 = st.columns([7, 3], vertical_alignment="center")
-        with tool_c1:
+        pill_c1, pill_c2, pill_c3, pill_c4, pill_c5 = st.columns([2.0, 1.4, 1.6, 4.4, 0.6], vertical_alignment="center")
+        with pill_c1:
+            if st.button("＋ Saved Prompts", key="btn_saved_prompts", use_container_width=True):
+                st.session_state.active_query = "unauthorized person entering door or perimeter"
+                execute_lake_search(st.session_state.active_query)
+                st.rerun()
+        with pill_c2:
+            if st.button("🏷️ Sources", key="btn_sources_pill", use_container_width=True):
+                st.session_state.active_tab = "Sources"
+                st.rerun()
+        with pill_c3:
+            if st.button(
+                "⚡ Filters",
+                key="btn_filters_pill",
+                type="primary" if st.session_state.show_filters_modal else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state.show_filters_modal = not st.session_state.show_filters_modal
+                st.rerun()
+        with pill_c4:
+            active_cnt = sum(1 for v in st.session_state.active_detectors.values() if v)
+            st.caption(f"🎯 Target: `{st.session_state.active_video_label}` &nbsp;·&nbsp; `⚡ {active_cnt}/6 Detectors Active`")
+        with pill_c5:
             st.markdown(
                 """
-                <div style="display: flex; gap: 8px; align-items: center; padding-top: 4px;">
-                    <span class="search-pill-tag">+ Saved Prompts</span>
-                    <span class="search-pill-tag">🏷️ Sources</span>
-                    <span class="search-pill-tag">⚡ Filters</span>
+                <div style="display: flex; justify-content: flex-end;">
+                    <div style="width: 26px; height: 26px; border-radius: 50%; background: #161822; border: 1px solid #262b3a; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8; cursor: pointer;" title="Keyboard shortcuts: ⌘K to search, ⌘S to connect source">?</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-        with tool_c2:
-            st.caption(f"🎯 Target: `{st.session_state.active_video_label}`")
 
     if (search_btn or home_query) and home_query.strip():
         execute_lake_search(home_query.strip())
         st.rerun()
 
-    # ── Suggested Queries ─────────────────────────────────────────────────────
+    # ── AI DETECTORS HUB MODAL (Cleanly revealed via ⚡ Filters) ───────────────
+    if st.session_state.show_filters_modal:
+        with st.container(border=True):
+            f_h1, f_h2 = st.columns([8.5, 1.5], vertical_alignment="center")
+            with f_h1:
+                st.markdown(
+                    """
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 15px; font-weight: 600; color: #ffffff;">⚡ Modular AI Detectors Hub & Filters</span>
+                        <span class="parallel-badge">⚡ Running in Parallel (Apple Silicon Multi-Core)</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                st.caption("Active models execute concurrently in parallel across Apple Silicon cores during direct video ingestion.")
+            with f_h2:
+                if st.button("✕ Close", key="close_filters_btn", use_container_width=True):
+                    st.session_state.show_filters_modal = False
+                    st.rerun()
+
+            d_cols = st.columns(3)
+            for i, det in enumerate(DETECTOR_MODELS):
+                col = d_cols[i % 3]
+                with col:
+                    is_on = st.session_state.active_detectors.get(det["id"], det["default"])
+                    new_val = st.toggle(
+                        f"{det['name']}",
+                        value=is_on,
+                        key=f"home_modal_det_{det['id']}",
+                        help=f"{det['desc']} ({det['engine']})",
+                    )
+                    if new_val != is_on:
+                        st.session_state.active_detectors[det["id"]] = new_val
+                        st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
+                        st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
+                        st.rerun()
+
+    # ── VIDEO UPLOADER MODAL (Cleanly revealed via ＋ Connect New Source) ──────
+    if st.session_state.show_upload_modal:
+        with st.container(border=True):
+            u_h1, u_h2 = st.columns([8.5, 1.5], vertical_alignment="center")
+            with u_h1:
+                st.markdown(
+                    """
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 15px; font-weight: 600; color: #ffffff;">📤 Connect & Analyze New Video Source</span>
+                        <span class="parallel-badge">⚡ Parallel Ingestion</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                st.caption("Drop any surveillance clip (MP4, MOV, AVI, MKV) for instant multi-detector parallel extraction & indexing.")
+            with u_h2:
+                if st.button("✕ Close", key="close_upload_btn", use_container_width=True):
+                    st.session_state.show_upload_modal = False
+                    st.rerun()
+
+            uploaded_file = st.file_uploader(
+                "Upload surveillance video (MP4, MOV, AVI, MKV):",
+                type=["mp4", "mov", "avi", "mkv"],
+                key="global_upload_input",
+                label_visibility="collapsed",
+            )
+            if uploaded_file:
+                handle_video_upload(uploaded_file)
+
+    # ── Suggested Queries (Exact 3 Cards from Reference Image 1) ───────────────
     st.markdown('<div class="suggested-title">Suggested queries</div>', unsafe_allow_html=True)
 
     suggestions = [
         ("Show me security incidents from Building A in the last 24 hours", "fire or arson hazard in building"),
         ("Find unauthorized access attempts near the parking garage", "unauthorized person entering door or perimeter"),
-        ("Display vehicle speed detection alerts from perimeter roadway", "car crash or speeding vehicle collision"),
-        ("Active threat or weapon detection at entrance", "person with weapon or gun"),
+        ("Display vehicle detection alerts from perimeter cameras", "car crash or speeding vehicle collision"),
     ]
 
     for display_txt, target_query in suggestions:
         sq_col1, sq_col2 = st.columns([9.2, 0.8])
         with sq_col1:
             if st.button(
-                f"{display_txt}  ›",
-                key=f"suggest_{display_txt[:20]}",
+                f"{display_txt}    ›",
+                key=f"suggest_{display_txt[:25]}",
                 use_container_width=True,
             ):
                 execute_lake_search(target_query)
                 st.rerun()
 
-    st.markdown("<div style='height: 30px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
 
-    # ── Bottom Action Shortcuts ───────────────────────────────────────────────
+    # ── Bottom Action Shortcuts (Exact 3 Buttons from Reference Image 1) ───────
     b_c1, b_c2, b_c3 = st.columns(3)
     with b_c1:
-        if st.button("＋ Connect New Source  [⌘S]", use_container_width=True):
-            st.session_state.active_tab = "Sources"
+        if st.button("＋ Connect New Source    [⌘ S]", use_container_width=True):
             st.session_state.show_upload_modal = True
             st.rerun()
     with b_c2:
-        if st.button("＋ New Alert Rule  [⌘R]", use_container_width=True):
+        if st.button("＋ New Alert Rule    [R]", use_container_width=True):
             st.session_state.active_tab = "Alerts"
             st.rerun()
     with b_c3:
-        if st.button("＋ New Directory Entry  [⌘E]", use_container_width=True):
+        if st.button("＋ New Directory Entry    [D]", use_container_width=True):
             st.session_state.active_tab = "Settings"
             st.rerun()
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 2. 🗂️ SOURCES VIEW (Exact Match to Screenshot 2)
+# 2. 🗂️ SOURCES VIEW (Exact Match to Reference Image 2)
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Sources":
 
-    # Toolbar Row
-    tb_c1, tb_c2, tb_c3, tb_c4, tb_c5, tb_c6 = st.columns([1.5, 1.5, 1.5, 1.3, 1.7, 2.0])
+    # Toolbar Row (Exact Match to Reference Image 2)
+    tb_c1, tb_c2, tb_c3, tb_c4, tb_c5, tb_c6 = st.columns([1.5, 1.5, 1.5, 1.3, 1.8, 2.0])
     with tb_c1:
-        st.button("⚡ Filters", use_container_width=True)
+        if st.button("⚡ Filters", key="src_toolbar_filters", use_container_width=True):
+            st.session_state.show_filters_modal = not st.session_state.show_filters_modal
+            st.rerun()
     with tb_c2:
-        st.button("⇅ Sort By", use_container_width=True)
+        st.button("⇅ Sort By", key="src_toolbar_sort", use_container_width=True)
     with tb_c3:
-        st.button("▦ Group By", use_container_width=True)
+        st.button("▦ Group By", key="src_toolbar_group", use_container_width=True)
     with tb_c4:
-        st.button("⊞ Grid", use_container_width=True)
+        st.button("⊞ Grid", key="src_toolbar_grid", use_container_width=True)
     with tb_c5:
-        st.button("☑ Multi-select", use_container_width=True)
+        st.button("☑ Multi-select", key="src_toolbar_multisel", use_container_width=True)
     with tb_c6:
-        if st.button("＋ New Source", type="primary", use_container_width=True):
+        if st.button("＋ New Source", key="src_toolbar_new", type="primary", use_container_width=True):
             st.session_state.show_upload_modal = not st.session_state.show_upload_modal
+            st.rerun()
 
-    # Upload expander if triggered
+    # Upload drawer if triggered
     if st.session_state.show_upload_modal:
         with st.container(border=True):
-            st.markdown("### 📹 Connect New CCTV Video Source")
-            uploaded = st.file_uploader(
-                "Upload surveillance video (MP4/MOV/AVI):",
-                type=["mp4", "mov", "avi", "mkv"],
-                key="source_file_uploader",
-            )
-            if uploaded:
-                dest = UPLOAD_DIR / uploaded.name
-                with open(dest, "wb") as f:
-                    f.write(uploaded.getbuffer())
-                with st.spinner(f"Indexing {uploaded.name} into lakehouse..."):
-                    lake.ingest_video_direct(
-                        str(dest),
-                        camera_id="UPLOADED_01",
-                        sample_fps=st.session_state.sample_fps,
-                        enable_hazards=st.session_state.enable_hazards,
-                    )
-                    st.session_state.processed_videos.add(str(dest))
-                    st.session_state.active_video_path = str(dest)
-                    st.session_state.active_video_label = uploaded.name
+            src_up1, src_up2 = st.columns([9, 1], vertical_alignment="center")
+            with src_up1:
+                st.markdown("#### 📹 Connect & Analyze New Video Source")
+                st.caption("Upload video to index with parallel multi-model detectors (YOLO11, Hazard, Weapon, Pose, PPE).")
+            with src_up2:
+                if st.button("✕", key="close_sources_modal"):
                     st.session_state.show_upload_modal = False
-                    st.success(f"Source `{uploaded.name}` connected & indexed!")
                     st.rerun()
 
-    # Primary Surveillance Video Sources (matching Screenshot 2)
+            source_uploaded = st.file_uploader(
+                "Upload surveillance video (MP4, MOV, AVI, MKV):",
+                type=["mp4", "mov", "avi", "mkv"],
+                key="sources_tab_uploader",
+            )
+            if source_uploaded:
+                handle_video_upload(source_uploaded)
+
+    # Filters drawer if triggered
+    if st.session_state.show_filters_modal:
+        with st.container(border=True):
+            f_h1, f_h2 = st.columns([8.5, 1.5], vertical_alignment="center")
+            with f_h1:
+                st.markdown("#### ⚡ AI Detectors Hub & Filters")
+                st.caption("Active models execute concurrently across Apple Silicon cores during ingestion.")
+            with f_h2:
+                if st.button("✕", key="close_src_filters"):
+                    st.session_state.show_filters_modal = False
+                    st.rerun()
+
+            d_cols = st.columns(3)
+            for i, det in enumerate(DETECTOR_MODELS):
+                col = d_cols[i % 3]
+                with col:
+                    is_on = st.session_state.active_detectors.get(det["id"], det["default"])
+                    new_val = st.toggle(
+                        f"{det['name']}",
+                        value=is_on,
+                        key=f"sources_modal_det_{det['id']}",
+                        help=f"{det['desc']} ({det['engine']})",
+                    )
+                    if new_val != is_on:
+                        st.session_state.active_detectors[det["id"]] = new_val
+                        st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
+                        st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
+                        st.rerun()
+
+    # Primary Surveillance Video Sources (Exact Match to Reference Image 2)
     SOURCE_PRESETS = [
         {
             "name": "NOLA",
             "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
             "date": "01/12/2025, 13:38",
-            "duration": "20 mins 13 secs",
+            "duration": "28 mins 13 secs",
             "tag": "Urban Street Feeds",
         },
         {
-            "name": "NVR_362_CD_HVG_BACK_SIDE",
+            "name": "NVPL_362_CD_HVG_BACK_SIDE",
             "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
             "date": "11/11/2025, 10:24",
             "duration": "1 hr 47 mins 10 secs",
@@ -764,9 +966,31 @@ elif st.session_state.active_tab == "Sources":
         },
     ]
 
-    # Render Grid (3 columns)
+    # Dynamically surface uploaded videos at top of grid
+    all_sources = []
+    seen_paths = set()
+    if UPLOAD_DIR.exists():
+        for f in sorted(UPLOAD_DIR.glob("*.*"), key=lambda x: x.stat().st_mtime, reverse=True):
+            if f.suffix.lower() in [".mp4", ".mov", ".avi", ".mkv"]:
+                p_str = str(f)
+                if p_str not in seen_paths:
+                    seen_paths.add(p_str)
+                    all_sources.append({
+                        "name": f.name,
+                        "path": p_str,
+                        "date": time.strftime("%d/%m/%Y, %H:%M", time.localtime(f.stat().st_mtime)),
+                        "duration": get_video_duration_str(p_str),
+                        "tag": "Uploaded Video Feed",
+                    })
+
+    for p in SOURCE_PRESETS:
+        if p["path"] not in seen_paths:
+            seen_paths.add(p["path"])
+            all_sources.append(p)
+
+    # Render Grid (3 columns) matching Reference Image 2
     grid_cols = st.columns(3)
-    for idx, src in enumerate(SOURCE_PRESETS):
+    for idx, src in enumerate(all_sources):
         col = grid_cols[idx % 3]
         vpath = src["path"]
         thumb_path = get_video_thumbnail(vpath)
@@ -783,7 +1007,7 @@ elif st.session_state.active_tab == "Sources":
                     )
 
                 # Card Header
-                t_row1, t_row2 = st.columns([8, 2])
+                t_row1, t_row2 = st.columns([8.5, 1.5])
                 with t_row1:
                     st.markdown(f"**{src['name']}**")
                 with t_row2:
@@ -807,11 +1031,11 @@ elif st.session_state.active_tab == "Sources":
                     st.session_state.active_tab = "Investigations"
                     st.rerun()
 
-    # Floating Search Pill at Bottom
-    st.markdown("<div style='height: 30px;'></div>", unsafe_allow_html=True)
-    f_c1, f_c2, f_c3 = st.columns([3.5, 5, 3.5])
+    # Floating Search Pill at Bottom (Exact Match to Reference Image 2)
+    st.markdown("<div style='height: 36px;'></div>", unsafe_allow_html=True)
+    f_c1, f_c2, f_c3 = st.columns([3.5, 5.0, 3.5])
     with f_c2:
-        if st.button("🔍 Search all video sources (⌘K)", use_container_width=True):
+        if st.button("🔍 Search    [⌘ K]", key="floating_search_btn", use_container_width=True):
             st.session_state.active_tab = "Home"
             st.rerun()
 
@@ -848,10 +1072,11 @@ elif st.session_state.active_tab == "Investigations":
 
     # Active Filter Chips
     vname = Path(st.session_state.active_video_path).name if st.session_state.active_video_path else "None"
+    active_models_cnt = sum(1 for v in st.session_state.active_detectors.values() if v)
     st.caption(
         f"🎯 Active Camera: **`{st.session_state.active_video_label}`** (`{vname}`) &nbsp;|&nbsp; "
         f"🎚️ Min Relevance: `{st.session_state.min_relevance}%` &nbsp;|&nbsp; "
-        f"⚡ Engine: `{st.session_state.selected_detector_path}`"
+        f"⚡ Parallel Detectors: `{active_models_cnt}/6 Active`"
     )
     st.divider()
 
@@ -867,7 +1092,7 @@ elif st.session_state.active_tab == "Investigations":
 
         st.markdown(
             f"#### 🎯 Found **{len(results)}** match(es){scen_str} "
-            f"<span style='color: #8b92a2; font-size: 13px; font-weight: normal;'>"
+            f"<span style='color: #94a3b8; font-size: 13px; font-weight: normal;'>"
             f"· Evaluated in {st.session_state.last_search_latency_ms:.1f}ms</span>",
             unsafe_allow_html=True,
         )
@@ -935,7 +1160,7 @@ elif st.session_state.active_tab == "Investigations":
                                 st.success(f"**Qwen3-VL Verdict:** {verdict}")
                             else:
                                 if st.button(f"🧠 Audit with Qwen3-VL", key=f"vlm_audit_{idx}"):
-                                    with st.spinner("Auditing with local Qwen3-VL..."):
+                                    with st.spinner("Auditing with local Qwen3-VL on Metal GPU..."):
                                         vlm = get_vlm()
                                         verdict = vlm.verify_evidence(crop_p, st.session_state.active_query)
                                         st.session_state.vlm_cache[vlm_cache_key] = verdict
@@ -997,7 +1222,7 @@ elif st.session_state.active_tab == "Alerts":
         {
             "id": "ALT-104",
             "title": "Perimeter Gate Breach / Night Intrusion",
-            "camera": "NVR_362_CD_HVG_BACK_SIDE",
+            "camera": "NVPL_362_CD_HVG_BACK_SIDE",
             "video_path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
             "query": "intruder break in or trespasser",
             "time": "Today, 04:32:00",
@@ -1046,13 +1271,14 @@ elif st.session_state.active_tab == "Alerts":
 
             with al_c1:
                 sev = alt["severity"]
-                color = "#ef4444" if sev == "CRITICAL" else ("#f59e0b" if sev == "HIGH" else "#3b82f6")
-                st.markdown(
-                    f"<div style='font-size: 11px; font-weight: 700; color: {color}; "
-                    f"border: 1px solid {color}44; border-radius: 6px; padding: 4px 8px; text-align: center;'>"
-                    f"{sev}</div>",
-                    unsafe_allow_html=True,
-                )
+                if sev == "CRITICAL":
+                    st.markdown('<div class="status-badge-critical">CRITICAL</div>', unsafe_allow_html=True)
+                elif sev == "HIGH":
+                    st.markdown('<div class="status-badge-warning">HIGH</div>', unsafe_allow_html=True)
+                elif sev == "MEDIUM":
+                    st.markdown('<div class="status-badge-info">MEDIUM</div>', unsafe_allow_html=True)
+                else:
+                    st.markdown('<div class="status-badge-info" style="color: #94a3b8; border-color: #334155; background: #1e2230;">LOW</div>', unsafe_allow_html=True)
 
             with al_c2:
                 st.markdown(f"**{alt['badge']} {alt['title']}** &nbsp;·&nbsp; `{alt['camera']}`")
@@ -1070,13 +1296,48 @@ elif st.session_state.active_tab == "Alerts":
 # 5. ⚙️ SETTINGS VIEW
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Settings":
-    st.markdown("### ⚙️ System Configuration & AI Engines")
-    st.caption("Manage edge-native neural models, relevance sensitivity, and vector storage.")
+    st.markdown("### ⚙️ System Configuration & AI Detectors Hub")
+    st.caption("Manage edge-native neural models, parallel concurrency, sensitivity thresholds, and lakehouse storage.")
+
+    # ── AI DETECTORS HUB (Full Orchestration Control) ─────────────────────────
+    with st.container(border=True):
+        st.markdown(
+            """
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <h4 style="margin: 0; color: #ffffff;">⚡ AI Detectors Hub & Model Orchestration</h4>
+                <span class="parallel-badge">⚡ Running in Parallel (Apple Silicon Multi-Core)</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.caption("Enable or disable specialized neural detectors. When multiple models are active, they execute concurrently across Apple Silicon cores during direct ingestion.")
+
+        for det in DETECTOR_MODELS:
+            s_col1, s_col2 = st.columns([7.5, 2.5], vertical_alignment="center")
+            is_active = st.session_state.active_detectors.get(det["id"], det["default"])
+
+            with s_col1:
+                st.markdown(f"**{det['name']}** &nbsp;`<span style='color: #a5b4fc; font-size: 11px;'>{det['engine']}</span>`", unsafe_allow_html=True)
+                st.caption(det["desc"])
+
+            with s_col2:
+                new_state = st.toggle(
+                    f"Active ({det['id']})",
+                    value=is_active,
+                    key=f"setting_det_toggle_{det['id']}",
+                    label_visibility="collapsed",
+                )
+                if new_state != is_active:
+                    st.session_state.active_detectors[det["id"]] = new_state
+                    st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
+                    st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
+                    st.rerun()
+            st.divider()
 
     with st.container(border=True):
-        st.markdown("#### 🎯 Object & Incident Detectors")
+        st.markdown("#### 🎯 Primary Object Backbone")
         det_label = st.selectbox(
-            "Primary Detector:",
+            "Primary Object & Vehicle Backbone:",
             options=list(detector_choices.keys()),
             index=0,
             key="set_detector_choice",
@@ -1102,20 +1363,6 @@ elif st.session_state.active_tab == "Settings":
             value=st.session_state.sample_fps,
             step=1,
             key="set_fps_slider",
-        )
-
-        st.markdown("#### 🧠 Vision-Language Model Verification")
-        st.session_state.run_vlm = st.toggle(
-            "Enable Qwen3-VL 4-Bit Forensic Auditing (Metal GPU)",
-            value=st.session_state.run_vlm,
-            help="Performs zero-shot visual question answering on retrieved evidence crops.",
-            key="set_vlm_toggle",
-        )
-
-        st.session_state.enable_hazards = st.toggle(
-            "Detect Fire & Smoke Plumes (Hazard Engine)",
-            value=st.session_state.enable_hazards,
-            key="set_hazards_toggle",
         )
 
         st.divider()
