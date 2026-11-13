@@ -681,17 +681,22 @@ class SemanticVideoDataLake:
         return crop_path or ""
 
     def embed_text(self, text: str) -> list[float]:
-        expanded = expand_query(text)
-        prompts = []
-        for term in expanded[:3]:
-            prompts.extend([f"a photo of a {term}", f"a surveillance shot of {term}", term])
+        clean_text = text.strip().lower()
+        if not hasattr(self, "_text_embed_cache"):
+            self._text_embed_cache = {}
+        if clean_text in self._text_embed_cache:
+            return self._text_embed_cache[clean_text]
+
+        prompts = [f"a photo of a {clean_text}", clean_text]
         with torch.no_grad():
             tokens = self.tokenizer(prompts)
             feat = self.clip_model.encode_text(tokens)
             feat /= feat.norm(dim=-1, keepdim=True)
             feat = feat.mean(dim=0, keepdim=True)
             feat /= feat.norm(dim=-1, keepdim=True)
-            return feat.squeeze().cpu().numpy().astype(np.float32).tolist()
+            res = feat.squeeze().cpu().numpy().astype(np.float32).tolist()
+            self._text_embed_cache[clean_text] = res
+            return res
 
     def get_indexed_classes(self, video_path: str = None) -> list[str]:
         if not self.table_exists():
@@ -776,17 +781,21 @@ class SemanticVideoDataLake:
         # Contrastive attribute tokens if query specifies visual attributes
         pos_feat, neg_feat = None, None
         if is_attr:
-            with torch.no_grad():
-                toks = self.tokenizer([pos_prompt_text, neg_prompt])
-                feats = self.clip_model.encode_text(toks)
-                feats /= feats.norm(dim=-1, keepdim=True)
-                pos_feat, neg_feat = feats[0:1], feats[1:2]
+            if not hasattr(self, "_attr_prompt_cache"):
+                self._attr_prompt_cache = {}
+            cache_key = (pos_prompt_text, neg_prompt)
+            if cache_key in self._attr_prompt_cache:
+                pos_feat, neg_feat = self._attr_prompt_cache[cache_key]
+            else:
+                with torch.no_grad():
+                    toks = self.tokenizer([pos_prompt_text, neg_prompt])
+                    feats = self.clip_model.encode_text(toks)
+                    feats /= feats.norm(dim=-1, keepdim=True)
+                    pos_feat, neg_feat = feats[0:1], feats[1:2]
+                self._attr_prompt_cache[cache_key] = (pos_feat, neg_feat)
 
-        # Query tensor for target class semantic alignment
-        with torch.no_grad():
-            q_tok = self.tokenizer([f"a photo of a {clean_query}", clean_query])
-            q_tensor = self.clip_model.encode_text(q_tok).mean(dim=0, keepdim=True)
-            q_tensor /= q_tensor.norm(dim=-1, keepdim=True)
+        # Query tensor for target class semantic alignment (reused from embed_text)
+        q_tensor = torch.tensor([q_vec], dtype=torch.float32)
 
         results = []
         on_demand_eval_count = 0
@@ -863,7 +872,7 @@ class SemanticVideoDataLake:
                         elif threat_tag == "" and "threat_tag" in row_dict:
                             spec_verified = False
                             spec_msg = "No weapon detected"
-                        elif getattr(self, "weapon_detector", None) is not None and on_demand_eval_count < 3:
+                        elif getattr(self, "weapon_detector", None) is not None and on_demand_eval_count < 1:
                             spec_verified, spec_conf, spec_msg = self.verify_weapon_crop(crop_path)
                             on_demand_eval_count += 1
                         else:
@@ -877,7 +886,7 @@ class SemanticVideoDataLake:
                         elif pose_tag != "" and pose_tag != "fall_detected":
                             spec_verified = False
                             spec_msg = "Upright posture (No fall)"
-                        elif getattr(self, "pose_detector", None) is not None and on_demand_eval_count < 3:
+                        elif getattr(self, "pose_detector", None) is not None and on_demand_eval_count < 1:
                             mode = "fall"
                             spec_verified, spec_conf, spec_msg = self.verify_pose_crop(crop_path, mode=mode)
                             on_demand_eval_count += 1
@@ -892,7 +901,7 @@ class SemanticVideoDataLake:
                         elif ppe_tag == "" and "ppe_tag" in row_dict:
                             spec_verified = False
                             spec_msg = "No PPE detected"
-                        elif getattr(self, "ppe_detector", None) is not None and on_demand_eval_count < 3:
+                        elif getattr(self, "ppe_detector", None) is not None and on_demand_eval_count < 1:
                             spec_verified, spec_conf, spec_msg = self.verify_ppe_crop(crop_path)
                             on_demand_eval_count += 1
                         else:
@@ -908,8 +917,8 @@ class SemanticVideoDataLake:
                         diff = 0.05
                     elif spec_verified is False and spec_model in ["weapon", "pose", "ppe"]:
                         is_pure_threat_query = (
-                            any(w in clean_query.split() for w in ["weapon", "shooting", "shooter", "gun", "rifle", "pistol", "knife", "firearm", "fall", "collapse"])
-                            and not any(w in clean_query.split() for w in ["robbing", "robbery", "theft", "burglary", "vandalism", "fighting"])
+                            any(w in clean_query for w in ["weapon", "shooting", "shooter", "gun", "rifle", "pistol", "knife", "firearm", "fall", "collapse", "collapsed", "fell", "slip"])
+                            and not any(w in clean_query for w in ["robbing", "robbery", "theft", "burglary", "vandalism", "fighting"])
                         )
                         if is_pure_threat_query:
                             attr_score = 15.0
@@ -917,7 +926,7 @@ class SemanticVideoDataLake:
                             detail = spec_msg
                             diff = -0.05
                         else:
-                            if on_demand_eval_count < 3:
+                            if on_demand_eval_count < 8:
                                 img = Image.open(crop_path).convert("RGB")
                                 tensor = self.preprocess(img).unsqueeze(0)
                                 with torch.no_grad():
@@ -939,7 +948,7 @@ class SemanticVideoDataLake:
                                 attr_verified = False
                                 detail = spec_msg
                     else:
-                        if on_demand_eval_count < 4:
+                        if on_demand_eval_count < 8:
                             img = Image.open(crop_path).convert("RGB")
                             tensor = self.preprocess(img).unsqueeze(0)
                             with torch.no_grad():
