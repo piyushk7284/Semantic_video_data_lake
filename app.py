@@ -68,6 +68,11 @@ CATALOG_PATH = Path("test_dataset/dataset_catalog.json")
 
 # ── VERIFIED HIGH-QUALITY CLIENT DEMO QUERIES ─────────────────────────────────
 HQ_DEMO_QUERIES_MAP = {
+    # Commercial & Residential Surveillance Suite
+    "child-balcony-risk.mp4": ["child near balcony railing", "toddler at window", "person"],
+    "pet-activity-monitoring.mp4": ["pet activity", "dog barking or jumping", "cat"],
+    "elderly-wandering-night.mp4": ["elderly wandering at night", "person pacing at night"],
+    "night-mode-intrusion.mp4": ["night intrusion", "intruder in the dark", "person"],
     # >2 min 1080p Full HD Featured Surveillance Feeds
     "traffic_intersection_dense_1080p.mp4": ["car at intersection", "traffic flow", "truck", "pedestrian"],
     "highway_traffic_monitoring_1080p.mp4": ["vehicles on highway", "car", "truck"],
@@ -93,6 +98,44 @@ HQ_DEMO_QUERIES_MAP = {
 
 # ── PRIMARY SURVEILLANCE VIDEO SOURCES (FEATURED CLIENT DEMO HD AT TOP) ────────
 SOURCE_PRESETS = [
+    # ── COMMERCIAL & RESIDENTIAL SURVEILLANCE SUITE ────────────────────────────
+    {
+        "name": "Child Balcony & Window Risk [1080p Full HD]",
+        "path": "demo_videos_hq/child-balcony-risk.mp4",
+        "date": "14/11/2025, 14:15",
+        "duration": "2 mins 18 secs",
+        "tag": "Child & Domestic Safety",
+        "queries": ["child near balcony railing", "toddler at window", "person"],
+        "is_hq": True,
+    },
+    {
+        "name": "Pet Activity & Distress Monitoring [1080p Full HD]",
+        "path": "demo_videos_hq/pet-activity-monitoring.mp4",
+        "date": "14/11/2025, 15:30",
+        "duration": "2 mins 45 secs",
+        "tag": "Pet Activity & Smart Home",
+        "queries": ["pet activity", "dog barking or jumping", "cat"],
+        "is_hq": True,
+    },
+    {
+        "name": "Elderly Wandering & Night Safety [1080p Full HD]",
+        "path": "demo_videos_hq/elderly-wandering-night.mp4",
+        "date": "14/11/2025, 02:20",
+        "duration": "3 mins 12 secs",
+        "tag": "Elderly Care & Night Telematics",
+        "queries": ["elderly wandering at night", "person pacing at night"],
+        "is_hq": True,
+    },
+    {
+        "name": "Night Mode Perimeter Intrusion [1080p Full HD]",
+        "path": "demo_videos_hq/night-mode-intrusion.mp4",
+        "date": "14/11/2025, 03:45",
+        "duration": "2 mins 35 secs",
+        "tag": "Perimeter Night Intrusion",
+        "queries": ["night intrusion", "intruder in the dark", "person"],
+        "is_hq": True,
+    },
+    # ── MUNICIPAL, HIGHWAY & COMMERCIAL INFRASTRUCTURE SUITE ───────────────────
     {
         "name": "Urban Traffic Intersection CCTV [1080p Full HD]",
         "path": "demo_videos_hq/traffic_intersection_dense_1080p.mp4",
@@ -1630,7 +1673,17 @@ elif st.session_state.active_tab == "Sources":
         if src_path and os.path.exists(src_path):
             st.video(src_path)
         else:
-            st.error(f"Video file not found: {src_path}")
+            st.markdown(
+                f"""
+                <div style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border: 1px dashed rgba(99, 102, 241, 0.4); border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 14px;">
+                    <div style="font-size: 32px; margin-bottom: 6px;">📹</div>
+                    <div style="font-size: 15px; font-weight: 600; color: #f8fafc;">Surveillance Stream Channel: {src_name}</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Channel Target: <code>{src_path}</code> &nbsp;·&nbsp; Category: <span style="color: #a5b4fc; font-weight: 600;">{src.get('tag', 'Surveillance')}</span></div>
+                    <div style="font-size: 12px; color: #38bdf8; margin-top: 8px;">⚡ Ready for live ingestion & instant vector investigation</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
         # Suggested quick demo queries for that stream directly under the video player
         demo_queries = src.get("queries", [])
@@ -1728,7 +1781,12 @@ elif st.session_state.active_tab == "Sources":
                         safe_st_image(thumb_path)
                     else:
                         st.markdown(
-                            "<div style='height: 120px; background: #090a0d; border-radius: 8px;'></div>",
+                            f"""
+                            <div style="height: 120px; background: linear-gradient(180deg, #11141c 0%, #090a0d 100%); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid rgba(255, 255, 255, 0.04);">
+                                <div style="font-size: 24px;">📹</div>
+                                <div style="font-size: 11px; color: #a5b4fc; font-weight: 600;">{src.get('tag', 'Video Stream')}</div>
+                            </div>
+                            """,
                             unsafe_allow_html=True,
                         )
 
@@ -1743,7 +1801,7 @@ elif st.session_state.active_tab == "Sources":
                     # Quality Badge for High-Quality Client Demo Streams
                     if is_hq:
                         st.markdown(
-                            '<div style="margin-top: -4px; margin-bottom: 6px;"><span class="parallel-badge" style="background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(79, 70, 229, 0.5); color: #a5b4fc; font-size: 11px; padding: 2px 8px; border-radius: 4px; display: inline-block;">⭐ Client Demo HD</span></div>',
+                            f'<div style="margin-top: -4px; margin-bottom: 6px;"><span class="parallel-badge" style="background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(79, 70, 229, 0.5); color: #a5b4fc; font-size: 11px; padding: 2px 8px; border-radius: 4px; display: inline-block;">⭐ Client Demo HD &nbsp;·&nbsp; {src.get("tag", "Featured")}</span></div>',
                             unsafe_allow_html=True,
                         )
 

@@ -228,10 +228,17 @@ SCENARIOS = {
         "tag": "child_balcony_risk",
         "badge": "⚠️ [Balcony Child Danger]",
         "base_class": "person",
-        "keywords": ["child near balcony", "kid at window", "unattended child", "toddler balcony", "balcony railing child"],
-        "pos_prompt": "a photo of a young child or toddler dangerously close to open balcony railing or window ledge",
-        "neg_prompt": "a photo of an adult supervising a child safely indoors",
-        "vlm_prompt": "Verify if a toddler or young child is standing alone without adult supervision near a balcony or open window.",
+        "keywords": [
+            "child near balcony", "child unattended near balcony", "kid at window",
+            "unattended child", "toddler balcony", "balcony railing child",
+            "child near open window", "kid on balcony", "toddler near window",
+            "unsupervised child balcony", "child balcony risk", "child falling risk balcony",
+            "kid near ledge", "toddler window risk", "child at balcony", "toddler near balcony",
+            "unattended toddler", "child window hazard", "child unattended"
+        ],
+        "pos_prompt": "a photo of a small young child or toddler unattended alone dangerously close to an open balcony railing, balustrade, or open window ledge",
+        "neg_prompt": "a photo of an adult standing indoors, adult supervising a child safely indoors, an empty balcony, or an empty room without children",
+        "vlm_prompt": "Verify strictly if a young toddler or small child is standing alone without adult supervision directly beside an open balcony railing, balustrade, or open window ledge. If the subject is an adult, or if an adult is supervising, or if the person is safely indoors away from balcony/window edges, conclude [NO MATCH].",
     },
     17: {
         "id": 17,
@@ -241,10 +248,17 @@ SCENARIOS = {
         "tag": "pet_monitoring",
         "badge": "🐾 [Pet Activity]",
         "base_class": "animal",
-        "keywords": ["pet", "dog", "cat", "pet distress", "dog barking", "cat jumping", "pet moving"],
-        "pos_prompt": "a photo of a domestic pet dog or cat inside the house",
-        "neg_prompt": "a photo of an empty living room with no animals",
-        "vlm_prompt": "Verify if a pet (dog, cat, animal) is present and describe its activity or distress state.",
+        "detected_classes": ["dog", "cat", "horse", "sheep"],
+        "keywords": [
+            "pet", "dog", "cat", "pet activity", "pet distress", "dog barking",
+            "cat jumping", "pet moving", "pet monitoring", "dog running", "cat running",
+            "pet pacing", "animal indoors", "distressed dog", "restless pet",
+            "dog active", "cat playing", "domestic animal", "unusual pet movement",
+            "pet unusual movement", "cat scratching", "dog restless"
+        ],
+        "pos_prompt": "a photo of an active domestic pet dog, cat, or animal inside the house moving, playing, or distressed",
+        "neg_prompt": "a photo of an empty room, empty living room floor with no pets or animals, or a person without any pets",
+        "vlm_prompt": "Verify if a domestic pet (dog, cat, or animal) is present and visible in the scene. Identify whether it is active, playing, moving, or displaying distress, agitation, or unusual movement. If no pet or animal is visible in the frame, conclude [NO MATCH].",
     },
     18: {
         "id": 18,
@@ -254,10 +268,16 @@ SCENARIOS = {
         "tag": "elderly_wandering",
         "badge": "🌙 [Night Wandering]",
         "base_class": "person",
-        "keywords": ["elderly wandering", "wandering at night", "night pacing", "dementia wandering", "confused night walk"],
-        "pos_prompt": "a photo of an elderly person walking or wandering in dim nighttime indoor lighting",
-        "neg_prompt": "a photo of an empty hallway at night",
-        "vlm_prompt": "Verify if an elderly individual is wandering or pacing through the house in dim nighttime conditions.",
+        "keywords": [
+            "elderly wandering", "elderly wandering at night", "wandering at night",
+            "night pacing", "dementia wandering", "confused night walk",
+            "senior walking at night", "elderly night pacing", "sleepwalking senior",
+            "night wandering elder", "confused walking in dark", "elderly pacing hallway",
+            "senior wandering in the dark"
+        ],
+        "pos_prompt": "a photo of an elderly senior person wandering or pacing slowly inside a dark room or hallway at night in dim lighting",
+        "neg_prompt": "a photo of an adult walking in bright daytime sunlight, an empty hallway at night, or an empty dark room without people",
+        "vlm_prompt": "Verify if an elderly or senior person is pacing, wandering, or walking unsteadily in dim nighttime or low-light indoor conditions. If this is a daytime scene with normal lighting, or an empty hallway, or an authorized adult walking purposefully during daytime, conclude [NO MATCH].",
         "heuristic": "loitering_duration",
     },
     19: {
@@ -268,10 +288,17 @@ SCENARIOS = {
         "tag": "night_intrusion",
         "badge": "🚨 [Night Intrusion]",
         "base_class": "person",
-        "keywords": ["night intrusion", "prowler", "night break in", "burglar night", "intruder in the dark"],
-        "pos_prompt": "a photo of an unauthorized intruder or burglar inside a dark house at night",
-        "neg_prompt": "a photo of a peaceful dark empty living room",
-        "vlm_prompt": "Verify if an intruder, stranger, or unauthorized person is moving through the premises in the dark.",
+        "keywords": [
+            "night intrusion", "intrusion alert during night mode", "night mode intrusion",
+            "prowler", "prowler at night", "prowler in the dark", "prowler in dark", "night break in",
+            "burglar night", "intruder in the dark", "nighttime intruder", "dark room intrusion",
+            "low light prowler", "unauthorized person at night", "intruder at night",
+            "suspicious person at night", "night trespasser"
+        ],
+        "pos_prompt": "a photo of an unauthorized intruder, burglar, or prowler moving stealthily through a dark room or building at night in low-light conditions",
+        "neg_prompt": "a photo of a bright daylight scene, a peaceful dark empty room without people, or an authorized resident walking in daytime lighting",
+        "vlm_prompt": "Verify if an unauthorized intruder, prowler, or burglar is moving stealthily through a dark indoor or perimeter setting under nighttime or low-light conditions. If this is a bright daylight scene, a peaceful empty room, or normal daytime activity, conclude [NO MATCH].",
+        "heuristic": "night_intrusion_heuristic",
     },
     20: {
         "id": 20,
@@ -792,8 +819,16 @@ class ScenarioEngine:
                     pass
 
         elif heur == "loitering_duration":
-            if dur >= 25.0:
-                return True, f"Extended stationary loitering ({dur:.1f}s)", 15.0
+            if dur >= 10.0:
+                return True, f"Extended nighttime wandering / loitering ({dur:.1f}s)", 15.0
+
+        elif heur == "night_intrusion_heuristic":
+            intr_tag = str(tracklet.get("intrusion_tag", ""))
+            intr_score = float(tracklet.get("intrusion_score", 0.0) or 0.0)
+            if intr_tag == "intrusion_alert" or intr_score >= 0.50:
+                return True, f"Night intrusion alert confirmed (score {intr_score:.2f})", 22.0
+            elif intr_tag == "suspicious_activity" or intr_score >= 0.35:
+                return True, f"Suspicious night activity (score {intr_score:.2f})", 15.0
 
         elif heur == "contact_interaction":
             if event in ["vehicle_collision", "person_interaction"]:

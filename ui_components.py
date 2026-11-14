@@ -901,7 +901,9 @@ def render_sources_selector_modal(
             # Filtered list
             filtered = [
                 s for s in all_sources
-                if not search_term or search_term.lower() in s.get("name", "").lower()
+                if not search_term
+                or search_term.lower() in s.get("name", "").lower()
+                or search_term.lower() in s.get("tag", "").lower()
             ]
 
             # 3-Column Video Card Grid
@@ -938,12 +940,18 @@ def render_sources_selector_modal(
                     # Card info & checkbox toggle
                     t_col1, t_col2 = st.columns([8, 2], vertical_alignment="center")
                     with t_col1:
+                        tag_html = ""
+                        if src.get("tag"):
+                            tag_html = f'<span style="background: rgba(99, 102, 241, 0.18); color: #a5b4fc; font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 500;">{src.get("tag")}</span>'
                         st.markdown(
                             f"""
                             <div style="font-size: 13px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 {vname}
                             </div>
-                            <div style="font-size: 11px; color: {COLOR_TEXT_MUTED};">⏱️ {dur}</div>
+                            <div style="font-size: 11px; color: {COLOR_TEXT_MUTED}; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+                                <span>⏱️ {dur}</span>
+                                {tag_html}
+                            </div>
                             """,
                             unsafe_allow_html=True,
                         )

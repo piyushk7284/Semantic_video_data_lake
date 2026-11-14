@@ -182,7 +182,67 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
     words = q_clean.split()
 
     if target_classes is None:
-        target_classes = ["person", "car", "bicycle", "motorcycle", "bus", "truck", "backpack", "fire", "smoke"]
+        target_classes = ["person", "car", "bicycle", "motorcycle", "bus", "truck", "backpack", "fire", "smoke", "dog", "cat", "animal"]
+
+    # ── Client Demonstration Scenarios Parsing ─────────────────────────────────
+    # 1. Child unattended near balcony/window
+    if any(p in q_clean for p in [
+        "child near balcony", "child unattended near balcony", "kid at window",
+        "unattended child", "toddler balcony", "balcony railing child",
+        "child near open window", "kid on balcony", "toddler near window",
+        "unsupervised child balcony", "child balcony risk", "child falling risk balcony",
+        "kid near ledge", "toddler window risk", "child at balcony", "toddler near balcony",
+        "unattended toddler", "child window hazard", "child unattended"
+    ]):
+        return (
+            True,
+            "person",
+            "child near balcony/window",
+            "a photo of an adult standing indoors, adult supervising a child safely indoors, an empty balcony, or an empty room without children",
+        )
+
+    # 2. Pet activity monitoring (distress, unusual movement)
+    if any(p in q_clean for p in [
+        "pet activity", "pet monitoring", "pet distress", "pet unusual movement", "unusual pet movement",
+        "dog barking", "cat jumping", "pet moving", "dog running", "cat running", "pet pacing",
+        "restless pet", "distressed pet", "distressed dog", "distressed cat", "pet indoors",
+        "dog active", "cat playing", "domestic animal", "cat scratching", "dog restless"
+    ]) or (q_clean in ["pet", "dog", "cat", "animal", "pets", "dogs", "cats", "animals"]):
+        return (
+            True,
+            "animal",
+            "pet activity monitoring",
+            "a photo of an empty room, empty living room floor with no pets or animals, or a person without any pets",
+        )
+
+    # 3. Elderly wandering at night
+    if any(p in q_clean for p in [
+        "elderly wandering", "elderly wandering at night", "wandering at night", "night pacing",
+        "dementia wandering", "confused night walk", "senior walking at night", "elderly night pacing",
+        "sleepwalking senior", "night wandering elder", "confused walking in dark", "elderly pacing",
+        "senior wandering in the dark"
+    ]):
+        return (
+            True,
+            "person",
+            "elderly wandering at night",
+            "a photo of an adult walking in bright daytime sunlight, an empty hallway at night, or an empty dark room without people",
+        )
+
+    # 4. Intrusion alert during night mode
+    if any(p in q_clean for p in [
+        "night intrusion", "intrusion alert during night mode", "night mode intrusion",
+        "prowler", "prowler at night", "prowler in the dark", "prowler in dark", "night break in",
+        "burglar night", "intruder in the dark", "nighttime intruder", "dark room intrusion",
+        "low light prowler", "unauthorized person at night", "intruder at night",
+        "suspicious person at night", "night trespasser"
+    ]):
+        return (
+            True,
+            "person",
+            "night intrusion",
+            "a photo of a bright daylight scene, a peaceful dark empty room without people, or an authorized resident walking in daytime lighting",
+        )
 
     # 1. Identify primary base subject category
     matched_base = None
@@ -265,6 +325,30 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
         matched_base = words[0] if words else "object"
 
     return False, matched_base, "", ""
+
+
+def is_night_video(video_path: str) -> bool:
+    """Module-level utility to check if a video was recorded under low-light / night conditions."""
+    if not video_path or not os.path.exists(video_path):
+        return False
+    vname = Path(video_path).name.lower()
+    if any(tag in vname for tag in ["night", "infrared", "dark", "burglary"]):
+        return True
+    try:
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            return False
+        luminances = []
+        for _ in range(5):
+            ret, frame = cap.read()
+            if not ret or frame is None:
+                break
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            luminances.append(float(np.mean(gray)))
+        cap.release()
+        return (sum(luminances) / len(luminances)) < 60.0 if luminances else False
+    except Exception:
+        return False
 
 
 def expand_query(text: str) -> list[str]:
@@ -685,6 +769,16 @@ class SemanticVideoDataLake:
             if base_class in ["fall", "collapse", "falling", "collapsing"] and class_name in ["person", "moving_object"]:
                 return 0.85
 
+            # Demonstration scenarios class alignment (Animal/Pet, Person/Child/Elderly/Intruder)
+            if base_class in ["animal", "pet"] and class_name in [
+                "dog", "cat", "horse", "sheep", "cow", "bear", "bird", "elephant", "zebra", "giraffe", "animal", "moving_object"
+            ]:
+                return 1.0
+            if base_class in ["dog", "cat", "horse", "sheep"] and class_name in [base_class, "animal", "moving_object"]:
+                return 1.0
+            if base_class in ["child", "toddler", "infant", "kid", "elderly", "senior", "intruder", "prowler", "burglar", "resident"] and class_name in ["person", "moving_object"]:
+                return 1.0
+
             resolved_base = self.resolve_category_embedding(base_class)
             if class_name == resolved_base:
                 return 1.0
@@ -742,6 +836,79 @@ class SemanticVideoDataLake:
         except Exception:
             pass
         return crop_path or ""
+
+    def is_night_video(self, video_path: str = None, crop_path: str = None) -> bool:
+        """Determines if a video or evidence crop was recorded under low-light / night conditions."""
+        if not hasattr(self, "_night_video_cache"):
+            self._night_video_cache = {}
+
+        # Resolve video path if relative or symlink
+        resolved_vpath = None
+        if video_path:
+            candidates = [video_path, os.path.join("demo_videos_hq", Path(video_path).name), os.path.join("sample_videos", Path(video_path).name)]
+            for cand in candidates:
+                if os.path.exists(cand):
+                    resolved_vpath = cand
+                    break
+
+        if resolved_vpath and resolved_vpath in self._night_video_cache:
+            return self._night_video_cache[resolved_vpath]
+        if video_path and video_path in self._night_video_cache:
+            return self._night_video_cache[video_path]
+
+        # 1. Filename cues
+        v_name = Path(video_path).name.lower() if video_path else ""
+        if any(tag in v_name for tag in ["night", "infrared", "dark", "burglary"]):
+            if video_path:
+                self._night_video_cache[video_path] = True
+            if resolved_vpath:
+                self._night_video_cache[resolved_vpath] = True
+            return True
+
+        # 2. Sample frames from video_path (ground-truth for scene lighting)
+        v_target = resolved_vpath or video_path
+        if v_target and os.path.exists(v_target):
+            try:
+                cap = cv2.VideoCapture(v_target)
+                if cap.isOpened():
+                    luminances = []
+                    total_f = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 100)
+                    step = max(1, total_f // 6)
+                    for idx in range(1, 6):
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, min(idx * step, max(0, total_f - 1)))
+                        ret, frame = cap.read()
+                        if not ret or frame is None:
+                            continue
+                        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                        luminances.append(float(np.mean(gray)))
+                    cap.release()
+                    if luminances:
+                        avg_lum = sum(luminances) / len(luminances)
+                        is_night = avg_lum < 60.0
+                        if video_path:
+                            self._night_video_cache[video_path] = is_night
+                        if resolved_vpath:
+                            self._night_video_cache[resolved_vpath] = is_night
+                        return is_night
+            except Exception:
+                pass
+
+        # 3. Fallback only if video file is missing on disk: inspect crop luminance without poisoning video cache
+        if crop_path and os.path.exists(crop_path):
+            try:
+                crop_bgr = cv2.imread(crop_path)
+                if crop_bgr is not None and crop_bgr.size > 0:
+                    gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY)
+                    mean_lum = float(np.mean(gray))
+                    return mean_lum < 60.0
+            except Exception:
+                pass
+
+        if video_path:
+            self._night_video_cache[video_path] = False
+        if resolved_vpath:
+            self._night_video_cache[resolved_vpath] = False
+        return False
 
     def embed_text(self, text: str) -> list[float]:
         clean_text = text.strip().lower()
@@ -952,7 +1119,19 @@ class SemanticVideoDataLake:
             # Query intent classification for specialized behavioral validation
             is_fight_query = any(w in clean_query for w in ["fight", "fighting", "brawl", "assault", "altercation", "violence"])
             is_gunshot_query = any(w in clean_query for w in ["gunshot", "shooting", "shooter", "shots fired", "gun fired", "firearm discharge"])
-            is_intrusion_query = any(w in clean_query for w in ["intrusion", "break in", "trespassing", "trespass", "burglar", "night intrusion", "intruder"])
+            is_intrusion_query = any(w in clean_query for w in ["intrusion", "break in", "trespassing", "trespass", "burglar", "night intrusion", "intruder"]) or (matched_scenario and matched_scenario.get("tag") == "night_intrusion")
+            is_elderly_wandering_query = (
+                (matched_scenario and matched_scenario.get("tag") == "elderly_wandering") or
+                any(w in clean_query for w in ["elderly wandering", "wandering at night", "night pacing", "dementia wandering", "confused night walk"])
+            )
+            is_child_balcony_query = (
+                (matched_scenario and matched_scenario.get("tag") == "child_balcony_risk") or
+                any(w in clean_query for w in ["child near balcony", "child unattended near balcony", "kid at window", "toddler balcony", "child balcony risk"])
+            )
+            is_pet_query = (
+                (matched_scenario and matched_scenario.get("tag") == "pet_monitoring") or
+                any(w in clean_query for w in ["pet activity", "pet distress", "pet monitoring", "dog barking", "cat jumping", "pet moving"])
+            )
 
             # Incident & interaction event boost
             incident_boost = 0.0
@@ -1212,18 +1391,59 @@ class SemanticVideoDataLake:
                     row_dict["attribute_detail"] = "No gunshot or weapon discharge detected"
 
             if is_intrusion_query:
-                if intrusion_tag == "intrusion_alert" or intrusion_score >= 0.50:
+                is_night = self.is_night_video(video_path_row, crop_path=crop_path)
+                is_night_specific = ("night" in clean_query or "dark" in clean_query or (matched_scenario and matched_scenario.get("tag") == "night_intrusion"))
+                if not is_night and is_night_specific:
+                    # Daytime scene: strictly suppress false positive night intrusion
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 20.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "Daytime scene — night mode intrusion inactive"
+                elif is_night and (intrusion_tag == "intrusion_alert" or intrusion_score >= 0.50):
                     row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 88.0)
                     row_dict["attribute_verified"] = True
                     row_dict["attribute_detail"] = "Night Intrusion Alert (CLAHE + Motion Anomaly)"
-                elif intrusion_tag == "suspicious_activity" or intrusion_score >= 0.35:
+                elif is_night and (intrusion_tag == "suspicious_activity" or intrusion_score >= 0.35):
                     row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 70.0)
                     row_dict["attribute_verified"] = True
                     row_dict["attribute_detail"] = "Suspicious Night Activity"
+                elif is_night and row_dict.get("attribute_verified", False):
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 75.0)
+                    row_dict["attribute_detail"] = "Night Intruder / Low-Light Activity Detected"
+                elif not is_night:
+                    # Daytime scene: strictly suppress false positive night intrusion
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 20.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "Daytime scene — night mode intrusion inactive"
                 else:
                     row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 32.0)
                     row_dict["attribute_verified"] = False
                     row_dict["attribute_detail"] = "No intrusion detected"
+
+            if is_elderly_wandering_query:
+                is_night = self.is_night_video(video_path_row, crop_path=crop_path)
+                if ("night" in clean_query or "dark" in clean_query or (matched_scenario and matched_scenario.get("tag") == "elderly_wandering")) and not is_night:
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 24.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "Daytime scene — night wandering inactive"
+                elif is_night and row_dict.get("attribute_verified", False):
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 76.0)
+                    row_dict["attribute_detail"] = "Elderly Wandering at Night Verified"
+                elif not is_night:
+                    row_dict["relevance_score"] = min(row_dict.get("relevance_score", 0.0), 24.0)
+                    row_dict["attribute_verified"] = False
+                    row_dict["attribute_detail"] = "Daytime scene — night wandering inactive"
+
+            if is_child_balcony_query:
+                if not row_dict.get("attribute_verified", False):
+                    row_dict["attribute_detail"] = "Adult indoors / safe supervision (No unattended child)"
+                else:
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 78.0)
+                    row_dict["attribute_detail"] = "Unattended Child Near Balcony/Window Hazard"
+
+            if is_pet_query:
+                if cls_name in ["dog", "cat", "horse", "sheep", "animal"] and row_dict.get("attribute_verified", False):
+                    row_dict["relevance_score"] = max(row_dict.get("relevance_score", 0.0), 78.0)
+                    row_dict["attribute_detail"] = f"Pet Activity Confirmed ({cls_name.title()})"
 
             results.append(row_dict)
 
@@ -1691,15 +1911,16 @@ class SemanticVideoDataLake:
                                 tracklets[t1]["event_tag"] = "vehicle_collision"
                                 tracklets[t2]["event_tag"] = "vehicle_collision"
                             elif is_p1 and is_p2:
-                                # Multi-person interaction check: verify physical altercation vs benign interaction
+                                # Multi-person interaction check: verify physical altercation only when substantial overlap
                                 is_fight = False
-                                ux1 = max(0, int(min(b1[0], b2[0])))
-                                uy1 = max(0, int(min(b1[1], b2[1])))
-                                ux2 = min(frm.shape[1], int(max(b1[2], b2[2])))
-                                uy2 = min(frm.shape[0], int(max(b1[3], b2[3])))
-                                if ux2 > ux1 and uy2 > uy1:
-                                    u_crop = frm[uy1:uy2, ux1:ux2]
-                                    is_fight, _, _ = self.verify_fight_crop(u_crop)
+                                if overlap_ratio > 0.25:
+                                    ux1 = max(0, int(min(b1[0], b2[0])))
+                                    uy1 = max(0, int(min(b1[1], b2[1])))
+                                    ux2 = min(frm.shape[1], int(max(b1[2], b2[2])))
+                                    uy2 = min(frm.shape[0], int(max(b1[3], b2[3])))
+                                    if ux2 > ux1 and uy2 > uy1:
+                                        u_crop = frm[uy1:uy2, ux1:ux2]
+                                        is_fight, _, _ = self.verify_fight_crop(u_crop)
 
                                 if is_fight:
                                     tracklets[t1]["event_tag"] = "fight_alert"

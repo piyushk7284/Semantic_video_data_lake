@@ -183,7 +183,12 @@ class VLMVerifierM1:
             f"3. Actions & Activities: If the query specifies an action or activity (e.g. 'using phone', 'talking on phone', 'looking at phone', 'running', 'sitting', 'eating'), the subject MUST actually be performing that specific action. If the subject is merely present without performing the requested action (e.g. a driver with hands on the steering wheel and no phone), you MUST conclude with [NO MATCH].\n"
             f"4. Driver Distraction & Phone Anomaly: If the subject is merely touching their hair, scratching their head, or raising a bare hand with NO phone handset physically visible, you MUST conclude with [NO MATCH]. A physical smartphone, cell phone, or mobile handset device MUST be clearly visible in hand or held to the ear.\n"
             f"5. Incidents & Events: If the query asks about an incident or event (e.g. 'accident', 'collision', 'crash', 'hit', 'robbery', 'stealing', 'theft', 'fire', 'arson'), check if the evidence image depicts vehicles in a collision or impact state, a fallen or downed motorcycle/bicycle, an injured/downed person on the road, theft/robbery activity, or emergency incident conditions. Conclude with [MATCH]: if the event or incident evidence is present, or [NO MATCH]: if normal non-incident conditions are shown.\n"
-            f"6. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
+            f"6. Client Demonstration Scenarios (Child Balcony, Pet Monitoring, Elderly Wandering, Night Intrusion):\n"
+            f"   - Child Unattended Near Balcony/Window: A young child or toddler must be standing alone unattended dangerously close to a balcony edge, balustrade, or open window. Adults standing alone or safely supervised children MUST be [NO MATCH].\n"
+            f"   - Pet Activity Monitoring: A domestic pet animal (such as a dog or cat) must be clearly visible. Empty rooms or scenes without animals MUST be [NO MATCH].\n"
+            f"   - Elderly Wandering at Night: An elderly senior individual must be wandering or pacing in dim nighttime indoor lighting. Normal daytime walking or empty hallways MUST be [NO MATCH].\n"
+            f"   - Night Intrusion: An unauthorized intruder or prowler must be present in low-light nighttime darkness. Daytime scenes or empty rooms MUST be [NO MATCH].\n"
+            f"7. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
             f"IMPORTANT: If the requested action or object is absent, you must NEVER output [MATCH]. Output strictly [NO MATCH]: <reason>."
         )
 
