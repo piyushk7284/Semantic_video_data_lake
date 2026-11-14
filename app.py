@@ -10,6 +10,7 @@ import json
 import time
 import shutil
 import hashlib
+import threading
 from pathlib import Path
 import numpy as np
 import cv2
@@ -236,8 +237,8 @@ def is_night_video(vpath: str) -> bool:
 # ── SESSION STATE INITIALIZATION ──────────────────────────────────────────────
 defaults = {
     "active_tab": "Home",  # "Home", "Alerts", "Investigations", "Sources", "Settings"
-    "active_video_path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
-    "active_video_label": "NOLA",
+    "active_video_path": None,
+    "active_video_label": "",
     "active_query": "",
     "search_results": None,
     "last_search_latency_ms": 0.0,
@@ -268,6 +269,9 @@ defaults = {
     "inspected_source": None,
     "selected_event": None,
     "selected_sources_list": [],
+    "active_bg_ingest_threads": {},
+    "video_added_via_chat": False,
+    "pending_chat_upload": None,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -591,49 +595,104 @@ st.markdown(
 )
 
 
-# ── UNIFIED VIDEO UPLOAD HANDLER ──────────────────────────────────────────────
-def handle_video_upload(uploaded_file):
-    """Seamless video upload & parallel multi-detector ingestion:
+# ── UNIFIED VIDEO UPLOAD & SILENT BACKGROUND INGESTION ────────────────────────
+def _bg_ingest_worker(dest_path: str, sample_fps: int = 5, enable_hazards: bool = True, enabled_detectors: dict = None):
+    """Executes lake.ingest_video_direct silently in a background daemon thread without UI interruption."""
+    try:
+        try:
+            get_video_thumbnail(dest_path)
+        except Exception:
+            pass
+        if enabled_detectors is None:
+            enabled_detectors = {
+                "objects": True,
+                "hazard": True,
+                "weapon": True,
+                "pose": True,
+                "ppe": True,
+                "gunshot": True,
+                "intrusion": True,
+                "vlm": False,
+            }
+        lake.ingest_video_direct(
+            dest_path,
+            camera_id="UPLOADED_01",
+            sample_fps=sample_fps,
+            enable_hazards=enable_hazards,
+            enabled_detectors=enabled_detectors,
+        )
+    except Exception as e:
+        print(f"Background ingestion error for {dest_path}: {e}")
+
+
+def handle_video_upload(uploaded_file, silent: bool = True):
+    """Seamless video upload & silent background ingestion:
     1. Saves video to uploaded_videos/
-    2. Immediately ingests with enabled parallel detectors
-    3. Displays interactive progress indicator
-    4. Pre-caches 16:9 thumbnail and duration string
-    5. Sets as active source and cues up instant search on Investigations tab."""
+    2. Spawns daemon thread to ingest silently in background without UI interruption
+    3. Updates active_video_path, selected_source_filter, active_video_label, inspected_source
+    4. Sets video_added_via_chat = True so it renders immediately in the UI.
+    """
     if not uploaded_file:
         return
 
-    dest = UPLOAD_DIR / uploaded_file.name
-    with open(dest, "wb") as f:
-        f.write(uploaded_file.getbuffer())
+    if isinstance(uploaded_file, (str, Path)):
+        src_path = Path(uploaded_file)
+        file_name = src_path.name
+        dest = UPLOAD_DIR / file_name
+        dest_str = str(dest)
+        if src_path.resolve() != dest.resolve():
+            shutil.copy2(str(src_path), str(dest))
+    else:
+        file_name = getattr(uploaded_file, "name", "uploaded_video.mp4")
+        dest = UPLOAD_DIR / file_name
+        dest_str = str(dest)
+        with open(dest, "wb") as f:
+            if hasattr(uploaded_file, "getbuffer"):
+                f.write(uploaded_file.getbuffer())
+            else:
+                f.write(uploaded_file.read())
 
-    active_dets = [k for k, v in st.session_state.active_detectors.items() if v]
-    active_str = ", ".join(active_dets).upper()
+    dur_str = get_video_duration_str(dest_str)
 
-    with st.status(f"⚡ Ingesting & Analyzing `{uploaded_file.name}` with Parallel Detectors...", expanded=True) as status:
-        st.write("Extracting frame samples at calibrated surveillance sampling rate (5 FPS)...")
-        st.write(f"Executing active detectors in parallel: **{active_str}**")
+    # Spawn daemon thread for silent background ingestion
+    if "active_bg_ingest_threads" not in st.session_state:
+        st.session_state.active_bg_ingest_threads = {}
 
-        num_records, stats = lake.ingest_video_direct(
-            str(dest),
-            camera_id="UPLOADED_01",
-            sample_fps=st.session_state.sample_fps,
-            enable_hazards=st.session_state.active_detectors.get("hazard", True),
-            enabled_detectors=st.session_state.active_detectors,
-        )
+    bg_t = threading.Thread(
+        target=_bg_ingest_worker,
+        args=(
+            dest_str,
+            st.session_state.get("sample_fps", 5),
+            st.session_state.active_detectors.get("hazard", True),
+            dict(st.session_state.active_detectors),
+        ),
+        daemon=True,
+    )
+    bg_t.start()
+    st.session_state.active_bg_ingest_threads[dest_str] = bg_t
 
-        thumb_p = get_video_thumbnail(str(dest))
-        dur_str = get_video_duration_str(str(dest))
-
-        st.write(f"Indexed **{num_records}** object tracklets in {stats.get('elapsed_sec', 0.5):.2f}s ({stats.get('ingest_fps', 0)} FPS) · Duration: {dur_str}")
-        status.update(label=f"✅ `{uploaded_file.name}` Indexed & Analyzed Successfully!", state="complete", expanded=False)
-
-    st.session_state.processed_videos.add(str(dest))
-    st.session_state.active_video_path = str(dest)
-    st.session_state.active_video_label = uploaded_file.name
+    # Immediately update session state
+    st.session_state.processed_videos.add(dest_str)
+    st.session_state.active_video_path = dest_str
+    st.session_state.selected_source_filter = dest_str
+    st.session_state.active_video_label = file_name
+    st.session_state.inspected_source = {
+        "name": file_name,
+        "path": dest_str,
+        "duration": dur_str,
+        "date": "Just now",
+        "tag": "Uploaded Video",
+    }
+    st.session_state.video_added_via_chat = True
     st.session_state.show_upload_modal = False
-    st.session_state.active_tab = "Investigations"
-    st.success(f"🎥 Active source updated to **{uploaded_file.name}**. Ready for instant search!")
     st.rerun()
+
+
+# Immediately check and handle any pending upload from chat/search input
+if st.session_state.get("pending_chat_upload"):
+    pending = st.session_state.pop("pending_chat_upload", None)
+    if pending:
+        handle_video_upload(pending, silent=True)
 
 
 # ── TOP NAVIGATION BAR (Exact Match to Reference Design) ───────────────────────
@@ -695,15 +754,24 @@ with nav_c3:
 
 # ── EXECUTE SEARCH FUNCTION (Fast Sub-50ms) ────────────────────────────────────
 def execute_lake_search(query_text: str, video_path: str = None):
-    """Executes high-speed natural language vector + semantic retrieval."""
+    """Executes high-speed natural language vector + semantic retrieval scoped strictly to active video."""
     if not query_text:
         return
 
     t0 = time.perf_counter()
-    target_v = video_path or st.session_state.active_video_path
+    target_v = video_path or st.session_state.get("active_video_path")
 
-    # Ensure video is indexed in lakehouse
+    # Safely join background ingestion thread if running for target_v
+    if target_v:
+        bg_threads = st.session_state.get("active_bg_ingest_threads", {})
+        if target_v in bg_threads:
+            bg_t = bg_threads[target_v]
+            if bg_t and bg_t.is_alive():
+                bg_t.join(timeout=12.0)
+
+    # Ensure video is indexed in lakehouse (fallback if background worker did not run)
     if target_v and os.path.exists(target_v):
+        st.session_state.selected_source_filter = target_v
         is_indexed = (
             target_v in st.session_state.processed_videos
             or (lake.table_exists() and len(lake.get_all_tracklets(video_path=target_v)) > 0)
@@ -711,20 +779,22 @@ def execute_lake_search(query_text: str, video_path: str = None):
         if not is_indexed:
             lake.ingest_video_direct(
                 target_v,
-                camera_id="CAM_01",
+                camera_id="UPLOADED_01",
                 sample_fps=st.session_state.sample_fps,
                 enable_hazards=st.session_state.active_detectors.get("hazard", True),
                 enabled_detectors=st.session_state.active_detectors,
             )
             st.session_state.processed_videos.add(target_v)
 
-    # Hybrid Search in LanceDB
+    # Hybrid Search in LanceDB scoped strictly to uploaded/target video
     conf_min = float(st.session_state.get("confidence_range", (45, 100))[0])
+    scoped_video_path = target_v if (target_v and os.path.exists(target_v)) else None
+
     results = lake.search_lake(
         query=query_text,
         limit=12,
         min_dur=0.0,
-        video_path=target_v if st.session_state.selected_source_filter != "All Sources" else None,
+        video_path=scoped_video_path,
         min_relevance=conf_min,
     )
     elapsed_ms = (time.perf_counter() - t0) * 1000
@@ -1001,14 +1071,30 @@ if st.session_state.active_tab == "Home":
     # ── "What are you looking for?" Search Section ─────────────────────────────
     st.markdown('<div class="search-heading">What are you looking for?</div>', unsafe_allow_html=True)
 
+    # Immediate video rendering right above the docked floating search bar
+    if st.session_state.active_video_path and os.path.exists(st.session_state.active_video_path):
+        v_title = st.session_state.get("active_video_label") or Path(st.session_state.active_video_path).name
+        dur_str = get_video_duration_str(st.session_state.active_video_path)
+        st.markdown(
+            f"""
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 4px 8px; background: rgba(30, 41, 59, 0.4); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                <span style="font-size: 13px; font-weight: 600; color: #ffffff;">🎥 {v_title}</span>
+                <span style="font-size: 12px; color: #94a3b8;">⏱️ {dur_str}</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.video(st.session_state.active_video_path)
+        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
     render_floating_search_bar(
         active_source=st.session_state.active_video_path,
         confidence_range=st.session_state.confidence_range,
         on_search=execute_lake_search,
         on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
         on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-        on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
         on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+        on_add_video=handle_video_upload,
         placeholder="Search...",
         key_prefix="home_floating_search",
     )
@@ -1229,8 +1315,8 @@ elif st.session_state.active_tab == "Sources":
             on_search=execute_lake_search,
             on_clear_source=lambda: setattr(st.session_state, "inspected_source", None),
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            on_add_video=handle_video_upload,
             placeholder="Search...",
             key_prefix="inspect_docked_search",
         )
@@ -1301,8 +1387,8 @@ elif st.session_state.active_tab == "Sources":
             on_search=execute_lake_search,
             on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            on_add_video=handle_video_upload,
             placeholder="Search sources...",
             key_prefix="sources_bottom_search",
         )
@@ -1330,14 +1416,30 @@ elif st.session_state.active_tab == "Investigations":
             on_search=execute_lake_search,
             on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            on_add_video=handle_video_upload,
             placeholder="Search...",
             key_prefix="deep_dive_docked_search",
         )
 
     # ── CASE B: SEARCH RESULTS GRID VIEW (Matching Frames 014 & 015) ───────────
     else:
+        # Immediate video rendering above search bar if active_video_path exists
+        if st.session_state.active_video_path and os.path.exists(st.session_state.active_video_path):
+            v_title = st.session_state.get("active_video_label") or Path(st.session_state.active_video_path).name
+            dur_str = get_video_duration_str(st.session_state.active_video_path)
+            st.markdown(
+                f"""
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 4px 8px; background: rgba(30, 41, 59, 0.4); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                    <span style="font-size: 13px; font-weight: 600; color: #ffffff;">🎥 {v_title}</span>
+                    <span style="font-size: 12px; color: #94a3b8;">⏱️ {dur_str}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            st.video(st.session_state.active_video_path)
+            st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
         # Floating search bar at the top of results
         render_floating_search_bar(
             active_source=st.session_state.active_video_path,
@@ -1345,8 +1447,8 @@ elif st.session_state.active_tab == "Investigations":
             on_search=execute_lake_search,
             on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            on_add_video=handle_video_upload,
             placeholder="Search...",
             key_prefix="inv_top_search",
         )

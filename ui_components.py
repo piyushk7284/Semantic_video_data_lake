@@ -602,6 +602,7 @@ def render_floating_search_bar(
     on_clear_confidence: Optional[Any] = None,
     on_open_sources: Optional[Any] = None,
     on_open_filters: Optional[Any] = None,
+    on_add_video: Optional[Any] = None,
     placeholder: str = "Search video lakehouse, objects, events...",
     key_prefix: str = "floating_search",
 ) -> Optional[str]:
@@ -609,7 +610,7 @@ def render_floating_search_bar(
     Renders the floating surveillance search bar matching frames 003, 005, and 024:
     - Multi-pills row: source pill [🎥 NOLA.mp4 ✕] and confidence pill [📊 Confidence: 50%-100% ✕]
     - Search text input with magnifying glass and shortcut indicator
-    - Bottom quick-action row: [+] [Saved Prompts] [Sources] [Filters] [↑ Search]
+    - Bottom quick-action row: [＋ Upload] [Saved Prompts] [Filters] [↑ Search]
     """
     submitted_query = None
 
@@ -679,29 +680,41 @@ def render_floating_search_bar(
                         on_search(submitted_query)
 
         # ── ROW 3: BOTTOM TOOLBAR BUTTONS ─────────────────────────────────────
-        b_c1, b_c2, b_c3, b_c4, b_c5 = st.columns([1.0, 2.2, 1.8, 1.8, 5.2], vertical_alignment="center")
+        b_c1, b_c2, b_c3, b_c4 = st.columns([0.8, 2.2, 1.6, 7.4], vertical_alignment="center")
         with b_c1:
-            st.markdown(
-                f"""<span style="color: {COLOR_TEXT_MUTED}; font-size: 15px; font-weight: bold; cursor: pointer;">＋</span>""",
-                unsafe_allow_html=True,
-            )
+            with st.popover("＋", help="Add video to inspect & search"):
+                st.markdown(
+                    f"""<div style="font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 6px;">Upload video to inspect & search</div>""",
+                    unsafe_allow_html=True,
+                )
+                uploaded_file = st.file_uploader(
+                    "Upload video to inspect & search",
+                    type=["mp4", "mov", "avi", "mkv"],
+                    key=f"{key_prefix}_video_upload",
+                    label_visibility="collapsed",
+                )
+                if uploaded_file is not None:
+                    file_sig = f"{uploaded_file.name}_{uploaded_file.size}"
+                    if st.session_state.get(f"{key_prefix}_last_uploaded_sig") != file_sig:
+                        st.session_state[f"{key_prefix}_last_uploaded_sig"] = file_sig
+                        if on_add_video:
+                            on_add_video(uploaded_file)
+                        else:
+                            st.session_state.pending_chat_upload = uploaded_file
+                            st.rerun()
+                else:
+                    st.session_state[f"{key_prefix}_last_uploaded_sig"] = None
         with b_c2:
             if st.button("🔖 Saved Prompts", key=f"{key_prefix}_saved_prompts_btn"):
                 st.session_state.show_saved_prompts = not st.session_state.get("show_saved_prompts", False)
                 st.rerun()
         with b_c3:
-            if st.button("📹 Sources", key=f"{key_prefix}_sources_btn"):
-                if on_open_sources:
-                    on_open_sources()
-                st.session_state.show_sources_modal = not st.session_state.get("show_sources_modal", False)
-                st.rerun()
-        with b_c4:
             if st.button("⚡ Filters", key=f"{key_prefix}_filters_btn"):
                 if on_open_filters:
                     on_open_filters()
                 st.session_state.show_filters_modal = not st.session_state.get("show_filters_modal", False)
                 st.rerun()
-        with b_c5:
+        with b_c4:
             st.markdown(
                 f"""
                 <div style="text-align: right; color: {COLOR_TEXT_MUTED}; font-size: 11px;">
@@ -716,14 +729,14 @@ def render_floating_search_bar(
             st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
             sp_cols = st.columns(4)
             preset_prompts = [
-                "Fedex truck",
-                "bearded man with a tattoo on his left arm",
-                "traffic collision at junction",
-                "night intruder crossing fence",
-                "fire and dense smoke plume",
-                "violent physical altercation",
-                "person wearing high-visibility vest",
-                "firearm discharge with muzzle flash",
+                "Unauthorized night intrusion or trespassing",
+                "Vehicle collision or car accident",
+                "Active physical altercation or fight",
+                "Fire, smoke plume, or arson hazard",
+                "Person with weapon or firearm discharge",
+                "Shoplifting or concealed item in retail",
+                "Robbery or forced entry attempt",
+                "Person without safety helmet or PPE vest",
             ]
             for idx, p in enumerate(preset_prompts):
                 col = sp_cols[idx % 4]
@@ -1316,7 +1329,7 @@ def render_event_detail_view(
         det_tab1, det_tab2, det_tab3 = st.tabs(["📊 Spatial & Temporal", "🧠 Forensic VLM Audit", "⚡ Actions"])
 
         with det_tab1:
-            d_c1, d_c2, d_c3, d_c4 = st.columns(4)
+            d_c1, d_c2, d_c3 = st.columns(3)
             with d_c1:
                 st.metric("Relevance Match", f"{match_score:.1f}%")
             with d_c2:
@@ -1324,8 +1337,6 @@ def render_event_detail_view(
                 st.metric("Event Duration", f"{dur:.1f}s")
             with d_c3:
                 st.metric("Track ID", f"#{event.get('track_id', 1)}")
-            with d_c4:
-                st.metric("Detector Engine", str(event.get("detector", "YOLO11 + OpenCLIP")))
 
             st.markdown(
                 f"""
