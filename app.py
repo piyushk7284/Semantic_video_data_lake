@@ -36,6 +36,7 @@ from ui_components import (
     render_search_results_grid,
     render_event_detail_view,
     create_bounded_video_snippet,
+    batch_pregenerate_bounded_snippets,
     draw_bounding_box_on_image,
     format_timestamp_hhmmss,
     get_video_duration_str,
@@ -1070,6 +1071,7 @@ def run_streaming_search(
                 if not os.path.exists(cp):
                     cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
                     r["crop_path"] = cp
+            batch_pregenerate_bounded_snippets(existing_matches)
             current_results = existing_matches
             st.session_state.search_results = current_results
             if results_placeholder is not None:
@@ -1078,7 +1080,6 @@ def run_streaming_search(
                         current_results,
                         query=query_text,
                         active_video_path=target_v,
-                        on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
                         key_prefix="stream_existing",
                     )
 
@@ -1130,6 +1131,7 @@ def run_streaming_search(
                     if not os.path.exists(cp):
                         cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
                         r["crop_path"] = cp
+                batch_pregenerate_bounded_snippets(chunk_matches)
                 current_results = chunk_matches
                 st.session_state.search_results = current_results
                 if results_placeholder is not None:
@@ -1138,7 +1140,6 @@ def run_streaming_search(
                             current_results,
                             query=query_text,
                             active_video_path=target_v,
-                            on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
                             key_prefix=f"stream_chunk_{chunk_info['chunk_idx']}",
                         )
                 if chunk_info.get("is_last"):
@@ -1162,6 +1163,7 @@ def run_streaming_search(
             cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
             r["crop_path"] = cp
 
+    batch_pregenerate_bounded_snippets(final_results)
     elapsed_ms = (time.perf_counter() - t0) * 1000
     st.session_state.search_results = final_results
     st.session_state.active_query = query_text
@@ -1178,7 +1180,6 @@ def run_streaming_search(
                 final_results,
                 query=query_text,
                 active_video_path=target_v,
-                on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
                 key_prefix="final_stream_results",
             )
 
@@ -1478,11 +1479,11 @@ if st.session_state.active_tab == "Home":
         )
     elif st.session_state.get("search_results") is not None and st.session_state.get("active_query"):
         with results_placeholder_home.container():
+            batch_pregenerate_bounded_snippets(st.session_state.search_results)
             render_chat_results_stream(
                 st.session_state.search_results,
                 query=st.session_state.get("active_query", ""),
                 active_video_path=st.session_state.active_video_path,
-                on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
                 key_prefix="home_results_stream",
             )
 
@@ -1739,11 +1740,11 @@ elif st.session_state.active_tab == "Sources":
             )
         elif st.session_state.get("search_results") is not None and st.session_state.get("active_query"):
             with results_placeholder_src.container():
+                batch_pregenerate_bounded_snippets(st.session_state.search_results)
                 render_chat_results_stream(
                     st.session_state.search_results,
                     query=st.session_state.get("active_query", ""),
                     active_video_path=src_path,
-                    on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
                     key_prefix="inspect_results_stream",
                 )
 
@@ -1837,87 +1838,60 @@ elif st.session_state.active_tab == "Sources":
 # 3. 🔍 INVESTIGATIONS & SEARCH RESULTS VIEW (Matching Frames 008, 014, 018)
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Investigations":
-
-    # ── CASE A: INVESTIGATION DEEP-DIVE VIEW (Matching Frames 008, 018, 029) ───
-    if st.session_state.selected_event:
-        ev = st.session_state.selected_event
-        render_event_detail_view(
-            event=ev,
-            on_back_click=lambda: setattr(st.session_state, "selected_event", None),
-            key_prefix="investigations_deep_dive",
+    # Immediate video rendering above search bar if active_video_path exists with clear ✕ close button
+    if st.session_state.active_video_path and os.path.exists(st.session_state.active_video_path):
+        render_active_video_preview(
+            video_path=st.session_state.active_video_path,
+            label=st.session_state.get("active_video_label"),
+            duration_str=get_video_duration_str(st.session_state.active_video_path),
+            on_close=clear_active_source,
+            key_prefix="inv_active_vid",
         )
 
-        # Docked floating search bar at bottom of deep dive view
-        st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-        render_floating_search_bar(
-            active_source=ev.get("video_path") or st.session_state.active_video_path,
-            confidence_range=st.session_state.confidence_range,
-            on_search=execute_lake_search,
-            on_clear_source=clear_active_source,
-            on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-            on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
-            on_add_video=handle_video_upload,
-            placeholder="Search...",
-            key_prefix="deep_dive_docked_search",
-        )
+    # Floating search bar at the top of results
+    render_floating_search_bar(
+        active_source=st.session_state.active_video_path,
+        confidence_range=st.session_state.confidence_range,
+        on_search=execute_lake_search,
+        on_clear_source=clear_active_source,
+        on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
+        on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+        on_add_video=handle_video_upload,
+        placeholder="Search...",
+        key_prefix="inv_top_search",
+    )
 
-    # ── CASE B: SEARCH RESULTS GRID VIEW (Matching Frames 014 & 015) ───────────
+    status_placeholder_inv = st.empty()
+    results_placeholder_inv = st.empty()
+
+    if st.session_state.get("pending_search_query") and st.session_state.active_tab == "Investigations":
+        run_streaming_search(
+            st.session_state.pending_search_query,
+            video_path=st.session_state.active_video_path,
+            status_placeholder=status_placeholder_inv,
+            results_placeholder=results_placeholder_inv,
+        )
+    elif st.session_state.search_results is not None:
+        batch_pregenerate_bounded_snippets(st.session_state.search_results)
+        render_search_results_grid(
+            events=st.session_state.search_results,
+            query=st.session_state.active_query,
+            columns=3,
+            key_prefix="inv_results_grid",
+        )
     else:
-        # Immediate video rendering above search bar if active_video_path exists with clear ✕ close button
-        if st.session_state.active_video_path and os.path.exists(st.session_state.active_video_path):
-            render_active_video_preview(
-                video_path=st.session_state.active_video_path,
-                label=st.session_state.get("active_video_label"),
-                duration_str=get_video_duration_str(st.session_state.active_video_path),
-                on_close=clear_active_source,
-                key_prefix="inv_active_vid",
-            )
-
-        # Floating search bar at the top of results
-        render_floating_search_bar(
-            active_source=st.session_state.active_video_path,
-            confidence_range=st.session_state.confidence_range,
-            on_search=execute_lake_search,
-            on_clear_source=clear_active_source,
-            on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
-            on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
-            on_add_video=handle_video_upload,
-            placeholder="Search...",
-            key_prefix="inv_top_search",
-        )
-
-        status_placeholder_inv = st.empty()
-        results_placeholder_inv = st.empty()
-
-        if st.session_state.get("pending_search_query") and st.session_state.active_tab == "Investigations":
-            run_streaming_search(
-                st.session_state.pending_search_query,
-                video_path=st.session_state.active_video_path,
-                status_placeholder=status_placeholder_inv,
-                results_placeholder=results_placeholder_inv,
-            )
-        elif st.session_state.search_results is not None:
-            results = st.session_state.search_results
-            render_search_results_grid(
-                events=results,
-                query=st.session_state.active_query,
-                on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
-                columns=3,
-                key_prefix="inv_results_grid",
-            )
-        else:
-            st.markdown(
-                """
-                <div style="background: #13151b; border: 1px solid #20232d; border-radius: 10px; padding: 36px; text-align: center; margin-top: 24px;">
-                    <div style="font-size: 28px; margin-bottom: 8px;">🔍</div>
-                    <div style="font-size: 16px; font-weight: 600; color: #ffffff;">Ready for Video Lakehouse Investigation</div>
-                    <div style="font-size: 13px; color: #94a3b8; margin-top: 4px; max-width: 480px; margin-left: auto; margin-right: auto;">
-                        Enter a natural language query above (e.g. <em>"Fedex truck"</em>, <em>"person leaving a car"</em>, <em>"fire"</em>) or pick a video stream from Sources.
-                    </div>
+        st.markdown(
+            """
+            <div style="background: #13151b; border: 1px solid #20232d; border-radius: 10px; padding: 36px; text-align: center; margin-top: 24px;">
+                <div style="font-size: 28px; margin-bottom: 8px;">🔍</div>
+                <div style="font-size: 16px; font-weight: 600; color: #ffffff;">Ready for Video Lakehouse Investigation</div>
+                <div style="font-size: 13px; color: #94a3b8; margin-top: 4px; max-width: 480px; margin-left: auto; margin-right: auto;">
+                    Enter a natural language query above (e.g. <em>"Fedex truck"</em>, <em>"person leaving a car"</em>, <em>"fire"</em>) or pick a video stream from Sources.
                 </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 # ═════════════════════════════════════════════════════════════════════════════

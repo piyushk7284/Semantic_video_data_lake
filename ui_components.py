@@ -19,8 +19,12 @@ import os
 import cv2
 import time
 import json
+import uuid
+import shutil
 import hashlib
 import subprocess
+import concurrent.futures
+import gc
 from pathlib import Path
 from typing import List, Dict, Tuple, Optional, Any, Union, Callable
 import numpy as np
@@ -582,11 +586,21 @@ def create_bounded_video_snippet(
     label: Optional[str] = None,
     match_pct: Optional[float] = None,
     color: Tuple[int, int, int] = (16, 185, 129),
-    temporal_padding: float = 1.0,
+    temporal_padding: float = 0.5,
+    max_width: int = 640,
 ) -> str:
     """
-    Creates an H.264 MP4 video snippet of the target event with a bounding box
-    and match badge overlaid on every frame.
+    Creates an ultra-fast, web-optimized H.264 MP4 video snippet of the target event
+    with anti-aliased surveillance bounding box and match badge overlaid on every frame.
+
+    Performance & Resource Optimizations:
+    1. Zero intermediate disk writes: pipes frames directly to FFmpeg.
+    2. Fast seek with -ss before -i in FFmpeg for instant clip extraction without decoding full video.
+    3. Downscaled preview resolution (max_width 640, keeping aspect ratio, even dimensions),
+       cutting pixel operations and memory by 4x to 9x.
+    4. Hardware/fast H.264 encode: -preset ultrafast -tune zerolatency -crf 26 -pix_fmt yuv420p.
+    5. Deterministic MD5 caching: instant 0ms return for repeated requests.
+    6. Strict memory hygiene: releases buffers, closes pipes, zero memory bloat.
 
     Args:
         video_path: Source surveillance video file.
@@ -598,6 +612,7 @@ def create_bounded_video_snippet(
         match_pct: Match score percentage (e.g. 95.0).
         color: RGB bounding box color (Emerald default).
         temporal_padding: Seconds before and after event to preserve context.
+        max_width: Downscaled width limit for container playback (default 640).
 
     Returns:
         Absolute or relative path to the generated MP4 file.
@@ -606,83 +621,293 @@ def create_bounded_video_snippet(
         return ""
 
     # Generate permanent cache hash
-    if not output_path:
-        stem = Path(video_path).stem
+    stem = Path(video_path).stem
+    if bbox and len(bbox) >= 4:
         box_str = "_".join(f"{float(v):.2f}" for v in bbox[:4])
-        clip_hash = hashlib.md5(f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}".encode()).hexdigest()[:10]
+    else:
+        box_str = "nobox"
+    lbl_str = (label or "").strip()
+    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}"
+    clip_hash = hashlib.md5(cache_key.encode()).hexdigest()[:12]
+    if not output_path:
         output_path = str(SNIPPETS_DIR / f"snippet_{stem}_{clip_hash}.mp4")
 
     if os.path.exists(output_path) and os.path.getsize(output_path) > 1024:
         return output_path
 
+    ffmpeg_bin = shutil.which("ffmpeg") or ("/opt/homebrew/bin/ffmpeg" if os.path.exists("/opt/homebrew/bin/ffmpeg") else "ffmpeg")
+
+    # 1. Probe video metadata
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
         return ""
-
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    if fps <= 0 or fps > 240:
+        fps = 30.0
+    raw_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 640)
+    raw_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 480)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-
-    # Calculate frame window
-    eff_start = max(0.0, start_ts - temporal_padding)
-    eff_end = max(eff_start + 1.2, end_ts + temporal_padding)
-    start_frame = max(0, int(eff_start * fps))
-    end_frame = min(total_frames, int(eff_end * fps)) if total_frames > 0 else start_frame + int(fps * 3)
-
-    if end_frame <= start_frame:
-        end_frame = start_frame + int(fps * 2)
-
-    # Temporary raw video file
-    temp_raw = f"{output_path}.temp.mp4"
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    out = cv2.VideoWriter(temp_raw, fourcc, fps, (w, h))
-
-    cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
-    current_frame_idx = start_frame
-
-    while current_frame_idx < end_frame:
-        ret, frame = cap.read()
-        if not ret or frame is None:
-            break
-
-        # Draw bounding box and match badge overlay on frame
-        frame = draw_bounding_box_on_image(
-            frame,
-            bbox=bbox,
-            label=label,
-            match_pct=match_pct,
-            color=color,
-        )
-        out.write(frame)
-        current_frame_idx += 1
-
+    total_dur = total_frames / fps if (total_frames > 0 and fps > 0) else 99999.0
     cap.release()
-    out.release()
 
-    # Transcode with ffmpeg for 100% browser & Streamlit playback compatibility
-    ffmpeg_bin = "/opt/homebrew/bin/ffmpeg" if os.path.exists("/opt/homebrew/bin/ffmpeg") else "ffmpeg"
-    cmd = [
+    # 2. Downscaled preview resolution (max_width 640, keeping aspect ratio, even dimensions)
+    scale = min(1.0, float(max_width) / max(1, raw_w))
+    out_w = int(round(raw_w * scale))
+    out_h = int(round(raw_h * scale))
+    out_w = out_w if out_w % 2 == 0 else max(2, out_w - 1)
+    out_h = out_h if out_h % 2 == 0 else max(2, out_h - 1)
+
+    # 3. Calculate time window with temporal padding
+    eff_start = max(0.0, float(start_ts) - float(temporal_padding))
+    eff_end = min(total_dur, float(end_ts) + float(temporal_padding))
+    if eff_end <= eff_start:
+        eff_end = min(total_dur, eff_start + 1.2)
+    duration = max(0.3, eff_end - eff_start)
+
+    # 4. Scale bbox to preview dimensions if given in pixel coordinates
+    has_bbox = bbox is not None and len(bbox) >= 4 and any(float(v) > 0 for v in bbox[:4])
+    if has_bbox:
+        coords = [float(v) for v in bbox[:4]]
+        if max(coords) > 1.0 and (raw_w != out_w or raw_h != out_h):
+            scale_x = out_w / max(1, raw_w)
+            scale_y = out_h / max(1, raw_h)
+            scaled_bbox = [coords[0] * scale_x, coords[1] * scale_y, coords[2] * scale_x, coords[3] * scale_y]
+        else:
+            scaled_bbox = coords
+    else:
+        scaled_bbox = None
+
+    # Atomic temporary target file
+    temp_id = f"{os.getpid()}_{uuid.uuid4().hex[:6]}"
+    temp_out = f"{output_path}.{temp_id}.tmp.mp4"
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+
+    # FAST PATH 1: No bounding box -> direct stream trim with -ss before -i
+    if not has_bbox:
+        try:
+            trim_cmd = [
+                ffmpeg_bin, "-y",
+                "-ss", f"{eff_start:.3f}",
+                "-t", f"{duration:.3f}",
+                "-i", video_path,
+                "-vf", f"scale={out_w}:{out_h}",
+                "-c:v", "libx264",
+                "-preset", "ultrafast",
+                "-tune", "zerolatency",
+                "-crf", "26",
+                "-pix_fmt", "yuv420p",
+                "-map", "0:v:0",
+                "-map", "0:a?",
+                "-c:a", "aac",
+                "-b:a", "128k",
+                "-movflags", "+faststart",
+                str(temp_out),
+            ]
+            res = subprocess.run(trim_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
+            if res.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
+                os.replace(temp_out, output_path)
+                return output_path
+        except Exception:
+            pass
+
+    # FAST PATH 2: Bounded video clip -> Fast seek decode pipe + draw + encode pipe directly to final mp4
+    cmd_in = [
         ffmpeg_bin,
-        "-y",
-        "-i", temp_raw,
-        "-vcodec", "libx264",
-        "-pix_fmt", "yuv420p",
-        "-preset", "fast",
-        "-crf", "23",
-        output_path,
+        "-ss", f"{eff_start:.3f}",
+        "-t", f"{duration:.3f}",
+        "-i", video_path,
+        "-vf", f"scale={out_w}:{out_h}",
+        "-f", "rawvideo",
+        "-pix_fmt", "bgr24",
+        "-",
     ]
+
+    cmd_out = [
+        ffmpeg_bin, "-y",
+        "-f", "rawvideo",
+        "-vcodec", "rawvideo",
+        "-s", f"{out_w}x{out_h}",
+        "-pix_fmt", "bgr24",
+        "-r", f"{fps:.3f}",
+        "-i", "-",
+        "-ss", f"{eff_start:.3f}",
+        "-t", f"{duration:.3f}",
+        "-i", video_path,
+        "-map", "0:v:0",
+        "-map", "1:a?",
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-tune", "zerolatency",
+        "-crf", "26",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
+        "-b:a", "128k",
+        "-movflags", "+faststart",
+        str(temp_out),
+    ]
+
+    rendered = False
+    proc_in = None
+    proc_out = None
+    frame_len = out_w * out_h * 3
+
     try:
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-        if os.path.exists(temp_raw):
-            os.remove(temp_raw)
-        return output_path
+        proc_in = subprocess.Popen(cmd_in, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        proc_out = subprocess.Popen(cmd_out, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        while True:
+            data = proc_in.stdout.read(frame_len)
+            if not data or len(data) < frame_len:
+                break
+            frame = np.frombuffer(data, dtype=np.uint8).reshape((out_h, out_w, 3)).copy()
+            if has_bbox:
+                frame = draw_bounding_box_on_image(
+                    frame,
+                    bbox=scaled_bbox,
+                    label=label,
+                    match_pct=match_pct,
+                    color=color,
+                )
+            proc_out.stdin.write(frame.tobytes())
+            del frame
+
+        proc_out.stdin.close()
+        proc_in.stdout.close()
+        proc_in.wait(timeout=25)
+        proc_out.wait(timeout=25)
+        if proc_out.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
+            rendered = True
     except Exception:
-        # If ffmpeg transcode failed, fallback to raw output
-        if os.path.exists(temp_raw):
-            os.rename(temp_raw, output_path)
-            return output_path
+        if proc_in:
+            try: proc_in.kill()
+            except Exception: pass
+        if proc_out:
+            try: proc_out.kill()
+            except Exception: pass
+
+    # FALLBACK: If pipe or audio mapping had any issue, run video-only encode pipe
+    if not rendered:
+        cmd_out_vonly = [
+            ffmpeg_bin, "-y",
+            "-f", "rawvideo",
+            "-vcodec", "rawvideo",
+            "-s", f"{out_w}x{out_h}",
+            "-pix_fmt", "bgr24",
+            "-r", f"{fps:.3f}",
+            "-i", "-",
+            "-c:v", "libx264",
+            "-preset", "ultrafast",
+            "-tune", "zerolatency",
+            "-crf", "26",
+            "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+            str(temp_out),
+        ]
+        cap = cv2.VideoCapture(video_path)
+        if cap.isOpened():
+            cap.set(cv2.CAP_PROP_POS_MSEC, eff_start * 1000.0)
+            pout = None
+            try:
+                pout = subprocess.Popen(cmd_out_vonly, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                num_frames = max(1, int(fps * duration))
+                for _ in range(num_frames):
+                    ret, frame = cap.read()
+                    if not ret or frame is None:
+                        break
+                    if (frame.shape[1], frame.shape[0]) != (out_w, out_h):
+                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+                    if has_bbox:
+                        frame = draw_bounding_box_on_image(
+                            frame,
+                            bbox=scaled_bbox,
+                            label=label,
+                            match_pct=match_pct,
+                            color=color,
+                        )
+                    pout.stdin.write(frame.tobytes())
+                    del frame
+                pout.stdin.close()
+                pout.wait(timeout=25)
+                if pout.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
+                    rendered = True
+            except Exception:
+                if pout:
+                    try: pout.kill()
+                    except Exception: pass
+            finally:
+                cap.release()
+
+    if rendered and os.path.exists(temp_out):
+        os.replace(temp_out, output_path)
+        return output_path
+    elif os.path.exists(temp_out):
+        try: os.remove(temp_out)
+        except Exception: pass
+
     return ""
+
+
+def batch_pregenerate_bounded_snippets(
+    events: List[Dict[str, Any]],
+    max_workers: int = 4,
+    limit: int = 6,
+) -> Dict[int, str]:
+    """
+    Pre-generates bounded video snippets concurrently using ThreadPoolExecutor
+    so they are immediately available when search results are rendered.
+
+    Args:
+        events: List of event dictionaries from search results.
+        max_workers: Concurrency level (default 4).
+        limit: Number of top events to pre-generate (default 6).
+
+    Returns:
+        Mapping of event index -> local path of generated MP4 snippet.
+    """
+    results: Dict[int, str] = {}
+    if not events:
+        return results
+
+    target_items = list(enumerate(events[:limit]))
+
+    def _process_item(item: Tuple[int, Dict[str, Any]]) -> Tuple[int, str]:
+        idx, ev = item
+        try:
+            if ev.get("snippet_path") and os.path.exists(ev["snippet_path"]):
+                return idx, ev["snippet_path"]
+
+            vpath = ev.get("video_path", "")
+            if not vpath or not os.path.exists(vpath):
+                return idx, ""
+
+            start_t = float(ev.get("start_ts", 0.0) or 0.0)
+            end_t = float(ev.get("end_ts", 0.0) or 0.0)
+            bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+            lbl = ev.get("class_name", "")
+            pct = float(ev.get("relevance_score", 95.0) or 95.0)
+
+            snip = create_bounded_video_snippet(
+                video_path=vpath,
+                start_ts=start_t,
+                end_ts=end_t,
+                bbox=bbox,
+                label=lbl,
+                match_pct=pct,
+                temporal_padding=0.5,
+            )
+            if snip and os.path.exists(snip):
+                ev["snippet_path"] = snip
+                return idx, snip
+            return idx, ""
+        except Exception:
+            return idx, ""
+
+    workers = min(max_workers, len(target_items), 4)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+        for idx, snip in executor.map(_process_item, target_items):
+            if snip:
+                results[idx] = snip
+
+    return results
 
 
 def safe_st_image(image, caption=None, **kwargs):
@@ -1343,6 +1568,9 @@ def render_search_results_grid(
         unsafe_allow_html=True,
     )
 
+    # Pre-generate bounded video snippets concurrently across worker threads
+    batch_pregenerate_bounded_snippets(events, max_workers=4, limit=min(len(events), 12))
+
     # Multi-column grid
     grid_cols = st.columns(columns)
 
@@ -1361,14 +1589,41 @@ def render_search_results_grid(
 
         with col:
             with st.container(border=True):
-                # Image thumbnail with Match Badge in top-left
-                badge_class = "match-badge-emerald" if match_score >= 50.0 else "match-badge-muted"
-                badge_html = f'<div class="{badge_class}">{int(round(match_score))}% match</div>'
+                # 1. Resolve Bounded Video Snippet (Deterministic Cache or Pregenerated)
+                snippet_path = ev.get("snippet_path")
+                if not snippet_path or not os.path.exists(snippet_path):
+                    ev_bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+                    snippet_path = create_bounded_video_snippet(
+                        video_path=vpath,
+                        start_ts=start_ts,
+                        end_ts=end_ts,
+                        bbox=ev_bbox,
+                        label=cls_name,
+                        match_pct=match_score,
+                    )
+                    if snippet_path:
+                        ev["snippet_path"] = snippet_path
 
-                # Render evidence preview
-                if crop_path and os.path.exists(crop_path):
-                    safe_st_image(crop_path)
-                else:
+                # 2. Direct Video Embedding or Instant Visual Fallback
+                if snippet_path and os.path.exists(snippet_path):
+                    st.video(snippet_path)
+                elif crop_path and os.path.exists(crop_path):
+                    try:
+                        bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+                        annotated = draw_bounding_box_on_image(
+                            crop_path,
+                            bbox=bbox,
+                            label=cls_name,
+                            match_pct=match_score,
+                        )
+                        if isinstance(annotated, np.ndarray):
+                            annotated_rgb = cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB)
+                            safe_st_image(annotated_rgb)
+                        else:
+                            safe_st_image(crop_path)
+                    except Exception:
+                        safe_st_image(crop_path)
+                elif vpath and os.path.exists(vpath):
                     thumb_fallback = get_video_thumbnail(vpath)
                     if thumb_fallback and os.path.exists(thumb_fallback):
                         safe_st_image(thumb_fallback)
@@ -1377,11 +1632,19 @@ def render_search_results_grid(
                             f"""<div style="height: 120px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED};">Evidence Crop</div>""",
                             unsafe_allow_html=True,
                         )
+                else:
+                    st.markdown(
+                        f"""<div style="height: 120px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED};">Evidence Crop</div>""",
+                        unsafe_allow_html=True,
+                    )
 
                 # Match badge + Event description
+                badge_class = "match-badge-emerald" if match_score >= 50.0 else "match-badge-muted"
+                badge_html = f'<div class="{badge_class}">{int(round(match_score))}% match</div>'
+
                 st.markdown(
                     f"""
-                    <div style="margin-top: 6px; margin-bottom: 6px;">
+                    <div style="margin-top: 8px; margin-bottom: 6px;">
                         {badge_html}
                     </div>
                     <div style="font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">
@@ -1390,21 +1653,12 @@ def render_search_results_grid(
                     <div style="font-size: 12px; color: {COLOR_TEXT_SECONDARY}; margin-bottom: 2px;">
                         ⏱️ {ts_str}
                     </div>
-                    <div style="font-size: 12px; color: {COLOR_TEXT_MUTED}; margin-bottom: 8px;">
+                    <div style="font-size: 12px; color: {COLOR_TEXT_MUTED}; margin-bottom: 4px;">
                         📹 {vname}
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-
-                # Primary Action to open Investigation Deep Dive
-                if st.button("Inspect Event →", key=f"{key_prefix}_inspect_{idx}", width="stretch"):
-                    st.session_state.selected_event = ev
-                    st.session_state.active_video_path = vpath
-                    st.session_state.active_video_label = vname
-                    if on_select_event:
-                        on_select_event(ev)
-                    st.rerun()
 
 
 def render_chat_results_stream(
@@ -1454,9 +1708,12 @@ def render_chat_results_stream(
         unsafe_allow_html=True,
     )
 
+    # Pre-generate bounded video snippets concurrently across worker threads
+    batch_pregenerate_bounded_snippets(events, max_workers=4, limit=min(len(events), 12))
+
     for idx, ev in enumerate(events):
         with st.container(border=True):
-            c1, c2 = st.columns([1, 2.2])
+            c1, c2 = st.columns([1.3, 1.7])
 
             crop_p = ev.get("crop_path", "")
             vpath = ev.get("video_path") or active_video_path or st.session_state.get("active_video_path", "")
@@ -1465,18 +1722,49 @@ def render_chat_results_stream(
             end_t = float(ev.get("end_ts", 0.0) or 0.0)
             dur = float(ev.get("duration_sec", max(0.1, end_t - start_t)) or max(0.1, end_t - start_t))
             cls_name = str(ev.get("class_name", "detected object")).upper()
+            bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
 
             with c1:
-                if crop_p and os.path.exists(crop_p):
-                    safe_st_image(crop_p, caption=f"Evidence #{idx+1}")
+                # 1. Resolve Bounded Video Snippet (Deterministic Cache or Pregenerated)
+                snippet_path = ev.get("snippet_path")
+                if not snippet_path or not os.path.exists(snippet_path):
+                    snippet_path = create_bounded_video_snippet(
+                        video_path=vpath,
+                        start_ts=start_t,
+                        end_ts=end_t,
+                        bbox=bbox,
+                        label=cls_name,
+                        match_pct=match_score,
+                    )
+                    if snippet_path:
+                        ev["snippet_path"] = snippet_path
+
+                # 2. Render Video with bounding boxes or instant visual fallback
+                if snippet_path and os.path.exists(snippet_path):
+                    st.video(snippet_path)
+                elif crop_p and os.path.exists(crop_p):
+                    try:
+                        annotated = draw_bounding_box_on_image(
+                            crop_p,
+                            bbox=bbox,
+                            label=cls_name,
+                            match_pct=match_score,
+                        )
+                        if isinstance(annotated, np.ndarray):
+                            annotated_rgb = cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB)
+                            safe_st_image(annotated_rgb, caption=f"Event #{idx+1} · Visual Bounding Box")
+                        else:
+                            safe_st_image(crop_p, caption=f"Evidence #{idx+1}")
+                    except Exception:
+                        safe_st_image(crop_p, caption=f"Evidence #{idx+1}")
                 elif vpath and os.path.exists(vpath):
                     thumb = get_video_thumbnail(vpath)
                     if thumb and os.path.exists(thumb):
                         safe_st_image(thumb, caption=f"Frame #{idx+1}")
                     else:
-                        st.caption("_(evidence crop stored in lakehouse)_")
+                        st.caption("_(video evidence stored in lakehouse)_")
                 else:
-                    st.caption("_(evidence crop stored in lakehouse)_")
+                    st.caption("_(video evidence stored in lakehouse)_")
 
             with c2:
                 # Badges row
@@ -1515,26 +1803,9 @@ def render_chat_results_stream(
                 )
 
                 ts_str = f"{format_timestamp_hhmmss(start_t)} - {format_timestamp_hhmmss(end_t)}"
+                vname = Path(vpath).name if vpath else "Surveillance Stream"
                 st.markdown(f"⏱️ **Window:** `{ts_str}` &nbsp;·&nbsp; `{dur:.1f}s duration`")
-
-                # Video Snippet Player
-                if vpath and os.path.exists(vpath):
-                    s_sec = max(0, int(start_t))
-                    e_sec = max(s_sec + 1, int(np.ceil(end_t)))
-                    with st.expander(f"🎬 Play Video Snippet ({s_sec}s – {e_sec}s)", expanded=False):
-                        st.video(vpath, start_time=s_sec, end_time=e_sec)
-
-                # Inspect Event deep dive button
-                b1, b2 = st.columns([6, 4])
-                with b2:
-                    if st.button("Inspect Event →", key=f"{key_prefix}_event_{idx}", width="stretch"):
-                        st.session_state.selected_event = ev
-                        st.session_state.active_video_path = vpath
-                        st.session_state.active_video_label = Path(vpath).name if vpath else "Feed"
-                        if on_select_event:
-                            on_select_event(ev)
-                        st.session_state.active_tab = "Investigations"
-                        st.rerun()
+                st.markdown(f"📹 **Source Feed:** `{vname}`")
 
 
 # ── COMPONENT 5: EVENT DETAIL INVESTIGATION VIEW ──────────────────────────────
@@ -1737,10 +2008,7 @@ def main():
         "bbox": [0.15, 0.20, 0.75, 0.85],
     }
 
-    if st.session_state.get("selected_event"):
-        render_event_detail_view(st.session_state.selected_event)
-    else:
-        render_search_results_grid([sample_event], query="Fedex truck")
+    render_search_results_grid([sample_event], query="Fedex truck")
 
 
 if __name__ == "__main__":

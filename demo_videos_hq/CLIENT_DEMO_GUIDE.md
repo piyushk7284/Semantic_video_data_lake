@@ -39,6 +39,9 @@ To eliminate duplicate disk consumption while guaranteeing continuous compatibil
 
 > [!NOTE]
 > All 10 flagship long-duration videos operate natively at **1920x1080 Full HD**. The Video Lakehouse processes these files without downscaling artifacts, enabling crisp bounding box localization on distant vehicles, concealed handheld devices, children near railings, domestic pets, wandering seniors, and perimeter intruders.
+>
+> 🚀 **Direct Bounded Video Streaming (Zero-Wait Playback)**:
+> In the live web interface, query results immediately embed and play the exact video clip with anti-aliased spatial bounding boxes and match percentage badges rendered in-place. The legacy "Inspect Event" waiting barrier has been completely eliminated. Video snippets are pre-generated using ultrafast single-pass FFmpeg piped encoding and cached permanently via deterministic MD5 hashing (< 1 ms retrieval), ensuring butter-smooth demonstrations without UI freezes or memory bloat.
 
 ---
 

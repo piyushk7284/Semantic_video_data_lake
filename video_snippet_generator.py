@@ -649,3 +649,29 @@ def generate_bounded_frame(
         cap.release()
 
     return ""
+
+
+def batch_generate_bounded_clips(
+    items: List[dict],
+    max_workers: int = 4,
+    output_dir: str = "./thumbnails",
+) -> List[str]:
+    """Generates bounded video clips in parallel using ThreadPoolExecutor for high throughput."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _worker(item):
+        return generate_bounded_video_clip(
+            video_path=item["video_path"],
+            start_ts=item["start_ts"],
+            end_ts=item["end_ts"],
+            bbox=item.get("bbox"),
+            label=item.get("label", ""),
+            match_pct=item.get("match_pct", 95),
+            output_dir=output_dir,
+            pad_sec=item.get("pad_sec", 0.5),
+            box_color=item.get("box_color"),
+        )
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        return list(executor.map(_worker, items))
+
