@@ -19,6 +19,20 @@ import streamlit as st
 from data_lake import SemanticVideoDataLake, normalize_natural_query, parse_attribute_query
 from agent_query import VLMVerifierM1
 from scenarios import SCENARIOS, SCENARIO_ENGINE
+from ui_components import (
+    inject_conntour_styles,
+    render_floating_search_bar,
+    render_sources_selector_modal,
+    render_filters_modal,
+    render_search_results_grid,
+    render_event_detail_view,
+    create_bounded_video_snippet,
+    draw_bounding_box_on_image,
+    format_timestamp_hhmmss,
+    get_video_duration_str,
+    get_video_thumbnail,
+)
+from video_snippet_generator import generate_bounded_video_clip, generate_bounded_frame
 
 # ── STREAMLIT PAGE CONFIG ─────────────────────────────────────────────────────
 st.set_page_config(
@@ -27,6 +41,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+inject_conntour_styles()
 
 # ── LOCAL PATHS & DIRECTORIES ─────────────────────────────────────────────────
 UPLOAD_DIR = Path("./uploaded_videos")
@@ -211,8 +226,8 @@ def is_night_video(vpath: str) -> bool:
 # ── SESSION STATE INITIALIZATION ──────────────────────────────────────────────
 defaults = {
     "active_tab": "Home",  # "Home", "Alerts", "Investigations", "Sources", "Settings"
-    "active_video_path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
-    "active_video_label": "Main entrance",
+    "active_video_path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
+    "active_video_label": "NOLA",
     "active_query": "",
     "search_results": None,
     "last_search_latency_ms": 0.0,
@@ -237,6 +252,12 @@ defaults = {
     "selected_source_filter": "All Sources",
     "show_upload_modal": False,
     "show_filters_modal": False,
+    "show_sources_modal": False,
+    "show_saved_prompts": False,
+    "confidence_range": (50, 100),
+    "inspected_source": None,
+    "selected_event": None,
+    "selected_sources_list": [],
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -688,12 +709,13 @@ def execute_lake_search(query_text: str, video_path: str = None):
             st.session_state.processed_videos.add(target_v)
 
     # Hybrid Search in LanceDB
+    conf_min = float(st.session_state.get("confidence_range", (45, 100))[0])
     results = lake.search_lake(
         query=query_text,
-        limit=8,
+        limit=12,
         min_dur=0.0,
         video_path=target_v if st.session_state.selected_source_filter != "All Sources" else None,
-        min_relevance=float(st.session_state.min_relevance),
+        min_relevance=conf_min,
     )
     elapsed_ms = (time.perf_counter() - t0) * 1000
 
@@ -707,6 +729,7 @@ def execute_lake_search(query_text: str, video_path: str = None):
     st.session_state.search_results = results
     st.session_state.active_query = query_text
     st.session_state.last_search_latency_ms = elapsed_ms
+    st.session_state.selected_event = None
     st.session_state.active_tab = "Investigations"
 
 
@@ -968,54 +991,17 @@ if st.session_state.active_tab == "Home":
     # ── "What are you looking for?" Search Section ─────────────────────────────
     st.markdown('<div class="search-heading">What are you looking for?</div>', unsafe_allow_html=True)
 
-    with st.container(border=True):
-        sc1, sc2 = st.columns([8.6, 1.4], vertical_alignment="center")
-        with sc1:
-            home_query = st.text_input(
-                "Search query:",
-                placeholder="Search...",
-                label_visibility="collapsed",
-                key="home_search_input",
-            )
-        with sc2:
-            search_btn = st.button("Search [⌘ K]", type="primary", use_container_width=True)
-
-        pill_c1, pill_c2, pill_c3, pill_c4, pill_c5 = st.columns([2.0, 1.4, 1.6, 4.4, 0.6], vertical_alignment="center")
-        with pill_c1:
-            if st.button("＋ Saved Prompts", key="btn_saved_prompts", use_container_width=True):
-                st.session_state.active_query = "unauthorized person entering door or perimeter"
-                execute_lake_search(st.session_state.active_query)
-                st.rerun()
-        with pill_c2:
-            if st.button("🏷️ Sources", key="btn_sources_pill", use_container_width=True):
-                st.session_state.active_tab = "Sources"
-                st.rerun()
-        with pill_c3:
-            if st.button(
-                "⚡ Filters",
-                key="btn_filters_pill",
-                type="primary" if st.session_state.show_filters_modal else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state.show_filters_modal = not st.session_state.show_filters_modal
-                st.rerun()
-        with pill_c4:
-            active_cnt = sum(1 for v in st.session_state.active_detectors.values() if v)
-            total_det_cnt = len(DETECTOR_MODELS)
-            st.caption(f"🎯 Target: `{st.session_state.active_video_label}` &nbsp;·&nbsp; `⚡ {active_cnt}/{total_det_cnt} Detectors Active`")
-        with pill_c5:
-            st.markdown(
-                """
-                <div style="display: flex; justify-content: flex-end;">
-                    <div style="width: 26px; height: 26px; border-radius: 50%; background: #161822; border: 1px solid #262b3a; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8; cursor: pointer;" title="Keyboard shortcuts: ⌘K to search, ⌘S to connect source">?</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    if (search_btn or home_query) and home_query.strip():
-        execute_lake_search(home_query.strip())
-        st.rerun()
+    render_floating_search_bar(
+        active_source=st.session_state.active_video_path,
+        confidence_range=st.session_state.confidence_range,
+        on_search=execute_lake_search,
+        on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+        on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
+        on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
+        on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+        placeholder="Search...",
+        key_prefix="home_floating_search",
+    )
 
     # ── AI DETECTORS HUB MODAL (Cleanly revealed via ⚡ Filters) ───────────────
     if st.session_state.show_filters_modal:
@@ -1122,77 +1108,9 @@ if st.session_state.active_tab == "Home":
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 2. 🗂️ SOURCES VIEW (Exact Match to Reference Image 2)
+# 2. 🗂️ SOURCES VIEW (Exact Match to Reference Video & Images)
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Sources":
-
-    # Toolbar Row (Exact Match to Reference Image 2)
-    tb_c1, tb_c2, tb_c3, tb_c4, tb_c5, tb_c6 = st.columns([1.5, 1.5, 1.5, 1.3, 1.8, 2.0])
-    with tb_c1:
-        if st.button("⚡ Filters", key="src_toolbar_filters", use_container_width=True):
-            st.session_state.show_filters_modal = not st.session_state.show_filters_modal
-            st.rerun()
-    with tb_c2:
-        st.button("⇅ Sort By", key="src_toolbar_sort", use_container_width=True)
-    with tb_c3:
-        st.button("▦ Group By", key="src_toolbar_group", use_container_width=True)
-    with tb_c4:
-        st.button("⊞ Grid", key="src_toolbar_grid", use_container_width=True)
-    with tb_c5:
-        st.button("☑ Multi-select", key="src_toolbar_multisel", use_container_width=True)
-    with tb_c6:
-        if st.button("＋ New Source", key="src_toolbar_new", type="primary", use_container_width=True):
-            st.session_state.show_upload_modal = not st.session_state.show_upload_modal
-            st.rerun()
-
-    # Upload drawer if triggered
-    if st.session_state.show_upload_modal:
-        with st.container(border=True):
-            src_up1, src_up2 = st.columns([9, 1], vertical_alignment="center")
-            with src_up1:
-                st.markdown("#### 📹 Connect & Analyze New Video Source")
-                st.caption("Upload video to index with parallel multi-model detectors (YOLO11 Collision Analytics, Hazard, Weapon, Pose & Altercations, PPE).")
-            with src_up2:
-                if st.button("✕", key="close_sources_modal"):
-                    st.session_state.show_upload_modal = False
-                    st.rerun()
-
-            source_uploaded = st.file_uploader(
-                "Upload surveillance video (MP4, MOV, AVI, MKV):",
-                type=["mp4", "mov", "avi", "mkv"],
-                key="sources_tab_uploader",
-            )
-            if source_uploaded:
-                handle_video_upload(source_uploaded)
-
-    # Filters drawer if triggered
-    if st.session_state.show_filters_modal:
-        with st.container(border=True):
-            f_h1, f_h2 = st.columns([8.5, 1.5], vertical_alignment="center")
-            with f_h1:
-                st.markdown("#### ⚡ AI Detectors Hub & Filters")
-                st.caption("Active models execute concurrently across Apple Silicon cores during ingestion.")
-            with f_h2:
-                if st.button("✕", key="close_src_filters"):
-                    st.session_state.show_filters_modal = False
-                    st.rerun()
-
-            d_cols = st.columns(3)
-            for i, det in enumerate(DETECTOR_MODELS):
-                col = d_cols[i % 3]
-                with col:
-                    is_on = st.session_state.active_detectors.get(det["id"], det["default"])
-                    new_val = st.toggle(
-                        f"{det['name']}",
-                        value=is_on,
-                        key=f"sources_modal_det_{det['id']}",
-                        help=f"{det['desc']} ({det['engine']})",
-                    )
-                    if new_val != is_on:
-                        st.session_state.active_detectors[det["id"]] = new_val
-                        st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
-                        st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
-                        st.rerun()
 
     # Primary Surveillance Video Sources (Exact Match to Reference Image 2)
     SOURCE_PRESETS = [
@@ -1240,7 +1158,6 @@ elif st.session_state.active_tab == "Sources":
         },
     ]
 
-    # Dynamically surface uploaded videos at top of grid
     all_sources = []
     seen_paths = set()
     if UPLOAD_DIR.exists():
@@ -1262,124 +1179,190 @@ elif st.session_state.active_tab == "Sources":
             seen_paths.add(p["path"])
             all_sources.append(p)
 
-    # Render Grid (3 columns) matching Reference Image 2
-    grid_cols = st.columns(3)
-    for idx, src in enumerate(all_sources):
-        col = grid_cols[idx % 3]
-        vpath = src["path"]
-        thumb_path = get_video_thumbnail(vpath)
-        is_active = st.session_state.active_video_path == vpath
+    # ── CASE A: DIRECT SOURCE INSPECTION VIEW (Matching Frames 003 & 005) ─────
+    if st.session_state.inspected_source:
+        src = st.session_state.inspected_source
+        src_name = src.get("name", "Surveillance Feed")
+        src_path = src.get("path", "")
+        src_dur = src.get("duration", "")
+        src_date = src.get("date", "")
 
-        with col:
-            with st.container(border=True):
-                if thumb_path and os.path.exists(thumb_path):
-                    st.image(thumb_path, use_container_width=True)
-                else:
-                    st.markdown(
-                        "<div style='height: 120px; background: #090a0d; border-radius: 8px;'></div>",
-                        unsafe_allow_html=True,
-                    )
+        ih_c1, ih_c2 = st.columns([2.5, 9.5], vertical_alignment="center")
+        with ih_c1:
+            if st.button("← Back to sources", key="inspect_back_to_sources_btn"):
+                st.session_state.inspected_source = None
+                st.rerun()
+        with ih_c2:
+            st.markdown(
+                f"""
+                <div style="font-size: 16px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 12px;">
+                    <span>📹 {src_name}</span>
+                    <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">⏱️ {src_dur} &nbsp;·&nbsp; 📅 {src_date}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-                # Card Header
-                t_row1, t_row2 = st.columns([8.5, 1.5])
-                with t_row1:
-                    night_indicator = " 🌙" if is_night_video(vpath) else ""
-                    st.markdown(f"**{src['name']}{night_indicator}**")
-                with t_row2:
-                    st.caption("⋮")
+        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-                # Metadata
-                st.caption(f"📅 {src['date']}  \n⏱️ {src['duration']}")
+        # Surveillance Video Player
+        if src_path and os.path.exists(src_path):
+            st.video(src_path)
+        else:
+            st.error(f"Video file not found: {src_path}")
 
-                # Selection Action
-                if is_active:
-                    st.success("● Active Source")
-                else:
-                    if st.button("Set Active", key=f"sel_src_{idx}", use_container_width=True):
+        # Docked Floating Search Bar directly below the player
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+        render_floating_search_bar(
+            active_source=src_path,
+            confidence_range=st.session_state.confidence_range,
+            on_search=execute_lake_search,
+            on_clear_source=lambda: setattr(st.session_state, "inspected_source", None),
+            on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
+            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
+            on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            placeholder="Search...",
+            key_prefix="inspect_docked_search",
+        )
+
+    # ── CASE B: SOURCES GRID OVERVIEW (Matching Frame 001) ────────────────────
+    else:
+        # Toolbar Row
+        tb_c1, tb_c2, tb_c3, tb_c4, tb_c5, tb_c6 = st.columns([1.5, 1.5, 1.5, 1.3, 1.8, 2.0])
+        with tb_c1:
+            if st.button("⚡ Filters", key="src_toolbar_filters", use_container_width=True):
+                st.session_state.show_filters_modal = not st.session_state.show_filters_modal
+                st.rerun()
+        with tb_c2:
+            st.button("⇅ Sort By", key="src_toolbar_sort", use_container_width=True)
+        with tb_c3:
+            st.button("▦ Group By", key="src_toolbar_group", use_container_width=True)
+        with tb_c4:
+            st.button("⊞ Grid", key="src_toolbar_grid", use_container_width=True)
+        with tb_c5:
+            st.button("☑ Multi-select", key="src_toolbar_multisel", use_container_width=True)
+        with tb_c6:
+            if st.button("＋ New Source", key="src_toolbar_new", type="primary", use_container_width=True):
+                st.session_state.show_upload_modal = not st.session_state.show_upload_modal
+                st.rerun()
+
+        # Render 3-column Video Sources Grid
+        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+        grid_cols = st.columns(3)
+        for idx, src in enumerate(all_sources):
+            col = grid_cols[idx % 3]
+            vpath = src["path"]
+            thumb_path = get_video_thumbnail(vpath)
+            is_active = st.session_state.active_video_path == vpath
+
+            with col:
+                with st.container(border=True):
+                    if thumb_path and os.path.exists(thumb_path):
+                        st.image(thumb_path, use_container_width=True)
+                    else:
+                        st.markdown(
+                            "<div style='height: 120px; background: #090a0d; border-radius: 8px;'></div>",
+                            unsafe_allow_html=True,
+                        )
+
+                    # Card Header
+                    t_row1, t_row2 = st.columns([8.5, 1.5])
+                    with t_row1:
+                        night_indicator = " 🌙" if is_night_video(vpath) else ""
+                        st.markdown(f"**{src['name']}{night_indicator}**")
+                    with t_row2:
+                        st.caption("⋮")
+
+                    # Metadata
+                    st.caption(f"📅 {src['date']}  \n⏱️ {src['duration']}")
+
+                    # Primary inspection action opens the video inspection view
+                    if st.button("Inspect Stream →", key=f"inspect_feed_{idx}", type="primary" if is_active else "secondary", use_container_width=True):
+                        st.session_state.inspected_source = src
                         st.session_state.active_video_path = vpath
                         st.session_state.active_video_label = src["name"]
                         st.rerun()
 
-                if st.button("🔍 Search Feed", key=f"search_feed_{idx}", use_container_width=True):
-                    st.session_state.active_video_path = vpath
-                    st.session_state.active_video_label = src["name"]
-                    st.session_state.active_tab = "Investigations"
-                    st.rerun()
-
-    # Floating Search Pill at Bottom (Exact Match to Reference Image 2)
-    st.markdown("<div style='height: 36px;'></div>", unsafe_allow_html=True)
-    f_c1, f_c2, f_c3 = st.columns([3.5, 5.0, 3.5])
-    with f_c2:
-        if st.button("🔍 Search    [⌘ K]", key="floating_search_btn", use_container_width=True):
-            st.session_state.active_tab = "Home"
-            st.rerun()
+        # Bottom Docked Floating Search Bar
+        st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+        render_floating_search_bar(
+            active_source=st.session_state.active_video_path,
+            confidence_range=st.session_state.confidence_range,
+            on_search=execute_lake_search,
+            on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+            on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
+            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
+            on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            placeholder="Search sources...",
+            key_prefix="sources_bottom_search",
+        )
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 3. 🔍 INVESTIGATIONS & SEARCH RESULTS VIEW
+# 3. 🔍 INVESTIGATIONS & SEARCH RESULTS VIEW (Matching Frames 008, 014, 018)
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Investigations":
 
-    # Header Search Bar
-    inv_c1, inv_c2, inv_c3 = st.columns([6.8, 1.8, 1.4], vertical_alignment="center")
-    with inv_c1:
-        q_input = st.text_input(
-            "Query:",
-            value=st.session_state.active_query or "fire",
-            placeholder="Type incident, attribute, or entity...",
-            label_visibility="collapsed",
-            key="inv_query_box",
+    # ── CASE A: INVESTIGATION DEEP-DIVE VIEW (Matching Frames 008, 018, 029) ───
+    if st.session_state.selected_event:
+        ev = st.session_state.selected_event
+        render_event_detail_view(
+            event=ev,
+            on_back_click=lambda: setattr(st.session_state, "selected_event", None),
+            key_prefix="investigations_deep_dive",
         )
-    with inv_c2:
-        source_opt = st.selectbox(
-            "Source:",
-            ["Active Video", "All Sources"],
-            index=0 if st.session_state.selected_source_filter != "All Sources" else 1,
-            label_visibility="collapsed",
-            key="inv_src_filter",
+
+        # Docked floating search bar at bottom of deep dive view
+        st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+        render_floating_search_bar(
+            active_source=ev.get("video_path") or st.session_state.active_video_path,
+            confidence_range=st.session_state.confidence_range,
+            on_search=execute_lake_search,
+            on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+            on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
+            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
+            on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            placeholder="Search...",
+            key_prefix="deep_dive_docked_search",
         )
-        st.session_state.selected_source_filter = source_opt
-    with inv_c3:
-        if st.button("Query ⚡", type="primary", use_container_width=True):
-            if q_input.strip():
-                execute_lake_search(q_input.strip())
-                st.rerun()
 
-    # Active Filter Chips
-    vname = Path(st.session_state.active_video_path).name if st.session_state.active_video_path else "None"
-    active_models_cnt = sum(1 for v in st.session_state.active_detectors.values() if v)
-    st.caption(
-        f"🎯 Active Camera: **`{st.session_state.active_video_label}`** (`{vname}`) &nbsp;|&nbsp; "
-        f"🎚️ Min Relevance: `{st.session_state.min_relevance}%` &nbsp;|&nbsp; "
-        f"⚡ Parallel Detectors: `{active_models_cnt}/{len(DETECTOR_MODELS)} Active`"
-    )
-    st.divider()
+    # ── CASE B: SEARCH RESULTS GRID VIEW (Matching Frames 014 & 015) ───────────
+    else:
+        # Floating search bar at the top of results
+        render_floating_search_bar(
+            active_source=st.session_state.active_video_path,
+            confidence_range=st.session_state.confidence_range,
+            on_search=execute_lake_search,
+            on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+            on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
+            on_open_sources=lambda: setattr(st.session_state, "show_sources_modal", True),
+            on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
+            placeholder="Search...",
+            key_prefix="inv_top_search",
+        )
 
-    # Search Execution
-    results = st.session_state.search_results
-    if results is None and q_input:
-        execute_lake_search(q_input)
         results = st.session_state.search_results
-
-    if results is not None:
-        matched_scen = SCENARIO_ENGINE.match_scenario(st.session_state.active_query or q_input)
-        scen_str = f" for **{matched_scen['badge']} {matched_scen['name']}**" if matched_scen else ""
-
-        st.markdown(
-            f"#### 🎯 Found **{len(results)}** match(es){scen_str} "
-            f"<span style='color: #94a3b8; font-size: 13px; font-weight: normal;'>"
-            f"· Evaluated in {st.session_state.last_search_latency_ms:.1f}ms</span>",
-            unsafe_allow_html=True,
-        )
-
-        if not results:
-            st.info(
-                f"No matching tracklets found above {st.session_state.min_relevance}% relevance. "
-                "Try lowering the threshold in Settings or testing a different query (e.g. *\"car\"*, *\"person\"*, *\"fire\"*)."
+        if results is not None:
+            render_search_results_grid(
+                events=results,
+                query=st.session_state.active_query,
+                on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
+                columns=3,
+                key_prefix="inv_results_grid",
             )
         else:
-            for idx, r in enumerate(results):
-                render_result_card(r, idx)
+            st.markdown(
+                """
+                <div style="background: #13151b; border: 1px solid #20232d; border-radius: 10px; padding: 36px; text-align: center; margin-top: 24px;">
+                    <div style="font-size: 28px; margin-bottom: 8px;">🔍</div>
+                    <div style="font-size: 16px; font-weight: 600; color: #ffffff;">Ready for Video Lakehouse Investigation</div>
+                    <div style="font-size: 13px; color: #94a3b8; margin-top: 4px; max-width: 480px; margin-left: auto; margin-right: auto;">
+                        Enter a natural language query above (e.g. <em>"Fedex truck"</em>, <em>"person leaving a car"</em>, <em>"fire"</em>) or pick a video stream from Sources.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -1612,3 +1595,26 @@ elif st.session_state.active_tab == "Settings":
             get_vlm.clear()
             st.success("✅ Lakehouse storage cleared.")
             st.rerun()
+
+
+# ── GLOBAL MODALS (Overlay Renderers) ─────────────────────────────────────────
+if st.session_state.get("show_sources_modal", False):
+    preset_sources = [
+        {"name": "NOLA", "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4", "duration": "28 mins 13 secs"},
+        {"name": "NVPL_362_CD_HVG_BACK_SIDE", "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4", "duration": "1 hr 47 mins 10 secs"},
+        {"name": "Main entrance", "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4", "duration": "2 mins 10 secs"},
+        {"name": "Junction", "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4", "duration": "2 mins 51 secs"},
+        {"name": "Tokyo", "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4", "duration": "1 hr"},
+    ]
+    render_sources_selector_modal(
+        all_sources=preset_sources,
+        selected_sources=st.session_state.selected_sources_list,
+        on_save=lambda sel: setattr(st.session_state, "selected_sources_list", sel),
+    )
+
+if st.session_state.get("show_filters_modal", False):
+    render_filters_modal(
+        confidence_range=st.session_state.confidence_range,
+        active_detectors=st.session_state.active_detectors,
+        on_apply=lambda rng: setattr(st.session_state, "confidence_range", rng),
+    )

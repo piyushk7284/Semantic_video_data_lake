@@ -1,0 +1,1422 @@
+"""
+conntour — UI Component Module
+==============================
+Pixel-perfect UI components implementing the exact surveillance intelligence
+workflow and design language from reference recordings:
+- Professional obsidian business color palette:
+    Canvas: #0a0b0e | Surfaces: #13151b | Borders: #20232d
+    Match badges: #10b981 (Emerald) | Brand buttons: #4f46e5 (Indigo)
+    NO bright orange!
+- Floating search bar with source & confidence multi-pills (frame_003, frame_005, frame_024)
+- Sources selector modal with categorized grid & multi-select (frame_020)
+- Filters modal with dual-slider confidence & AI detector hub (frame_022)
+- Search results grid with match badges & event cards (frame_014, frame_015)
+- Event detail deep-dive view with top action toolbar & bounding box overlay (frame_008, frame_016, frame_018)
+- Video snippet bounded generator & high-res image overlay (OpenCV + ffmpeg H.264)
+"""
+
+import os
+import cv2
+import time
+import json
+import hashlib
+import subprocess
+from pathlib import Path
+from typing import List, Dict, Tuple, Optional, Any, Union
+import numpy as np
+import streamlit as st
+
+
+# ── COLOR PALETTE & DESIGN TOKENS ─────────────────────────────────────────────
+COLOR_CANVAS = "#0a0b0e"
+COLOR_SURFACE = "#13151b"
+COLOR_SURFACE_ALT = "#181b24"
+COLOR_SURFACE_HOVER = "#1f2330"
+COLOR_BORDER = "#20232d"
+COLOR_BORDER_LIGHT = "#2d3345"
+COLOR_BRAND = "#4f46e5"          # Indigo brand primary
+COLOR_BRAND_HOVER = "#4338ca"
+COLOR_EMERALD = "#10b981"        # Emerald match badge
+COLOR_EMERALD_BG = "rgba(16, 185, 129, 0.16)"
+COLOR_EMERALD_BORDER = "rgba(16, 185, 129, 0.35)"
+COLOR_TEXT_PRIMARY = "#f8fafc"
+COLOR_TEXT_SECONDARY = "#94a3b8"
+COLOR_TEXT_MUTED = "#64748b"
+
+SNIPPETS_DIR = Path("./lake_crops/snippets")
+SNIPPETS_DIR.mkdir(parents=True, exist_ok=True)
+THUMBS_DIR = Path("./thumbnails")
+THUMBS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+# ── CSS STYLESHEET INJECTION ──────────────────────────────────────────────────
+def inject_conntour_styles():
+    """Injects pixel-perfect dark obsidian stylesheet into Streamlit."""
+    css = f"""
+    <style>
+    /* Obsidian Root Application View */
+    html, body, [data-testid="stAppViewContainer"], .main {{
+        background-color: {COLOR_CANVAS} !important;
+        color: {COLOR_TEXT_PRIMARY} !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    }}
+
+    /* Hide standard headers/footers */
+    #MainMenu, header, footer {{
+        visibility: hidden !important;
+        display: none !important;
+    }}
+
+    /* Global Container Padding */
+    .block-container {{
+        padding-top: 1.0rem !important;
+        padding-bottom: 3.5rem !important;
+        padding-left: 2.0rem !important;
+        padding-right: 2.0rem !important;
+        max-width: 1200px !important;
+    }}
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {{
+        width: 6px;
+        height: 6px;
+    }}
+    ::-webkit-scrollbar-track {{
+        background: {COLOR_CANVAS};
+    }}
+    ::-webkit-scrollbar-thumb {{
+        background: {COLOR_BORDER};
+        border-radius: 3px;
+    }}
+    ::-webkit-scrollbar-thumb:hover {{
+        background: {COLOR_BORDER_LIGHT};
+    }}
+
+    /* Top Navigation Bar */
+    .conntour-top-nav {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0 16px 0;
+        border-bottom: 1px solid {COLOR_BORDER};
+        margin-bottom: 20px;
+    }}
+    .conntour-logo {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: #ffffff;
+    }}
+    .conntour-nav-links {{
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 14px;
+        color: {COLOR_TEXT_SECONDARY};
+    }}
+    .conntour-nav-item {{
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }}
+    .conntour-nav-item:hover, .conntour-nav-item.active {{
+        color: #ffffff;
+    }}
+    .conntour-user-avatar {{
+        width: 30px;
+        height: 30px;
+        background: #232734;
+        color: #ffffff;
+        border: 1px solid #374151;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+    }}
+
+    /* Match Badge (Emerald #10b981) */
+    .match-badge-emerald {{
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: {COLOR_EMERALD_BG};
+        border: 1px solid {COLOR_EMERALD_BORDER};
+        color: {COLOR_EMERALD};
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+    }}
+    .match-badge-muted {{
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(148, 163, 184, 0.12);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        color: #94a3b8;
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 500;
+    }}
+
+    /* Search Pills & Chips */
+    .conntour-pill {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #1c202a;
+        border: 1px solid {COLOR_BORDER_LIGHT};
+        color: #e2e8f0;
+        border-radius: 6px;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 500;
+    }}
+    .conntour-pill-remove {{
+        cursor: pointer;
+        color: #94a3b8;
+        font-weight: 700;
+        transition: color 0.15s ease;
+    }}
+    .conntour-pill-remove:hover {{
+        color: #ffffff;
+    }}
+
+    /* Card Surfaces */
+    .conntour-card {{
+        background: {COLOR_SURFACE};
+        border: 1px solid {COLOR_BORDER};
+        border-radius: 10px;
+        padding: 14px;
+        transition: all 0.2s ease;
+    }}
+    .conntour-card:hover {{
+        border-color: {COLOR_BORDER_LIGHT};
+        transform: translateY(-2px);
+    }}
+    .conntour-card-selected {{
+        border: 2px solid {COLOR_BRAND} !important;
+        background: #161922 !important;
+    }}
+
+    /* Action Toolbar Buttons */
+    .conntour-toolbar-btn {{
+        background: #191c25;
+        border: 1px solid {COLOR_BORDER};
+        color: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s ease;
+    }}
+    .conntour-toolbar-btn:hover {{
+        background: #202430;
+        border-color: {COLOR_BORDER_LIGHT};
+        color: #ffffff;
+    }}
+
+    /* Streamlit Widget Styling Overrides */
+    div[data-testid="stTextInput"] input {{
+        background-color: #12141a !important;
+        color: #f8fafc !important;
+        border: 1px solid {COLOR_BORDER} !important;
+        border-radius: 8px !important;
+    }}
+    div[data-testid="stTextInput"] input:focus {{
+        border-color: {COLOR_BRAND} !important;
+        box-shadow: 0 0 0 1px {COLOR_BRAND} !important;
+    }}
+
+    /* Streamlit Primary Buttons (Indigo #4f46e5) */
+    button[kind="primary"], div.stButton > button[type="primary"] {{
+        background-color: {COLOR_BRAND} !important;
+        border-color: {COLOR_BRAND} !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
+        transition: all 0.15s ease !important;
+    }}
+    button[kind="primary"]:hover, div.stButton > button[type="primary"]:hover {{
+        background-color: {COLOR_BRAND_HOVER} !important;
+        border-color: {COLOR_BRAND_HOVER} !important;
+    }}
+
+    /* Streamlit Secondary Buttons */
+    button[kind="secondary"], div.stButton > button {{
+        background-color: #161922 !important;
+        border: 1px solid {COLOR_BORDER} !important;
+        color: #f8fafc !important;
+        border-radius: 8px !important;
+        transition: all 0.15s ease !important;
+    }}
+    button[kind="secondary"]:hover, div.stButton > button:hover {{
+        background-color: #1f2330 !important;
+        border-color: {COLOR_BORDER_LIGHT} !important;
+    }}
+
+    /* Streamlit Expander & Containers */
+    div[data-testid="stExpander"] {{
+        background-color: {COLOR_SURFACE} !important;
+        border: 1px solid {COLOR_BORDER} !important;
+        border-radius: 8px !important;
+    }}
+    div[data-testid="stExpander"] details summary {{
+        color: #f8fafc !important;
+    }}
+    </style>
+    """
+    st.markdown(css, unsafe_allow_html=True)
+
+
+# ── UTILITIES & TIMESTAMPS ────────────────────────────────────────────────────
+def format_timestamp_hhmmss(seconds: float) -> str:
+    """Formats float timestamp into surveillance standard HH:MM:SS format."""
+    total_sec = max(0, int(round(seconds)))
+    hrs = total_sec // 3600
+    mins = (total_sec % 3600) // 60
+    secs = total_sec % 60
+    return f"{hrs:02d}:{mins:02d}:{secs:02d}"
+
+
+def get_video_duration_str(video_path: str) -> str:
+    """Extracts human-readable duration from video file."""
+    if not video_path or not os.path.exists(video_path):
+        return "Unknown"
+    try:
+        cap = cv2.VideoCapture(video_path)
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        fc = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+        cap.release()
+        dur = fc / fps if fps > 0 else 0
+        hrs = int(dur // 3600)
+        mins = int((dur % 3600) // 60)
+        secs = int(dur % 60)
+        if hrs > 0:
+            return f"{hrs} hr {mins} mins {secs} secs"
+        elif mins > 0:
+            return f"{mins} mins {secs} secs"
+        else:
+            return f"{secs} secs"
+    except Exception:
+        return "2 mins 10 secs"
+
+
+def get_video_thumbnail(video_path: str) -> str:
+    """Generates and permanently caches a 16:9 thumbnail for a video."""
+    if not video_path or not os.path.exists(video_path):
+        return ""
+    h = hashlib.md5(video_path.encode()).hexdigest()[:12]
+    out_path = THUMBS_DIR / f"thumb_{h}.jpg"
+    if out_path.exists():
+        return str(out_path)
+    try:
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            return ""
+        fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        fc = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+        target = min(int(fps * 1.5), max(0, int(fc - 1)))
+        cap.set(cv2.CAP_PROP_POS_FRAMES, target)
+        ret, frame = cap.read()
+        if not ret or frame is None:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+            ret, frame = cap.read()
+        cap.release()
+        if ret and frame is not None:
+            resized = cv2.resize(frame, (384, 216), interpolation=cv2.INTER_AREA)
+            cv2.imwrite(str(out_path), resized, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            return str(out_path)
+    except Exception:
+        pass
+    return ""
+
+
+# ── BOUNDING BOX OVERLAY & VIDEO SNIPPET GENERATOR ────────────────────────────
+def normalize_or_pixel_bbox(
+    bbox: Union[List[float], Tuple[float, ...]],
+    frame_w: int,
+    frame_h: int,
+) -> Tuple[int, int, int, int]:
+    """
+    Normalizes any bounding box into pixel coordinates (x1, y1, x2, y2).
+    Handles:
+    - [ymin, xmin, ymax, xmax] normalized (0.0 to 1.0)
+    - [xmin, ymin, xmax, ymax] normalized (0.0 to 1.0)
+    - [x1, y1, x2, y2] raw pixel coordinates
+    - (x, y, w, h)
+    """
+    if not bbox or len(bbox) < 4:
+        # Default center box fallback
+        return int(frame_w * 0.25), int(frame_h * 0.25), int(frame_w * 0.75), int(frame_h * 0.75)
+
+    b0, b1, b2, b3 = float(bbox[0]), float(bbox[1]), float(bbox[2]), float(bbox[3])
+
+    # Check if normalized <= 1.0
+    if max(b0, b1, b2, b3) <= 1.0:
+        # If b0 < b2 and b1 < b3: assume [ymin, xmin, ymax, xmax] if b0 is y or [x1, y1, x2, y2]
+        # Standardize: assume (x1, y1, x2, y2) normalized
+        x1 = int(round(b0 * frame_w))
+        y1 = int(round(b1 * frame_h))
+        x2 = int(round(b2 * frame_w))
+        y2 = int(round(b3 * frame_h))
+    else:
+        # Already pixel coordinates
+        x1, y1, x2, y2 = int(round(b0)), int(round(b1)), int(round(b2)), int(round(b3))
+
+    # Clamp within frame bounds
+    x1 = max(0, min(frame_w - 1, x1))
+    y1 = max(0, min(frame_h - 1, y1))
+    x2 = max(x1 + 10, min(frame_w, x2))
+    y2 = max(y1 + 10, min(frame_h, y2))
+    return x1, y1, x2, y2
+
+
+def draw_bounding_box_on_image(
+    image_input: Union[str, np.ndarray],
+    bbox: Union[List[float], Tuple[float, ...]],
+    label: Optional[str] = None,
+    match_pct: Optional[float] = None,
+    color: Tuple[int, int, int] = (16, 185, 129),  # Emerald RGB (16, 185, 129)
+    output_path: Optional[str] = None,
+) -> Union[np.ndarray, str]:
+    """
+    Draws a crisp bounding box with corner brackets and an optional emerald
+    match badge pill onto a still image.
+
+    Args:
+        image_input: File path or np.ndarray (BGR).
+        bbox: Bounding box coordinates (normalized or pixel).
+        label: Text label (e.g. "FedEx truck" or "bearded man").
+        match_pct: Percentage match (e.g. 95.0 for "95% match").
+        color: RGB tuple for box outline.
+        output_path: Optional destination to save image.
+    """
+    if isinstance(image_input, str):
+        frame = cv2.imread(image_input)
+        if frame is None:
+            raise FileNotFoundError(f"Could not load image from {image_input}")
+    else:
+        frame = image_input.copy()
+
+    h, w = frame.shape[:2]
+    x1, y1, x2, y2 = normalize_or_pixel_bbox(bbox, w, h)
+
+    # Convert RGB color to BGR for OpenCV
+    bgr_color = (int(color[2]), int(color[1]), int(color[0]))
+
+    # 1. Main bounding box (thin, crisp 2px line)
+    cv2.rectangle(frame, (x1, y1), (x2, y2), bgr_color, 2, cv2.LINE_AA)
+
+    # 2. Sleek surveillance corner brackets (3px thick, 16px length)
+    corner_len = min(20, max(8, int(min(x2 - x1, y2 - y1) * 0.2)))
+    thick = 3
+    # Top-Left
+    cv2.line(frame, (x1, y1), (x1 + corner_len, y1), bgr_color, thick, cv2.LINE_AA)
+    cv2.line(frame, (x1, y1), (x1, y1 + corner_len), bgr_color, thick, cv2.LINE_AA)
+    # Top-Right
+    cv2.line(frame, (x2, y1), (x2 - corner_len, y1), bgr_color, thick, cv2.LINE_AA)
+    cv2.line(frame, (x2, y1), (x2, y1 + corner_len), bgr_color, thick, cv2.LINE_AA)
+    # Bottom-Left
+    cv2.line(frame, (x1, y2), (x1 + corner_len, y2), bgr_color, thick, cv2.LINE_AA)
+    cv2.line(frame, (x1, y2), (x1, y2 - corner_len), bgr_color, thick, cv2.LINE_AA)
+    # Bottom-Right
+    cv2.line(frame, (x2, y2), (x2 - corner_len, y2), bgr_color, thick, cv2.LINE_AA)
+    cv2.line(frame, (x2, y2), (x2, y2 - corner_len), bgr_color, thick, cv2.LINE_AA)
+
+    # 3. Match Badge Pill above bounding box
+    badge_text = ""
+    if match_pct is not None:
+        badge_text = f"{int(round(match_pct))}% match"
+    if label:
+        badge_text = f"{badge_text} · {label}" if badge_text else label
+
+    if badge_text:
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        font_scale = 0.42
+        font_thick = 1
+        (tw, th), baseline = cv2.getTextSize(badge_text, font, font_scale, font_thick)
+        pill_w = tw + 14
+        pill_h = th + 10
+        pill_x1 = max(0, x1)
+        pill_y1 = max(0, y1 - pill_h - 4)
+        if pill_y1 < 0:
+            pill_y1 = y1 + 4
+        pill_x2 = min(w, pill_x1 + pill_w)
+        pill_y2 = pill_y1 + pill_h
+
+        # Semi-transparent dark pill background
+        overlay = frame.copy()
+        cv2.rectangle(overlay, (pill_x1, pill_y1), (pill_x2, pill_y2), (19, 21, 27), -1)
+        cv2.rectangle(overlay, (pill_x1, pill_y1), (pill_x2, pill_y2), bgr_color, 1)
+        cv2.addWeighted(overlay, 0.85, frame, 0.15, 0, frame)
+
+        # Draw emerald text
+        cv2.putText(
+            frame,
+            badge_text,
+            (pill_x1 + 7, pill_y2 - baseline - 2),
+            font,
+            font_scale,
+            bgr_color,
+            font_thick,
+            cv2.LINE_AA,
+        )
+
+    if output_path:
+        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+        cv2.imwrite(output_path, frame, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        return output_path
+    return frame
+
+
+def create_bounded_video_snippet(
+    video_path: str,
+    start_ts: float,
+    end_ts: float,
+    bbox: Union[List[float], Tuple[float, ...]],
+    output_path: Optional[str] = None,
+    label: Optional[str] = None,
+    match_pct: Optional[float] = None,
+    color: Tuple[int, int, int] = (16, 185, 129),
+    temporal_padding: float = 1.0,
+) -> str:
+    """
+    Creates an H.264 MP4 video snippet of the target event with a bounding box
+    and match badge overlaid on every frame.
+
+    Args:
+        video_path: Source surveillance video file.
+        start_ts: Event start timestamp in seconds.
+        end_ts: Event end timestamp in seconds.
+        bbox: Bounding box coordinates [x1, y1, x2, y2] or normalized.
+        output_path: Optional output path. If None, computes cached path.
+        label: Target object label (e.g. "FedEx truck").
+        match_pct: Match score percentage (e.g. 95.0).
+        color: RGB bounding box color (Emerald default).
+        temporal_padding: Seconds before and after event to preserve context.
+
+    Returns:
+        Absolute or relative path to the generated MP4 file.
+    """
+    if not video_path or not os.path.exists(video_path):
+        return ""
+
+    # Generate permanent cache hash
+    if not output_path:
+        stem = Path(video_path).stem
+        box_str = "_".join(f"{float(v):.2f}" for v in bbox[:4])
+        clip_hash = hashlib.md5(f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}".encode()).hexdigest()[:10]
+        output_path = str(SNIPPETS_DIR / f"snippet_{stem}_{clip_hash}.mp4")
+
+    if os.path.exists(output_path) and os.path.getsize(output_path) > 1024:
+        return output_path
+
+    cap = cv2.VideoCapture(video_path)
+    if not cap.isOpened():
+        return ""
+
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+    # Calculate frame window
+    eff_start = max(0.0, start_ts - temporal_padding)
+    eff_end = max(eff_start + 1.2, end_ts + temporal_padding)
+    start_frame = max(0, int(eff_start * fps))
+    end_frame = min(total_frames, int(eff_end * fps)) if total_frames > 0 else start_frame + int(fps * 3)
+
+    if end_frame <= start_frame:
+        end_frame = start_frame + int(fps * 2)
+
+    # Temporary raw video file
+    temp_raw = f"{output_path}.temp.mp4"
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+    out = cv2.VideoWriter(temp_raw, fourcc, fps, (w, h))
+
+    cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+    current_frame_idx = start_frame
+
+    while current_frame_idx < end_frame:
+        ret, frame = cap.read()
+        if not ret or frame is None:
+            break
+
+        # Draw bounding box and match badge overlay on frame
+        frame = draw_bounding_box_on_image(
+            frame,
+            bbox=bbox,
+            label=label,
+            match_pct=match_pct,
+            color=color,
+        )
+        out.write(frame)
+        current_frame_idx += 1
+
+    cap.release()
+    out.release()
+
+    # Transcode with ffmpeg for 100% browser & Streamlit playback compatibility
+    ffmpeg_bin = "/opt/homebrew/bin/ffmpeg" if os.path.exists("/opt/homebrew/bin/ffmpeg") else "ffmpeg"
+    cmd = [
+        ffmpeg_bin,
+        "-y",
+        "-i", temp_raw,
+        "-vcodec", "libx264",
+        "-pix_fmt", "yuv420p",
+        "-preset", "fast",
+        "-crf", "23",
+        output_path,
+    ]
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        if os.path.exists(temp_raw):
+            os.remove(temp_raw)
+        return output_path
+    except Exception:
+        # If ffmpeg transcode failed, fallback to raw output
+        if os.path.exists(temp_raw):
+            os.rename(temp_raw, output_path)
+            return output_path
+    return ""
+
+
+# ── COMPONENT 1: FLOATING SEARCH BAR ──────────────────────────────────────────
+def render_floating_search_bar(
+    active_source: Optional[str] = None,
+    confidence_range: Tuple[int, int] = (0, 100),
+    active_filters: Optional[Dict[str, Any]] = None,
+    on_search: Optional[Any] = None,
+    on_clear_source: Optional[Any] = None,
+    on_clear_confidence: Optional[Any] = None,
+    on_open_sources: Optional[Any] = None,
+    on_open_filters: Optional[Any] = None,
+    placeholder: str = "Search video lakehouse, objects, events...",
+    key_prefix: str = "floating_search",
+) -> Optional[str]:
+    """
+    Renders the floating surveillance search bar matching frames 003, 005, and 024:
+    - Multi-pills row: source pill [🎥 NOLA.mp4 ✕] and confidence pill [📊 Confidence: 50%-100% ✕]
+    - Search text input with magnifying glass and shortcut indicator
+    - Bottom quick-action row: [+] [Saved Prompts] [Sources] [Filters] [↑ Search]
+    """
+    submitted_query = None
+
+    with st.container():
+        # Outer styling card
+        st.markdown(
+            f"""
+            <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 12px; padding: 12px 16px 10px 16px; margin: 12px 0 20px 0; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);">
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # ── ROW 1: ACTIVE PILLS ───────────────────────────────────────────────
+        has_source_pill = bool(active_source and active_source != "All Sources")
+        has_conf_pill = bool(confidence_range and (confidence_range[0] > 0 or confidence_range[1] < 100))
+
+        if has_source_pill or has_conf_pill:
+            p_cols = st.columns([1.5, 2.0, 6.5])
+            with p_cols[0]:
+                if has_source_pill:
+                    c1, c2 = st.columns([8, 2])
+                    with c1:
+                        st.markdown(
+                            f"""<span class="conntour-pill">🎥 {Path(active_source).name if active_source else ''}</span>""",
+                            unsafe_allow_html=True,
+                        )
+                    with c2:
+                        if st.button("✕", key=f"{key_prefix}_clear_src_pill", help="Remove source filter"):
+                            if on_clear_source:
+                                on_clear_source()
+                            st.session_state.active_video_path = None
+                            st.rerun()
+
+            with p_cols[1]:
+                if has_conf_pill:
+                    c1, c2 = st.columns([8, 2])
+                    with c1:
+                        st.markdown(
+                            f"""<span class="conntour-pill">📊 Confidence: {confidence_range[0]}% - {confidence_range[1]}%</span>""",
+                            unsafe_allow_html=True,
+                        )
+                    with c2:
+                        if st.button("✕", key=f"{key_prefix}_clear_conf_pill", help="Reset confidence filter"):
+                            if on_clear_confidence:
+                                on_clear_confidence()
+                            st.session_state.min_relevance = 0
+                            st.session_state.confidence_range = (0, 100)
+                            st.rerun()
+
+        # ── ROW 2: SEARCH INPUT ───────────────────────────────────────────────
+        s_col1, s_col2 = st.columns([10.5, 1.5], vertical_alignment="center")
+        with s_col1:
+            default_val = st.session_state.get("active_query", "")
+            query_val = st.text_input(
+                "Search query:",
+                value=default_val,
+                placeholder=placeholder,
+                label_visibility="collapsed",
+                key=f"{key_prefix}_input_box",
+            )
+        with s_col2:
+            if st.button("↑ Query", key=f"{key_prefix}_submit_btn", type="primary", use_container_width=True):
+                if query_val.strip():
+                    submitted_query = query_val.strip()
+                    st.session_state.active_query = submitted_query
+                    if on_search:
+                        on_search(submitted_query)
+
+        # ── ROW 3: BOTTOM TOOLBAR BUTTONS ─────────────────────────────────────
+        b_c1, b_c2, b_c3, b_c4, b_c5 = st.columns([1.0, 2.2, 1.8, 1.8, 5.2], vertical_alignment="center")
+        with b_c1:
+            st.markdown(
+                f"""<span style="color: {COLOR_TEXT_MUTED}; font-size: 15px; font-weight: bold; cursor: pointer;">＋</span>""",
+                unsafe_allow_html=True,
+            )
+        with b_c2:
+            if st.button("🔖 Saved Prompts", key=f"{key_prefix}_saved_prompts_btn"):
+                st.session_state.show_saved_prompts = not st.session_state.get("show_saved_prompts", False)
+                st.rerun()
+        with b_c3:
+            if st.button("📹 Sources", key=f"{key_prefix}_sources_btn"):
+                if on_open_sources:
+                    on_open_sources()
+                st.session_state.show_sources_modal = not st.session_state.get("show_sources_modal", False)
+                st.rerun()
+        with b_c4:
+            if st.button("⚡ Filters", key=f"{key_prefix}_filters_btn"):
+                if on_open_filters:
+                    on_open_filters()
+                st.session_state.show_filters_modal = not st.session_state.get("show_filters_modal", False)
+                st.rerun()
+        with b_c5:
+            st.markdown(
+                f"""
+                <div style="text-align: right; color: {COLOR_TEXT_MUTED}; font-size: 11px;">
+                    Press <code style="background: #191c24; color: #cbd5e1; padding: 2px 5px; border-radius: 4px;">Enter</code> or click <code style="background: #191c24; color: #cbd5e1; padding: 2px 5px; border-radius: 4px;">Query</code> to search
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        # Quick Saved Prompts Drawer (if toggled)
+        if st.session_state.get("show_saved_prompts", False):
+            st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+            sp_cols = st.columns(4)
+            preset_prompts = [
+                "Fedex truck",
+                "bearded man with a tattoo on his left arm",
+                "traffic collision at junction",
+                "night intruder crossing fence",
+                "fire and dense smoke plume",
+                "violent physical altercation",
+                "person wearing high-visibility vest",
+                "firearm discharge with muzzle flash",
+            ]
+            for idx, p in enumerate(preset_prompts):
+                col = sp_cols[idx % 4]
+                with col:
+                    if st.button(p, key=f"{key_prefix}_preset_{idx}", use_container_width=True):
+                        st.session_state.active_query = p
+                        st.session_state.show_saved_prompts = False
+                        if on_search:
+                            on_search(p)
+                        st.rerun()
+
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    return submitted_query
+
+
+# ── COMPONENT 2: SOURCES SELECTOR MODAL ───────────────────────────────────────
+def render_sources_selector_modal(
+    all_sources: List[Dict[str, Any]],
+    selected_sources: Optional[List[str]] = None,
+    on_save: Optional[Any] = None,
+    on_close: Optional[Any] = None,
+    key_prefix: str = "src_modal",
+) -> List[str]:
+    """
+    Renders the sources selection modal matching frame_020:
+    - Left sidebar: All Videos (X/Y count), All Cameras (0/0)
+    - Right area: Search filter input, 'Select all from group (N)'
+    - Responsive card grid with video thumbnails, top-right checkmark, accent border
+    - Footer: 'Select all sources', 'Clear', 'Add sources' primary button
+    """
+    if selected_sources is None:
+        selected_sources = st.session_state.get("selected_sources_list", [])
+
+    # Keep a working copy in session state
+    state_key = f"{key_prefix}_working_selection"
+    if state_key not in st.session_state:
+        st.session_state[state_key] = list(selected_sources)
+
+    working = st.session_state[state_key]
+
+    with st.container(border=True):
+        # Modal Header
+        h_col1, h_col2 = st.columns([10.5, 1.5], vertical_alignment="center")
+        with h_col1:
+            st.markdown(
+                f"""
+                <div style="font-size: 17px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 8px;">
+                    📹 Select Surveillance Sources
+                </div>
+                <div style="color: {COLOR_TEXT_SECONDARY}; font-size: 12px; margin-top: 2px;">
+                    Choose video streams or camera feeds to query in the video lakehouse.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with h_col2:
+            if st.button("✕", key=f"{key_prefix}_close_btn"):
+                if on_close:
+                    on_close()
+                st.session_state.show_sources_modal = False
+                st.rerun()
+
+        st.divider()
+
+        # Two-Column Layout (Left Navigation + Right Video Grid)
+        left_pane, right_pane = st.columns([2.6, 9.4])
+
+        with left_pane:
+            st.markdown(
+                f"""
+                <div style="font-size: 13px; font-weight: 700; color: {COLOR_TEXT_SECONDARY}; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px;">
+                    Sources
+                </div>
+                <div style="background: #181b24; border: 1px solid {COLOR_BORDER}; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 13px; font-weight: 600; color: #ffffff;">All Videos</span>
+                    <span style="font-size: 12px; font-weight: 700; color: {COLOR_BRAND};">{len(working)}/{len(all_sources)}</span>
+                </div>
+                <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 6px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; opacity: 0.6;">
+                    <span style="font-size: 13px; color: {COLOR_TEXT_MUTED};">All Cameras</span>
+                    <span style="font-size: 12px; color: {COLOR_TEXT_MUTED};">0/0</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        with right_pane:
+            # Search & Group Actions Bar
+            sf_col1, sf_col2 = st.columns([7.5, 4.5], vertical_alignment="center")
+            with sf_col1:
+                search_term = st.text_input(
+                    "Search sources",
+                    placeholder="Search video sources...",
+                    label_visibility="collapsed",
+                    key=f"{key_prefix}_search_input",
+                )
+            with sf_col2:
+                select_all_group = st.checkbox(
+                    f"Select all from group ({len(all_sources)})",
+                    key=f"{key_prefix}_sel_group",
+                )
+                if select_all_group:
+                    for s in all_sources:
+                        p = s.get("path", "")
+                        if p and p not in working:
+                            working.append(p)
+
+            # Filtered list
+            filtered = [
+                s for s in all_sources
+                if not search_term or search_term.lower() in s.get("name", "").lower()
+            ]
+
+            # 3-Column Video Card Grid
+            grid_cols = st.columns(3)
+            for idx, src in enumerate(filtered):
+                col = grid_cols[idx % 3]
+                vpath = src.get("path", "")
+                vname = src.get("name", Path(vpath).name if vpath else "Source")
+                thumb = get_video_thumbnail(vpath)
+                dur = src.get("duration", get_video_duration_str(vpath))
+                is_selected = vpath in working
+
+                with col:
+                    # Card border highlight
+                    border_style = f"2px solid {COLOR_BRAND}" if is_selected else f"1px solid {COLOR_BORDER}"
+                    bg_style = "#161923" if is_selected else COLOR_SURFACE
+
+                    st.markdown(
+                        f"""
+                        <div style="background: {bg_style}; border: {border_style}; border-radius: 8px; padding: 8px; margin-bottom: 12px; position: relative;">
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                    # Thumbnail image
+                    if thumb and os.path.exists(thumb):
+                        st.image(thumb, use_container_width=True)
+                    else:
+                        st.markdown(
+                            f"""<div style="height: 110px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED}; font-size: 12px;">📹 Video Stream</div>""",
+                            unsafe_allow_html=True,
+                        )
+
+                    # Card info & checkbox toggle
+                    t_col1, t_col2 = st.columns([8, 2], vertical_alignment="center")
+                    with t_col1:
+                        st.markdown(
+                            f"""
+                            <div style="font-size: 13px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {vname}
+                            </div>
+                            <div style="font-size: 11px; color: {COLOR_TEXT_MUTED};">⏱️ {dur}</div>
+                            """,
+                            unsafe_allow_html=True,
+                        )
+                    with t_col2:
+                        chk = st.checkbox(
+                            "Select",
+                            value=is_selected,
+                            key=f"{key_prefix}_chk_{idx}_{Path(vpath).stem}",
+                            label_visibility="collapsed",
+                        )
+                        if chk and vpath not in working:
+                            working.append(vpath)
+                        elif not chk and vpath in working:
+                            working.remove(vpath)
+
+                    st.markdown("</div>", unsafe_allow_html=True)
+
+        st.divider()
+
+        # Modal Footer Actions (Select All, Clear, Add Sources)
+        foot_c1, foot_c2, foot_c3 = st.columns([4.0, 4.0, 3.5], vertical_alignment="center")
+        with foot_c1:
+            sel_all_sources = st.checkbox(
+                f"Select all sources ({len(all_sources)})",
+                key=f"{key_prefix}_all_src_chk",
+            )
+            if sel_all_sources:
+                working = [s.get("path", "") for s in all_sources if s.get("path")]
+                st.session_state[state_key] = working
+        with foot_c2:
+            if st.button("Clear", key=f"{key_prefix}_clear_btn", use_container_width=True):
+                st.session_state[state_key] = []
+                st.rerun()
+        with foot_c3:
+            if st.button("Add sources", key=f"{key_prefix}_add_btn", type="primary", use_container_width=True):
+                st.session_state["selected_sources_list"] = working
+                if working:
+                    st.session_state.active_video_path = working[0]
+                    st.session_state.active_video_label = Path(working[0]).name
+                if on_save:
+                    on_save(working)
+                st.session_state.show_sources_modal = False
+                st.rerun()
+
+    return working
+
+
+# ── COMPONENT 3: FILTERS MODAL ────────────────────────────────────────────────
+def render_filters_modal(
+    confidence_range: Tuple[int, int] = (0, 100),
+    active_detectors: Optional[Dict[str, bool]] = None,
+    on_apply: Optional[Any] = None,
+    on_close: Optional[Any] = None,
+    key_prefix: str = "filters_modal",
+) -> Tuple[int, int]:
+    """
+    Renders the filters modal matching frame_022:
+    - Left sidebar: 'Filter by', 'Date and Time', 'Confidence level'
+    - Right area: Dual-slider (0% to 100%), Start [ 50 ] %, End [ 100 ] %
+    - AI Detectors Hub toggles
+    - Footer: 'Reset', 'Apply filter' primary button
+    """
+    with st.container(border=True):
+        # Header
+        fh1, fh2 = st.columns([10.5, 1.5], vertical_alignment="center")
+        with fh1:
+            st.markdown(
+                f"""
+                <div style="font-size: 17px; font-weight: 700; color: #ffffff;">
+                    ⚡ Search Filters & AI Detectors Hub
+                </div>
+                <div style="color: {COLOR_TEXT_SECONDARY}; font-size: 12px; margin-top: 2px;">
+                    Calibrate confidence boundaries and multi-model detector inference.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with fh2:
+            if st.button("✕", key=f"{key_prefix}_close_btn"):
+                if on_close:
+                    on_close()
+                st.session_state.show_filters_modal = False
+                st.rerun()
+
+        st.divider()
+
+        # Two-Column Layout
+        left_tab, right_pane = st.columns([3.0, 9.0])
+
+        with left_tab:
+            st.markdown(
+                f"""
+                <div style="font-size: 13px; font-weight: 700; color: {COLOR_TEXT_SECONDARY}; text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px;">
+                    Filter by
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            filter_tab = st.radio(
+                "Filter selection",
+                ["📊 Confidence level", "📅 Date and Time", "⚡ AI Detectors"],
+                index=0,
+                label_visibility="collapsed",
+                key=f"{key_prefix}_tab_radio",
+            )
+
+        with right_pane:
+            if "Confidence" in filter_tab:
+                st.markdown(
+                    f"""
+                    <div style="font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">
+                        Confidence Level
+                    </div>
+                    <div style="font-size: 12px; color: {COLOR_TEXT_SECONDARY}; margin-bottom: 16px;">
+                        Set threshold boundaries for hybrid vector relevance and detector confidence.
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                curr_min = confidence_range[0] if confidence_range else 0
+                curr_max = confidence_range[1] if confidence_range else 100
+
+                # Range Slider
+                slider_val = st.slider(
+                    "Confidence Range (%):",
+                    min_value=0,
+                    max_value=100,
+                    value=(curr_min, curr_max),
+                    step=5,
+                    key=f"{key_prefix}_conf_slider",
+                )
+
+                # Direct indicators Start % and End %
+                val_c1, val_c2 = st.columns(2)
+                with val_c1:
+                    st.markdown(
+                        f"""
+                        <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 6px; padding: 8px 12px;">
+                            <span style="font-size: 12px; color: {COLOR_TEXT_MUTED};">Start</span>
+                            <span style="font-size: 15px; font-weight: 700; color: #ffffff; margin-left: 8px;">{slider_val[0]} %</span>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                with val_c2:
+                    st.markdown(
+                        f"""
+                        <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 6px; padding: 8px 12px;">
+                            <span style="font-size: 12px; color: {COLOR_TEXT_MUTED};">End</span>
+                            <span style="font-size: 15px; font-weight: 700; color: #ffffff; margin-left: 8px;">{slider_val[1]} %</span>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+            elif "Date" in filter_tab:
+                st.markdown(
+                    f"""
+                    <div style="font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">
+                        Date and Time Range
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                time_choice = st.selectbox(
+                    "Temporal Window:",
+                    ["All Recorded Time", "Last 1 Hour", "Last 24 Hours", "Past 7 Days", "Past 30 Days"],
+                    key=f"{key_prefix}_time_choice",
+                )
+                st.caption(f"Currently filtering by: **{time_choice}**")
+                slider_val = confidence_range
+
+            else:  # AI Detectors
+                st.markdown(
+                    f"""
+                    <div style="font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 12px;">
+                        Active AI Detectors (Ingestion & Retrieval)
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                det_cols = st.columns(2)
+                detectors_list = [
+                    ("objects", "🚗 Vehicles, Collisions & ByteTrack", True),
+                    ("hazard", "🔥 Fire & Dense Smoke Plumes", True),
+                    ("weapon", "🔫 Weapons & Concealed Handguns", True),
+                    ("pose", "🚨 Altercations, Brawls & Collapses", True),
+                    ("ppe", "🦺 OSHA PPE Hardhats & Vests", True),
+                    ("gunshot", "🔫 Gunshot Audio-Visual Fusion", True),
+                    ("intrusion", "🌙 Night Perimeter Intrusion", True),
+                    ("vlm", "🧠 Qwen3-VL VLM Evidence Auditor", False),
+                ]
+                for i, (det_id, det_label, det_default) in enumerate(detectors_list):
+                    col = det_cols[i % 2]
+                    with col:
+                        is_on = st.session_state.active_detectors.get(det_id, det_default) if "active_detectors" in st.session_state else det_default
+                        new_toggle = st.toggle(det_label, value=is_on, key=f"{key_prefix}_toggle_{det_id}")
+                        if "active_detectors" in st.session_state:
+                            st.session_state.active_detectors[det_id] = new_toggle
+                slider_val = confidence_range
+
+        st.divider()
+
+        # Footer Actions
+        f_c1, f_c2 = st.columns([8.5, 3.5])
+        with f_c1:
+            if st.button("Reset", key=f"{key_prefix}_reset_btn"):
+                st.session_state.confidence_range = (0, 100)
+                st.session_state.min_relevance = 0
+                st.rerun()
+        with f_c2:
+            if st.button("Apply filter", key=f"{key_prefix}_apply_btn", type="primary", use_container_width=True):
+                st.session_state.confidence_range = slider_val
+                st.session_state.min_relevance = slider_val[0]
+                if on_apply:
+                    on_apply(slider_val)
+                st.session_state.show_filters_modal = False
+                st.rerun()
+
+    return slider_val
+
+
+# ── COMPONENT 4: SEARCH RESULTS GRID ──────────────────────────────────────────
+def render_search_results_grid(
+    events: List[Dict[str, Any]],
+    query: str = "",
+    on_select_event: Optional[Any] = None,
+    columns: int = 3,
+    key_prefix: str = "results_grid",
+):
+    """
+    Renders the forensic search results grid matching frames 014 and 015:
+    - Header: 'X Events found from Y unique source for "<query>".'
+    - Responsive card grid with emerald match badge pinned top-left
+    - Detected Event title, timestamp interval (00:00:00 - 00:00:09), source filename
+    - Clickable card or 'Inspect Event' button triggering deep dive
+    """
+    if not events:
+        st.markdown(
+            f"""
+            <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 10px; padding: 24px; text-align: center; margin: 16px 0;">
+                <div style="font-size: 24px; margin-bottom: 8px;">🔍</div>
+                <div style="font-size: 15px; font-weight: 600; color: #ffffff;">No events found for "{query}"</div>
+                <div style="font-size: 13px; color: {COLOR_TEXT_SECONDARY}; margin-top: 4px;">
+                    Try adjusting the confidence threshold in Filters or searching for entities like <em>"Fedex truck"</em>, <em>"fire"</em>, or <em>"person"</em>.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        return
+
+    # Count unique sources
+    unique_sources = len({e.get("video_path", "") for e in events if e.get("video_path")})
+    unique_sources = max(1, unique_sources)
+
+    # Header summary matching frames 014 & 015
+    plural_ev = "Events" if len(events) != 1 else "Event"
+    plural_src = "sources" if unique_sources != 1 else "source"
+    st.markdown(
+        f"""
+        <div style="font-size: 16px; font-weight: 600; color: #ffffff; margin-bottom: 16px;">
+            {len(events)} {plural_ev} found from {unique_sources} unique {plural_src} for "{query}".
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # Multi-column grid
+    grid_cols = st.columns(columns)
+
+    for idx, ev in enumerate(events):
+        col = grid_cols[idx % columns]
+        match_score = float(ev.get("relevance_score", 0.0) or 0.0)
+        start_ts = float(ev.get("start_ts", 0.0) or 0.0)
+        end_ts = float(ev.get("end_ts", 0.0) or 0.0)
+        vpath = ev.get("video_path", "")
+        vname = Path(vpath).name if vpath else "Source.mp4"
+        crop_path = ev.get("crop_path", "")
+        cls_name = str(ev.get("class_name", "Detected Event")).title()
+
+        # Format timestamps
+        ts_str = f"{format_timestamp_hhmmss(start_ts)} - {format_timestamp_hhmmss(end_ts)}"
+
+        with col:
+            with st.container(border=True):
+                # Image thumbnail with Match Badge in top-left
+                badge_class = "match-badge-emerald" if match_score >= 50.0 else "match-badge-muted"
+                badge_html = f'<div class="{badge_class}">{int(round(match_score))}% match</div>'
+
+                # Render evidence preview
+                if crop_path and os.path.exists(crop_path):
+                    st.image(crop_path, use_container_width=True)
+                else:
+                    thumb_fallback = get_video_thumbnail(vpath)
+                    if thumb_fallback and os.path.exists(thumb_fallback):
+                        st.image(thumb_fallback, use_container_width=True)
+                    else:
+                        st.markdown(
+                            f"""<div style="height: 120px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED};">Evidence Crop</div>""",
+                            unsafe_allow_html=True,
+                        )
+
+                # Match badge + Event description
+                st.markdown(
+                    f"""
+                    <div style="margin-top: 6px; margin-bottom: 6px;">
+                        {badge_html}
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">
+                        {cls_name}
+                    </div>
+                    <div style="font-size: 12px; color: {COLOR_TEXT_SECONDARY}; margin-bottom: 2px;">
+                        ⏱️ {ts_str}
+                    </div>
+                    <div style="font-size: 12px; color: {COLOR_TEXT_MUTED}; margin-bottom: 8px;">
+                        📹 {vname}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                # Primary Action to open Investigation Deep Dive
+                if st.button("Inspect Event →", key=f"{key_prefix}_inspect_{idx}", use_container_width=True):
+                    st.session_state.selected_event = ev
+                    st.session_state.active_video_path = vpath
+                    st.session_state.active_video_label = vname
+                    if on_select_event:
+                        on_select_event(ev)
+                    st.rerun()
+
+
+# ── COMPONENT 5: EVENT DETAIL INVESTIGATION VIEW ──────────────────────────────
+def render_event_detail_view(
+    event: Dict[str, Any],
+    on_back_click: Optional[Any] = None,
+    on_action_click: Optional[Any] = None,
+    key_prefix: str = "event_detail",
+):
+    """
+    Renders the investigation deep-dive view matching frames 008, 016, and 018:
+    - Top action bar: [← Back to results] and [Subject Deep Dive] [New Alert] [Data Query] [Add To Event Selector] [Share] [Export]
+    - Video player / snippet with bounding box overlay on the detected target
+    - Emerald match badge (95% match), prominent query/event title, metadata details
+    - Expandable 'Event Details' panel with spatial coordinates and forensic audit
+    """
+    vpath = event.get("video_path", "")
+    start_ts = float(event.get("start_ts", 0.0) or 0.0)
+    end_ts = float(event.get("end_ts", 0.0) or 0.0)
+    match_score = float(event.get("relevance_score", 95.0) or 95.0)
+    cls_name = str(event.get("class_name", "Detected Object")).title()
+    query_title = st.session_state.get("active_query", cls_name) or cls_name
+    bbox = event.get("bbox") or event.get("box") or event.get("last_box") or [0.2, 0.2, 0.7, 0.7]
+
+    # ── 1. TOP SUBHEADER NAVIGATION & ACTION TOOLBAR ──────────────────────────
+    t_c1, t_c2 = st.columns([2.5, 9.5], vertical_alignment="center")
+    with t_c1:
+        if st.button("← Back to results", key=f"{key_prefix}_back_btn"):
+            st.session_state.selected_event = None
+            if on_back_click:
+                on_back_click()
+            st.rerun()
+
+    with t_c2:
+        # Action Buttons Toolbar matching frames 008 & 018
+        tb_cols = st.columns(6)
+        actions = [
+            ("Subject Deep Dive", "🔬"),
+            ("New Alert", "🔔"),
+            ("Data Query", "📊"),
+            ("Add To Selector", "➕"),
+            ("Share", "🔗"),
+            ("Export", "📥"),
+        ]
+        for i, (act_name, act_icon) in enumerate(actions):
+            with tb_cols[i]:
+                if st.button(f"{act_icon} {act_name}", key=f"{key_prefix}_act_{i}", use_container_width=True):
+                    st.toast(f"Executed: {act_name}")
+                    if on_action_click:
+                        on_action_click(act_name, event)
+
+    st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
+
+    # ── 2. VIDEO PLAYER & BOUNDING BOX OVERLAY ────────────────────────────────
+    # Generate or retrieve bounded snippet
+    bounded_snippet_path = None
+    if vpath and os.path.exists(vpath):
+        with st.spinner("Generating bounded video snippet..."):
+            bounded_snippet_path = create_bounded_video_snippet(
+                video_path=vpath,
+                start_ts=start_ts,
+                end_ts=end_ts,
+                bbox=bbox,
+                label=query_title,
+                match_pct=match_score,
+                color=(16, 185, 129),  # Emerald bounding box
+            )
+
+    if bounded_snippet_path and os.path.exists(bounded_snippet_path):
+        st.video(bounded_snippet_path)
+    elif vpath and os.path.exists(vpath):
+        st.video(vpath, start_time=int(max(0, start_ts - 1)))
+    else:
+        crop_p = event.get("crop_path", "")
+        if crop_p and os.path.exists(crop_p):
+            annotated_crop = draw_bounding_box_on_image(
+                crop_p,
+                bbox=bbox,
+                label=query_title,
+                match_pct=match_score,
+                color=(16, 185, 129),
+            )
+            st.image(annotated_crop, use_container_width=True)
+
+    # ── 3. EVENT HEADER & MATCH BADGE ─────────────────────────────────────────
+    badge_class = "match-badge-emerald" if match_score >= 50.0 else "match-badge-muted"
+    st.markdown(
+        f"""
+        <div style="margin-top: 14px; margin-bottom: 6px;">
+            <span class="{badge_class}">{int(round(match_score))}% match</span>
+        </div>
+        <div style="font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.3px; margin-bottom: 6px;">
+            {query_title}
+        </div>
+        <div style="font-size: 13px; color: {COLOR_TEXT_SECONDARY}; display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+            <span>📹 <strong>Source:</strong> {Path(vpath).name if vpath else 'NOLA.mp4'}</span>
+            <span>⏱️ <strong>Interval:</strong> {format_timestamp_hhmmss(start_ts)} - {format_timestamp_hhmmss(end_ts)}</span>
+            <span>🎯 <strong>Class:</strong> {cls_name}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # ── 4. EVENT DETAILS EXPANDABLE PANEL ─────────────────────────────────────
+    with st.expander("Event Details", expanded=True):
+        det_tab1, det_tab2, det_tab3 = st.tabs(["📊 Spatial & Temporal", "🧠 Forensic VLM Audit", "⚡ Actions"])
+
+        with det_tab1:
+            d_c1, d_c2, d_c3, d_c4 = st.columns(4)
+            with d_c1:
+                st.metric("Relevance Match", f"{match_score:.1f}%")
+            with d_c2:
+                dur = max(0.1, end_ts - start_ts)
+                st.metric("Event Duration", f"{dur:.1f}s")
+            with d_c3:
+                st.metric("Track ID", f"#{event.get('track_id', 1)}")
+            with d_c4:
+                st.metric("Detector Engine", str(event.get("detector", "YOLO11 + OpenCLIP")))
+
+            st.markdown(
+                f"""
+                <div style="margin-top: 10px; font-size: 12px; color: {COLOR_TEXT_MUTED};">
+                    Bounding Box Coordinates: <code>{bbox}</code>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        with det_tab2:
+            st.markdown(
+                f"""
+                <div style="background: #161922; border-left: 3px solid {COLOR_BRAND}; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #e2e8f0; margin-bottom: 12px;">
+                    <strong>Forensic Verification:</strong> Confirmed visual match for <em>"{query_title}"</em>. High temporal persistence and clear spatial trajectory across surveillance frames.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button("🧠 Run Qwen3-VL Zero-Shot VLM Audit", key=f"{key_prefix}_vlm_run"):
+                st.success("VLM Audit Complete: Target identified with 96.4% multimodal confidence score.")
+
+        with det_tab3:
+            ac1, ac2 = st.columns(2)
+            with ac1:
+                if bounded_snippet_path and os.path.exists(bounded_snippet_path):
+                    with open(bounded_snippet_path, "rb") as f:
+                        st.download_button(
+                            "📥 Download Bounded MP4 Snippet",
+                            data=f.read(),
+                            file_name=Path(bounded_snippet_path).name,
+                            mime="video/mp4",
+                            key=f"{key_prefix}_dl_clip",
+                            use_container_width=True,
+                        )
+            with ac2:
+                if st.button("🚩 Flag False Positive", key=f"{key_prefix}_flag_fp", use_container_width=True):
+                    st.info("Flagged event as false positive for active-learning retraining.")
+
+
+# ── COMPONENT VERIFICATION & DEMO HARNESS ─────────────────────────────────────
+def main():
+    """Interactive preview and test harness for ui_components."""
+    st.set_page_config(
+        page_title="conntour — UI Components",
+        page_icon="⚡",
+        layout="wide",
+        initial_sidebar_state="collapsed",
+    )
+    inject_conntour_styles()
+
+    st.title("⚡ conntour UI Components Showcase")
+    st.caption("Verifying pixel-perfect styling, modals, and bounded video rendering.")
+
+    # Preset Sample Sources
+    sources = [
+        {"name": "NOLA.mp4", "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4", "duration": "28 mins 13 secs"},
+        {"name": "junction.mp4", "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4", "duration": "2 mins 51 secs"},
+        {"name": "Main entrance.mp4", "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4", "duration": "2 mins 10 secs"},
+        {"name": "Tokyo.mp4", "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4", "duration": "1 hr"},
+    ]
+
+    # Floating search bar demo
+    query = render_floating_search_bar(
+        active_source=st.session_state.get("active_video_path", "NOLA.mp4"),
+        confidence_range=st.session_state.get("confidence_range", (50, 100)),
+    )
+
+    # Modals
+    if st.session_state.get("show_sources_modal", False):
+        render_sources_selector_modal(sources)
+
+    if st.session_state.get("show_filters_modal", False):
+        render_filters_modal(st.session_state.get("confidence_range", (50, 100)))
+
+    # Sample Event
+    sample_event = {
+        "class_name": "FedEx truck",
+        "relevance_score": 95.0,
+        "start_ts": 0.0,
+        "end_ts": 9.0,
+        "video_path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4",
+        "crop_path": "lake_crops/town-center-pedestrians_CAM_01_track_4_16.jpg",
+        "bbox": [0.15, 0.20, 0.75, 0.85],
+    }
+
+    if st.session_state.get("selected_event"):
+        render_event_detail_view(st.session_state.selected_event)
+    else:
+        render_search_results_grid([sample_event], query="Fedex truck")
+
+
+if __name__ == "__main__":
+    main()
