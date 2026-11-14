@@ -592,6 +592,14 @@ def create_bounded_video_snippet(
     return ""
 
 
+def safe_st_image(image, caption=None, **kwargs):
+    """Renders image stretching across container width without deprecation warnings across Streamlit versions."""
+    try:
+        st.image(image, caption=caption, width="stretch", **kwargs)
+    except TypeError:
+        st.image(image, caption=caption, use_container_width=True, **kwargs)
+
+
 # ── COMPONENT 1: FLOATING SEARCH BAR ──────────────────────────────────────────
 def render_floating_search_bar(
     active_source: Optional[str] = None,
@@ -874,7 +882,7 @@ def render_sources_selector_modal(
 
                     # Thumbnail image
                     if thumb and os.path.exists(thumb):
-                        st.image(thumb, use_container_width=True)
+                        safe_st_image(thumb)
                     else:
                         st.markdown(
                             f"""<div style="height: 110px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED}; font-size: 12px;">📹 Video Stream</div>""",
@@ -1183,11 +1191,11 @@ def render_search_results_grid(
 
                 # Render evidence preview
                 if crop_path and os.path.exists(crop_path):
-                    st.image(crop_path, use_container_width=True)
+                    safe_st_image(crop_path)
                 else:
                     thumb_fallback = get_video_thumbnail(vpath)
                     if thumb_fallback and os.path.exists(thumb_fallback):
-                        st.image(thumb_fallback, use_container_width=True)
+                        safe_st_image(thumb_fallback)
                     else:
                         st.markdown(
                             f"""<div style="height: 120px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED};">Evidence Crop</div>""",
@@ -1303,7 +1311,7 @@ def render_event_detail_view(
                 match_pct=match_score,
                 color=(16, 185, 129),
             )
-            st.image(annotated_crop, use_container_width=True)
+            safe_st_image(annotated_crop)
 
     # ── 3. EVENT HEADER & MATCH BADGE ─────────────────────────────────────────
     badge_class = "match-badge-emerald" if match_score >= 50.0 else "match-badge-muted"

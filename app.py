@@ -39,6 +39,7 @@ from ui_components import (
     format_timestamp_hhmmss,
     get_video_duration_str,
     get_video_thumbnail,
+    safe_st_image,
 )
 from video_snippet_generator import generate_bounded_video_clip, generate_bounded_frame
 
@@ -825,7 +826,7 @@ def render_result_card(r: dict, idx: int):
         crop_p = r.get("crop_path", "")
         with c1:
             if crop_p and os.path.exists(crop_p):
-                st.image(crop_p, caption=f"Track #{r.get('track_id', idx+1)}", use_container_width=True)
+                safe_st_image(crop_p, caption=f"Track #{r.get('track_id', idx+1)}")
             else:
                 st.caption("_(crop evidence stored in lakehouse)_")
 
@@ -1354,7 +1355,7 @@ elif st.session_state.active_tab == "Sources":
             with col:
                 with st.container(border=True):
                     if thumb_path and os.path.exists(thumb_path):
-                        st.image(thumb_path, use_container_width=True)
+                        safe_st_image(thumb_path)
                     else:
                         st.markdown(
                             "<div style='height: 120px; background: #090a0d; border-radius: 8px;'></div>",
