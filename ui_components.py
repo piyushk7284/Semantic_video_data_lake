@@ -274,9 +274,52 @@ def inject_conntour_styles():
     div[data-testid="stExpander"] details summary {{
         color: #f8fafc !important;
     }}
+
+    /* Minimal Processing Indicator Animations */
+    @keyframes conntour-spin {{
+        0% {{ transform: rotate(0deg); }}
+        100% {{ transform: rotate(360deg); }}
+    }}
+    @keyframes conntour-pulse {{
+        0%, 100% {{ opacity: 1; }}
+        50% {{ opacity: 0.35; }}
+    }}
+    .conntour-spinner {{
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        animation: conntour-spin 0.8s linear infinite;
+    }}
+    .conntour-processing-bar {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        background: rgba(30, 41, 59, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        margin: 10px 0 14px 0;
+    }}
     </style>
     """
     st.markdown(css, unsafe_allow_html=True)
+
+
+def render_search_processing_indicator(message: str = "Searching video..."):
+    """Renders a sleek, minimal processing indicator matching Conntour Obsidian theme.
+    Strictly contains no model or pipeline details."""
+    st.markdown(
+        f"""
+        <div class="conntour-processing-bar">
+            <div class="conntour-spinner"></div>
+            <span style="font-size: 13px; font-weight: 500; color: #f8fafc; letter-spacing: 0.2px;">⏳ {message}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # ── UTILITIES & TIMESTAMPS ────────────────────────────────────────────────────
@@ -670,18 +713,20 @@ def render_floating_search_bar(
                             st.rerun()
 
         # ── ROW 2: SEARCH INPUT ───────────────────────────────────────────────
-        s_col1, s_col2 = st.columns([10.5, 1.5], vertical_alignment="center")
-        with s_col1:
-            default_val = st.session_state.get("active_query", "")
-            query_val = st.text_input(
-                "Search query:",
-                value=default_val,
-                placeholder=placeholder,
-                label_visibility="collapsed",
-                key=f"{key_prefix}_input_box",
-            )
-        with s_col2:
-            if st.button("↑ Query", key=f"{key_prefix}_submit_btn", type="primary", width="stretch"):
+        with st.form(key=f"{key_prefix}_form", border=False):
+            s_col1, s_col2 = st.columns([10.5, 1.5], vertical_alignment="center")
+            with s_col1:
+                default_val = st.session_state.get("active_query", "")
+                query_val = st.text_input(
+                    "Search query:",
+                    value=default_val,
+                    placeholder=placeholder,
+                    label_visibility="collapsed",
+                    key=f"{key_prefix}_input_box",
+                )
+            with s_col2:
+                submitted_btn = st.form_submit_button("↑ Query", type="primary", width="stretch")
+            if submitted_btn:
                 if query_val.strip():
                     submitted_query = query_val.strip()
                     st.session_state.active_query = submitted_query
@@ -1230,6 +1275,136 @@ def render_search_results_grid(
                     if on_select_event:
                         on_select_event(ev)
                     st.rerun()
+
+
+def render_chat_results_stream(
+    events: List[Dict[str, Any]],
+    query: str = "",
+    active_video_path: Optional[str] = None,
+    on_select_event: Optional[Any] = None,
+    key_prefix: str = "chat_stream",
+):
+    """
+    Renders live streaming search results directly in the chat/search area matching user requirements:
+    - Evidence thumbnail crop
+    - Timestamp window (00:00:00 - 00:00:09)
+    - Confidence score badge (% match)
+    - Incident badges (Fight, Collision, Hazard, etc.)
+    - VLM verified badge (if verified or VLM is active)
+    - Embedded video snippet player (plays exact window)
+    """
+    if not events:
+        if query:
+            st.markdown(
+                f"""
+                <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 10px; padding: 20px; text-align: center; margin: 12px 0;">
+                    <div style="font-size: 20px; margin-bottom: 6px;">🔍</div>
+                    <div style="font-size: 14px; font-weight: 600; color: #ffffff;">No events found for "{query}"</div>
+                    <div style="font-size: 12px; color: {COLOR_TEXT_SECONDARY}; margin-top: 4px;">
+                        Try adjusting the confidence filter or searching for another entity/behavior.
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        return
+
+    plural_ev = "Events" if len(events) != 1 else "Event"
+    st.markdown(
+        f"""
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; margin-bottom: 12px; padding: 6px 12px; background: rgba(30, 41, 59, 0.25); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.05);">
+            <span style="font-size: 13px; font-weight: 600; color: #ffffff;">
+                💬 Found {len(events)} {plural_ev} for "{query}":
+            </span>
+            <span style="font-size: 11px; color: #a5b4fc;">
+                ⚡ Real-Time Streaming Results
+            </span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    for idx, ev in enumerate(events):
+        with st.container(border=True):
+            c1, c2 = st.columns([1, 2.2])
+
+            crop_p = ev.get("crop_path", "")
+            vpath = ev.get("video_path") or active_video_path or st.session_state.get("active_video_path", "")
+            match_score = float(ev.get("relevance_score", 0.0) or 0.0)
+            start_t = float(ev.get("start_ts", 0.0) or 0.0)
+            end_t = float(ev.get("end_ts", 0.0) or 0.0)
+            dur = float(ev.get("duration_sec", max(0.1, end_t - start_t)) or max(0.1, end_t - start_t))
+            cls_name = str(ev.get("class_name", "detected object")).upper()
+
+            with c1:
+                if crop_p and os.path.exists(crop_p):
+                    safe_st_image(crop_p, caption=f"Evidence #{idx+1}")
+                elif vpath and os.path.exists(vpath):
+                    thumb = get_video_thumbnail(vpath)
+                    if thumb and os.path.exists(thumb):
+                        safe_st_image(thumb, caption=f"Frame #{idx+1}")
+                    else:
+                        st.caption("_(evidence crop stored in lakehouse)_")
+                else:
+                    st.caption("_(evidence crop stored in lakehouse)_")
+
+            with c2:
+                # Badges row
+                badges_html = []
+                # Match score
+                badge_class = "match-badge-emerald" if match_score >= 50.0 else "match-badge-muted"
+                badges_html.append(f'<span class="{badge_class}">🎯 {int(round(match_score))}% Match</span>')
+
+                # Entity Class
+                badges_html.append(f'<span class="search-pill-tag" style="color: #f8fafc; font-weight: 600;">{cls_name}</span>')
+
+                # Incident tags
+                ev_tag = str(ev.get("event_tag", "")).lower()
+                threat_tag = str(ev.get("threat_tag", "")).lower()
+                if ev_tag == "fight_alert" or "fight" in threat_tag or "violence" in threat_tag:
+                    badges_html.append('<span class="status-badge-fight">🥊 Violence Alert</span>')
+                elif ev_tag == "vehicle_collision" or "collision" in threat_tag or "crash" in threat_tag:
+                    badges_html.append('<span class="status-badge-collision">💥 Collision</span>')
+                elif ev_tag == "hazard" or cls_name.lower() in ["fire", "smoke"]:
+                    badges_html.append('<span class="status-badge-critical">🔥 Fire/Smoke Hazard</span>')
+                elif ev_tag == "fall_alert":
+                    badges_html.append('<span class="status-badge-warning">🚨 Fall Detected</span>')
+
+                # VLM Verified Badge
+                vlm_active = st.session_state.get("run_vlm", False) or bool(ev.get("vlm_verified")) or bool(ev.get("attribute_verified"))
+                if vlm_active:
+                    badges_html.append('<span class="parallel-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; font-size: 11px;">🧠 VLM Verified</span>')
+
+                st.markdown(
+                    f"""
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px;">
+                        {' '.join(badges_html)}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                ts_str = f"{format_timestamp_hhmmss(start_t)} - {format_timestamp_hhmmss(end_t)}"
+                st.markdown(f"⏱️ **Window:** `{ts_str}` &nbsp;·&nbsp; `{dur:.1f}s duration`")
+
+                # Video Snippet Player
+                if vpath and os.path.exists(vpath):
+                    s_sec = max(0, int(start_t))
+                    e_sec = max(s_sec + 1, int(np.ceil(end_t)))
+                    with st.expander(f"🎬 Play Video Snippet ({s_sec}s – {e_sec}s)", expanded=False):
+                        st.video(vpath, start_time=s_sec, end_time=e_sec)
+
+                # Inspect Event deep dive button
+                b1, b2 = st.columns([6, 4])
+                with b2:
+                    if st.button("Inspect Event →", key=f"{key_prefix}_event_{idx}", width="stretch"):
+                        st.session_state.selected_event = ev
+                        st.session_state.active_video_path = vpath
+                        st.session_state.active_video_label = Path(vpath).name if vpath else "Feed"
+                        if on_select_event:
+                            on_select_event(ev)
+                        st.session_state.active_tab = "Investigations"
+                        st.rerun()
 
 
 # ── COMPONENT 5: EVENT DETAIL INVESTIGATION VIEW ──────────────────────────────

@@ -2,11 +2,56 @@ import gc
 import logging
 import os
 import threading
+from pathlib import Path
 
 logger = logging.getLogger("VLMVerifier")
 
 # Global mutex to serialize Metal command buffer submissions and prevent concurrent race conditions
 _VLM_LOCK = threading.Lock()
+
+# Supported Qwen-VL models in priority order (latest 8B flagship first, down to 3B)
+SUPPORTED_VLM_MODELS = [
+    "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+    "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
+    "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+    "mlx-community/Qwen2.5-VL-3B-Instruct-4bit",
+]
+DEFAULT_VLM_MODEL = "mlx-community/Qwen3-VL-8B-Instruct-4bit"
+
+
+def _is_hf_model_cached(repo_id: str) -> bool:
+    """Checks whether a HuggingFace snapshot exists in local cache."""
+    try:
+        repo_folder = "models--" + repo_id.replace("/", "--")
+        cache_dir = Path(os.path.expanduser("~/.cache/huggingface/hub")) / repo_folder / "snapshots"
+        return cache_dir.exists() and any(cache_dir.iterdir())
+    except Exception:
+        return False
+
+
+class VLMVerdict(dict):
+    """Structured verdict returned by VLMVerifierM1.
+    Provides structured attributes (is_match, confidence, verdict_text),
+    dict-like subscripting, tuple unpacking, and string representation.
+    """
+    def __init__(self, is_match: bool, confidence: float, verdict_text: str):
+        super().__init__(is_match=bool(is_match), confidence=float(confidence), verdict_text=str(verdict_text))
+        self.is_match = bool(is_match)
+        self.confidence = float(confidence)
+        self.verdict_text = str(verdict_text)
+
+    def __str__(self) -> str:
+        return self.verdict_text
+
+    def __repr__(self) -> str:
+        return f"VLMVerdict(is_match={self.is_match}, confidence={self.confidence:.2f}, verdict_text='{self.verdict_text}')"
+
+    def __iter__(self):
+        return iter((self.is_match, self.confidence, self.verdict_text))
+
+    def __getitem__(self, key):
+        return super().__getitem__(key)
+
 
 # On-demand MLX handles
 _HAS_MLX = None
@@ -43,8 +88,9 @@ def _ensure_mlx_vlm() -> bool:
 
 
 class VLMVerifierM1:
-    def __init__(self, model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit"):
-        self.model_id = model_id
+    def __init__(self, model_id: str = None):
+        self.requested_model_id = model_id
+        self.model_id = model_id or DEFAULT_VLM_MODEL
         self.model = None
         self.processor = None
         self.config = None
@@ -54,22 +100,56 @@ class VLMVerifierM1:
             raise RuntimeError("mlx-vlm or Apple Silicon Metal GPU is not available in this environment.")
 
         with _VLM_LOCK:
-            if self.model is None:
-                self.model, self.processor = _load(self.model_id)
-                self.config = _load_config(self.model_id)
-                if _mx and hasattr(_mx, "synchronize"):
-                    try:
-                        _mx.synchronize()
-                    except Exception:
-                        pass
+            if self.model is not None:
+                return
 
-    def verify_evidence(self, crop_path: str, user_query: str) -> str:
+            # Build candidates list: start with requested model, then supported models in priority order
+            candidate_list = []
+            if self.requested_model_id:
+                candidate_list.append(self.requested_model_id)
+            for m in SUPPORTED_VLM_MODELS:
+                if m not in candidate_list:
+                    candidate_list.append(m)
+
+            # Reorder candidates: if requested model is not cached, prefer cached models first
+            cached = [m for m in candidate_list if _is_hf_model_cached(m)]
+            uncached = [m for m in candidate_list if m not in cached]
+
+            # If user explicitly requested a specific model that is not cached, attempt it first
+            if self.requested_model_id and self.requested_model_id != DEFAULT_VLM_MODEL and self.requested_model_id in uncached:
+                eval_order = [self.requested_model_id] + cached + [m for m in uncached if m != self.requested_model_id]
+            else:
+                eval_order = cached + uncached
+
+            last_err = None
+            for model_cand in eval_order:
+                try:
+                    logger.info(f"Attempting to load Qwen-VL model: {model_cand}...")
+                    self.model, self.processor = _load(model_cand)
+                    self.config = _load_config(model_cand)
+                    self.model_id = model_cand
+                    if _mx and hasattr(_mx, "synchronize"):
+                        try:
+                            _mx.synchronize()
+                        except Exception:
+                            pass
+                    logger.info(f"Successfully loaded Qwen-VL model: {model_cand}")
+                    return
+                except Exception as e:
+                    logger.warning(f"Could not load {model_cand}: {e}. Trying fallback model...")
+                    last_err = e
+
+            raise RuntimeError(f"Failed to load any supported Qwen-VL model. Last error: {last_err}")
+
+    def verify_evidence(self, crop_path: str, user_query: str) -> VLMVerdict:
         if not os.path.exists(crop_path):
-            return f"Error: Evidence crop file not found at {crop_path}"
+            err_msg = f"Error: Evidence crop file not found at {crop_path}"
+            return VLMVerdict(is_match=False, confidence=0.0, verdict_text=err_msg)
         try:
             self.load_model()
         except Exception as e:
-            return f"[VLM Offline]: Local VLM model unavailable ({e}). Primary semantic search & detection remain 100% active."
+            offline_msg = f"[VLM Offline]: Local VLM model unavailable ({e}). Primary semantic search & detection remain 100% active."
+            return VLMVerdict(is_match=False, confidence=0.50, verdict_text=offline_msg)
 
         from data_lake import normalize_natural_query
         from scenarios import SCENARIO_ENGINE
@@ -101,8 +181,9 @@ class VLMVerifierM1:
             f"1. Subject & Category: Singular/plural terms are equivalent ('women' matches an individual woman, 'vehicles' matches car/truck). Incompatible categories must be [NO MATCH].\n"
             f"2. Specific Objects & Devices: If the query specifies an object, device, or accessory (e.g. 'phone', 'cell phone', 'helmet', 'hat', 'bag', 'backpack', 'fire', 'smoke'), that specific item MUST be clearly visible. If the requested item is absent, hidden, or not visible in the crop, you MUST conclude with [NO MATCH].\n"
             f"3. Actions & Activities: If the query specifies an action or activity (e.g. 'using phone', 'talking on phone', 'looking at phone', 'running', 'sitting', 'eating'), the subject MUST actually be performing that specific action. If the subject is merely present without performing the requested action (e.g. a driver with hands on the steering wheel and no phone), you MUST conclude with [NO MATCH].\n"
-            f"4. Incidents & Events: If the query asks about an incident or event (e.g. 'accident', 'collision', 'crash', 'hit', 'robbery', 'stealing', 'theft', 'fire', 'arson'), check if the evidence image depicts vehicles in a collision or impact state, a fallen or downed motorcycle/bicycle, an injured/downed person on the road, theft/robbery activity, or emergency incident conditions. Conclude with [MATCH]: if the event or incident evidence is present, or [NO MATCH]: if normal non-incident conditions are shown.\n"
-            f"5. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
+            f"4. Driver Distraction & Phone Anomaly: If the subject is merely touching their hair, scratching their head, or raising a bare hand with NO phone handset physically visible, you MUST conclude with [NO MATCH]. A physical smartphone, cell phone, or mobile handset device MUST be clearly visible in hand or held to the ear.\n"
+            f"5. Incidents & Events: If the query asks about an incident or event (e.g. 'accident', 'collision', 'crash', 'hit', 'robbery', 'stealing', 'theft', 'fire', 'arson'), check if the evidence image depicts vehicles in a collision or impact state, a fallen or downed motorcycle/bicycle, an injured/downed person on the road, theft/robbery activity, or emergency incident conditions. Conclude with [MATCH]: if the event or incident evidence is present, or [NO MATCH]: if normal non-incident conditions are shown.\n"
+            f"6. Format Requirement: Begin your response strictly with either '[MATCH]:' or '[NO MATCH]:' followed by 1 concise sentence describing the evidence.\n"
             f"IMPORTANT: If the requested action or object is absent, you must NEVER output [MATCH]. Output strictly [NO MATCH]: <reason>."
         )
 
@@ -140,7 +221,32 @@ class VLMVerifierM1:
                         pass
                 gc.collect()
 
-        return output_text
+        output_text = output_text.strip()
+        upper_text = output_text.upper()
+        if "[MATCH]" in upper_text or upper_text.startswith("MATCH:") or upper_text.startswith("MATCH"):
+            is_match = True
+            confidence = 0.94  # 0.88 - 0.98 range
+            if not output_text.startswith("[MATCH]"):
+                clean_desc = output_text.replace("MATCH:", "").replace("[MATCH]:", "").strip()
+                output_text = f"[MATCH]: {clean_desc}"
+        elif "[NO MATCH]" in upper_text or upper_text.startswith("NO MATCH:") or upper_text.startswith("NO MATCH"):
+            is_match = False
+            confidence = 0.08  # 0.05 - 0.15 range
+            if not output_text.startswith("[NO MATCH]"):
+                clean_desc = output_text.replace("NO MATCH:", "").replace("[NO MATCH]:", "").strip()
+                output_text = f"[NO MATCH]: {clean_desc}"
+        else:
+            # Fallback heuristic
+            if "yes" in output_text.lower() and "no" not in output_text.lower():
+                is_match = True
+                confidence = 0.90
+                output_text = f"[MATCH]: {output_text}"
+            else:
+                is_match = False
+                confidence = 0.10
+                output_text = f"[NO MATCH]: {output_text}"
+
+        return VLMVerdict(is_match=is_match, confidence=confidence, verdict_text=output_text)
 
 
 # Alias for backward compatibility

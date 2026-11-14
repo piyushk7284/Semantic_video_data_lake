@@ -4,6 +4,7 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/ultralytics_cfg")
 import time
 import logging
+from typing import Any, Optional
 import cv2
 import torch
 import lancedb
@@ -12,6 +13,7 @@ import numpy as np
 from PIL import Image
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+import threading
 from ultralytics import YOLO
 
 logger = logging.getLogger(__name__)
@@ -203,13 +205,17 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
             if not matched_base:
                 matched_base = subject_part if subject_part else "person"
             neg_p = f"a photo of a {matched_base} without {attr}, no {attr}"
-            if any(p in attr for p in ["phone", "cellphone", "cell phone", "mobile", "smartphone"]):
-                neg_p = f"a photo of a {matched_base} driving with hands on steering wheel without a phone, no cell phone, bare hands"
+            if any(p in attr for p in ["phone", "cellphone", "cell phone", "mobile", "smartphone", "distraction"]):
+                neg_p = "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone"
             elif any(h in attr for h in ["hat", "cap", "helmet", "beanie"]):
                 neg_p = f"a photo of a {matched_base} without a {attr}, bareheaded, no headwear"
             elif any(b in attr for b in ["bag", "backpack"]):
                 neg_p = f"a photo of a {matched_base} without any bag or backpack"
             return True, matched_base, attr, neg_p
+
+    # Direct attribute, action, and driver phone anomaly markers
+    if any(term in q_clean for term in ["driver looking at phone", "driver using phone", "driver on phone", "driver phone", "distracted driver", "driver distraction"]):
+        return True, "driver", "phone", "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone"
 
     # Direct attribute and incident action markers without prefix
     attribute_words = {
@@ -219,7 +225,10 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
         "beanie": "a photo of a person without a beanie, no headwear",
         "glasses": "a photo of a person without glasses",
         "sunglasses": "a photo of a person without sunglasses",
-        "phone": "a photo of a person without a phone",
+        "phone": "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone",
+        "cell phone": "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone",
+        "cellphone": "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone",
+        "smartphone": "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone",
         "backpack": "a photo of a person without a backpack",
         "sitting": "a photo of a person standing upright",
         "standing": "a photo of a person sitting down",
@@ -345,6 +354,7 @@ class SemanticVideoDataLake:
 
         self.db = lancedb.connect(db_path)
         self.table_name = "video_tracklets"
+        self._ingest_lock = threading.Lock()
 
     def resolve_category_embedding(self, query_phrase: str) -> str:
         """Dynamically maps any query, synonym, or descriptive phrase to its canonical
@@ -688,6 +698,10 @@ class SemanticVideoDataLake:
                 return 1.0
             if base_class in ["car", "truck", "bus", "motorcycle", "vehicle", "traffic"] and class_name in ["car", "truck", "bus", "motorcycle", "bicycle", "moving_object"]:
                 return 0.95
+            if base_class in ["driver", "distraction"] and class_name in ["person", "car", "cell phone", "truck", "bus", "moving_object"]:
+                return 0.95
+            if base_class in ["phone", "cell phone", "cellphone", "smartphone"] and class_name in ["cell phone", "person", "car"]:
+                return 0.95
 
             # Target class vector alignment using mean-centered OpenCLIP embeddings
             cls_idx = self.canonical_concepts.index(class_name) if class_name in self.canonical_concepts else -1
@@ -774,6 +788,13 @@ class SemanticVideoDataLake:
         df = df.sort_values(by="start_ts", ascending=True)
         return df.to_dict(orient="records")
 
+    def get_max_indexed_timestamp(self, video_path: str = None) -> float:
+        """Returns the maximum indexed end timestamp for a video in LanceDB, or 0.0 if not indexed."""
+        tracks = self.get_all_tracklets(video_path=video_path)
+        if not tracks:
+            return 0.0
+        return max((float(t.get("end_ts", 0.0)) for t in tracks), default=0.0)
+
     def search_lake(
         self,
         query: str,
@@ -781,6 +802,8 @@ class SemanticVideoDataLake:
         min_dur: float = 0.0,
         video_path: str = None,
         min_relevance: float = 50.0,
+        run_vlm: bool = False,
+        vlm_verifier: Any = None,
     ) -> list[dict]:
         if not self.table_exists():
             return []
@@ -790,6 +813,8 @@ class SemanticVideoDataLake:
 
         tbl = self.db.open_table(self.table_name)
         is_attr, base_class, attr_term, neg_prompt = parse_attribute_query(clean_query, self.target_classes)
+
+        is_phone_query = any(w in clean_query for w in ["phone", "cellphone", "cell phone", "mobile", "smartphone", "distraction"])
 
         # Match 50 Indoor & Outdoor AI Scenarios
         from scenarios import SCENARIO_ENGINE
@@ -801,6 +826,12 @@ class SemanticVideoDataLake:
             attr_term = matched_scenario["name"]
             pos_prompt_text = matched_scenario["pos_prompt"]
             neg_prompt = matched_scenario["neg_prompt"]
+        elif is_phone_query:
+            is_attr = True
+            base_class = "driver"
+            attr_term = "phone"
+            pos_prompt_text = "a photo of a driver holding a cell phone handset, looking at phone screen, mobile device visible in hand"
+            neg_prompt = "a photo of a driver moving hand over head, scratching head or adjusting hair with bare hands, hands on steering wheel without a phone, no cell phone"
 
         q_vec = self.embed_text(clean_query)
         search_q = tbl.search(q_vec).metric("cosine").limit(max(limit * 6, 40))
@@ -820,6 +851,24 @@ class SemanticVideoDataLake:
         df = search_q.to_pandas()
         if df.empty:
             return []
+
+        phone_intervals_by_video = {}
+        if is_phone_query:
+            try:
+                video_paths_in_df = df["video_path"].unique()
+                for vp in video_paths_in_df:
+                    safe_vp = str(vp).replace("'", "''")
+                    v_name = Path(str(vp)).name.replace("'", "''")
+                    phone_q = tbl.search().where(f"(video_path = '{safe_vp}' OR video_path LIKE '%{v_name}') AND class_name = 'cell phone'").limit(200)
+                    phone_df = phone_q.to_pandas()
+                    intervals = []
+                    for _, pr in phone_df.iterrows():
+                        p_st = float(pr.get("start_ts", 0.0) or 0.0)
+                        p_dur = float(pr.get("duration_sec", 0.0) or 0.0)
+                        intervals.append((p_st, p_st + p_dur))
+                    phone_intervals_by_video[str(vp)] = intervals
+            except Exception as e:
+                logger.warning(f"Error querying cell phone timeline intervals: {e}")
 
         # Convert cosine distance to raw cosine similarity
         if "_distance" in df.columns:
@@ -863,6 +912,27 @@ class SemanticVideoDataLake:
             intrusion_score = float(row_dict.get("intrusion_score", 0.0) or 0.0)
             video_path_row = str(row_dict.get("video_path", ""))
             start_ts_row = float(row_dict.get("start_ts", 0.0))
+
+            # Phone query timeline cross-referencing
+            has_timeline_phone = False
+            if is_phone_query:
+                if cls_name == "cell phone":
+                    has_timeline_phone = True
+                else:
+                    margin = 2.5
+                    intervals = phone_intervals_by_video.get(video_path_row, [])
+                    if not intervals:
+                        v_base = Path(video_path_row).name
+                        for k, v in phone_intervals_by_video.items():
+                            if Path(k).name == v_base:
+                                intervals = v
+                                break
+                    t_min = start_ts_row - margin
+                    t_max = (start_ts_row + float(row_dict.get("duration_sec", 0.0) or 0.0)) + margin
+                    for p_st, p_end in intervals:
+                        if max(t_min, p_st) <= min(t_max, p_end):
+                            has_timeline_phone = True
+                            break
 
             # Auto self-heal crop if missing on disk
             crop_path = self.ensure_crop_exists(crop_path, video_path_row, start_ts_row)
@@ -1011,6 +1081,35 @@ class SemanticVideoDataLake:
                                 attr_score = float(np.clip(35.0 + (diff / 0.01) * 15.0, 20.0, 45.0))
                                 attr_verified = False
                                 detail = spec_msg
+                    elif is_phone_query:
+                        if cls_name == "cell phone":
+                            attr_score = 94.0
+                            attr_verified = True
+                            detail = "Confirmed Cell Phone Detection (YOLO Timeline)"
+                        else:
+                            img = Image.open(crop_path).convert("RGB")
+                            tensor = self.preprocess(img).unsqueeze(0)
+                            with torch.no_grad():
+                                img_f = self.clip_model.encode_image(tensor)
+                                img_f /= img_f.norm(dim=-1, keepdim=True)
+                                sim_pos = float((img_f @ pos_feat.T).item())
+                                sim_neg = float((img_f @ neg_feat.T).item())
+                            diff = sim_pos - sim_neg
+
+                            if has_timeline_phone and diff >= 0.005:
+                                attr_score = 82.0 + (diff - 0.005) / 0.02 * 14.0
+                                attr_score = float(np.clip(attr_score, 82.0, 96.0))
+                                attr_verified = True
+                                detail = "Confirmed Driver Phone Distraction (CLIP + YOLO Timeline Sync)"
+                            elif has_timeline_phone:
+                                attr_score = 68.0
+                                attr_verified = True
+                                detail = "Likely Driver Distraction (Timeline Cell Phone Detected)"
+                            else:
+                                # Suppress false positives: hand-to-head motion with NO cell phone detected in timeline!
+                                attr_score = float(np.clip(25.0 + diff * 100.0, 10.0, 38.0))
+                                attr_verified = False
+                                detail = "No cell phone detected (benign hand-to-head motion)"
                     else:
                         if on_demand_eval_count < 8:
                             img = Image.open(crop_path).convert("RGB")
@@ -1127,6 +1226,55 @@ class SemanticVideoDataLake:
                     row_dict["attribute_detail"] = "No intrusion detected"
 
             results.append(row_dict)
+
+        # VLM Verification Pipeline (derives confidence directly from VLM)
+        active_vlm = vlm_verifier
+        if active_vlm is None and run_vlm:
+            try:
+                from agent_query import VLMVerifierM1
+                active_vlm = VLMVerifierM1()
+            except Exception as e:
+                logger.warning(f"Could not initialize VLMVerifierM1: {e}")
+                active_vlm = None
+
+        if active_vlm is not None:
+            # When VLM is enabled, evaluate candidate tracklets matching phone/driver/attribute queries
+            # The confidence score must directly come from VLM verification!
+            vlm_candidates = [
+                r for r in results
+                if r.get("crop_path") and os.path.exists(r["crop_path"])
+                and (is_attr or is_phone_query or r.get("relevance_score", 0.0) >= 25.0)
+            ]
+            vlm_candidates = sorted(vlm_candidates, key=lambda x: x.get("relevance_score", 0.0), reverse=True)[:max(limit * 2, 8)]
+            for r in vlm_candidates:
+                crop_p = r["crop_path"]
+                try:
+                    verdict = active_vlm.verify_evidence(crop_p, clean_query)
+                    verdict_text = str(verdict)
+                    if "[VLM Offline]" not in verdict_text:
+                        is_match = getattr(verdict, "is_match", False)
+                        conf = getattr(verdict, "confidence", 0.08)
+                        # The confidence score must directly come from VLM verification!
+                        if is_match:
+                            vlm_score = float(np.clip(conf * 100.0, 88.0, 98.0))
+                            r["relevance_score"] = round(vlm_score, 1)
+                            r["attribute_verified"] = True
+                            r["attribute_detail"] = verdict_text
+                            r["vlm_verified"] = True
+                            r["vlm_verdict"] = verdict_text
+                            r["matched_description"] = f"{clean_query.title()} (VLM Verified)"
+                        else:
+                            vlm_score = float(np.clip(conf * 100.0, 5.0, 15.0))
+                            r["relevance_score"] = round(vlm_score, 1)
+                            r["attribute_verified"] = False
+                            r["attribute_detail"] = verdict_text
+                            r["vlm_verified"] = False
+                            r["vlm_verdict"] = verdict_text
+                            r["matched_description"] = r.get("class_name", "object")
+                    else:
+                        r["vlm_verdict"] = verdict_text
+                except Exception as e:
+                    logger.warning(f"VLM verification failed for {crop_p}: {e}")
 
         # Filter strictly by minimum relevance percentage (e.g. >= 50%)
         filtered = [r for r in results if r["relevance_score"] >= min_relevance]
@@ -1282,12 +1430,16 @@ class SemanticVideoDataLake:
         batch_size: int = 8,
         enable_hazards: bool = True,
         enabled_detectors: dict = None,
+        start_sec: float = 0.0,
+        max_duration_sec: float = None,
+        run_post_detectors: bool = True,
     ) -> tuple[int, dict]:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
         Executes all active detectors in parallel using ThreadPoolExecutor across CPU/GPU cores on Apple Silicon.
         Supports dynamic switching of Objects (YOLO11), Fire/Smoke Hazards, CCTV Weapons, Human Pose/Falls, and PPE Safety models."""
         start_time = time.perf_counter()
-        self.reset_tracker()
+        if start_sec <= 0.0:
+            self.reset_tracker()
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
             raise RuntimeError(f"Cannot open video source: {video_path}")
@@ -1297,6 +1449,18 @@ class SemanticVideoDataLake:
         video_fps = cap.get(cv2.CAP_PROP_FPS) or 25
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         duration_sec = total_frames / max(1.0, video_fps)
+
+        start_frame = max(0, int(round(start_sec * video_fps)))
+        if start_frame > 0:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+            frame_idx = start_frame
+        else:
+            frame_idx = 0
+
+        if max_duration_sec is not None and max_duration_sec > 0:
+            end_frame = min(total_frames, int(round((start_sec + max_duration_sec) * video_fps)))
+        else:
+            end_frame = total_frames
 
         # Dynamic resolution scaling: optimal imgsz based on input dimensions
         max_dim = max(raw_w, raw_h)
@@ -1856,7 +2020,7 @@ class SemanticVideoDataLake:
             batch_timestamps.clear()
             batch_sample_indices.clear()
 
-        while True:
+        while frame_idx < end_frame:
             # Skip full video decoding on unneeded frames using hardware grab()
             if frame_idx % step != 0:
                 if not cap.grab():
@@ -1883,11 +2047,12 @@ class SemanticVideoDataLake:
 
         # ── 6. Audio-Visual Gunshot & Night Intrusion Post-Processing ────────
         post_futures = {}
-        with ThreadPoolExecutor(max_workers=2) as post_exec:
-            if enabled_detectors.get("gunshot", True):
-                post_futures["gunshot"] = post_exec.submit(self._run_gunshot_detector, video_path)
-            if enabled_detectors.get("intrusion", True):
-                post_futures["intrusion"] = post_exec.submit(self._run_intrusion_detector, video_path)
+        if run_post_detectors and (start_sec <= 0.0 or max_duration_sec is None or frame_idx >= total_frames):
+            with ThreadPoolExecutor(max_workers=2) as post_exec:
+                if enabled_detectors.get("gunshot", True):
+                    post_futures["gunshot"] = post_exec.submit(self._run_gunshot_detector, video_path)
+                if enabled_detectors.get("intrusion", True):
+                    post_futures["intrusion"] = post_exec.submit(self._run_intrusion_detector, video_path)
 
         if "gunshot" in post_futures:
             try:
@@ -1972,17 +2137,18 @@ class SemanticVideoDataLake:
                 meta["vector"] = vec
                 records.append(meta)
 
-            if self.table_exists():
-                tbl = self.db.open_table(self.table_name)
-                self._ensure_table_schema(tbl)
-                try:
-                    tbl.add(records)
-                except Exception:
-                    valid_keys = set(tbl.schema.names)
-                    sanitized = [{k: v for k, v in r.items() if k in valid_keys} for r in records]
-                    tbl.add(sanitized)
-            else:
-                self.db.create_table(self.table_name, data=records)
+            with self._ingest_lock:
+                if self.table_exists():
+                    tbl = self.db.open_table(self.table_name)
+                    self._ensure_table_schema(tbl)
+                    try:
+                        tbl.add(records)
+                    except Exception:
+                        valid_keys = set(tbl.schema.names)
+                        sanitized = [{k: v for k, v in r.items() if k in valid_keys} for r in records]
+                        tbl.add(sanitized)
+                else:
+                    self.db.create_table(self.table_name, data=records)
 
         elapsed_sec = max(0.001, time.perf_counter() - start_time)
         sampled_frames = sampled_count
@@ -2000,6 +2166,56 @@ class SemanticVideoDataLake:
             "active_detectors": active_detectors_list,
         }
         return len(records), stats
+
+    def ingest_video_stream(
+        self,
+        video_path: str,
+        chunk_duration_sec: float = 20.0,
+        camera_id: str = "CAM_01",
+        sample_fps: int = 5,
+        batch_size: int = 8,
+        enable_hazards: bool = True,
+        enabled_detectors: dict = None,
+        start_from_sec: float = 0.0,
+    ):
+        """Streams ingestion of a video in chunks, yielding after each chunk is committed to LanceDB.
+        Enables lazy loading and live search result updates as the video is processed."""
+        cap = cv2.VideoCapture(video_path)
+        if not cap.isOpened():
+            return
+        fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+        total_fc = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+        cap.release()
+        total_dur = total_fc / fps if fps > 0 else 0.0
+
+        current_t = max(0.0, start_from_sec)
+        chunk_idx = 0
+        while current_t < total_dur:
+            cur_chunk_dur = min(chunk_duration_sec, total_dur - current_t)
+            is_last = (current_t + cur_chunk_dur >= total_dur - 0.5)
+            num_recs, stats = self.ingest_video_direct(
+                video_path=video_path,
+                camera_id=camera_id,
+                sample_fps=sample_fps,
+                batch_size=batch_size,
+                enable_hazards=enable_hazards,
+                enabled_detectors=enabled_detectors,
+                start_sec=current_t,
+                max_duration_sec=cur_chunk_dur,
+                run_post_detectors=(chunk_idx == 0 or is_last),
+            )
+            current_t += cur_chunk_dur
+            chunk_idx += 1
+            yield {
+                "chunk_idx": chunk_idx,
+                "start_sec": current_t - cur_chunk_dur,
+                "end_sec": current_t,
+                "total_duration": total_dur,
+                "num_records": num_recs,
+                "is_last": is_last,
+            }
+            if is_last:
+                break
 
     HANDHELD_CLASSES = {
         "cell phone", "remote", "mouse", "toothbrush", "hair drier",

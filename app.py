@@ -22,7 +22,7 @@ try:
     from agent_query import VLMVerifierM1
 except Exception:
     class VLMVerifierM1:
-        def __init__(self, model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit"):
+        def __init__(self, model_id="mlx-community/Qwen3-VL-8B-Instruct-4bit"):
             self.model_id = model_id
         def verify_evidence(self, crop_path: str, user_query: str) -> str:
             return "[VLM Offline]: Local VLM verifier unavailable in current environment."
@@ -40,6 +40,8 @@ from ui_components import (
     get_video_duration_str,
     get_video_thumbnail,
     safe_st_image,
+    render_search_processing_indicator,
+    render_chat_results_stream,
 )
 from video_snippet_generator import generate_bounded_video_clip, generate_bounded_frame
 
@@ -314,9 +316,9 @@ DETECTOR_MODELS = [
     },
     {
         "id": "vlm",
-        "name": "🧠 Qwen3-VL Evidence Auditor",
-        "engine": "4-Bit AWQ / Metal",
-        "desc": "Zero-shot visual question answering & evidence validation running on Apple Metal GPU",
+        "name": "🧠 Qwen-VL Evidence Auditor",
+        "engine": "Qwen3-VL-8B / Qwen2.5-VL-7B · Metal 4-bit",
+        "desc": "Zero-shot visual question answering & evidence validation with Qwen3-VL-8B / Qwen2.5-VL-7B running on Apple Silicon Metal GPU",
         "default": False,
     },
 ]
@@ -330,9 +332,9 @@ def get_lake(detector_model=None):
 
 
 @st.cache_resource
-def get_vlm():
+def get_vlm(model_id: str = "mlx-community/Qwen3-VL-8B-Instruct-4bit"):
     try:
-        return VLMVerifierM1(model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit")
+        return VLMVerifierM1(model_id=model_id)
     except Exception:
         return None
 
@@ -443,11 +445,13 @@ defaults = {
     "active_video_path": None,
     "active_video_label": "",
     "active_query": "",
+    "pending_search_query": None,
     "search_results": None,
     "last_search_latency_ms": 0.0,
     "messages": [],
     "vlm_cache": {},
     "selected_detector_path": "yolo11n.pt",
+    "selected_vlm_model": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
     "active_detectors": {
         "objects": True,
         "hazard": True,
@@ -800,7 +804,7 @@ st.markdown(
 
 # ── UNIFIED VIDEO UPLOAD & SILENT BACKGROUND INGESTION ────────────────────────
 def _bg_ingest_worker(dest_path: str, sample_fps: int = 5, enable_hazards: bool = True, enabled_detectors: dict = None):
-    """Executes lake.ingest_video_direct silently in a background daemon thread without UI interruption."""
+    """Executes lake.ingest_video_stream silently in a background daemon thread in progressive chunks."""
     try:
         try:
             get_video_thumbnail(dest_path)
@@ -817,13 +821,15 @@ def _bg_ingest_worker(dest_path: str, sample_fps: int = 5, enable_hazards: bool 
                 "intrusion": True,
                 "vlm": False,
             }
-        lake.ingest_video_direct(
+        for chunk in lake.ingest_video_stream(
             dest_path,
+            chunk_duration_sec=20.0,
             camera_id="UPLOADED_01",
             sample_fps=sample_fps,
             enable_hazards=enable_hazards,
             enabled_detectors=enabled_detectors,
-        )
+        ):
+            pass
     except Exception as e:
         print(f"Background ingestion error for {dest_path}: {e}")
 
@@ -955,65 +961,176 @@ with nav_c3:
     )
 
 
-# ── EXECUTE SEARCH FUNCTION (Fast Sub-50ms) ────────────────────────────────────
-def execute_lake_search(query_text: str, video_path: str = None):
-    """Executes high-speed natural language vector + semantic retrieval scoped strictly to active video."""
+# ── EXECUTE SEARCH & LAZY STREAMING PIPELINE ──────────────────────────────────
+def execute_lake_search(query_text: str, video_path: str = None, switch_tab: bool = False):
+    """Sets active and pending search query and triggers rerun to execute lazy streaming search."""
     if not query_text:
         return
+    st.session_state.active_query = query_text
+    st.session_state.pending_search_query = query_text
+    if video_path:
+        st.session_state.active_video_path = video_path
+        st.session_state.selected_source_filter = video_path
+    if switch_tab:
+        st.session_state.active_tab = "Investigations"
+    st.session_state.selected_event = None
+    st.rerun()
+
+
+def run_streaming_search(
+    query_text: str,
+    video_path: str = None,
+    status_placeholder = None,
+    results_placeholder = None,
+):
+    """Executes real-time lazy loading / streaming search across video chunks.
+    Renders progressive matching results immediately without waiting for the full video.
+    Strictly displays a minimal processing status indicator without exposing model details."""
+    if not query_text:
+        return []
 
     t0 = time.perf_counter()
     target_v = video_path or st.session_state.get("active_video_path")
+    conf_min = float(st.session_state.get("confidence_range", (45, 100))[0])
+    scoped_video_path = target_v if (target_v and os.path.exists(target_v)) else None
 
-    # Safely join background ingestion thread if running for target_v
-    if target_v:
-        bg_threads = st.session_state.get("active_bg_ingest_threads", {})
-        if target_v in bg_threads:
-            bg_t = bg_threads[target_v]
-            if bg_t and bg_t.is_alive():
-                bg_t.join(timeout=12.0)
+    # Sleek minimal processing indicator (STRICT: no model names)
+    if status_placeholder is not None:
+        with status_placeholder.container():
+            render_search_processing_indicator("Searching video...")
 
-    # Ensure video is indexed in lakehouse (fallback if background worker did not run)
+    current_results = []
+
+    # 1. Immediate search on whatever tracklets are already indexed in LanceDB
+    if lake.table_exists():
+        existing_matches = lake.search_lake(
+            query=query_text,
+            limit=12,
+            min_dur=0.0,
+            video_path=scoped_video_path,
+            min_relevance=conf_min,
+            run_vlm=st.session_state.get("run_vlm", False),
+            vlm_verifier=get_vlm() if st.session_state.get("run_vlm", False) else None,
+        )
+        if existing_matches:
+            for r in existing_matches:
+                cp = r.get("crop_path", "")
+                if not os.path.exists(cp):
+                    cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
+                    r["crop_path"] = cp
+            current_results = existing_matches
+            st.session_state.search_results = current_results
+            if results_placeholder is not None:
+                with results_placeholder.container():
+                    render_chat_results_stream(
+                        current_results,
+                        query=query_text,
+                        active_video_path=target_v,
+                        on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
+                        key_prefix="stream_existing",
+                    )
+
+    # 2. Check if video needs chunk ingestion
     if target_v and os.path.exists(target_v):
         st.session_state.selected_source_filter = target_v
-        is_indexed = (
+        total_dur = 0.0
+        try:
+            cap = cv2.VideoCapture(target_v)
+            if cap.isOpened():
+                v_fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+                v_fc = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+                total_dur = v_fc / v_fps if v_fps > 0 else 0.0
+                cap.release()
+        except Exception:
+            pass
+
+        max_indexed = lake.get_max_indexed_timestamp(video_path=target_v)
+        is_fully_indexed = (
             target_v in st.session_state.processed_videos
-            or (lake.table_exists() and len(lake.get_all_tracklets(video_path=target_v)) > 0)
+            or (total_dur > 0 and max_indexed >= total_dur - 1.5)
         )
-        if not is_indexed:
-            lake.ingest_video_direct(
-                target_v,
+
+        if not is_fully_indexed:
+            # Lazy load in progressive chunks (e.g. 20s windows)
+            chunk_duration = 20.0
+            start_from = max_indexed if max_indexed > 0 else 0.0
+            chunk_stream = lake.ingest_video_stream(
+                video_path=target_v,
+                chunk_duration_sec=chunk_duration,
                 camera_id="UPLOADED_01",
                 sample_fps=st.session_state.sample_fps,
                 enable_hazards=st.session_state.active_detectors.get("hazard", True),
                 enabled_detectors=st.session_state.active_detectors,
+                start_from_sec=start_from,
             )
+
+            for chunk_info in chunk_stream:
+                # Query LanceDB as each chunk is committed
+                chunk_matches = lake.search_lake(
+                    query=query_text,
+                    limit=12,
+                    min_dur=0.0,
+                    video_path=scoped_video_path,
+                    min_relevance=conf_min,
+                )
+                for r in chunk_matches:
+                    cp = r.get("crop_path", "")
+                    if not os.path.exists(cp):
+                        cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
+                        r["crop_path"] = cp
+                current_results = chunk_matches
+                st.session_state.search_results = current_results
+                if results_placeholder is not None:
+                    with results_placeholder.container():
+                        render_chat_results_stream(
+                            current_results,
+                            query=query_text,
+                            active_video_path=target_v,
+                            on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
+                            key_prefix=f"stream_chunk_{chunk_info['chunk_idx']}",
+                        )
+                if chunk_info.get("is_last"):
+                    break
+
             st.session_state.processed_videos.add(target_v)
 
-    # Hybrid Search in LanceDB scoped strictly to uploaded/target video
-    conf_min = float(st.session_state.get("confidence_range", (45, 100))[0])
-    scoped_video_path = target_v if (target_v and os.path.exists(target_v)) else None
-
-    results = lake.search_lake(
+    # 3. Final search query across all indexed data
+    final_results = lake.search_lake(
         query=query_text,
         limit=12,
         min_dur=0.0,
         video_path=scoped_video_path,
         min_relevance=conf_min,
+        run_vlm=st.session_state.get("run_vlm", False),
+        vlm_verifier=get_vlm() if st.session_state.get("run_vlm", False) else None,
     )
-    elapsed_ms = (time.perf_counter() - t0) * 1000
-
-    # Ensure crop existence for all results
-    for r in results:
+    for r in final_results:
         cp = r.get("crop_path", "")
         if not os.path.exists(cp):
             cp = lake.ensure_crop_exists(cp, r.get("video_path", target_v), r.get("start_ts", 0.0))
             r["crop_path"] = cp
 
-    st.session_state.search_results = results
+    elapsed_ms = (time.perf_counter() - t0) * 1000
+    st.session_state.search_results = final_results
     st.session_state.active_query = query_text
     st.session_state.last_search_latency_ms = elapsed_ms
-    st.session_state.selected_event = None
-    st.session_state.active_tab = "Investigations"
+    st.session_state.pending_search_query = None
+
+    # Remove processing indicator
+    if status_placeholder is not None:
+        status_placeholder.empty()
+
+    if results_placeholder is not None:
+        with results_placeholder.container():
+            render_chat_results_stream(
+                final_results,
+                query=query_text,
+                active_video_path=target_v,
+                on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
+                key_prefix="final_stream_results",
+            )
+
+    return final_results
 
 
 def render_result_card(r: dict, idx: int):
@@ -1207,11 +1324,11 @@ def render_result_card(r: dict, idx: int):
                 vlm_cache_key = (crop_p, st.session_state.active_query)
                 if vlm_cache_key in st.session_state.vlm_cache:
                     verdict = st.session_state.vlm_cache[vlm_cache_key]
-                    st.success(f"**Qwen3-VL Verdict:** {verdict}")
+                    st.success(f"**Qwen-VL Verdict:** {verdict}")
                 else:
-                    if st.button(f"🧠 Audit with Qwen3-VL", key=f"vlm_audit_{idx}"):
-                        with st.spinner("Auditing with local Qwen3-VL on Metal GPU..."):
-                            vlm = get_vlm()
+                    if st.button(f"🧠 Audit with Qwen-VL", key=f"vlm_audit_{idx}"):
+                        with st.spinner("Auditing with local Qwen-VL on Metal GPU..."):
+                            vlm = get_vlm(st.session_state.get("selected_vlm_model", "mlx-community/Qwen3-VL-8B-Instruct-4bit"))
                             verdict = vlm.verify_evidence(crop_p, st.session_state.active_query)
                             st.session_state.vlm_cache[vlm_cache_key] = verdict
                             st.rerun()
@@ -1301,6 +1418,27 @@ if st.session_state.active_tab == "Home":
         placeholder="Search...",
         key_prefix="home_floating_search",
     )
+
+    # ── REAL-TIME CHAT & SEARCH RESULTS STREAM (HOME) ────────────────────────
+    status_placeholder_home = st.empty()
+    results_placeholder_home = st.empty()
+
+    if st.session_state.get("pending_search_query") and st.session_state.active_tab == "Home":
+        run_streaming_search(
+            st.session_state.pending_search_query,
+            video_path=st.session_state.active_video_path,
+            status_placeholder=status_placeholder_home,
+            results_placeholder=results_placeholder_home,
+        )
+    elif st.session_state.get("search_results") is not None and st.session_state.get("active_query"):
+        with results_placeholder_home.container():
+            render_chat_results_stream(
+                st.session_state.search_results,
+                query=st.session_state.get("active_query", ""),
+                active_video_path=st.session_state.active_video_path,
+                on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
+                key_prefix="home_results_stream",
+            )
 
     # ── AI DETECTORS HUB MODAL (Cleanly revealed via ⚡ Filters) ───────────────
     if st.session_state.show_filters_modal:
@@ -1532,6 +1670,27 @@ elif st.session_state.active_tab == "Sources":
             key_prefix="inspect_docked_search",
         )
 
+        # ── REAL-TIME CHAT & SEARCH RESULTS STREAM (SOURCES VIEW) ─────────────
+        status_placeholder_src = st.empty()
+        results_placeholder_src = st.empty()
+
+        if st.session_state.get("pending_search_query") and st.session_state.active_tab == "Sources":
+            run_streaming_search(
+                st.session_state.pending_search_query,
+                video_path=src_path,
+                status_placeholder=status_placeholder_src,
+                results_placeholder=results_placeholder_src,
+            )
+        elif st.session_state.get("search_results") is not None and st.session_state.get("active_query"):
+            with results_placeholder_src.container():
+                render_chat_results_stream(
+                    st.session_state.search_results,
+                    query=st.session_state.get("active_query", ""),
+                    active_video_path=src_path,
+                    on_select_event=lambda ev: setattr(st.session_state, "selected_event", ev),
+                    key_prefix="inspect_results_stream",
+                )
+
     # ── CASE B: SOURCES GRID OVERVIEW (Matching Frame 001) ────────────────────
     else:
         # Toolbar Row
@@ -1672,8 +1831,18 @@ elif st.session_state.active_tab == "Investigations":
             key_prefix="inv_top_search",
         )
 
-        results = st.session_state.search_results
-        if results is not None:
+        status_placeholder_inv = st.empty()
+        results_placeholder_inv = st.empty()
+
+        if st.session_state.get("pending_search_query") and st.session_state.active_tab == "Investigations":
+            run_streaming_search(
+                st.session_state.pending_search_query,
+                video_path=st.session_state.active_video_path,
+                status_placeholder=status_placeholder_inv,
+                results_placeholder=results_placeholder_inv,
+            )
+        elif st.session_state.search_results is not None:
+            results = st.session_state.search_results
             render_search_results_grid(
                 events=results,
                 query=st.session_state.active_query,
@@ -1905,6 +2074,30 @@ elif st.session_state.active_tab == "Settings":
             step=1,
             key="set_fps_slider",
         )
+
+        st.divider()
+        st.markdown("#### 🧠 Vision-Language Model (VLM) Auditor")
+        vlm_model_options = {
+            "🧠 Qwen3-VL-8B-Instruct (4-bit Metal · High Precision)": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+            "⚡ Qwen2.5-VL-7B-Instruct (4-bit Metal · High Accuracy)": "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
+            "🚀 Qwen3-VL-4B-Instruct (4-bit Metal · Compact Fast)": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+        }
+        current_vlm = st.session_state.get("selected_vlm_model", "mlx-community/Qwen3-VL-8B-Instruct-4bit")
+        vlm_keys = list(vlm_model_options.keys())
+        vlm_vals = list(vlm_model_options.values())
+        cur_vlm_idx = vlm_vals.index(current_vlm) if current_vlm in vlm_vals else 0
+        selected_vlm_label = st.selectbox(
+            "VLM Reasoning & Auditor Backbone:",
+            options=vlm_keys,
+            index=cur_vlm_idx,
+            key="set_vlm_choice_selectbox",
+            help="High-efficiency 4-bit AWQ Vision-Language Models running locally on Apple Silicon Metal GPU.",
+        )
+        if selected_vlm_label in vlm_model_options:
+            chosen_id = vlm_model_options[selected_vlm_label]
+            if chosen_id != current_vlm:
+                st.session_state.selected_vlm_model = chosen_id
+                get_vlm.clear()
 
         st.divider()
         st.markdown("#### 🗑️ Maintenance & Storage")
