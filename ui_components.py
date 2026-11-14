@@ -22,7 +22,7 @@ import json
 import hashlib
 import subprocess
 from pathlib import Path
-from typing import List, Dict, Tuple, Optional, Any, Union
+from typing import List, Dict, Tuple, Optional, Any, Union, Callable
 import numpy as np
 import streamlit as st
 
@@ -252,17 +252,67 @@ def inject_conntour_styles():
         border-color: {COLOR_BRAND_HOVER} !important;
     }}
 
-    /* Streamlit Secondary Buttons */
-    button[kind="secondary"], div.stButton > button {{
+    /* Streamlit Secondary Buttons (Excluding pill clear & close cross buttons) */
+    button[kind="secondary"],
+    div.stButton:not([class*="clear_"]):not([class*="close_"]) > button:not([kind="tertiary"]):not([kind="primary"]) {{
         background-color: #161922 !important;
         border: 1px solid {COLOR_BORDER} !important;
         color: #f8fafc !important;
         border-radius: 8px !important;
         transition: all 0.15s ease !important;
     }}
-    button[kind="secondary"]:hover, div.stButton > button:hover {{
+    button[kind="secondary"]:hover,
+    div.stButton:not([class*="clear_"]):not([class*="close_"]) > button:not([kind="tertiary"]):not([kind="primary"]):hover {{
         background-color: #1f2330 !important;
         border-color: {COLOR_BORDER_LIGHT} !important;
+    }}
+
+    /* ── DEDICATED CIRCULAR CROSS BUTTONS (Streamlit Tertiary Buttons) ── */
+    button[kind="tertiary"],
+    div.stButton > button[kind="tertiary"],
+    button[data-testid*="tertiary"] {{
+        background: rgba(239, 68, 68, 0.15) !important;
+        border: 1px solid rgba(239, 68, 68, 0.4) !important;
+        color: #f87171 !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        border-radius: 50% !important;
+        width: 26px !important;
+        min-width: 26px !important;
+        max-width: 26px !important;
+        height: 26px !important;
+        min-height: 26px !important;
+        max-height: 26px !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        line-height: 1 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    }}
+
+    button[kind="tertiary"]:hover,
+    div.stButton > button[kind="tertiary"]:hover,
+    button[data-testid*="tertiary"]:hover {{
+        background: #ef4444 !important;
+        border-color: #ef4444 !important;
+        color: #ffffff !important;
+        transform: scale(1.15) !important;
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.6) !important;
+    }}
+
+    button[kind="tertiary"] p,
+    div.stButton > button[kind="tertiary"] p,
+    button[data-testid*="tertiary"] p {{
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: inherit !important;
     }}
 
     /* Streamlit Expander & Containers */
@@ -644,6 +694,55 @@ def safe_st_image(image, caption=None, **kwargs):
         st.image(image, caption=caption, use_container_width=True, **kwargs)
 
 
+def render_active_video_preview(
+    video_path: str,
+    label: Optional[str] = None,
+    duration_str: Optional[str] = None,
+    on_close: Optional[Callable] = None,
+    key_prefix: str = "active_vid",
+):
+    """
+    Renders an immediate active video player preview card above the docked search bar.
+    Includes active feed status, video label, duration pill, and a clear circular ✕ cross button
+    to immediately dismiss/remove the active video source.
+    """
+    if not video_path or not os.path.exists(video_path):
+        return
+
+    v_title = label or Path(video_path).name
+    dur_str = duration_str or get_video_duration_str(video_path)
+
+    # Header bar with stream metadata and clear ✕ close button
+    b_col1, b_col2 = st.columns([11.2, 0.8], vertical_alignment="center")
+    with b_col1:
+        st.markdown(
+            f"""
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: rgba(30, 41, 59, 0.55); border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.25); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);">
+                <div style="display: flex; align-items: center; gap: 10px; overflow: hidden;">
+                    <span style="display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 6px #10b981; flex-shrink: 0;"></span>
+                    <span style="font-size: 13px; font-weight: 600; color: #ffffff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">🎥 {v_title}</span>
+                    <span style="font-size: 11px; background: rgba(79, 70, 229, 0.2); color: #a5b4fc; border: 1px solid rgba(79, 70, 229, 0.4); padding: 1px 6px; border-radius: 4px; font-weight: 500; flex-shrink: 0;">Active Source Feed</span>
+                </div>
+                {f'<span style="font-size: 12px; color: #94a3b8; font-weight: 500; flex-shrink: 0;">⏱️ {dur_str}</span>' if dur_str else ''}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with b_col2:
+        if st.button("✕", key=f"{key_prefix}_close_video_banner", help="Remove active video source", type="tertiary"):
+            if on_close:
+                on_close()
+            else:
+                st.session_state.active_video_path = None
+                st.session_state.active_video_label = ""
+                st.session_state.selected_source_filter = "All Sources"
+                st.session_state.inspected_source = None
+            st.rerun()
+
+    st.video(video_path)
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
+
 # ── COMPONENT 1: FLOATING SEARCH BAR ──────────────────────────────────────────
 def render_floating_search_bar(
     active_source: Optional[str] = None,
@@ -680,37 +779,60 @@ def render_floating_search_bar(
         has_conf_pill = bool(confidence_range and (confidence_range[0] > 0 or confidence_range[1] < 100))
 
         if has_source_pill or has_conf_pill:
-            p_cols = st.columns([1.5, 2.0, 6.5])
-            with p_cols[0]:
-                if has_source_pill:
-                    c1, c2 = st.columns([8, 2])
+            if has_source_pill and has_conf_pill:
+                p_cols = st.columns([3.6, 3.6, 4.8], vertical_alignment="center")
+            elif has_source_pill:
+                p_cols = st.columns([4.2, 7.8], vertical_alignment="center")
+            else:
+                p_cols = st.columns([3.8, 8.2], vertical_alignment="center")
+
+            if has_source_pill:
+                with p_cols[0]:
+                    c1, c2 = st.columns([0.84, 0.16], vertical_alignment="center")
+                    src_display_name = Path(active_source).name if active_source else ""
                     with c1:
                         st.markdown(
-                            f"""<span class="conntour-pill">🎥 {Path(active_source).name if active_source else ''}</span>""",
+                            f"""
+                            <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; max-width: 100%; box-sizing: border-box;" title="{src_display_name}">
+                                <span style="font-size: 13px;">🎥</span>
+                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; color: #f1f5f9;">{src_display_name}</span>
+                            </div>
+                            """,
                             unsafe_allow_html=True,
                         )
                     with c2:
-                        if st.button("✕", key=f"{key_prefix}_clear_src_pill", help="Remove source filter"):
+                        if st.button("✕", key=f"{key_prefix}_clear_src_pill", help="Remove source filter", type="tertiary"):
                             if on_clear_source:
                                 on_clear_source()
                             st.session_state.active_video_path = None
+                            st.session_state.active_video_label = ""
+                            st.session_state.selected_source_filter = "All Sources"
+                            st.session_state.inspected_source = None
                             st.rerun()
 
-            with p_cols[1]:
-                if has_conf_pill:
-                    c1, c2 = st.columns([8, 2])
+            if has_conf_pill:
+                conf_col = p_cols[1] if has_source_pill else p_cols[0]
+                with conf_col:
+                    c1, c2 = st.columns([0.84, 0.16], vertical_alignment="center")
                     with c1:
                         st.markdown(
-                            f"""<span class="conntour-pill">📊 Confidence: {confidence_range[0]}% - {confidence_range[1]}%</span>""",
+                            f"""
+                            <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; max-width: 100%; box-sizing: border-box;">
+                                <span style="font-size: 13px;">📊</span>
+                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; color: #f1f5f9;">Confidence: {confidence_range[0]}% - {confidence_range[1]}%</span>
+                            </div>
+                            """,
                             unsafe_allow_html=True,
                         )
                     with c2:
-                        if st.button("✕", key=f"{key_prefix}_clear_conf_pill", help="Reset confidence filter"):
+                        if st.button("✕", key=f"{key_prefix}_clear_conf_pill", help="Reset confidence filter", type="tertiary"):
                             if on_clear_confidence:
                                 on_clear_confidence()
                             st.session_state.min_relevance = 0
                             st.session_state.confidence_range = (0, 100)
                             st.rerun()
+
+            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
 
         # ── ROW 2: SEARCH INPUT ───────────────────────────────────────────────
         with st.form(key=f"{key_prefix}_form", border=False):
@@ -848,7 +970,7 @@ def render_sources_selector_modal(
                 unsafe_allow_html=True,
             )
         with h_col2:
-            if st.button("✕", key=f"{key_prefix}_close_btn"):
+            if st.button("✕", key=f"{key_prefix}_close_btn", help="Close modal", type="tertiary"):
                 if on_close:
                     on_close()
                 st.session_state.show_sources_modal = False
@@ -1030,7 +1152,7 @@ def render_filters_modal(
                 unsafe_allow_html=True,
             )
         with fh2:
-            if st.button("✕", key=f"{key_prefix}_close_btn"):
+            if st.button("✕", key=f"{key_prefix}_close_btn", help="Close modal", type="tertiary"):
                 if on_close:
                     on_close()
                 st.session_state.show_filters_modal = False

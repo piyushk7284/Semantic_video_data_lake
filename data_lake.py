@@ -339,14 +339,21 @@ def is_night_video(video_path: str) -> bool:
         if not cap.isOpened():
             return False
         luminances = []
+        saturations = []
         for _ in range(5):
             ret, frame = cap.read()
             if not ret or frame is None:
                 break
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
             luminances.append(float(np.mean(gray)))
+            saturations.append(float(np.mean(hsv[:, :, 1])))
         cap.release()
-        return (sum(luminances) / len(luminances)) < 60.0 if luminances else False
+        if not luminances:
+            return False
+        avg_lum = sum(luminances) / len(luminances)
+        avg_sat = sum(saturations) / len(saturations)
+        return avg_lum < 60.0 or (avg_sat < 18.0 and avg_lum < 100.0)
     except Exception:
         return False
 
@@ -872,6 +879,7 @@ class SemanticVideoDataLake:
                 cap = cv2.VideoCapture(v_target)
                 if cap.isOpened():
                     luminances = []
+                    saturations = []
                     total_f = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 100)
                     step = max(1, total_f // 6)
                     for idx in range(1, 6):
@@ -880,11 +888,14 @@ class SemanticVideoDataLake:
                         if not ret or frame is None:
                             continue
                         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
                         luminances.append(float(np.mean(gray)))
+                        saturations.append(float(np.mean(hsv[:, :, 1])))
                     cap.release()
                     if luminances:
                         avg_lum = sum(luminances) / len(luminances)
-                        is_night = avg_lum < 60.0
+                        avg_sat = sum(saturations) / len(saturations)
+                        is_night = avg_lum < 60.0 or (avg_sat < 18.0 and avg_lum < 100.0)
                         if video_path:
                             self._night_video_cache[video_path] = is_night
                         if resolved_vpath:

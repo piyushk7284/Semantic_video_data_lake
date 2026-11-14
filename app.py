@@ -29,6 +29,7 @@ except Exception:
 from scenarios import SCENARIOS, SCENARIO_ENGINE
 from ui_components import (
     inject_conntour_styles,
+    render_active_video_preview,
     render_floating_search_bar,
     render_sources_selector_modal,
     render_filters_modal,
@@ -1005,6 +1006,14 @@ with nav_c3:
 
 
 # ── EXECUTE SEARCH & LAZY STREAMING PIPELINE ──────────────────────────────────
+def clear_active_source():
+    """Clears the currently active/filtered video source across all session states."""
+    st.session_state.active_video_path = None
+    st.session_state.active_video_label = ""
+    st.session_state.selected_source_filter = "All Sources"
+    st.session_state.inspected_source = None
+
+
 def execute_lake_search(query_text: str, video_path: str = None, switch_tab: bool = False):
     """Sets active and pending search query and triggers rerun to execute lazy streaming search."""
     if not query_text:
@@ -1434,27 +1443,21 @@ if st.session_state.active_tab == "Home":
     # ── "What are you looking for?" Search Section ─────────────────────────────
     st.markdown('<div class="search-heading">What are you looking for?</div>', unsafe_allow_html=True)
 
-    # Immediate video rendering right above the docked floating search bar
+    # Immediate video rendering right above the docked floating search bar with clear ✕ close button
     if st.session_state.active_video_path and os.path.exists(st.session_state.active_video_path):
-        v_title = st.session_state.get("active_video_label") or Path(st.session_state.active_video_path).name
-        dur_str = get_video_duration_str(st.session_state.active_video_path)
-        st.markdown(
-            f"""
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 4px 8px; background: rgba(30, 41, 59, 0.4); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08);">
-                <span style="font-size: 13px; font-weight: 600; color: #ffffff;">🎥 {v_title}</span>
-                <span style="font-size: 12px; color: #94a3b8;">⏱️ {dur_str}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_active_video_preview(
+            video_path=st.session_state.active_video_path,
+            label=st.session_state.get("active_video_label"),
+            duration_str=get_video_duration_str(st.session_state.active_video_path),
+            on_close=clear_active_source,
+            key_prefix="home_active_vid",
         )
-        st.video(st.session_state.active_video_path)
-        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     render_floating_search_bar(
         active_source=st.session_state.active_video_path,
         confidence_range=st.session_state.confidence_range,
         on_search=execute_lake_search,
-        on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+        on_clear_source=clear_active_source,
         on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
         on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
         on_add_video=handle_video_upload,
@@ -1715,7 +1718,7 @@ elif st.session_state.active_tab == "Sources":
             active_source=src_path,
             confidence_range=st.session_state.confidence_range,
             on_search=execute_lake_search,
-            on_clear_source=lambda: setattr(st.session_state, "inspected_source", None),
+            on_clear_source=clear_active_source,
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
             on_add_video=handle_video_upload,
@@ -1821,7 +1824,7 @@ elif st.session_state.active_tab == "Sources":
             active_source=st.session_state.active_video_path,
             confidence_range=st.session_state.confidence_range,
             on_search=execute_lake_search,
-            on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+            on_clear_source=clear_active_source,
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
             on_add_video=handle_video_upload,
@@ -1850,7 +1853,7 @@ elif st.session_state.active_tab == "Investigations":
             active_source=ev.get("video_path") or st.session_state.active_video_path,
             confidence_range=st.session_state.confidence_range,
             on_search=execute_lake_search,
-            on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+            on_clear_source=clear_active_source,
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
             on_add_video=handle_video_upload,
@@ -1860,28 +1863,22 @@ elif st.session_state.active_tab == "Investigations":
 
     # ── CASE B: SEARCH RESULTS GRID VIEW (Matching Frames 014 & 015) ───────────
     else:
-        # Immediate video rendering above search bar if active_video_path exists
+        # Immediate video rendering above search bar if active_video_path exists with clear ✕ close button
         if st.session_state.active_video_path and os.path.exists(st.session_state.active_video_path):
-            v_title = st.session_state.get("active_video_label") or Path(st.session_state.active_video_path).name
-            dur_str = get_video_duration_str(st.session_state.active_video_path)
-            st.markdown(
-                f"""
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 4px 8px; background: rgba(30, 41, 59, 0.4); border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08);">
-                    <span style="font-size: 13px; font-weight: 600; color: #ffffff;">🎥 {v_title}</span>
-                    <span style="font-size: 12px; color: #94a3b8;">⏱️ {dur_str}</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            render_active_video_preview(
+                video_path=st.session_state.active_video_path,
+                label=st.session_state.get("active_video_label"),
+                duration_str=get_video_duration_str(st.session_state.active_video_path),
+                on_close=clear_active_source,
+                key_prefix="inv_active_vid",
             )
-            st.video(st.session_state.active_video_path)
-            st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
         # Floating search bar at the top of results
         render_floating_search_bar(
             active_source=st.session_state.active_video_path,
             confidence_range=st.session_state.confidence_range,
             on_search=execute_lake_search,
-            on_clear_source=lambda: setattr(st.session_state, "active_video_path", None),
+            on_clear_source=clear_active_source,
             on_clear_confidence=lambda: setattr(st.session_state, "confidence_range", (0, 100)),
             on_open_filters=lambda: setattr(st.session_state, "show_filters_modal", True),
             on_add_video=handle_video_upload,
