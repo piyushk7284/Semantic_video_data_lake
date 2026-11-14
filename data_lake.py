@@ -1164,18 +1164,25 @@ class SemanticVideoDataLake:
             h, w, _ = frame.shape
 
             # 1. Run YOLO + ByteTrack on Apple Neural Engine
-            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.30)
+            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.15)
             detected_any = False
 
-            if results and results[0].boxes is not None and results[0].boxes.id is not None:
+            if results and results[0].boxes is not None and len(results[0].boxes) > 0:
                 boxes = results[0].boxes.xyxy.cpu().numpy().astype(int)
-                track_ids = results[0].boxes.id.cpu().numpy().astype(int)
+                track_ids = results[0].boxes.id.cpu().numpy().astype(int) if results[0].boxes.id is not None else None
                 clss = results[0].boxes.cls.cpu().numpy().astype(int)
 
-                for box, tid, cls_id in zip(boxes, track_ids, clss):
+                for idx, (box, cls_id) in enumerate(zip(boxes, clss)):
                     detected_any = True
                     x1, y1, x2, y2 = box
                     cls_name = self.detector.names[cls_id]
+                    tid = None
+                    if track_ids is not None and idx < len(track_ids):
+                        assigned = int(track_ids[idx])
+                        if assigned >= 0:
+                            tid = assigned
+                    if tid is None:
+                        tid = 1000 + len(tracklets)
                     self._update_tracklet(
                         tracklets, int(tid), camera_id, cls_name, ts, frame, (x1, y1, x2, y2), video_path
                     )

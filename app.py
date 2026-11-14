@@ -55,12 +55,211 @@ inject_conntour_styles()
 # ── LOCAL PATHS & DIRECTORIES ─────────────────────────────────────────────────
 UPLOAD_DIR = Path("./uploaded_videos")
 UPLOAD_DIR.mkdir(exist_ok=True)
+DEMO_HQ_DIR = Path("demo_videos_hq")
+DEMO_HQ_DIR.mkdir(exist_ok=True)
 CROPS_DIR = Path("./lake_crops")
 CROPS_DIR.mkdir(exist_ok=True)
 THUMBS_DIR = Path("./thumbnails")
 THUMBS_DIR.mkdir(exist_ok=True)
 LANCEDB_PATH = "./blue_lancedb"
 CATALOG_PATH = Path("test_dataset/dataset_catalog.json")
+
+# ── VERIFIED HIGH-QUALITY CLIENT DEMO QUERIES ─────────────────────────────────
+HQ_DEMO_QUERIES_MAP = {
+    # >2 min 1080p Full HD Featured Surveillance Feeds
+    "traffic_intersection_dense_1080p.mp4": ["car at intersection", "traffic flow", "truck", "pedestrian"],
+    "highway_traffic_monitoring_1080p.mp4": ["vehicles on highway", "car", "truck"],
+    "supermarket_checkout_retail_1080p.mp4": ["customer shopping", "person at checkout", "person"],
+    "parking_lot_perimeter_cctv_1080p.mp4": ["car in parking lot", "vehicle", "pedestrian"],
+    "night_infrared_perimeter_cctv_1080p.mp4": ["person at night", "night intrusion", "vehicle"],
+    "driver-phone-anomaly.mp4": ["driver looking at phone", "driver distraction", "person"],
+    # Core High-Quality Demo Feeds
+    "worker-zone-detection.mp4": ["worker in industrial zone", "person walking"],
+    "restricted-zone-intrusion.mp4": ["intruder", "unauthorized person walking", "person"],
+    "classroom.mp4": ["students in classroom", "person"],
+    "fire-and-smoke-forest.mp4": ["fire and smoke hazard", "flame", "smoke"],
+    "street_pedestrians_1080p.mp4": ["pedestrian walking", "crowd", "person on street"],
+    # Additional Demo Streams
+    "chemical-fire-smoke.mp4": ["chemical plant fire", "smoke plume"],
+    "normanniles1_2025-10-20-06-04-45.mp4": ["car at intersection", "traffic", "vehicles on road"],
+    "retail-aisle-loitering.mp4": ["customer shopping", "person in retail store aisle"],
+    "sudden-flame-ignition.mp4": ["flame ignition", "fire", "smoke"],
+    "bolt-detection.mp4": ["industrial hardware", "defect inspection", "object"],
+    "bolt-multi-size-detection.mp4": ["bolts", "fasteners", "quality control"],
+    "fruit-and-vegetable-detection.mp4": ["produce", "grocery", "inventory"],
+}
+
+# ── PRIMARY SURVEILLANCE VIDEO SOURCES (FEATURED CLIENT DEMO HD AT TOP) ────────
+SOURCE_PRESETS = [
+    {
+        "name": "Urban Traffic Intersection CCTV [1080p Full HD]",
+        "path": "demo_videos_hq/traffic_intersection_dense_1080p.mp4",
+        "date": "14/11/2025, 08:15",
+        "duration": "5 mins 06 secs",
+        "tag": "Smart Cities & Traffic",
+        "queries": ["car at intersection", "traffic flow", "truck", "pedestrian"],
+        "is_hq": True,
+    },
+    {
+        "name": "Overhead Highway Traffic CCTV [1080p Full HD]",
+        "path": "demo_videos_hq/highway_traffic_monitoring_1080p.mp4",
+        "date": "14/11/2025, 08:45",
+        "duration": "4 mins 50 secs",
+        "tag": "Highway Surveillance",
+        "queries": ["vehicles on highway", "car", "truck"],
+        "is_hq": True,
+    },
+    {
+        "name": "Retail Supermarket Checkout & Aisles [1080p Full HD]",
+        "path": "demo_videos_hq/supermarket_checkout_retail_1080p.mp4",
+        "date": "14/11/2025, 10:30",
+        "duration": "4 mins 59 secs",
+        "tag": "Retail & Loss Prevention",
+        "queries": ["customer shopping", "person at checkout", "person"],
+        "is_hq": True,
+    },
+    {
+        "name": "Commercial Parking Lot & Perimeter [1080p Full HD]",
+        "path": "demo_videos_hq/parking_lot_perimeter_cctv_1080p.mp4",
+        "date": "14/11/2025, 11:20",
+        "duration": "5 mins 16 secs",
+        "tag": "Perimeter Security",
+        "queries": ["car in parking lot", "vehicle", "pedestrian"],
+        "is_hq": True,
+    },
+    {
+        "name": "Day & Night Infrared Facility Perimeter [1080p Full HD]",
+        "path": "demo_videos_hq/night_infrared_perimeter_cctv_1080p.mp4",
+        "date": "13/11/2025, 23:40",
+        "duration": "2 mins 25 secs",
+        "tag": "Night Vision & Infrared",
+        "queries": ["person at night", "night intrusion", "vehicle"],
+        "is_hq": True,
+    },
+    {
+        "name": "Driver Cabin Safety Anomaly [1080p Full HD]",
+        "path": "demo_videos_hq/driver-phone-anomaly.mp4",
+        "date": "05/11/2025, 13:10",
+        "duration": "6 mins 58 secs",
+        "tag": "Fleet Safety",
+        "queries": ["driver looking at phone", "driver distraction", "person"],
+        "is_hq": True,
+    },
+    {
+        "name": "Industrial Worker Safety [1080p Full HD]",
+        "path": "demo_videos_hq/worker-zone-detection.mp4",
+        "date": "14/11/2025, 08:30",
+        "duration": "1 min 15 secs",
+        "tag": "Industrial Safety",
+        "queries": ["worker in industrial zone", "person walking"],
+        "is_hq": True,
+    },
+    {
+        "name": "Perimeter Intrusion [1080p Full HD]",
+        "path": "demo_videos_hq/restricted-zone-intrusion.mp4",
+        "date": "14/11/2025, 09:15",
+        "duration": "1 min 15 secs",
+        "tag": "Perimeter Security",
+        "queries": ["intruder", "unauthorized person walking", "person"],
+        "is_hq": True,
+    },
+    {
+        "name": "Facility Monitoring [1080p Full HD]",
+        "path": "demo_videos_hq/classroom.mp4",
+        "date": "12/11/2025, 11:05",
+        "duration": "32 secs",
+        "tag": "Facility Operations",
+        "queries": ["students in classroom", "person"],
+        "is_hq": True,
+    },
+    {
+        "name": "Wildfire & Smoke Hazard [1080p Full HD]",
+        "path": "demo_videos_hq/fire-and-smoke-forest.mp4",
+        "date": "13/11/2025, 14:22",
+        "duration": "17 secs",
+        "tag": "Emergency & Hazards",
+        "queries": ["fire and smoke hazard", "flame", "smoke"],
+        "is_hq": True,
+    },
+    {
+        "name": "Street Pedestrians 1080p [1080p Full HD]",
+        "path": "demo_videos_hq/street_pedestrians_1080p.mp4",
+        "date": "14/11/2025, 13:00",
+        "duration": "10 secs",
+        "tag": "Pedestrian Safety",
+        "queries": ["pedestrian walking", "crowd", "person on street"],
+        "is_hq": True,
+    },
+    {
+        "name": "Chemical Plant Fire & Smoke [768p HD]",
+        "path": "demo_videos_hq/chemical-fire-smoke.mp4",
+        "date": "10/11/2025, 16:45",
+        "duration": "4 secs",
+        "tag": "Industrial Hazards",
+        "queries": ["chemical plant fire", "smoke plume"],
+        "is_hq": True,
+    },
+    {
+        "name": "Traffic CCTV Intersection [540p HD]",
+        "path": "demo_videos_hq/normanniles1_2025-10-20-06-04-45.mp4",
+        "date": "20/10/2025, 06:04",
+        "duration": "59 secs",
+        "tag": "Traffic & Mobility",
+        "queries": ["car at intersection", "traffic", "vehicles on road"],
+        "is_hq": True,
+    },
+    {
+        "name": "Retail Aisle Customer Surveillance [720w]",
+        "path": "demo_videos_hq/retail-aisle-loitering.mp4",
+        "date": "08/11/2025, 15:20",
+        "duration": "1 min 05 secs",
+        "tag": "Commercial Retail",
+        "queries": ["customer shopping", "person in retail store aisle"],
+        "is_hq": True,
+    },
+    {
+        "name": "NOLA",
+        "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
+        "date": "01/12/2025, 13:38",
+        "duration": "28 mins 13 secs",
+        "tag": "Urban Street Feeds",
+    },
+    {
+        "name": "NVPL_362_CD_HVG_BACK_SIDE",
+        "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
+        "date": "11/11/2025, 10:24",
+        "duration": "1 hr 47 mins 10 secs",
+        "tag": "Perimeter CCTV",
+    },
+    {
+        "name": "Main entrance",
+        "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
+        "date": "06/10/2025, 08:57",
+        "duration": "2 mins 10 secs",
+        "tag": "Facility Access Point",
+    },
+    {
+        "name": "Junction",
+        "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4",
+        "date": "17/09/2025, 18:52",
+        "duration": "2 mins 51 secs",
+        "tag": "Traffic Cam 04",
+    },
+    {
+        "name": "Tokyo",
+        "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4",
+        "date": "01/09/2025, 16:27",
+        "duration": "1 hr",
+        "tag": "Commercial Retail",
+    },
+    {
+        "name": "Building A Corridor",
+        "path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
+        "date": "28/10/2025, 14:15",
+        "duration": "3 mins 42 secs",
+        "tag": "Interior Hallway",
+    },
+]
 
 # ── AI DETECTORS SPECIFICATION ────────────────────────────────────────────────
 DETECTOR_MODELS = [
@@ -215,6 +414,9 @@ def is_night_video(vpath: str) -> bool:
     """
     if not vpath or not os.path.exists(vpath):
         return False
+    vname = Path(vpath).name.lower()
+    if "night" in vname or "infrared" in vname:
+        return True
     try:
         cap = cv2.VideoCapture(vpath)
         if not cap.isOpened():
@@ -735,7 +937,7 @@ with nav_c2:
                 label,
                 key=f"nav_btn_{tab_name}",
                 type="primary" if is_active else "secondary",
-                use_container_width=True,
+                width="stretch",
             ):
                 st.session_state.active_tab = tab_name
                 st.rerun()
@@ -1116,7 +1318,7 @@ if st.session_state.active_tab == "Home":
                 )
                 st.caption("Active models execute concurrently in parallel across Apple Silicon cores during direct video ingestion.")
             with f_h2:
-                if st.button("✕ Close", key="close_filters_btn", use_container_width=True):
+                if st.button("✕ Close", key="close_filters_btn", width="stretch"):
                     st.session_state.show_filters_modal = False
                     st.rerun()
 
@@ -1153,7 +1355,7 @@ if st.session_state.active_tab == "Home":
                 )
                 st.caption("Drop any surveillance clip (MP4, MOV, AVI, MKV) for instant multi-detector parallel extraction & indexing.")
             with u_h2:
-                if st.button("✕ Close", key="close_upload_btn", use_container_width=True):
+                if st.button("✕ Close", key="close_upload_btn", width="stretch"):
                     st.session_state.show_upload_modal = False
                     st.rerun()
 
@@ -1181,7 +1383,7 @@ if st.session_state.active_tab == "Home":
             if st.button(
                 f"{display_txt}    ›",
                 key=f"suggest_{display_txt[:25]}",
-                use_container_width=True,
+                width="stretch",
             ):
                 execute_lake_search(target_query)
                 st.rerun()
@@ -1191,15 +1393,15 @@ if st.session_state.active_tab == "Home":
     # ── Bottom Action Shortcuts (Exact 3 Buttons from Reference Image 1) ───────
     b_c1, b_c2, b_c3 = st.columns(3)
     with b_c1:
-        if st.button("＋ Connect New Source    [⌘ S]", use_container_width=True):
+        if st.button("＋ Connect New Source    [⌘ S]", width="stretch"):
             st.session_state.show_upload_modal = True
             st.rerun()
     with b_c2:
-        if st.button("＋ New Alert Rule    [R]", use_container_width=True):
+        if st.button("＋ New Alert Rule    [R]", width="stretch"):
             st.session_state.active_tab = "Alerts"
             st.rerun()
     with b_c3:
-        if st.button("＋ New Directory Entry    [D]", use_container_width=True):
+        if st.button("＋ New Directory Entry    [D]", width="stretch"):
             st.session_state.active_tab = "Settings"
             st.rerun()
 
@@ -1209,60 +1411,43 @@ if st.session_state.active_tab == "Home":
 # ═════════════════════════════════════════════════════════════════════════════
 elif st.session_state.active_tab == "Sources":
 
-    # Primary Surveillance Video Sources (Exact Match to Reference Image 2)
-    SOURCE_PRESETS = [
-        {
-            "name": "NOLA",
-            "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4",
-            "date": "01/12/2025, 13:38",
-            "duration": "28 mins 13 secs",
-            "tag": "Urban Street Feeds",
-        },
-        {
-            "name": "NVPL_362_CD_HVG_BACK_SIDE",
-            "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4",
-            "date": "11/11/2025, 10:24",
-            "duration": "1 hr 47 mins 10 secs",
-            "tag": "Perimeter CCTV",
-        },
-        {
-            "name": "Main entrance",
-            "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4",
-            "date": "06/10/2025, 08:57",
-            "duration": "2 mins 10 secs",
-            "tag": "Facility Access Point",
-        },
-        {
-            "name": "Junction",
-            "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4",
-            "date": "17/09/2025, 18:52",
-            "duration": "2 mins 51 secs",
-            "tag": "Traffic Cam 04",
-        },
-        {
-            "name": "Tokyo",
-            "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4",
-            "date": "01/09/2025, 16:27",
-            "duration": "1 hr",
-            "tag": "Commercial Retail",
-        },
-        {
-            "name": "Building A Corridor",
-            "path": "test_dataset/04_fighting_violence/Fighting002_x264.mp4",
-            "date": "28/10/2025, 14:15",
-            "duration": "3 mins 42 secs",
-            "tag": "Interior Hallway",
-        },
-    ]
-
     all_sources = []
     seen_paths = set()
+
+    # 1. Feature Verified High-Quality Client Demo Streams at the very top from SOURCE_PRESETS
+    for p in SOURCE_PRESETS:
+        p_str = str(p["path"])
+        p_norm = str(Path(p_str))
+        if p_norm not in seen_paths:
+            seen_paths.add(p_norm)
+            all_sources.append(p)
+
+    # 2. Automatically scan demo_videos_hq/ for any additional HQ demo videos
+    if DEMO_HQ_DIR.exists():
+        for f in sorted(DEMO_HQ_DIR.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True):
+            p_str = str(f)
+            p_norm = str(Path(p_str))
+            if p_norm not in seen_paths:
+                seen_paths.add(p_norm)
+                clean_name = f.stem.replace("-", " ").replace("_", " ").title()
+                all_sources.append({
+                    "name": f"{clean_name} [Demo HD]",
+                    "path": p_str,
+                    "date": time.strftime("%d/%m/%Y, %H:%M", time.localtime(f.stat().st_mtime)),
+                    "duration": get_video_duration_str(p_str),
+                    "tag": "Client Demo HD",
+                    "is_hq": True,
+                    "queries": HQ_DEMO_QUERIES_MAP.get(f.name, ["person", "movement", "anomaly"]),
+                })
+
+    # 3. Add uploaded videos
     if UPLOAD_DIR.exists():
         for f in sorted(UPLOAD_DIR.glob("*.*"), key=lambda x: x.stat().st_mtime, reverse=True):
             if f.suffix.lower() in [".mp4", ".mov", ".avi", ".mkv"]:
                 p_str = str(f)
-                if p_str not in seen_paths:
-                    seen_paths.add(p_str)
+                p_norm = str(Path(p_str))
+                if p_norm not in seen_paths:
+                    seen_paths.add(p_norm)
                     all_sources.append({
                         "name": f.name,
                         "path": p_str,
@@ -1271,11 +1456,6 @@ elif st.session_state.active_tab == "Sources":
                         "tag": "Uploaded Video Feed",
                     })
 
-    for p in SOURCE_PRESETS:
-        if p["path"] not in seen_paths:
-            seen_paths.add(p["path"])
-            all_sources.append(p)
-
     # ── CASE A: DIRECT SOURCE INSPECTION VIEW (Matching Frames 003 & 005) ─────
     if st.session_state.inspected_source:
         src = st.session_state.inspected_source
@@ -1283,6 +1463,7 @@ elif st.session_state.active_tab == "Sources":
         src_path = src.get("path", "")
         src_dur = src.get("duration", "")
         src_date = src.get("date", "")
+        is_hq = src.get("is_hq", False) or "demo_videos_hq" in str(src_path)
 
         ih_c1, ih_c2 = st.columns([2.5, 9.5], vertical_alignment="center")
         with ih_c1:
@@ -1290,10 +1471,15 @@ elif st.session_state.active_tab == "Sources":
                 st.session_state.inspected_source = None
                 st.rerun()
         with ih_c2:
+            hq_badge_html = (
+                '<span class="parallel-badge" style="background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(79, 70, 229, 0.5); color: #a5b4fc; font-size: 11px; padding: 2px 8px; border-radius: 4px;">⭐ Client Demo HD</span>'
+                if is_hq else ""
+            )
             st.markdown(
                 f"""
                 <div style="font-size: 16px; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 12px;">
                     <span>📹 {src_name}</span>
+                    {hq_badge_html}
                     <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">⏱️ {src_dur} &nbsp;·&nbsp; 📅 {src_date}</span>
                 </div>
                 """,
@@ -1307,6 +1493,30 @@ elif st.session_state.active_tab == "Sources":
             st.video(src_path)
         else:
             st.error(f"Video file not found: {src_path}")
+
+        # Suggested quick demo queries for that stream directly under the video player
+        demo_queries = src.get("queries", [])
+        if not demo_queries and is_hq:
+            demo_queries = HQ_DEMO_QUERIES_MAP.get(Path(src_path).name, ["person", "movement", "anomaly"])
+
+        if demo_queries:
+            st.markdown(
+                """
+                <div style="margin-top: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 12px; font-weight: 700; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.5px;">⚡ Verified Client Demo Queries:</span>
+                    <span style="font-size: 11px; color: #94a3b8;">(Click once to execute instant verified vector search)</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            q_cols = st.columns(max(len(demo_queries), 1))
+            for q_idx, q_text in enumerate(demo_queries):
+                with q_cols[q_idx]:
+                    if st.button(f"🔍 \"{q_text}\"", key=f"quick_demo_q_{q_idx}", width="stretch"):
+                        st.session_state.active_video_path = src_path
+                        st.session_state.active_video_label = src_name
+                        execute_lake_search(q_text, video_path=src_path)
+                        st.rerun()
 
         # Docked Floating Search Bar directly below the player
         st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
@@ -1327,19 +1537,19 @@ elif st.session_state.active_tab == "Sources":
         # Toolbar Row
         tb_c1, tb_c2, tb_c3, tb_c4, tb_c5, tb_c6 = st.columns([1.5, 1.5, 1.5, 1.3, 1.8, 2.0])
         with tb_c1:
-            if st.button("⚡ Filters", key="src_toolbar_filters", use_container_width=True):
+            if st.button("⚡ Filters", key="src_toolbar_filters", width="stretch"):
                 st.session_state.show_filters_modal = not st.session_state.show_filters_modal
                 st.rerun()
         with tb_c2:
-            st.button("⇅ Sort By", key="src_toolbar_sort", use_container_width=True)
+            st.button("⇅ Sort By", key="src_toolbar_sort", width="stretch")
         with tb_c3:
-            st.button("▦ Group By", key="src_toolbar_group", use_container_width=True)
+            st.button("▦ Group By", key="src_toolbar_group", width="stretch")
         with tb_c4:
-            st.button("⊞ Grid", key="src_toolbar_grid", use_container_width=True)
+            st.button("⊞ Grid", key="src_toolbar_grid", width="stretch")
         with tb_c5:
-            st.button("☑ Multi-select", key="src_toolbar_multisel", use_container_width=True)
+            st.button("☑ Multi-select", key="src_toolbar_multisel", width="stretch")
         with tb_c6:
-            if st.button("＋ New Source", key="src_toolbar_new", type="primary", use_container_width=True):
+            if st.button("＋ New Source", key="src_toolbar_new", type="primary", width="stretch"):
                 st.session_state.show_upload_modal = not st.session_state.show_upload_modal
                 st.rerun()
 
@@ -1351,6 +1561,7 @@ elif st.session_state.active_tab == "Sources":
             vpath = src["path"]
             thumb_path = get_video_thumbnail(vpath)
             is_active = st.session_state.active_video_path == vpath
+            is_hq = src.get("is_hq", False) or "demo_videos_hq" in str(vpath)
 
             with col:
                 with st.container(border=True):
@@ -1370,11 +1581,18 @@ elif st.session_state.active_tab == "Sources":
                     with t_row2:
                         st.caption("⋮")
 
+                    # Quality Badge for High-Quality Client Demo Streams
+                    if is_hq:
+                        st.markdown(
+                            '<div style="margin-top: -4px; margin-bottom: 6px;"><span class="parallel-badge" style="background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(79, 70, 229, 0.5); color: #a5b4fc; font-size: 11px; padding: 2px 8px; border-radius: 4px; display: inline-block;">⭐ Client Demo HD</span></div>',
+                            unsafe_allow_html=True,
+                        )
+
                     # Metadata
                     st.caption(f"📅 {src['date']}  \n⏱️ {src['duration']}")
 
                     # Primary inspection action opens the video inspection view
-                    if st.button("Inspect Stream →", key=f"inspect_feed_{idx}", type="primary" if is_active else "secondary", use_container_width=True):
+                    if st.button("Inspect Stream →", key=f"inspect_feed_{idx}", type="primary" if is_active else "secondary", width="stretch"):
                         st.session_state.inspected_source = src
                         st.session_state.active_video_path = vpath
                         st.session_state.active_video_label = src["name"]
@@ -1607,7 +1825,7 @@ elif st.session_state.active_tab == "Alerts":
                 st.caption(f"{alt['desc']} &nbsp;·&nbsp; 🕒 {alt['time']}")
 
             with al_c3:
-                if st.button("Investigate Feed ›", key=f"inv_alt_{alt['id']}", use_container_width=True):
+                if st.button("Investigate Feed ›", key=f"inv_alt_{alt['id']}", width="stretch"):
                     st.session_state.active_video_path = alt["video_path"]
                     st.session_state.active_video_label = alt["camera"]
                     execute_lake_search(alt["query"], alt["video_path"])
@@ -1712,15 +1930,8 @@ elif st.session_state.active_tab == "Settings":
 
 # ── GLOBAL MODALS (Overlay Renderers) ─────────────────────────────────────────
 if st.session_state.get("show_sources_modal", False):
-    preset_sources = [
-        {"name": "NOLA", "path": "test_dataset/02_robbery_theft/Robbery002_x264.mp4", "duration": "28 mins 13 secs"},
-        {"name": "NVPL_362_CD_HVG_BACK_SIDE", "path": "test_dataset/03_burglary_intrusion/Burglary001_x264.mp4", "duration": "1 hr 47 mins 10 secs"},
-        {"name": "Main entrance", "path": "test_dataset/05_fire_smoke_hazards/Arson001_x264.mp4", "duration": "2 mins 10 secs"},
-        {"name": "Junction", "path": "test_dataset/01_road_accidents/RoadAccidents001_x264.mp4", "duration": "2 mins 51 secs"},
-        {"name": "Tokyo", "path": "test_dataset/07_shoplifting_retail/Shoplifting005_x264.mp4", "duration": "1 hr"},
-    ]
     render_sources_selector_modal(
-        all_sources=preset_sources,
+        all_sources=SOURCE_PRESETS,
         selected_sources=st.session_state.selected_sources_list,
         on_save=lambda sel: setattr(st.session_state, "selected_sources_list", sel),
     )

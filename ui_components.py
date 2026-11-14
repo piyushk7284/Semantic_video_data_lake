@@ -594,6 +594,7 @@ def create_bounded_video_snippet(
 
 def safe_st_image(image, caption=None, **kwargs):
     """Renders image stretching across container width without deprecation warnings across Streamlit versions."""
+    kwargs.pop("use_container_width", None)
     try:
         st.image(image, caption=caption, width="stretch", **kwargs)
     except TypeError:
@@ -680,7 +681,7 @@ def render_floating_search_bar(
                 key=f"{key_prefix}_input_box",
             )
         with s_col2:
-            if st.button("↑ Query", key=f"{key_prefix}_submit_btn", type="primary", use_container_width=True):
+            if st.button("↑ Query", key=f"{key_prefix}_submit_btn", type="primary", width="stretch"):
                 if query_val.strip():
                     submitted_query = query_val.strip()
                     st.session_state.active_query = submitted_query
@@ -749,7 +750,7 @@ def render_floating_search_bar(
             for idx, p in enumerate(preset_prompts):
                 col = sp_cols[idx % 4]
                 with col:
-                    if st.button(p, key=f"{key_prefix}_preset_{idx}", use_container_width=True):
+                    if st.button(p, key=f"{key_prefix}_preset_{idx}", width="stretch"):
                         st.session_state.active_query = p
                         st.session_state.show_saved_prompts = False
                         if on_search:
@@ -928,11 +929,11 @@ def render_sources_selector_modal(
                 working = [s.get("path", "") for s in all_sources if s.get("path")]
                 st.session_state[state_key] = working
         with foot_c2:
-            if st.button("Clear", key=f"{key_prefix}_clear_btn", use_container_width=True):
+            if st.button("Clear", key=f"{key_prefix}_clear_btn", width="stretch"):
                 st.session_state[state_key] = []
                 st.rerun()
         with foot_c3:
-            if st.button("Add sources", key=f"{key_prefix}_add_btn", type="primary", use_container_width=True):
+            if st.button("Add sources", key=f"{key_prefix}_add_btn", type="primary", width="stretch"):
                 st.session_state["selected_sources_list"] = working
                 if working:
                     st.session_state.active_video_path = working[0]
@@ -1110,7 +1111,7 @@ def render_filters_modal(
                 st.session_state.min_relevance = 0
                 st.rerun()
         with f_c2:
-            if st.button("Apply filter", key=f"{key_prefix}_apply_btn", type="primary", use_container_width=True):
+            if st.button("Apply filter", key=f"{key_prefix}_apply_btn", type="primary", width="stretch"):
                 st.session_state.confidence_range = slider_val
                 st.session_state.min_relevance = slider_val[0]
                 if on_apply:
@@ -1222,7 +1223,7 @@ def render_search_results_grid(
                 )
 
                 # Primary Action to open Investigation Deep Dive
-                if st.button("Inspect Event →", key=f"{key_prefix}_inspect_{idx}", use_container_width=True):
+                if st.button("Inspect Event →", key=f"{key_prefix}_inspect_{idx}", width="stretch"):
                     st.session_state.selected_event = ev
                     st.session_state.active_video_path = vpath
                     st.session_state.active_video_label = vname
@@ -1275,7 +1276,7 @@ def render_event_detail_view(
         ]
         for i, (act_name, act_icon) in enumerate(actions):
             with tb_cols[i]:
-                if st.button(f"{act_icon} {act_name}", key=f"{key_prefix}_act_{i}", use_container_width=True):
+                if st.button(f"{act_icon} {act_name}", key=f"{key_prefix}_act_{i}", width="stretch"):
                     st.toast(f"Executed: {act_name}")
                     if on_action_click:
                         on_action_click(act_name, event)
@@ -1378,10 +1379,10 @@ def render_event_detail_view(
                             file_name=Path(bounded_snippet_path).name,
                             mime="video/mp4",
                             key=f"{key_prefix}_dl_clip",
-                            use_container_width=True,
+                            width="stretch",
                         )
             with ac2:
-                if st.button("🚩 Flag False Positive", key=f"{key_prefix}_flag_fp", use_container_width=True):
+                if st.button("🚩 Flag False Positive", key=f"{key_prefix}_flag_fp", width="stretch"):
                     st.info("Flagged event as false positive for active-learning retraining.")
 
 
