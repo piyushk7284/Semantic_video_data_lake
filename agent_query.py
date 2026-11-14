@@ -1,14 +1,45 @@
 import gc
+import logging
 import os
 import threading
-import mlx.core as mx
-from mlx_vlm import load, generate
-from mlx_vlm.prompt_utils import apply_chat_template
-from mlx_vlm.utils import load_config
-from transformers.models.qwen2_vl.image_processing_qwen2_vl import Qwen2VLImageProcessor
+
+logger = logging.getLogger("VLMVerifier")
 
 # Global mutex to serialize Metal command buffer submissions and prevent concurrent race conditions
 _VLM_LOCK = threading.Lock()
+
+# On-demand MLX handles
+_HAS_MLX = None
+_mx = None
+_load = None
+_generate = None
+_apply_chat_template = None
+_load_config = None
+
+
+def _ensure_mlx_vlm() -> bool:
+    global _HAS_MLX, _mx, _load, _generate, _apply_chat_template, _load_config
+    if _HAS_MLX is True:
+        return True
+    if _HAS_MLX is False:
+        return False
+    try:
+        import mlx.core as _mx_module
+        from mlx_vlm import load as _load_fn, generate as _gen_fn
+        from mlx_vlm.prompt_utils import apply_chat_template as _act_fn
+        from mlx_vlm.utils import load_config as _lc_fn
+
+        _mx = _mx_module
+        _load = _load_fn
+        _generate = _gen_fn
+        _apply_chat_template = _act_fn
+        _load_config = _lc_fn
+        _HAS_MLX = True
+        return True
+    except Exception as e:
+        logger.warning(f"MLX-VLM is not available in this environment: {e}")
+        _HAS_MLX = False
+        return False
 
 
 class VLMVerifierM1:
@@ -19,17 +50,26 @@ class VLMVerifierM1:
         self.config = None
 
     def load_model(self):
+        if not _ensure_mlx_vlm():
+            raise RuntimeError("mlx-vlm or Apple Silicon Metal GPU is not available in this environment.")
+
         with _VLM_LOCK:
             if self.model is None:
-                self.model, self.processor = load(self.model_id)
-                self.config = load_config(self.model_id)
-                if hasattr(mx, "synchronize"):
-                    mx.synchronize()
+                self.model, self.processor = _load(self.model_id)
+                self.config = _load_config(self.model_id)
+                if _mx and hasattr(_mx, "synchronize"):
+                    try:
+                        _mx.synchronize()
+                    except Exception:
+                        pass
 
     def verify_evidence(self, crop_path: str, user_query: str) -> str:
         if not os.path.exists(crop_path):
             return f"Error: Evidence crop file not found at {crop_path}"
-        self.load_model()
+        try:
+            self.load_model()
+        except Exception as e:
+            return f"[VLM Offline]: Local VLM model unavailable ({e}). Primary semantic search & detection remain 100% active."
 
         from data_lake import normalize_natural_query
         from scenarios import SCENARIO_ENGINE
@@ -68,10 +108,10 @@ class VLMVerifierM1:
 
         with _VLM_LOCK:
             try:
-                formatted_prompt = apply_chat_template(
+                formatted_prompt = _apply_chat_template(
                     self.processor, self.config, prompt, num_images=1
                 )
-                res = generate(
+                res = _generate(
                     self.model,
                     self.processor,
                     formatted_prompt,
@@ -83,15 +123,21 @@ class VLMVerifierM1:
                 output_text = res.text if hasattr(res, "text") else str(res)
             finally:
                 # Synchronize GPU queue before clearing cache to prevent Metal command buffer aborts
-                if hasattr(mx, "synchronize"):
+                if _mx and hasattr(_mx, "synchronize"):
                     try:
-                        mx.synchronize()
+                        _mx.synchronize()
                     except Exception:
                         pass
-                if hasattr(mx, "clear_cache"):
-                    mx.clear_cache()
-                elif hasattr(mx.metal, "clear_cache"):
-                    mx.metal.clear_cache()
+                if _mx and hasattr(_mx, "clear_cache"):
+                    try:
+                        _mx.clear_cache()
+                    except Exception:
+                        pass
+                elif _mx and hasattr(_mx, "metal") and hasattr(_mx.metal, "clear_cache"):
+                    try:
+                        _mx.metal.clear_cache()
+                    except Exception:
+                        pass
                 gc.collect()
 
         return output_text

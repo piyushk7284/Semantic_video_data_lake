@@ -17,7 +17,14 @@ import streamlit as st
 
 # Data Lake and Scenarios Modules
 from data_lake import SemanticVideoDataLake, normalize_natural_query, parse_attribute_query
-from agent_query import VLMVerifierM1
+try:
+    from agent_query import VLMVerifierM1
+except Exception:
+    class VLMVerifierM1:
+        def __init__(self, model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit"):
+            self.model_id = model_id
+        def verify_evidence(self, crop_path: str, user_query: str) -> str:
+            return "[VLM Offline]: Local VLM verifier unavailable in current environment."
 from scenarios import SCENARIOS, SCENARIO_ENGINE
 from ui_components import (
     inject_conntour_styles,
@@ -123,7 +130,10 @@ def get_lake(detector_model=None):
 
 @st.cache_resource
 def get_vlm():
-    return VLMVerifierM1(model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit")
+    try:
+        return VLMVerifierM1(model_id="mlx-community/Qwen3-VL-4B-Instruct-4bit")
+    except Exception:
+        return None
 
 
 @st.cache_data(show_spinner=False)
