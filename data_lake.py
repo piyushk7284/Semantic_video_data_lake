@@ -1434,12 +1434,14 @@ class SemanticVideoDataLake:
         if not self.table_exists():
             return []
         tbl = self.db.open_table(self.table_name)
-        df = tbl.to_pandas()
+        if video_path:
+            v_name = Path(video_path).name.replace("'", "''")
+            safe_path = video_path.replace("'", "''")
+            df = tbl.search().where(f"(video_path = '{safe_path}' OR video_path LIKE '%{v_name}')").select(["class_name"]).limit(5000).to_pandas()
+        else:
+            df = tbl.to_pandas()
         if df.empty:
             return []
-        if video_path:
-            v_name = Path(video_path).name
-            df = df[(df["video_path"] == video_path) | (df["video_path"].astype(str).str.endswith(v_name))]
         return sorted(df["class_name"].dropna().unique().tolist())
 
     def get_all_tracklets(self, video_path: str = None) -> list[dict]:
@@ -1447,12 +1449,15 @@ class SemanticVideoDataLake:
         if not self.table_exists():
             return []
         tbl = self.db.open_table(self.table_name)
-        df = tbl.to_pandas()
+        if video_path:
+            v_name = Path(video_path).name.replace("'", "''")
+            safe_path = video_path.replace("'", "''")
+            cols = [c for c in tbl.schema.names if c != "vector"]
+            df = tbl.search().where(f"(video_path = '{safe_path}' OR video_path LIKE '%{v_name}')").select(cols).limit(10000).to_pandas()
+        else:
+            df = tbl.to_pandas()
         if df.empty:
             return []
-        if video_path:
-            v_name = Path(video_path).name
-            df = df[(df["video_path"] == video_path) | (df["video_path"].astype(str).str.endswith(v_name))]
         df = df.drop_duplicates(subset=["video_path", "track_id", "start_ts"])
         df = df.sort_values(by="start_ts", ascending=True)
         return df.to_dict(orient="records")
