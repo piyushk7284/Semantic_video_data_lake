@@ -9,8 +9,8 @@ import time
 import cv2
 import numpy as np
 
-from ui_components import create_bounded_video_snippet, batch_pregenerate_bounded_snippets
-from video_snippet_generator import generate_bounded_video_clip
+from blue_lakehouse.ui.ui_components import create_bounded_video_snippet, batch_pregenerate_bounded_snippets
+from blue_lakehouse.lake.video_snippet_generator import generate_bounded_video_clip
 
 SAMPLE_VIDEO = "test_dataset/02_robbery_theft/Robbery002_x264.mp4"
 

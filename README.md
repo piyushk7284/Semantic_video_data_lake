@@ -62,13 +62,13 @@ To ensure reproducibility across different machines, the data lake relies on exp
 
 | Component | Model Name / Hugging Face Tag | Size / Precision | Target Engine | Download & Setup Method |
 | :--- | :--- | :--- | :--- | :--- |
-| **Primary Object Detector** | `YOLO11s` (Ultralytics) | ~19 MB PyTorch $\rightarrow$ ~18.2 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Pre-cached from Hugging Face & compiled via `python setup_models.py` (**47.0 mAP**) |
-| **Ultra-Fast Detector (Option)** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~10 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Compiled to `yolo11n.mlpackage` via `python setup_models.py` (**39.5 mAP**) |
-| **Multimodal Vector Embeddings** | `ViT-B-32` (`openai` weights via `open_clip`) | ~340 MB (FP16 / 512-dim) | ARM CPU / Apple Metal GPU | Automatically downloaded & cached to `~/.cache/huggingface/hub/` via `python setup_models.py` |
+| **Primary Object Detector** | `YOLO11s` (Ultralytics) | ~19 MB PyTorch $\rightarrow$ ~18.2 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Pre-cached from Hugging Face & compiled via `python scripts/setup_models.py` (**47.0 mAP**) |
+| **Ultra-Fast Detector (Option)** | `YOLO11n` (Ultralytics) | ~5.6 MB PyTorch $\rightarrow$ ~10 MB CoreML FP16 | 16-Core Apple Neural Engine (`ANE`) | Compiled to `yolo11n.mlpackage` via `python scripts/setup_models.py` (**39.5 mAP**) |
+| **Multimodal Vector Embeddings** | `ViT-B-32` (`openai` weights via `open_clip`) | ~340 MB (FP16 / 512-dim) | ARM CPU / Apple Metal GPU | Automatically downloaded & cached to `~/.cache/huggingface/hub/` via `python scripts/setup_models.py` |
 | **Layer 3 Forensic Evidence Auditor** | `mlx-community/Qwen3-VL-4B-Instruct-4bit` (Latest Qwen3 Vision) | ~3.09 GB (4-bit AWQ) | Apple Metal GPU | Loaded on-demand via `mlx-vlm` when *"Run Local Qwen3-VL Verifier"* is enabled |
 
 > [!NOTE]
-> Heavy model weights (`*.mlpackage`, `*.pt`, `~/.cache/`) are excluded from Git via `.gitignore`. Running `python setup_models.py` on any newly cloned machine automatically configures all local weights with zero manual file downloads.
+> Heavy model weights (`*.mlpackage`, `*.pt`, `~/.cache/`) are excluded from Git via `.gitignore`. Running `python scripts/setup_models.py` on any newly cloned machine automatically configures all local weights with zero manual file downloads.
 
 ---
 
@@ -138,19 +138,20 @@ The data lake indexes and searches across **81 distinct object categories** usin
 
 ```text
 .
-├── requirements.txt          # Python dependencies (PyTorch, MLX, LanceDB, CoreML, etc.)
-├── setup_models.py           # Compiles YOLO11n -> CoreML INT8 & pre-caches ViT-B-32 (OpenAI)
-├── download_test_dataset.py  # Benchmark dataset downloader (257 videos, 3.05 GB under 5 GB budget)
-├── run_evals.py              # CLI benchmark evaluation runner (evals, scoreboards, diff comparisons)
-├── codec_ingest.py           # Layer 1: MOG2 Compositor + VideoToolbox HEVC + P-Frame Gate
-├── data_lake.py              # Layer 2: CoreML ANE YOLO + ByteTrack + ViT-B-32 + LanceDB
-├── agent_query.py            # Layer 3: MLX 4-bit Qwen3-VL Verifier with Metal hygiene
-├── test_pipeline.py          # Automated end-to-end verification script with real surveillance video
-├── app.py                    # Streamlit Command Center UI (with Test Videos Popover & Evals Dashboard)
-├── evals/
-│   ├── eval_engine.py        # Benchmark evaluation suite & metrics (mAP, P@1, P@5, MRR, tIoU)
-│   ├── metric_tracker.py     # Persistent metric tracker & historical regression analysis
-│   └── metric_history.json   # Chronological evaluation run logs with git commit hashes
+├── requirements.txt          # Python dependencies
+├── pyproject.toml            # Packaging (pip install -e .) + pytest config
+├── app.py                    # Thin entry: `streamlit run app.py`
+├── src/blue_lakehouse/
+│   ├── config.py             # PROJECT_ROOT and shared paths
+│   ├── lake/                 # data_lake (Layer 2), codec_ingest (Layer 1), video_snippet_generator
+│   ├── scenarios/registry.py # Scenario registry / SCENARIO_ENGINE
+│   ├── detectors/            # intrusion_detector, gunshot_detector
+│   ├── vlm/agent_query.py    # Layer 3: MLX Qwen3-VL verifier
+│   ├── ui/                   # app.py (Streamlit) + ui_components.py
+│   └── evals/                # eval_engine, metric_tracker
+├── scripts/                  # setup_models.py, download_test_dataset.py, run_evals.py
+├── tests/                    # test_*.py (pytest) + benchmarks/
+├── evals/metric_history.json # Chronological evaluation run logs (data)
 ├── test_dataset/
 │   ├── dataset_catalog.json  # Indexed metadata, scenario tags & 4-tier ground truth for all 257 videos
 │   └── annotations/          # Frame-level UCF-Crime temporal spans & SmolVLM2 JSONL ground truth
@@ -187,7 +188,7 @@ pip install -r requirements.txt
 ### Step 2: Compile CoreML ANE Model & Cache ViT-B-32
 Compiles `yolo11n.pt` into `yolo11n.mlpackage` (INT8 format for Apple Neural Engine) and pre-caches `ViT-B-32 (OpenAI)`:
 ```bash
-python setup_models.py
+python scripts/setup_models.py
 ```
 
 ---
@@ -195,7 +196,7 @@ python setup_models.py
 ### Step 3: Run Automated End-to-End Pipeline Verification
 Runs an automated smoke test across all three layers using real surveillance video (compresses via VideoToolbox, indexes tracklets into LanceDB, and verifies vector + semantic search):
 ```bash
-python test_pipeline.py
+python -m pytest tests/test_pipeline.py -q   # or: python tests/test_pipeline.py
 ```
 
 Expected output:
@@ -217,7 +218,8 @@ Retrieved 2 search results:
 
 ### Step 4: Launch the Streamlit Command Center
 ```bash
-streamlit run app.py
+pip install -e .   # or: export PYTHONPATH=src
+streamlit run app.py   # thin root entry; same as: streamlit run src/blue_lakehouse/ui/app.py
 ```
 Open **`http://localhost:8501`** in your browser.
 
@@ -227,26 +229,26 @@ Open **`http://localhost:8501`** in your browser.
 Execute automated ground-truth benchmarks against authentic surveillance videos:
 ```bash
 # Run quick benchmark evaluation (10 videos, 1 from each scenario category)
-python run_evals.py --quick
+python scripts/run_evals.py --quick
 
 # Run standard benchmark (30 videos across all categories)
-python run_evals.py --standard
+python scripts/run_evals.py --standard
 
 # Run temporal interval benchmark (videos with exact frame annotations)
-python run_evals.py --temporal
+python scripts/run_evals.py --temporal
 
 # Compare the latest 2 evaluation runs to inspect metric improvements
-python run_evals.py --compare
+python scripts/run_evals.py --compare
 
 # Display chronological evaluation history
-python run_evals.py --history
+python scripts/run_evals.py --history
 ```
 
 ---
 
 ## 📊 Evaluation & Metric Tracking Architecture
 
-The system includes a dedicated ground-truth evaluation harness ([`evals/eval_engine.py`](evals/eval_engine.py)) and persistent metric tracker ([`evals/metric_tracker.py`](evals/metric_tracker.py)):
+The system includes a dedicated ground-truth evaluation harness ([`evals/eval_engine.py`](src/blue_lakehouse/evals/eval_engine.py)) and persistent metric tracker ([`evals/metric_tracker.py`](src/blue_lakehouse/evals/metric_tracker.py)):
 
 * **Information Retrieval Metrics:**
   * **Mean Average Precision (mAP):** Evaluates ranked relevance across all scenario categories.

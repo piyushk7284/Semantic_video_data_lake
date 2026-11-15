@@ -68,7 +68,7 @@ def _get_spelling_lexicon() -> tuple[set[str], set[str]]:
         pass
 
     try:
-        from scenarios import SCENARIOS
+        from blue_lakehouse.scenarios.registry import SCENARIOS
         for s in SCENARIOS.values():
             for kw in s.get("keywords", []):
                 for w in re.findall(r"\b[a-zA-Z]+\b", kw.lower()):
@@ -1494,7 +1494,7 @@ class SemanticVideoDataLake:
         is_phone_query = any(w in clean_query for w in ["phone", "cellphone", "cell phone", "mobile", "smartphone", "distraction"])
 
         # Match 50 Indoor & Outdoor AI Scenarios
-        from scenarios import SCENARIO_ENGINE
+        from blue_lakehouse.scenarios.registry import SCENARIO_ENGINE
         matched_scenario = SCENARIO_ENGINE.match_scenario(query)
         pos_prompt_text = f"a photo of a {clean_query}"
         if matched_scenario and matched_scenario.get("id") != 35:
@@ -1961,7 +1961,7 @@ class SemanticVideoDataLake:
         active_vlm = vlm_verifier
         if active_vlm is None and run_vlm:
             try:
-                from agent_query import VLMVerifierM1
+                from blue_lakehouse.vlm.agent_query import VLMVerifierM1
                 active_vlm = VLMVerifierM1()
             except Exception as e:
                 logger.warning(f"Could not initialize VLMVerifierM1: {e}")
@@ -3015,7 +3015,7 @@ class SemanticVideoDataLake:
         Falls back to an empty-result dict if the module is unavailable.
         """
         try:
-            from gunshot_detector import AudioVisualGunshotDetector
+            from blue_lakehouse.detectors.gunshot_detector import AudioVisualGunshotDetector
             detector = AudioVisualGunshotDetector(
                 clip_model=self.clip_model,
                 tokenizer=self.tokenizer,
@@ -3041,7 +3041,7 @@ class SemanticVideoDataLake:
         result dict. Re-uses the already-loaded YOLO detector and CLIP model.
         """
         try:
-            from intrusion_detector import NightModeIntrusionDetector
+            from blue_lakehouse.detectors.intrusion_detector import NightModeIntrusionDetector
             detector = NightModeIntrusionDetector(
                 yolo_detector=getattr(self, "detector", None),
                 clip_model=getattr(self, "clip_model", None),

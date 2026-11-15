@@ -17,8 +17,8 @@ import sys
 import json
 import subprocess
 from pathlib import Path
-from data_lake import SemanticVideoDataLake
-from scenarios import SCENARIO_ENGINE
+from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
+from blue_lakehouse.scenarios.registry import SCENARIO_ENGINE
 
 def get_video_info(path):
     cmd = [

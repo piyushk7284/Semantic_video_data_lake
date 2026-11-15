@@ -27,7 +27,7 @@ import numpy as np
 # Ensure root directory is on PYTHONPATH
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from data_lake import SemanticVideoDataLake
+from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
 
 
 def run_benchmark():

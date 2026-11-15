@@ -9,7 +9,7 @@ import os
 import re
 import time
 from pathlib import Path
-from evals.metric_tracker import MetricTracker
+from blue_lakehouse.evals.metric_tracker import MetricTracker
 
 CATALOG_PATH = Path("test_dataset/dataset_catalog.json")
 
@@ -277,7 +277,7 @@ def run_benchmark(
 ) -> dict:
     """Runs end-to-end benchmark evaluation and records results with MetricTracker."""
     if lake is None:
-        from data_lake import SemanticVideoDataLake
+        from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
         lake = SemanticVideoDataLake()
 
     videos = load_benchmark_suite(suite_name)

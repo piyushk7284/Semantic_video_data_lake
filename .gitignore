@@ -47,3 +47,15 @@ build/
 thumbnails/
 *.bak
 
+
+# ── Refactor additions ───────────────────────────────────────────────────────
+weights/
+*.mlpackage
+blue_lancedb_*/
+lake_crops_test/
+lance_db*/
+benchmark_snippets_cache/
+test_thumbnails_output/
+tests/benchmarks/*_results.json
+test_bounded_snippets_benchmark_results.json
+.venv/

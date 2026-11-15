@@ -21,7 +21,7 @@ from typing import List, Dict, Any
 import cv2
 import numpy as np
 
-from video_snippet_generator import (
+from blue_lakehouse.lake.video_snippet_generator import (
     generate_bounded_video_clip,
     batch_generate_bounded_clips,
     get_video_metadata,

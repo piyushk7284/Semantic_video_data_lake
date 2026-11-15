@@ -151,8 +151,8 @@ class VLMVerifierM1:
             offline_msg = f"[VLM Offline]: Local VLM model unavailable ({e}). Primary semantic search & detection remain 100% active."
             return VLMVerdict(is_match=False, confidence=0.50, verdict_text=offline_msg)
 
-        from data_lake import normalize_natural_query
-        from scenarios import SCENARIO_ENGINE
+        from blue_lakehouse.lake.data_lake import normalize_natural_query
+        from blue_lakehouse.scenarios.registry import SCENARIO_ENGINE
         target_term = normalize_natural_query(user_query)["clean_query"]
         scen = SCENARIO_ENGINE.match_scenario(user_query)
         scenario_guidance = ""

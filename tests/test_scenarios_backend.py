@@ -9,8 +9,8 @@ Unit and integration verification for the 4 demonstration scenarios:
 
 import sys
 import torch
-from scenarios import SCENARIO_ENGINE, SCENARIOS
-from data_lake import parse_attribute_query, SemanticVideoDataLake, is_night_video
+from blue_lakehouse.scenarios.registry import SCENARIO_ENGINE, SCENARIOS
+from blue_lakehouse.lake.data_lake import parse_attribute_query, SemanticVideoDataLake, is_night_video
 
 def test_scenario_definitions():
     print("\n[+] Checking Scenario Registry Definitions...")

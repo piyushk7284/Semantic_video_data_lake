@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
-from codec_ingest import BlueSemanticCodecM1
-from data_lake import SemanticVideoDataLake
+from blue_lakehouse.lake.codec_ingest import BlueSemanticCodecM1
+from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
 
 
 def run_smoke_test():

@@ -8,7 +8,7 @@ import sys
 import cv2
 import numpy as np
 
-from ui_components import create_bounded_video_snippet, batch_pregenerate_bounded_snippets
+from blue_lakehouse.ui.ui_components import create_bounded_video_snippet, batch_pregenerate_bounded_snippets
 
 SAMPLE_VIDEO = "test_dataset/02_robbery_theft/Robbery002_x264.mp4"
 
