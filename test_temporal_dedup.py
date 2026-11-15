@@ -99,18 +99,47 @@ def test_multi_video_isolation():
     print("    PASSED: Multi-video events processed and merged per video.")
 
 
-def test_max_cluster_duration_capping():
-    print("[+] Test 6: Max Merged Cluster Duration Capped to 10.0s")
-    # Two proximate events whose combined duration would be 16.0s (> 10.0s)
+def test_night_mode_intrusion_user_case():
+    print("[+] Test 6: User Scenario Simulation (night-mode-intrusion.mp4)")
+    # Exact scenario reported by user:
+    # Cluster 1: [10.61, 22.82] and [10.61, 21.22] (both produced Window: 00:00:11 - 00:00:21)
+    # Cluster 2: [30.63, 40.63], [31.83, 41.83], [33.03, 40.04] (produced overlapping 00:00:31-00:00:41 and 00:00:32-00:00:42)
     events = [
-        {"video_path": "v1.mp4", "start_ts": 1.0, "end_ts": 6.0, "duration_sec": 5.0, "relevance_score": 82.0, "bbox": [1, 1, 5, 5], "class_name": "person"},
-        {"video_path": "v1.mp4", "start_ts": 8.0, "end_ts": 17.0, "duration_sec": 9.0, "relevance_score": 91.0, "bbox": [2, 2, 6, 6], "class_name": "person"},
+        {"video_path": "demo_videos_hq/night-mode-intrusion.mp4", "start_ts": 30.63, "end_ts": 40.63, "duration_sec": 10.0, "relevance_score": 88.5, "bbox": [0.1, 0.2, 0.3, 0.4], "class_name": "person"},
+        {"video_path": "demo_videos_hq/night-mode-intrusion.mp4", "start_ts": 31.83, "end_ts": 41.83, "duration_sec": 10.0, "relevance_score": 91.2, "bbox": [0.15, 0.25, 0.35, 0.45], "class_name": "person"},
+        {"video_path": "demo_videos_hq/night-mode-intrusion.mp4", "start_ts": 10.61, "end_ts": 22.82, "duration_sec": 12.21, "relevance_score": 93.0, "bbox": [0.2, 0.3, 0.4, 0.5], "class_name": "person"},
+        {"video_path": "demo_videos_hq/night-mode-intrusion.mp4", "start_ts": 10.61, "end_ts": 21.22, "duration_sec": 10.61, "relevance_score": 89.0, "bbox": [0.21, 0.31, 0.41, 0.51], "class_name": "person"},
+        {"video_path": "demo_videos_hq/night-mode-intrusion.mp4", "start_ts": 33.03, "end_ts": 40.04, "duration_sec": 7.01, "relevance_score": 86.4, "bbox": [0.12, 0.22, 0.32, 0.42], "class_name": "person"},
     ]
-    merged = merge_and_deduplicate_temporal_windows(events, max_gap_sec=5.0, max_cluster_dur=10.0)
-    assert len(merged) == 2, f"Expected 2 separate events because combined duration exceeds 10.0s, got {len(merged)}"
+    merged = merge_and_deduplicate_temporal_windows(events, max_gap_sec=5.0)
+
+    # 1. Must produce exactly 2 distinct temporal windows (gap is 30.63 - 22.82 = 7.81s > 5.0s)
+    assert len(merged) == 2, f"Expected exactly 2 merged events, got {len(merged)}: {[(m['start_ts'], m['end_ts']) for m in merged]}"
+
+    # 2. Check no duplicate windows exist
+    seen_windows = set()
     for m in merged:
-        assert m["duration_sec"] <= 10.0, f"Event duration {m['duration_sec']} exceeds 10.0s cap!"
-    print("    PASSED: Clusters exceeding 10.0s max duration remain split into focused clips.")
+        window_tuple = (round(m["start_ts"], 1), round(m["end_ts"], 1))
+        assert window_tuple not in seen_windows, f"Duplicate window found: {window_tuple}"
+        seen_windows.add(window_tuple)
+
+    # 3. Check windows do not overlap
+    sorted_merged = sorted(merged, key=lambda x: x["start_ts"])
+    ev1 = sorted_merged[0]
+    ev2 = sorted_merged[1]
+
+    assert ev1["start_ts"] == 10.61 and ev1["end_ts"] == 22.82, f"Expected [10.61, 22.82], got [{ev1['start_ts']}, {ev1['end_ts']}]"
+    assert ev1["relevance_score"] == 93.0
+    assert ev1["num_merged_events"] == 2
+
+    assert ev2["start_ts"] == 30.63 and ev2["end_ts"] == 41.83, f"Expected [30.63, 41.83], got [{ev2['start_ts']}, {ev2['end_ts']}]"
+    assert ev2["relevance_score"] == 91.2
+    assert ev2["num_merged_events"] == 3
+
+    # Ensure gap between ev1 end and ev2 start is strictly positive and non-overlapping
+    assert ev2["start_ts"] > ev1["end_ts"], f"Overlap detected between ev1 and ev2: {ev1['end_ts']} vs {ev2['start_ts']}"
+    print(f"    Merged windows: [{ev1['start_ts']:.2f}s - {ev1['end_ts']:.2f}s], [{ev2['start_ts']:.2f}s - {ev2['end_ts']:.2f}s]")
+    print("    PASSED: Overlapping and duplicate windows completely eliminated, producing exactly 2 clean events.")
 
 
 if __name__ == "__main__":
@@ -119,7 +148,7 @@ if __name__ == "__main__":
     test_proximity_gap_merging_and_timeline()
     test_distant_gap_separation()
     test_multi_video_isolation()
-    test_max_cluster_duration_capping()
+    test_night_mode_intrusion_user_case()
     print("\n" + "=" * 65)
     print("🎉 ALL TEMPORAL MERGING & DEDUPLICATION TESTS PASSED (100%)")
     print("=" * 65)

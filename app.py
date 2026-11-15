@@ -501,6 +501,7 @@ defaults = {
     "last_search_latency_ms": 0.0,
     "messages": [],
     "vlm_cache": {},
+    "accuracy_mode": "medium",
     "selected_detector_path": "yolo11s.pt",
     "selected_vlm_model": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
     "active_detectors": {
@@ -539,18 +540,18 @@ for k, v in defaults.items():
 st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
 st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
 
-# High-Accuracy Primary Detector Model Options (YOLO11s Primary Default)
-detector_choices = {}
-if os.path.exists("yolo11s.pt"):
-    detector_choices["🎯 YOLO11s (High Accuracy · 47.0 mAP)"] = "yolo11s.pt"
-if os.path.exists("yolo11s.mlpackage"):
-    detector_choices["🎯 YOLO11s (High Accuracy · CoreML)"] = "yolo11s.mlpackage"
-if os.path.exists("weights/yolo11s.pt"):
-    detector_choices["🎯 YOLO11s (High Accuracy · PyTorch)"] = "weights/yolo11s.pt"
-if os.path.exists("yolo11m.pt"):
-    detector_choices["🎯 YOLO11m (Very High Accuracy · 51.5 mAP)"] = "yolo11m.pt"
-if not detector_choices:
-    detector_choices["🎯 YOLO11s (High Accuracy · 47.0 mAP)"] = "yolo11s.pt"
+# High-Accuracy Primary Detector Model Options (Medium: YOLO11s, High: YOLO11m)
+detector_choices = {
+    "🎯 YOLO11s (Medium Accuracy · 47.0 mAP)": "yolo11s.pt",
+    "🚀 YOLO11m (High Accuracy · 51.5 mAP)": "yolo11m.pt",
+}
+
+# Synchronize accuracy_mode with selected_detector_path
+if st.session_state.get("accuracy_mode") == "high":
+    st.session_state.selected_detector_path = "yolo11m.pt"
+else:
+    st.session_state.accuracy_mode = "medium"
+    st.session_state.selected_detector_path = "yolo11s.pt"
 
 lake = get_lake(st.session_state.selected_detector_path)
 
@@ -2085,11 +2086,13 @@ elif st.session_state.active_tab == "Settings":
         det_label = st.selectbox(
             "Primary Object & Vehicle Backbone:",
             options=list(detector_choices.keys()),
-            index=0,
+            index=1 if st.session_state.get("accuracy_mode") == "high" else 0,
             key="set_detector_choice",
         )
         if det_label in detector_choices:
-            st.session_state.selected_detector_path = detector_choices[det_label]
+            chosen_path = detector_choices[det_label]
+            st.session_state.selected_detector_path = chosen_path
+            st.session_state.accuracy_mode = "high" if "YOLO11m" in det_label else "medium"
 
         st.markdown("#### 🎚️ Retrieval Sensitivity")
         st.session_state.min_relevance = st.slider(
@@ -2101,6 +2104,7 @@ elif st.session_state.active_tab == "Settings":
             format="%d%%",
             key="set_relevance_slider",
         )
+        st.session_state.confidence_range = (st.session_state.min_relevance, 100)
 
         st.markdown("#### ⚡ Hardware Sampling Rate")
         st.session_state.sample_fps = st.slider(

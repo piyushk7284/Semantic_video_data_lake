@@ -1181,74 +1181,141 @@ def render_floating_search_bar(
     """
     submitted_query = None
 
-    with st.container():
-        # Outer styling card
-        st.markdown(
-            f"""
-            <div style="background: {COLOR_SURFACE}; border: 1px solid {COLOR_BORDER}; border-radius: 12px; padding: 12px 16px 10px 16px; margin: 12px 0 20px 0; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);">
-            """,
-            unsafe_allow_html=True,
-        )
+    with st.container(border=True):
+        # ── ROW 1: ACTIVE SETTINGS PILLS & SETTINGS OPTIONS BUTTON ─────────────
+        acc_mode = st.session_state.get("accuracy_mode", "medium")
+        acc_label = "High (YOLO11m)" if acc_mode == "high" else "Medium (YOLO11s)"
+        acc_color = "#38bdf8" if acc_mode == "high" else "#10b981"
 
-        # ── ROW 1: ACTIVE PILLS ───────────────────────────────────────────────
-        has_source_pill = bool(active_source and active_source != "All Sources")
-        has_conf_pill = bool(confidence_range and (confidence_range[0] > 0 or confidence_range[1] < 100))
+        conf_val = st.session_state.get("min_relevance", 50)
+        if "confidence_range" in st.session_state and isinstance(st.session_state.confidence_range, (tuple, list)):
+            conf_val = int(st.session_state.confidence_range[0])
 
-        if has_source_pill or has_conf_pill:
-            if has_source_pill and has_conf_pill:
-                p_cols = st.columns([3.6, 3.6, 4.8], vertical_alignment="center")
-            elif has_source_pill:
-                p_cols = st.columns([4.2, 7.8], vertical_alignment="center")
-            else:
-                p_cols = st.columns([3.8, 8.2], vertical_alignment="center")
+        has_source = bool(active_source and active_source != "All Sources")
+        src_display_name = Path(active_source).name if active_source else ""
 
-            if has_source_pill:
-                with p_cols[0]:
-                    c1, c2 = st.columns([0.84, 0.16], vertical_alignment="center")
-                    src_display_name = Path(active_source).name if active_source else ""
-                    with c1:
-                        st.markdown(
-                            f"""
-                            <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; max-width: 100%; box-sizing: border-box;" title="{src_display_name}">
-                                <span style="font-size: 13px;">🎥</span>
-                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; color: #f1f5f9;">{src_display_name}</span>
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
-                    with c2:
-                        if st.button("✕", key=f"{key_prefix}_clear_src_pill", help="Remove source filter", type="tertiary"):
-                            if on_clear_source:
-                                on_clear_source()
-                            st.session_state.active_video_path = None
-                            st.session_state.active_video_label = ""
-                            st.session_state.selected_source_filter = "All Sources"
-                            st.session_state.inspected_source = None
-                            st.rerun()
+        if has_source:
+            p_cols = st.columns([3.2, 2.6, 3.6, 0.6, 2.0], vertical_alignment="center")
+            p_acc, p_conf, p_src, p_clear, p_settings = p_cols[0], p_cols[1], p_cols[2], p_cols[3], p_cols[4]
+        else:
+            p_cols = st.columns([3.2, 2.6, 4.2, 2.0], vertical_alignment="center")
+            p_acc, p_conf, p_settings = p_cols[0], p_cols[1], p_cols[3]
+            p_src, p_clear = None, None
 
-            if has_conf_pill:
-                conf_col = p_cols[1] if has_source_pill else p_cols[0]
-                with conf_col:
-                    c1, c2 = st.columns([0.84, 0.16], vertical_alignment="center")
-                    with c1:
-                        st.markdown(
-                            f"""
-                            <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; max-width: 100%; box-sizing: border-box;">
-                                <span style="font-size: 13px;">📊</span>
-                                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; color: #f1f5f9;">Confidence: {confidence_range[0]}% - {confidence_range[1]}%</span>
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
-                    with c2:
-                        if st.button("✕", key=f"{key_prefix}_clear_conf_pill", help="Reset confidence filter", type="tertiary"):
-                            if on_clear_confidence:
-                                on_clear_confidence()
-                            st.session_state.min_relevance = 0
-                            st.session_state.confidence_range = (0, 100)
-                            st.rerun()
+        with p_acc:
+            st.markdown(
+                f"""
+                <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); white-space: nowrap;" title="Current Detection Accuracy Mode">
+                    <span style="font-size: 13px;">🎯</span>
+                    <span style="font-weight: 600; font-size: 11px; color: {acc_color};">Accuracy: {acc_label}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-            st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
+        with p_conf:
+            st.markdown(
+                f"""
+                <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); white-space: nowrap;" title="Minimum Match Confidence Threshold">
+                    <span style="font-size: 13px;">📊</span>
+                    <span style="font-weight: 600; font-size: 11px; color: #f1f5f9;">Confidence: ≥ {conf_val}%</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        if has_source and p_src and p_clear:
+            with p_src:
+                st.markdown(
+                    f"""
+                    <div class="conntour-pill" style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); overflow: hidden;" title="{src_display_name}">
+                        <span style="font-size: 13px;">🎥</span>
+                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 11px; color: #f1f5f9;">{src_display_name}</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with p_clear:
+                if st.button("✕", key=f"{key_prefix}_clear_src_pill", help="Remove source filter", type="tertiary"):
+                    if on_clear_source:
+                        on_clear_source()
+                    st.session_state.active_video_path = None
+                    st.session_state.active_video_label = ""
+                    st.session_state.selected_source_filter = "All Sources"
+                    st.session_state.inspected_source = None
+                    st.rerun()
+
+        with p_settings:
+            with st.popover("⚙️ Settings", help="Configure detection accuracy and confidence threshold"):
+                st.markdown(
+                    """
+                    <div style="font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 6px;">
+                        ⚙️ Search & Detection Settings
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                # Accuracy Mode Control
+                st.markdown(
+                    """
+                    <div style="font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 3px;">
+                        🎯 Detection Accuracy Mode:
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                acc_options = ["Medium (YOLO11s · 47.0 mAP)", "High (YOLO11m · 51.5 mAP)"]
+                acc_idx = 1 if acc_mode == "high" else 0
+                selected_acc = st.radio(
+                    "Accuracy mode:",
+                    options=acc_options,
+                    index=acc_idx,
+                    key=f"{key_prefix}_accuracy_radio",
+                    label_visibility="collapsed",
+                    help="Medium: YOLO11s (47.0 mAP) balanced speed. High: YOLO11m (51.5 mAP) highest accuracy.",
+                )
+                new_acc_mode = "high" if "High" in selected_acc else "medium"
+                if new_acc_mode != acc_mode:
+                    st.session_state.accuracy_mode = new_acc_mode
+                    st.session_state.selected_detector_path = "yolo11m.pt" if new_acc_mode == "high" else "yolo11s.pt"
+                    st.rerun()
+
+                if new_acc_mode == "high":
+                    st.caption("🚀 **High Accuracy Active**: YOLO11m (51.5 mAP) loaded for maximum detection precision.")
+                else:
+                    st.caption("⚡ **Medium Accuracy Active**: YOLO11s (47.0 mAP) loaded for fast, balanced detection.")
+
+                st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+
+                # Confidence Threshold Slider
+                st.markdown(
+                    """
+                    <div style="font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 3px;">
+                        📊 Confidence Threshold (%):
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                new_conf_val = st.slider(
+                    "Confidence Threshold (%):",
+                    min_value=10,
+                    max_value=100,
+                    value=int(conf_val),
+                    step=5,
+                    format="%d%%",
+                    key=f"{key_prefix}_conf_slider",
+                    label_visibility="collapsed",
+                    help="Minimum relevance confidence score for vector retrieval",
+                )
+                if new_conf_val != conf_val:
+                    st.session_state.min_relevance = new_conf_val
+                    st.session_state.confidence_range = (new_conf_val, 100)
+                    st.rerun()
+
+                st.caption(f"Currently filtering results with match score ≥ **{new_conf_val}%**.")
+
+        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
 
         # ── ROW 2: SEARCH INPUT ───────────────────────────────────────────────
         with st.form(key=f"{key_prefix}_form", border=False):
@@ -1339,8 +1406,6 @@ def render_floating_search_bar(
                         if on_search:
                             on_search(p)
                         st.rerun()
-
-        st.markdown("</div>", unsafe_allow_html=True)
 
     return submitted_query
 
@@ -1455,57 +1520,45 @@ def render_sources_selector_modal(
                 is_selected = vpath in working
 
                 with col:
-                    # Card border highlight
-                    border_style = f"2px solid {COLOR_BRAND}" if is_selected else f"1px solid {COLOR_BORDER}"
-                    bg_style = "#161923" if is_selected else COLOR_SURFACE
+                    with st.container(border=True):
+                        # Thumbnail image
+                        if thumb and os.path.exists(thumb):
+                            safe_st_image(thumb)
+                        else:
+                            st.markdown(
+                                f"""<div style="height: 110px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED}; font-size: 12px;">📹 Video Stream</div>""",
+                                unsafe_allow_html=True,
+                            )
 
-                    st.markdown(
-                        f"""
-                        <div style="background: {bg_style}; border: {border_style}; border-radius: 8px; padding: 8px; margin-bottom: 12px; position: relative;">
-                        """,
-                        unsafe_allow_html=True,
-                    )
-
-                    # Thumbnail image
-                    if thumb and os.path.exists(thumb):
-                        safe_st_image(thumb)
-                    else:
-                        st.markdown(
-                            f"""<div style="height: 110px; background: #0c0e13; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {COLOR_TEXT_MUTED}; font-size: 12px;">📹 Video Stream</div>""",
-                            unsafe_allow_html=True,
-                        )
-
-                    # Card info & checkbox toggle
-                    t_col1, t_col2 = st.columns([8, 2], vertical_alignment="center")
-                    with t_col1:
-                        tag_html = ""
-                        if src.get("tag"):
-                            tag_html = f'<span style="background: rgba(99, 102, 241, 0.18); color: #a5b4fc; font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 500;">{src.get("tag")}</span>'
-                        st.markdown(
-                            f"""
-                            <div style="font-size: 13px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                {vname}
-                            </div>
-                            <div style="font-size: 11px; color: {COLOR_TEXT_MUTED}; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
-                                <span>⏱️ {dur}</span>
-                                {tag_html}
-                            </div>
-                            """,
-                            unsafe_allow_html=True,
-                        )
-                    with t_col2:
-                        chk = st.checkbox(
-                            "Select",
-                            value=is_selected,
-                            key=f"{key_prefix}_chk_{idx}_{Path(vpath).stem}",
-                            label_visibility="collapsed",
-                        )
-                        if chk and vpath not in working:
-                            working.append(vpath)
-                        elif not chk and vpath in working:
-                            working.remove(vpath)
-
-                    st.markdown("</div>", unsafe_allow_html=True)
+                        # Card info & checkbox toggle
+                        t_col1, t_col2 = st.columns([8, 2], vertical_alignment="center")
+                        with t_col1:
+                            tag_html = ""
+                            if src.get("tag"):
+                                tag_html = f'<span style="background: rgba(99, 102, 241, 0.18); color: #a5b4fc; font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 500;">{src.get("tag")}</span>'
+                            st.markdown(
+                                f"""
+                                <div style="font-size: 13px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {vname}
+                                </div>
+                                <div style="font-size: 11px; color: {COLOR_TEXT_MUTED}; display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+                                    <span>⏱️ {dur}</span>
+                                    {tag_html}
+                                </div>
+                                """,
+                                unsafe_allow_html=True,
+                            )
+                        with t_col2:
+                            chk = st.checkbox(
+                                "Select",
+                                value=is_selected,
+                                key=f"{key_prefix}_chk_{idx}_{Path(vpath).stem}",
+                                label_visibility="collapsed",
+                            )
+                            if chk and vpath not in working:
+                                working.append(vpath)
+                            elif not chk and vpath in working:
+                                working.remove(vpath)
 
         st.divider()
 
