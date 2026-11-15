@@ -706,14 +706,14 @@ class SemanticVideoDataLake:
             self.accuracy_mode = "high"
         else:
             self.accuracy_mode = "medium"
-            if os.path.exists("yolo11s.mlpackage"):
-                model_path = "yolo11s.mlpackage"
-            elif os.path.exists("yolo11s.pt"):
+            if os.path.exists("yolo11s.pt"):
                 model_path = "yolo11s.pt"
             elif os.path.exists("weights/yolo11s.pt"):
                 model_path = "weights/yolo11s.pt"
             elif os.path.exists("yolo11m.pt"):
                 model_path = "yolo11m.pt"
+            elif os.path.exists("yolo11s.mlpackage"):
+                model_path = "yolo11s.mlpackage"
             else:
                 model_path = "yolo11s.pt"
 
@@ -1180,7 +1180,16 @@ class SemanticVideoDataLake:
         """Self-heals missing evidence crops on the fly by seeking to start_ts in video_path."""
         if crop_path and os.path.exists(crop_path):
             return crop_path
-        if not video_path or not os.path.exists(video_path):
+        if not video_path:
+            return crop_path or ""
+        if not os.path.exists(video_path):
+            vname = Path(video_path).name
+            for alt_dir in ["sample_videos_demo", "demo_videos_hq", "uploaded_videos"]:
+                alt_p = os.path.join(alt_dir, vname)
+                if os.path.exists(alt_p):
+                    video_path = alt_p
+                    break
+        if not os.path.exists(video_path):
             return crop_path or ""
         try:
             target_path = Path(crop_path) if crop_path else Path("lake_crops") / f"crop_{Path(video_path).stem}_{int(start_ts*10)}.jpg"

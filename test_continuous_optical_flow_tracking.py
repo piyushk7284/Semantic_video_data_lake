@@ -21,8 +21,8 @@ from video_snippet_generator import generate_bounded_video_clip
 SAMPLE_VIDEO = "test_dataset/02_robbery_theft/Robbery002_x264.mp4"
 
 def test_1_duration_cap():
-    print("\n[TEST 1] Verifying 8.0s Max Duration Capping...")
-    # Request a 35-second long window
+    print("\n[TEST 1] Verifying 8.0s Max Duration Capping and Full Window Mode...")
+    # 1. Request a 35-second long window with explicit max_duration=8.0
     clip_path = create_bounded_video_snippet(
         video_path=SAMPLE_VIDEO,
         start_ts=1.0,
@@ -30,6 +30,7 @@ def test_1_duration_cap():
         bbox=[0.2, 0.2, 0.8, 0.8],
         label="Suspect",
         match_pct=96,
+        max_duration=8.0,
     )
     assert os.path.exists(clip_path), f"Clip not generated: {clip_path}"
     cap = cv2.VideoCapture(clip_path)
@@ -37,9 +38,30 @@ def test_1_duration_cap():
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     cap.release()
     actual_duration = total_frames / fps
-    print(f"  ✓ Requested: 35.0s, Output frames: {total_frames}, FPS: {fps:.2f}, Duration: {actual_duration:.2f}s")
+    print(f"  ✓ Requested: 35.0s (capped with max_duration=8.0), Output frames: {total_frames}, FPS: {fps:.2f}, Duration: {actual_duration:.2f}s")
     assert actual_duration <= 8.5, f"Expected duration capped <= 8.5s, got {actual_duration:.2f}s"
-    print("  ✓ PASS: Max duration cap enforced successfully!")
+    print("  ✓ PASS: Max duration cap enforced successfully when explicitly specified!")
+
+    # 2. Verify when max_duration=None, the FULL event window (15.0s) is rendered without 8s cutoff
+    print("  Verifying max_duration=None renders full duration without 8s cutoff...")
+    full_clip_path = create_bounded_video_snippet(
+        video_path=SAMPLE_VIDEO,
+        start_ts=1.0,
+        end_ts=16.0,  # 15.0s window
+        bbox=[0.2, 0.2, 0.8, 0.8],
+        label="Suspect Full",
+        match_pct=96,
+        max_duration=None,
+    )
+    assert os.path.exists(full_clip_path), f"Full clip not generated: {full_clip_path}"
+    cap_full = cv2.VideoCapture(full_clip_path)
+    full_fps = cap_full.get(cv2.CAP_PROP_FPS) or 30.0
+    full_frames = int(cap_full.get(cv2.CAP_PROP_FRAME_COUNT))
+    cap_full.release()
+    full_duration = full_frames / full_fps
+    print(f"  ✓ Requested: 15.0s (max_duration=None), Output frames: {full_frames}, Duration: {full_duration:.2f}s")
+    assert full_duration >= 14.5, f"Expected full duration >= 14.5s without 8s cutoff, got {full_duration:.2f}s"
+    print("  ✓ PASS: Full event window generated accurately when max_duration=None!")
 
 
 def test_2_continuous_motion_and_optical_flow_tracking():
@@ -145,6 +167,7 @@ def test_3_bbox_timeline_gaps():
 
 def test_4_video_snippet_generator_alignment():
     print("\n[TEST 4] Verifying video_snippet_generator.py alignment...")
+    # 1. Capped mode with max_duration=8.0
     clip_path = generate_bounded_video_clip(
         video_path=SAMPLE_VIDEO,
         start_ts=2.0,
@@ -153,6 +176,7 @@ def test_4_video_snippet_generator_alignment():
         label="Aligned Test",
         match_pct=95,
         output_dir="./lake_crops/snippets",
+        max_duration=8.0,
     )
     assert os.path.exists(clip_path), f"Clip not generated: {clip_path}"
     cap = cv2.VideoCapture(clip_path)
@@ -160,9 +184,30 @@ def test_4_video_snippet_generator_alignment():
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     cap.release()
     dur = total_frames / fps
-    print(f"  ✓ video_snippet_generator clip duration: {dur:.2f}s (capped to <= 8.5s)")
+    print(f"  ✓ video_snippet_generator clip duration: {dur:.2f}s (capped to <= 8.5s with max_duration=8.0)")
     assert dur <= 8.5, f"Expected duration capped <= 8.5s, got {dur:.2f}s"
-    print("  ✓ PASS: video_snippet_generator.py aligned and verified!")
+
+    # 2. Full window mode with max_duration=None
+    print("  Verifying generate_bounded_video_clip renders full window when max_duration=None...")
+    full_clip_path = generate_bounded_video_clip(
+        video_path=SAMPLE_VIDEO,
+        start_ts=2.0,
+        end_ts=17.0,  # 15.0s window
+        bbox=[0.25, 0.25, 0.75, 0.75],
+        label="Aligned Full",
+        match_pct=95,
+        output_dir="./lake_crops/snippets",
+        max_duration=None,
+    )
+    assert os.path.exists(full_clip_path), f"Full clip not generated: {full_clip_path}"
+    cap_full = cv2.VideoCapture(full_clip_path)
+    fps_full = cap_full.get(cv2.CAP_PROP_FPS) or 30.0
+    total_frames_full = int(cap_full.get(cv2.CAP_PROP_FRAME_COUNT))
+    cap_full.release()
+    full_dur = total_frames_full / fps_full
+    print(f"  ✓ video_snippet_generator full clip duration: {full_dur:.2f}s (max_duration=None, expected >= 14.5s)")
+    assert full_dur >= 14.5, f"Expected full duration >= 14.5s, got {full_dur:.2f}s"
+    print("  ✓ PASS: video_snippet_generator.py aligned and verified for both capped and full window modes!")
 
 
 if __name__ == "__main__":

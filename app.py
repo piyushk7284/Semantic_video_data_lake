@@ -67,6 +67,8 @@ UPLOAD_DIR = Path("./uploaded_videos")
 UPLOAD_DIR.mkdir(exist_ok=True)
 DEMO_HQ_DIR = Path("demo_videos_hq")
 DEMO_HQ_DIR.mkdir(exist_ok=True)
+SAMPLE_DEMO_DIR = Path("sample_videos_demo")
+SAMPLE_DEMO_DIR.mkdir(exist_ok=True)
 CROPS_DIR = Path("./lake_crops")
 CROPS_DIR.mkdir(exist_ok=True)
 THUMBS_DIR = Path("./thumbnails")
@@ -102,6 +104,17 @@ HQ_DEMO_QUERIES_MAP = {
     "bolt-detection.mp4": ["industrial hardware", "defect inspection", "object"],
     "bolt-multi-size-detection.mp4": ["bolts", "fasteners", "quality control"],
     "fruit-and-vegetable-detection.mp4": ["produce", "grocery", "inventory"],
+    # Sample Videos Demo Suite
+    "01_night_wandering_and_activity_1080p.mp4": ["elderly wandering at night", "person pacing at night", "person"],
+    "02_smoke_and_suspicious_activity_1080p.mp4": ["smoke", "suspicious activity", "person"],
+    "02_warehouse_fire_outbreak_clear.mp4": ["fire", "smoke", "fire hazard", "warehouse fire"],
+    "03_child_unattended_balcony_window_clear.mp4": ["child near balcony railing", "toddler at window", "child"],
+    "04_perimeter_fence_intrusion_1080p.mp4": ["perimeter fence intrusion", "intruder", "person"],
+    "05_abandoned_package_and_loitering_1080p.mp4": ["abandoned package", "loitering", "backpack", "suitcase"],
+    "06_gunshot_shooting_cctv_clear.mp4": ["gunshot", "shooting", "weapon", "person"],
+    "07_night_fight_and_theft_1080p.mp4": ["fight", "violence", "theft", "person"],
+    "08_retail_shoplifting_cctv_clear.mp4": ["shoplifting", "theft", "retail customer", "person"],
+    "08_weapon_robbery_and_stealing_1080p.mp4": ["weapon robbery", "armed robbery", "weapon", "person"],
 }
 
 # ── PRIMARY SURVEILLANCE VIDEO SOURCES (FEATURED CLIENT DEMO HD AT TOP) ────────
@@ -1634,7 +1647,25 @@ elif st.session_state.active_tab == "Sources":
                     "queries": HQ_DEMO_QUERIES_MAP.get(f.name, ["person", "movement", "anomaly"]),
                 })
 
-    # 3. Add uploaded videos
+    # 3. Automatically scan sample_videos_demo/ for sample demo videos
+    if SAMPLE_DEMO_DIR.exists():
+        for f in sorted(SAMPLE_DEMO_DIR.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True):
+            p_str = str(f)
+            p_norm = str(Path(p_str))
+            if p_norm not in seen_paths:
+                seen_paths.add(p_norm)
+                clean_name = f.stem.replace("-", " ").replace("_", " ").title()
+                all_sources.append({
+                    "name": f"{clean_name} [Demo Feed]",
+                    "path": p_str,
+                    "date": time.strftime("%d/%m/%Y, %H:%M", time.localtime(f.stat().st_mtime)),
+                    "duration": get_video_duration_str(p_str),
+                    "tag": "Demo Video Feed",
+                    "is_hq": True,
+                    "queries": HQ_DEMO_QUERIES_MAP.get(f.name, ["fire", "smoke", "person", "hazard"]),
+                })
+
+    # 4. Add uploaded videos
     if UPLOAD_DIR.exists():
         for f in sorted(UPLOAD_DIR.glob("*.*"), key=lambda x: x.stat().st_mtime, reverse=True):
             if f.suffix.lower() in [".mp4", ".mov", ".avi", ".mkv"]:

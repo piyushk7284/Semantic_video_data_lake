@@ -420,6 +420,7 @@ def generate_bounded_video_clip(
     pad_sec: float = 0.5,
     box_color: Union[str, Tuple[int, int, int], None] = None,
     bbox_timeline: Optional[List[Dict[str, Any]]] = None,
+    max_duration: Optional[float] = None,
 ) -> str:
     """Extracts a subclip between start_ts and end_ts, draws surveillance bounding box
 
@@ -430,7 +431,16 @@ def generate_bounded_video_clip(
     Returns:
         Path to cached MP4 file on disk, or empty string on failure.
     """
-    if not video_path or not os.path.exists(video_path):
+    if not video_path:
+        return ""
+    if not os.path.exists(video_path):
+        vname = Path(video_path).name
+        for alt_dir in ["sample_videos_demo", "demo_videos_hq", "uploaded_videos"]:
+            alt_p = os.path.join(alt_dir, vname)
+            if os.path.exists(alt_p):
+                video_path = alt_p
+                break
+    if not os.path.exists(video_path):
         logger.warning(f"Video file not found: {video_path}")
         return ""
 
@@ -447,14 +457,13 @@ def generate_bounded_video_clip(
     src_fps = meta["fps"]
     video_dur = meta["duration"] if meta["duration"] > 0 else 99999.0
 
-    # Timing calculations with optional ±pad_sec, clamped to video duration and max_duration = 8.0s
-    max_duration = 8.0
+    # Timing calculations with optional ±pad_sec, clamped to video duration and max_duration if specified
     clip_start = max(0.0, float(start_ts) - float(pad_sec))
     clip_end = min(video_dur, float(end_ts) + float(pad_sec))
     if clip_end <= clip_start:
         clip_end = min(video_dur, clip_start + 1.0)
-    if (clip_end - clip_start) > max_duration:
-        clip_end = min(video_dur, clip_start + max_duration)
+    if max_duration is not None and (clip_end - clip_start) > float(max_duration):
+        clip_end = min(video_dur, clip_start + float(max_duration))
     duration = max(0.2, clip_end - clip_start)
 
     # Deterministic MD5 cache key
@@ -462,10 +471,11 @@ def generate_bounded_video_clip(
     norm_bbox = tuple(round(float(c), 3) for c in bbox[:4]) if has_bbox else None
     has_timeline = bool(bbox_timeline and len(bbox_timeline) > 0)
     tl_str = json.dumps(bbox_timeline, sort_keys=True) if has_timeline else "notimeline"
+    md_str = f"maxdur_{max_duration:.2f}" if max_duration is not None else "fullwin"
     cache_string = (
         f"{os.path.abspath(video_path)}:"
         f"{clip_start:.2f}:{clip_end:.2f}:"
-        f"{norm_bbox}:{label.strip()}:{match_pct}:{box_color}:{tl_str}"
+        f"{norm_bbox}:{label.strip()}:{match_pct}:{box_color}:{tl_str}:{md_str}:fullwin_v3"
     )
     cache_hash = hashlib.md5(cache_string.encode("utf-8")).hexdigest()[:16]
     out_path = out_dir / f"clip_{cache_hash}.mp4"
@@ -501,7 +511,7 @@ def generate_bounded_video_clip(
                 "-movflags", "+faststart",
                 str(temp_out_path),
             ]
-            res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=45)
+            res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=max(60, int(duration * 2)))
             if res.returncode == 0 and temp_out_path.exists() and temp_out_path.stat().st_size > 0:
                 os.replace(temp_out_path, out_path)
                 return str(out_path)
@@ -616,7 +626,7 @@ def generate_bounded_video_clip(
                     proc.stdin.write(frame.tobytes())
 
                 proc.stdin.close()
-                proc.wait(timeout=40)
+                proc.wait(timeout=max(60, int(duration * 2)))
                 if proc.returncode == 0 and temp_out_path.exists() and temp_out_path.stat().st_size > 0:
                     rendered_successfully = True
             except Exception as pe:
@@ -706,7 +716,7 @@ def generate_bounded_video_clip(
 
                         proc2.stdin.write(frame.tobytes())
                     proc2.stdin.close()
-                    proc2.wait(timeout=40)
+                    proc2.wait(timeout=max(60, int(duration * 2)))
                     if proc2.returncode == 0 and temp_out_path.exists() and temp_out_path.stat().st_size > 0:
                         rendered_successfully = True
                 except Exception as pe2:
@@ -833,7 +843,16 @@ def generate_bounded_frame(
     Returns:
         Path to cached JPEG image file on disk, or empty string on failure.
     """
-    if not video_path or not os.path.exists(video_path):
+    if not video_path:
+        return ""
+    if not os.path.exists(video_path):
+        vname = Path(video_path).name
+        for alt_dir in ["sample_videos_demo", "demo_videos_hq", "uploaded_videos"]:
+            alt_p = os.path.join(alt_dir, vname)
+            if os.path.exists(alt_p):
+                video_path = alt_p
+                break
+    if not os.path.exists(video_path):
         logger.warning(f"Video file not found: {video_path}")
         return ""
 
@@ -912,6 +931,7 @@ def batch_generate_bounded_clips(
     items: List[dict],
     max_workers: int = 4,
     output_dir: str = "./thumbnails",
+    max_duration: Optional[float] = None,
 ) -> List[str]:
     """Generates bounded video clips in parallel using ThreadPoolExecutor for high throughput."""
     from concurrent.futures import ThreadPoolExecutor
@@ -927,6 +947,8 @@ def batch_generate_bounded_clips(
             output_dir=output_dir,
             pad_sec=item.get("pad_sec", 0.5),
             box_color=item.get("box_color"),
+            bbox_timeline=item.get("bbox_timeline"),
+            max_duration=item.get("max_duration", max_duration),
         )
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:

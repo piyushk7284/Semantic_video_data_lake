@@ -411,7 +411,16 @@ def get_video_duration_str(video_path: str) -> str:
 
 def get_video_thumbnail(video_path: str) -> str:
     """Generates and permanently caches a 16:9 thumbnail for a video."""
-    if not video_path or not os.path.exists(video_path):
+    if not video_path:
+        return ""
+    if not os.path.exists(video_path):
+        vname = Path(video_path).name
+        for alt_dir in ["sample_videos_demo", "demo_videos_hq", "uploaded_videos"]:
+            alt_p = os.path.join(alt_dir, vname)
+            if os.path.exists(alt_p):
+                video_path = alt_p
+                break
+    if not os.path.exists(video_path):
         return ""
     h = hashlib.md5(video_path.encode()).hexdigest()[:12]
     out_path = THUMBS_DIR / f"thumb_{h}.jpg"
@@ -710,6 +719,7 @@ def create_bounded_video_snippet(
     temporal_padding: float = 0.5,
     max_width: int = 640,
     bbox_timeline: Optional[List[Dict[str, Any]]] = None,
+    max_duration: Optional[float] = None,
 ) -> str:
     """
     Creates an ultra-fast, web-optimized H.264 MP4 video snippet of the target event
@@ -719,15 +729,25 @@ def create_bounded_video_snippet(
     1. Continuous OpenCV Sequential Read: Eliminates FFmpeg decode keyframe-jumping artifacts.
     2. Dynamic Optical Flow Tracking: Lucas-Kanade pyramid tracking glides bounding box and match
        badge with moving subjects across frames (never frozen or stuck).
-    3. Max Duration Capping (8.0s): Prevents excessively long merged event videos from bloating UI.
+    3. Full Window & Duration Alignment: Renders the complete event duration when max_duration is None,
+       or cleanly caps to max_duration when explicitly requested.
     4. Proximity Merge Timeline Support: Respects `bbox_timeline`; leaves merged gaps clean without boxes.
     5. Direct FFmpeg H.264 Encoding: Ultrafast zero-latency MP4 with +faststart for immediate HTML5 playback.
     6. Deterministic Disk Caching: Instantaneous 0ms return for repeated requests.
     """
-    if not video_path or not os.path.exists(video_path):
+    if not video_path:
+        return ""
+    if not os.path.exists(video_path):
+        vname = Path(video_path).name
+        for alt_dir in ["sample_videos_demo", "demo_videos_hq", "uploaded_videos"]:
+            alt_p = os.path.join(alt_dir, vname)
+            if os.path.exists(alt_p):
+                video_path = alt_p
+                break
+    if not os.path.exists(video_path):
         return ""
 
-    # Generate permanent cache hash (including dynamic tracking tag)
+    # Generate permanent cache hash (including dynamic tracking and full window tags)
     stem = Path(video_path).stem
     if bbox and len(bbox) >= 4:
         box_str = "_".join(f"{float(v):.2f}" for v in bbox[:4])
@@ -736,7 +756,8 @@ def create_bounded_video_snippet(
     lbl_str = (label or "").strip()
     has_timeline = bool(bbox_timeline and len(bbox_timeline) > 0)
     tl_str = json.dumps(bbox_timeline, sort_keys=True) if has_timeline else "notimeline"
-    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}_{tl_str}_dyn_track_v2"
+    md_str = f"maxdur_{max_duration:.2f}" if max_duration is not None else "fullwin"
+    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}_{tl_str}_{md_str}_fullwin_v3"
     clip_hash = hashlib.md5(cache_key.encode()).hexdigest()[:12]
     if not output_path:
         output_path = str(SNIPPETS_DIR / f"snippet_{stem}_{clip_hash}.mp4")
@@ -766,14 +787,13 @@ def create_bounded_video_snippet(
     out_w = out_w if out_w % 2 == 0 else max(2, out_w - 1)
     out_h = out_h if out_h % 2 == 0 else max(2, out_h - 1)
 
-    # 3. Calculate time window with temporal padding and max duration cap (8.0s)
-    max_duration = 8.0
+    # 3. Calculate time window with temporal padding and optional max duration cap
     eff_start = max(0.0, float(start_ts) - float(temporal_padding))
     eff_end = min(total_dur, float(end_ts) + float(temporal_padding))
     if eff_end <= eff_start:
         eff_end = min(total_dur, eff_start + 1.2)
-    if (eff_end - eff_start) > max_duration:
-        eff_end = min(total_dur, eff_start + max_duration)
+    if max_duration is not None and (eff_end - eff_start) > float(max_duration):
+        eff_end = min(total_dur, eff_start + float(max_duration))
     duration = max(0.3, eff_end - eff_start)
 
     # 4. Scale bbox and bbox_timeline to preview dimensions in pixel coordinates
@@ -931,7 +951,7 @@ def create_bounded_video_snippet(
             del curr_gray
 
         proc.stdin.close()
-        proc.wait(timeout=30)
+        proc.wait(timeout=max(60, int(duration * 2)))
         if proc.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
             rendered = True
     except Exception as e:
@@ -1035,6 +1055,7 @@ def batch_pregenerate_bounded_snippets(
     events: List[Dict[str, Any]],
     max_workers: int = 4,
     limit: int = 6,
+    max_duration: Optional[float] = None,
 ) -> Dict[int, str]:
     """
     Pre-generates bounded video snippets concurrently using ThreadPoolExecutor
@@ -1044,6 +1065,7 @@ def batch_pregenerate_bounded_snippets(
         events: List of event dictionaries from search results.
         max_workers: Concurrency level (default 4).
         limit: Number of top events to pre-generate (default 6).
+        max_duration: Optional duration cap in seconds (default None renders full window).
 
     Returns:
         Mapping of event index -> local path of generated MP4 snippet.
@@ -1084,6 +1106,7 @@ def batch_pregenerate_bounded_snippets(
                 match_pct=pct,
                 temporal_padding=0.5,
                 bbox_timeline=bbox_timeline,
+                max_duration=max_duration,
             )
             if snip and os.path.exists(snip):
                 ev["snippet_path"] = snip
