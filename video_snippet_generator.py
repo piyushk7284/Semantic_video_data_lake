@@ -15,13 +15,14 @@ Features:
 import os
 import sys
 import time
+import json
 import uuid
 import shutil
 import hashlib
 import logging
 import subprocess
 from pathlib import Path
-from typing import Union, Tuple, List, Optional
+from typing import Union, Tuple, List, Optional, Any, Dict
 
 import cv2
 import numpy as np
@@ -297,10 +298,13 @@ def generate_bounded_video_clip(
     output_dir: str = "./thumbnails",
     pad_sec: float = 0.5,
     box_color: Union[str, Tuple[int, int, int], None] = None,
+    bbox_timeline: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     """Extracts a subclip between start_ts and end_ts, draws surveillance bounding box
 
     and badge if provided, encodes into web-compatible MP4 with permanent deterministic caching.
+    Supports temporal merging: if `bbox_timeline` is provided, bounding boxes are only drawn
+    during active intervals, leaving gaps between merged events clean without bounding boxes.
 
     Returns:
         Path to cached MP4 file on disk, or empty string on failure.
@@ -332,10 +336,12 @@ def generate_bounded_video_clip(
     # Deterministic MD5 cache key
     has_bbox = bbox is not None and len(bbox) >= 4 and any(float(v) > 0 for v in bbox[:4])
     norm_bbox = tuple(round(float(c), 3) for c in bbox[:4]) if has_bbox else None
+    has_timeline = bool(bbox_timeline and len(bbox_timeline) > 0)
+    tl_str = json.dumps(bbox_timeline, sort_keys=True) if has_timeline else "notimeline"
     cache_string = (
         f"{os.path.abspath(video_path)}:"
         f"{clip_start:.2f}:{clip_end:.2f}:"
-        f"{norm_bbox}:{label.strip()}:{match_pct}:{box_color}"
+        f"{norm_bbox}:{label.strip()}:{match_pct}:{box_color}:{tl_str}"
     )
     cache_hash = hashlib.md5(cache_string.encode("utf-8")).hexdigest()[:16]
     out_path = out_dir / f"clip_{cache_hash}.mp4"
@@ -347,11 +353,12 @@ def generate_bounded_video_clip(
     temp_id = f"{os.getpid()}_{uuid.uuid4().hex[:6]}"
     temp_out_path = out_dir / f"tmp_clip_{cache_hash}_{temp_id}.mp4"
     ffmpeg_bin = find_ffmpeg()
+    should_draw = has_bbox or has_timeline
 
     # ─────────────────────────────────────────────────────────────────────────
     # CASE 1: No bounding box -> High-speed direct trim with faststart
     # ─────────────────────────────────────────────────────────────────────────
-    if not has_bbox and ffmpeg_bin:
+    if not should_draw and ffmpeg_bin:
         try:
             cmd = [
                 ffmpeg_bin, "-y",
@@ -430,11 +437,25 @@ def generate_bounded_video_clip(
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.PIPE,
                 )
-                for _ in range(total_frames_to_write):
+                for frame_idx in range(total_frames_to_write):
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
-                    if has_bbox:
+                    frame_ts = clip_start + (frame_idx / max(1.0, src_fps))
+                    if has_timeline:
+                        for interval in bbox_timeline:
+                            i_start = float(interval.get("start_ts", 0.0))
+                            i_end = float(interval.get("end_ts", 0.0))
+                            if i_start <= frame_ts <= i_end:
+                                int_box = interval.get("bbox")
+                                if int_box and len(int_box) >= 4:
+                                    int_label = interval.get("label", label)
+                                    int_match = interval.get("match_pct", match_pct)
+                                    int_color = interval.get("box_color") or interval.get("color") or box_color
+                                    frame = draw_surveillance_box(
+                                        frame, int_box, label=int_label, match_pct=int_match, box_color=int_color
+                                    )
+                    elif has_bbox:
                         frame = draw_surveillance_box(
                             frame, bbox, label=label, match_pct=match_pct, box_color=box_color
                         )
@@ -479,11 +500,25 @@ def generate_bounded_video_clip(
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.PIPE,
                     )
-                    for _ in range(total_frames_to_write):
+                    for frame_idx in range(total_frames_to_write):
                         ret, frame = cap.read()
                         if not ret or frame is None:
                             break
-                        if has_bbox:
+                        frame_ts = clip_start + (frame_idx / max(1.0, src_fps))
+                        if has_timeline:
+                            for interval in bbox_timeline:
+                                i_start = float(interval.get("start_ts", 0.0))
+                                i_end = float(interval.get("end_ts", 0.0))
+                                if i_start <= frame_ts <= i_end:
+                                    int_box = interval.get("bbox")
+                                    if int_box and len(int_box) >= 4:
+                                        int_label = interval.get("label", label)
+                                        int_match = interval.get("match_pct", match_pct)
+                                        int_color = interval.get("box_color") or interval.get("color") or box_color
+                                        frame = draw_surveillance_box(
+                                            frame, int_box, label=int_label, match_pct=int_match, box_color=int_color
+                                        )
+                        elif has_bbox:
                             frame = draw_surveillance_box(
                                 frame, bbox, label=label, match_pct=match_pct, box_color=box_color
                             )
@@ -505,11 +540,25 @@ def generate_bounded_video_clip(
             fourcc = cv2.VideoWriter_fourcc(*"mp4v")
             writer = cv2.VideoWriter(str(raw_tmp), fourcc, src_fps, (out_w, out_h))
             try:
-                for _ in range(total_frames_to_write):
+                for frame_idx in range(total_frames_to_write):
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
-                    if has_bbox:
+                    frame_ts = clip_start + (frame_idx / max(1.0, src_fps))
+                    if has_timeline:
+                        for interval in bbox_timeline:
+                            i_start = float(interval.get("start_ts", 0.0))
+                            i_end = float(interval.get("end_ts", 0.0))
+                            if i_start <= frame_ts <= i_end:
+                                int_box = interval.get("bbox")
+                                if int_box and len(int_box) >= 4:
+                                    int_label = interval.get("label", label)
+                                    int_match = interval.get("match_pct", match_pct)
+                                    int_color = interval.get("box_color") or interval.get("color") or box_color
+                                    frame = draw_surveillance_box(
+                                        frame, int_box, label=int_label, match_pct=int_match, box_color=int_color
+                                    )
+                    elif has_bbox:
                         frame = draw_surveillance_box(
                             frame, bbox, label=label, match_pct=match_pct, box_color=box_color
                         )

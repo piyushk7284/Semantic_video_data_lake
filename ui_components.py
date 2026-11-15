@@ -588,10 +588,15 @@ def create_bounded_video_snippet(
     color: Tuple[int, int, int] = (16, 185, 129),
     temporal_padding: float = 0.5,
     max_width: int = 640,
+    bbox_timeline: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     """
     Creates an ultra-fast, web-optimized H.264 MP4 video snippet of the target event
     with anti-aliased surveillance bounding box and match badge overlaid on every frame.
+
+    Supports temporal merging via `bbox_timeline`:
+    If `bbox_timeline` is provided, bounding boxes are only drawn during active intervals.
+    Gaps between merged events (no detection) have no bounding box drawn.
 
     Performance & Resource Optimizations:
     1. Zero intermediate disk writes: pipes frames directly to FFmpeg.
@@ -613,6 +618,7 @@ def create_bounded_video_snippet(
         color: RGB bounding box color (Emerald default).
         temporal_padding: Seconds before and after event to preserve context.
         max_width: Downscaled width limit for container playback (default 640).
+        bbox_timeline: Optional list of active detection intervals with their respective bboxes.
 
     Returns:
         Absolute or relative path to the generated MP4 file.
@@ -627,7 +633,9 @@ def create_bounded_video_snippet(
     else:
         box_str = "nobox"
     lbl_str = (label or "").strip()
-    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}"
+    has_timeline = bool(bbox_timeline and len(bbox_timeline) > 0)
+    tl_str = json.dumps(bbox_timeline, sort_keys=True) if has_timeline else "notimeline"
+    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}_{tl_str}"
     clip_hash = hashlib.md5(cache_key.encode()).hexdigest()[:12]
     if not output_path:
         output_path = str(SNIPPETS_DIR / f"snippet_{stem}_{clip_hash}.mp4")
@@ -664,26 +672,47 @@ def create_bounded_video_snippet(
         eff_end = min(total_dur, eff_start + 1.2)
     duration = max(0.3, eff_end - eff_start)
 
-    # 4. Scale bbox to preview dimensions if given in pixel coordinates
+    # 4. Scale bbox and bbox_timeline to preview dimensions if given in pixel coordinates
     has_bbox = bbox is not None and len(bbox) >= 4 and any(float(v) > 0 for v in bbox[:4])
+    scale_x = out_w / max(1, raw_w) if raw_w != out_w else 1.0
+    scale_y = out_h / max(1, raw_h) if raw_h != out_h else 1.0
+
     if has_bbox:
         coords = [float(v) for v in bbox[:4]]
-        if max(coords) > 1.0 and (raw_w != out_w or raw_h != out_h):
-            scale_x = out_w / max(1, raw_w)
-            scale_y = out_h / max(1, raw_h)
+        if max(coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
             scaled_bbox = [coords[0] * scale_x, coords[1] * scale_y, coords[2] * scale_x, coords[3] * scale_y]
         else:
             scaled_bbox = coords
     else:
         scaled_bbox = None
 
+    scaled_timeline = []
+    if has_timeline:
+        for it in bbox_timeline:
+            it_copy = dict(it)
+            it_box = it.get("bbox")
+            if it_box and len(it_box) >= 4:
+                b_coords = [float(v) for v in it_box[:4]]
+                if max(b_coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
+                    it_copy["bbox"] = [
+                        b_coords[0] * scale_x,
+                        b_coords[1] * scale_y,
+                        b_coords[2] * scale_x,
+                        b_coords[3] * scale_y,
+                    ]
+                else:
+                    it_copy["bbox"] = b_coords
+            scaled_timeline.append(it_copy)
+
     # Atomic temporary target file
     temp_id = f"{os.getpid()}_{uuid.uuid4().hex[:6]}"
     temp_out = f"{output_path}.{temp_id}.tmp.mp4"
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
 
+    should_draw = has_bbox or has_timeline
+
     # FAST PATH 1: No bounding box -> direct stream trim with -ss before -i
-    if not has_bbox:
+    if not should_draw:
         try:
             trim_cmd = [
                 ffmpeg_bin, "-y",
@@ -754,12 +783,32 @@ def create_bounded_video_snippet(
     try:
         proc_in = subprocess.Popen(cmd_in, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         proc_out = subprocess.Popen(cmd_out, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        frame_idx = 0
         while True:
             data = proc_in.stdout.read(frame_len)
             if not data or len(data) < frame_len:
                 break
             frame = np.frombuffer(data, dtype=np.uint8).reshape((out_h, out_w, 3)).copy()
-            if has_bbox:
+            frame_ts = eff_start + (frame_idx / max(1.0, fps))
+
+            if has_timeline:
+                for interval in scaled_timeline:
+                    i_start = float(interval.get("start_ts", 0.0))
+                    i_end = float(interval.get("end_ts", 0.0))
+                    if i_start <= frame_ts <= i_end:
+                        int_box = interval.get("bbox")
+                        if int_box and len(int_box) >= 4:
+                            int_label = interval.get("label", label)
+                            int_match = interval.get("match_pct", match_pct)
+                            int_color = interval.get("color", color)
+                            frame = draw_bounding_box_on_image(
+                                frame,
+                                bbox=int_box,
+                                label=int_label,
+                                match_pct=int_match,
+                                color=int_color,
+                            )
+            elif has_bbox:
                 frame = draw_bounding_box_on_image(
                     frame,
                     bbox=scaled_bbox,
@@ -767,7 +816,9 @@ def create_bounded_video_snippet(
                     match_pct=match_pct,
                     color=color,
                 )
+
             proc_out.stdin.write(frame.tobytes())
+            frame_idx += 1
             del frame
 
         proc_out.stdin.close()
@@ -809,13 +860,33 @@ def create_bounded_video_snippet(
             try:
                 pout = subprocess.Popen(cmd_out_vonly, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 num_frames = max(1, int(fps * duration))
+                frame_idx = 0
                 for _ in range(num_frames):
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
                     if (frame.shape[1], frame.shape[0]) != (out_w, out_h):
                         frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
-                    if has_bbox:
+                    frame_ts = eff_start + (frame_idx / max(1.0, fps))
+
+                    if has_timeline:
+                        for interval in scaled_timeline:
+                            i_start = float(interval.get("start_ts", 0.0))
+                            i_end = float(interval.get("end_ts", 0.0))
+                            if i_start <= frame_ts <= i_end:
+                                int_box = interval.get("bbox")
+                                if int_box and len(int_box) >= 4:
+                                    int_label = interval.get("label", label)
+                                    int_match = interval.get("match_pct", match_pct)
+                                    int_color = interval.get("color", color)
+                                    frame = draw_bounding_box_on_image(
+                                        frame,
+                                        bbox=int_box,
+                                        label=int_label,
+                                        match_pct=int_match,
+                                        color=int_color,
+                                    )
+                    elif has_bbox:
                         frame = draw_bounding_box_on_image(
                             frame,
                             bbox=scaled_bbox,
@@ -823,7 +894,9 @@ def create_bounded_video_snippet(
                             match_pct=match_pct,
                             color=color,
                         )
+
                     pout.stdin.write(frame.tobytes())
+                    frame_idx += 1
                     del frame
                 pout.stdin.close()
                 pout.wait(timeout=25)
@@ -884,6 +957,7 @@ def batch_pregenerate_bounded_snippets(
             bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
             lbl = ev.get("class_name", "")
             pct = float(ev.get("relevance_score", 95.0) or 95.0)
+            bbox_timeline = ev.get("bbox_timeline")
 
             snip = create_bounded_video_snippet(
                 video_path=vpath,
@@ -893,6 +967,7 @@ def batch_pregenerate_bounded_snippets(
                 label=lbl,
                 match_pct=pct,
                 temporal_padding=0.5,
+                bbox_timeline=bbox_timeline,
             )
             if snip and os.path.exists(snip):
                 ev["snippet_path"] = snip
@@ -1593,6 +1668,7 @@ def render_search_results_grid(
                 snippet_path = ev.get("snippet_path")
                 if not snippet_path or not os.path.exists(snippet_path):
                     ev_bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+                    ev_timeline = ev.get("bbox_timeline")
                     snippet_path = create_bounded_video_snippet(
                         video_path=vpath,
                         start_ts=start_ts,
@@ -1600,6 +1676,7 @@ def render_search_results_grid(
                         bbox=ev_bbox,
                         label=cls_name,
                         match_pct=match_score,
+                        bbox_timeline=ev_timeline,
                     )
                     if snippet_path:
                         ev["snippet_path"] = snippet_path
@@ -1728,6 +1805,7 @@ def render_chat_results_stream(
                 # 1. Resolve Bounded Video Snippet (Deterministic Cache or Pregenerated)
                 snippet_path = ev.get("snippet_path")
                 if not snippet_path or not os.path.exists(snippet_path):
+                    ev_timeline = ev.get("bbox_timeline")
                     snippet_path = create_bounded_video_snippet(
                         video_path=vpath,
                         start_ts=start_t,
@@ -1735,6 +1813,7 @@ def render_chat_results_stream(
                         bbox=bbox,
                         label=cls_name,
                         match_pct=match_score,
+                        bbox_timeline=ev_timeline,
                     )
                     if snippet_path:
                         ev["snippet_path"] = snippet_path

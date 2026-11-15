@@ -4,7 +4,7 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/ultralytics_cfg")
 import time
 import logging
-from typing import Any, Optional
+from typing import Any, Optional, List, Dict, Tuple, Union
 import cv2
 import torch
 import lancedb
@@ -369,6 +369,215 @@ def expand_query(text: str) -> list[str]:
         f"a surveillance shot of {text_lower}",
         f"a CCTV capture of a {text_lower}"
     ]
+
+
+def merge_and_deduplicate_temporal_windows(
+    results: list[dict[str, Any]],
+    max_gap_sec: float = 5.0,
+) -> list[dict[str, Any]]:
+    """
+    Deduplicates and merges overlapping, subset, or proximate temporal windows for search results.
+
+    Requirements:
+    1. Group candidate results by video_path.
+    2. For each video group, sort events by start_ts.
+    3. Merge logic:
+       - If event B's window is a subset of event A (or identical): merge into event A.
+       - If event B overlaps with event A (start_b <= end_a): merge into single event with window [min(start_a, start_b), max(end_a, end_b)].
+       - If the gap between event A and event B is <= max_gap_sec (start_b - end_a <= max_gap_sec): merge into single event with window [start_a, max(end_a, end_b)].
+       - If start_b - end_a > max_gap_sec: keep as distinct separate events.
+    4. For merged events:
+       - Construct a `bbox_timeline: List[Dict[str, Any]]` field containing each active detection interval:
+         [{"start_ts": s, "end_ts": e, "bbox": bbox, "label": label, "match_pct": relevance_score}, ...]
+         This ensures downstream snippet generators know exactly which frames have bounding boxes and
+         which gap frames must NOT have any bounding box!
+       - Set merged event's start_ts = min(starts), end_ts = max(ends), duration_sec = end_ts - start_ts.
+       - Set relevance_score = max([constituent scores]).
+       - Inherit representative metadata (highest scoring crop_path, class_name, matched_description, attributes, etc.).
+       - Set bbox = primary_bbox for backwards compatibility.
+    """
+    if not results:
+        return []
+
+    # Helper to extract start and end timestamps safely
+    def _get_start_end(ev: dict[str, Any]) -> tuple[float, float]:
+        s = float(ev.get("start_ts", 0.0) or 0.0)
+        dur = float(ev.get("duration_sec", 0.0) or 0.0)
+        e = float(ev.get("end_ts", s + dur) or (s + dur))
+        if e < s:
+            e = s + max(0.0, dur)
+        return s, e
+
+    # 1. Group candidate results by video_path
+    video_groups: dict[str, list[dict[str, Any]]] = {}
+    for r in results:
+        vp = str(r.get("video_path", ""))
+        video_groups.setdefault(vp, []).append(r)
+
+    merged_all: list[dict[str, Any]] = []
+
+    for vp, events in video_groups.items():
+        if not events:
+            continue
+
+        # 2. For each video group, sort events by start_ts
+        sorted_events = sorted(
+            events,
+            key=lambda x: (
+                _get_start_end(x)[0],
+                _get_start_end(x)[1],
+                -float(x.get("relevance_score", 0.0) or 0.0),
+            )
+        )
+
+        # 3. Iterative clustering by overlap, subset, or gap <= max_gap_sec
+        clusters: list[list[dict[str, Any]]] = []
+        current_cluster: list[dict[str, Any]] = []
+        cluster_end: float = -1.0
+
+        for ev in sorted_events:
+            s, e = _get_start_end(ev)
+            if not current_cluster:
+                current_cluster = [ev]
+                cluster_end = e
+            else:
+                gap = s - cluster_end
+                if gap <= max_gap_sec:
+                    # Merge into current cluster (subset, overlap, or proximity gap <= max_gap_sec)
+                    current_cluster.append(ev)
+                    if e > cluster_end:
+                        cluster_end = e
+                else:
+                    # Start distinct separate event cluster
+                    clusters.append(current_cluster)
+                    current_cluster = [ev]
+                    cluster_end = e
+
+        if current_cluster:
+            clusters.append(current_cluster)
+
+        # 4. Construct unified merged event for each cluster
+        for cluster in clusters:
+            if len(cluster) == 1:
+                ev = cluster[0].copy()
+                s, e = _get_start_end(ev)
+                ev["start_ts"] = round(s, 2)
+                ev["end_ts"] = round(e, 2)
+                ev["duration_sec"] = round(max(0.0, e - s), 2)
+
+                primary_bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box")
+                if "bbox_timeline" not in ev or not ev["bbox_timeline"]:
+                    lbl = ev.get("class_name") or ev.get("label", "")
+                    pct = float(ev.get("relevance_score", 0.0) or 0.0)
+                    ev["bbox_timeline"] = [{
+                        "start_ts": round(s, 2),
+                        "end_ts": round(e, 2),
+                        "bbox": primary_bbox,
+                        "label": lbl,
+                        "match_pct": round(pct, 1),
+                    }]
+                if primary_bbox is not None and "bbox" not in ev:
+                    ev["bbox"] = primary_bbox
+                ev["num_merged_events"] = 1
+                merged_all.append(ev)
+            else:
+                # Representative event: highest relevance_score
+                primary = max(
+                    cluster,
+                    key=lambda x: (
+                        float(x.get("relevance_score", 0.0) or 0.0),
+                        float(x.get("raw_similarity", 0.0) or 0.0),
+                        float(x.get("duration_sec", 0.0) or 0.0),
+                    )
+                )
+
+                merged_ev = primary.copy()
+                starts = [_get_start_end(x)[0] for x in cluster]
+                ends = [_get_start_end(x)[1] for x in cluster]
+                min_s = min(starts)
+                max_e = max(ends)
+
+                merged_ev["start_ts"] = round(min_s, 2)
+                merged_ev["end_ts"] = round(max_e, 2)
+                merged_ev["duration_sec"] = round(max(0.0, max_e - min_s), 2)
+                merged_ev["relevance_score"] = max(float(x.get("relevance_score", 0.0) or 0.0) for x in cluster)
+                if "raw_similarity" in primary:
+                    merged_ev["raw_similarity"] = max(float(x.get("raw_similarity", 0.0) or 0.0) for x in cluster)
+
+                primary_bbox = primary.get("bbox") or primary.get("box") or primary.get("last_box")
+                if primary_bbox is None:
+                    for x in cluster:
+                        b = x.get("bbox") or x.get("box") or x.get("last_box")
+                        if b is not None:
+                            primary_bbox = b
+                            break
+                merged_ev["bbox"] = primary_bbox
+
+                # Construct bbox_timeline preserving distinct detection windows
+                timeline: list[dict[str, Any]] = []
+                for x in cluster:
+                    if x.get("bbox_timeline") and isinstance(x["bbox_timeline"], list):
+                        for sub_t in x["bbox_timeline"]:
+                            timeline.append(sub_t)
+                    else:
+                        xs, xe = _get_start_end(x)
+                        xb = x.get("bbox") or x.get("box") or x.get("last_box") or primary_bbox
+                        xl = x.get("class_name") or x.get("label", "")
+                        xp = float(x.get("relevance_score", 0.0) or 0.0)
+                        timeline.append({
+                            "start_ts": round(xs, 2),
+                            "end_ts": round(xe, 2),
+                            "bbox": xb,
+                            "label": xl,
+                            "match_pct": round(xp, 1),
+                        })
+
+                # Sort timeline by start_ts and deduplicate exact duplicate intervals
+                timeline = sorted(timeline, key=lambda t: (float(t["start_ts"]), float(t["end_ts"])))
+                deduped_timeline: list[dict[str, Any]] = []
+                for entry in timeline:
+                    if deduped_timeline:
+                        prev = deduped_timeline[-1]
+                        if (
+                            abs(prev["start_ts"] - entry["start_ts"]) < 0.1 and
+                            abs(prev["end_ts"] - entry["end_ts"]) < 0.1 and
+                            prev.get("bbox") == entry.get("bbox")
+                        ):
+                            prev["match_pct"] = max(prev["match_pct"], entry["match_pct"])
+                            continue
+                    deduped_timeline.append(entry)
+
+                merged_ev["bbox_timeline"] = deduped_timeline
+                merged_ev["num_merged_events"] = len(cluster)
+
+                # Consolidate alerts and flags across cluster
+                for x in cluster:
+                    for tag_key in ["threat_tag", "pose_tag", "ppe_tag", "gunshot_tag", "intrusion_tag", "event_tag"]:
+                        val = x.get(tag_key)
+                        if val and not merged_ev.get(tag_key):
+                            merged_ev[tag_key] = val
+                    if float(x.get("gunshot_conf", 0.0) or 0.0) > float(merged_ev.get("gunshot_conf", 0.0) or 0.0):
+                        merged_ev["gunshot_conf"] = x["gunshot_conf"]
+                    if float(x.get("intrusion_score", 0.0) or 0.0) > float(merged_ev.get("intrusion_score", 0.0) or 0.0):
+                        merged_ev["intrusion_score"] = x["intrusion_score"]
+                    if x.get("attribute_verified", False):
+                        merged_ev["attribute_verified"] = True
+                    if x.get("vlm_verified", False):
+                        merged_ev["vlm_verified"] = True
+
+                merged_all.append(merged_ev)
+
+    # Re-sort merged events across all videos by ranking criteria
+    merged_all.sort(
+        key=lambda x: (
+            float(x.get("relevance_score", 0.0) or 0.0),
+            1 if (x.get("threat_tag") or x.get("pose_tag") == "fall_detected" or x.get("event_tag") in ["hazard", "fall_alert", "weapon_threat"]) else 0,
+            float(x.get("raw_similarity", 0.0) or 0.0),
+        ),
+        reverse=True,
+    )
+
+    return merged_all
 
 
 class SemanticVideoDataLake:
@@ -1517,9 +1726,14 @@ class SemanticVideoDataLake:
             ),
             reverse=True,
         )
-        return filtered[:limit]
+
+        # Apply robust temporal deduplication and merging across proximity windows
+        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0)
+
+        return merged[:limit]
 
     search = search_lake
+    merge_and_deduplicate_temporal_windows = staticmethod(merge_and_deduplicate_temporal_windows)
 
     def reset_tracker(self):
         """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
