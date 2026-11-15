@@ -97,17 +97,33 @@ _NEG_PROMPT = (
 def _ffmpeg_extract_audio(video_path: str, out_wav: str, sr: int = _SR) -> bool:
     """
     Extracts mono audio from *video_path* to *out_wav* (16-bit PCM WAV) at
-    *sr* Hz using ffmpeg.  Returns True on success, False if the video has no
+    *sr* Hz using ffmpeg. Returns True on success, False if the video has no
     audio track or ffmpeg fails.
     """
+    # 1. Quick probe to verify if video has an audio stream
+    try:
+        probe_res = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(video_path)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=10,
+        )
+        if not probe_res.stdout.strip():
+            logger.info(f"No audio stream present in {video_path}")
+            return False
+    except Exception:
+        pass
+
+    # 2. Extract mono audio safely
     cmd = [
         "ffmpeg", "-y",
-        "-i", video_path,
-        "-vn",                    # strip video
-        "-acodec", "pcm_s16le",   # 16-bit PCM
-        "-ac", "1",               # mono
-        "-ar", str(sr),           # target sample-rate
-        out_wav,
+        "-err_detect", "ignore_err",
+        "-i", str(video_path),
+        "-vn", "-sn", "-dn",
+        "-acodec", "pcm_s16le",
+        "-ac", "1",
+        "-ar", str(sr),
+        str(out_wav),
     ]
     try:
         result = subprocess.run(
@@ -116,13 +132,11 @@ def _ffmpeg_extract_audio(video_path: str, out_wav: str, sr: int = _SR) -> bool:
             stderr=subprocess.PIPE,
             timeout=120,
         )
-        # ffmpeg exit-code 0 AND the file must be non-empty
-        if result.returncode == 0 and os.path.getsize(out_wav) > 44:
+        if result.returncode == 0 and os.path.exists(out_wav) and os.path.getsize(out_wav) > 44:
             return True
-        # Detect "no audio stream" in ffmpeg stderr
         stderr = result.stderr.decode("utf-8", errors="ignore").lower()
-        if "no audio" in stderr or "audio stream" in stderr:
-            logger.info(f"No audio track found in {video_path}")
+        if "no audio" in stderr or "audio stream" in stderr or result.returncode == 234 or "obu" in stderr:
+            logger.info(f"Audio extraction skipped for {video_path} (returncode={result.returncode})")
         else:
             logger.warning(
                 f"ffmpeg exited with code {result.returncode}: "

@@ -6,6 +6,9 @@ modular AI detector hub, and on-demand VLM auditing.
 """
 
 import os
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, module="open_clip")
+warnings.filterwarnings("ignore", message=".*QuickGELU mismatch.*")
 import json
 import time
 import shutil

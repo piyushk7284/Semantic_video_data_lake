@@ -1,4 +1,7 @@
 import os
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, module="open_clip")
+warnings.filterwarnings("ignore", message=".*QuickGELU mismatch.*")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/ultralytics_cfg")
@@ -2357,7 +2360,17 @@ class SemanticVideoDataLake:
                 try:
                     results = futures["objects"].result()
                 except Exception as e:
-                    logger.warning(f"Object tracking error in batch: {e}")
+                    logger.debug(f"Object tracking error in batch: {e}, falling back to direct detection")
+                    try:
+                        results = self.detector(
+                            batch_frames,
+                            verbose=False,
+                            conf=0.22,
+                            imgsz=optimal_imgsz,
+                        )
+                    except Exception as e2:
+                        logger.warning(f"Fallback object detection error: {e2}")
+                        results = []
 
             for res, ts, frm in zip(results, batch_timestamps, batch_frames):
                 active_in_frame = []
