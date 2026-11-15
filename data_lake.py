@@ -371,6 +371,34 @@ def expand_query(text: str) -> list[str]:
     ]
 
 
+def _sanitize_bbox(b: Any) -> Optional[list]:
+    """Sanitizes and validates a bounding box into a 4-element list [x1, y1, x2, y2]."""
+    if b is None:
+        return None
+    if isinstance(b, str):
+        try:
+            import json
+            b = json.loads(b)
+        except Exception:
+            return None
+    if hasattr(b, "tolist"):
+        try:
+            b = b.tolist()
+        except Exception:
+            pass
+    if isinstance(b, (list, tuple)) and len(b) >= 4:
+        try:
+            res = []
+            for v in b[:4]:
+                fv = float(v)
+                res.append(int(fv) if fv == int(fv) and not isinstance(v, float) else round(fv, 4))
+            if any(float(v) > 0 for v in res):
+                return res
+        except Exception:
+            return None
+    return None
+
+
 def merge_and_deduplicate_temporal_windows(
     results: list[dict[str, Any]],
     max_gap_sec: float = 5.0,
@@ -465,7 +493,10 @@ def merge_and_deduplicate_temporal_windows(
                 ev["end_ts"] = round(e, 2)
                 ev["duration_sec"] = round(max(0.0, e - s), 2)
 
-                primary_bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box")
+                raw_b = _sanitize_bbox(ev.get("bbox") or ev.get("box") or ev.get("last_box"))
+                primary_bbox = raw_b if raw_b is not None else [0.2, 0.2, 0.8, 0.8]
+                ev["bbox"] = primary_bbox
+
                 if "bbox_timeline" not in ev or not ev["bbox_timeline"]:
                     lbl = ev.get("class_name") or ev.get("label", "")
                     pct = float(ev.get("relevance_score", 0.0) or 0.0)
@@ -476,8 +507,11 @@ def merge_and_deduplicate_temporal_windows(
                         "label": lbl,
                         "match_pct": round(pct, 1),
                     }]
-                if primary_bbox is not None and "bbox" not in ev:
-                    ev["bbox"] = primary_bbox
+                else:
+                    for entry in ev["bbox_timeline"]:
+                        ent_b = _sanitize_bbox(entry.get("bbox"))
+                        entry["bbox"] = ent_b if ent_b is not None else primary_bbox
+
                 ev["num_merged_events"] = 1
                 merged_all.append(ev)
             else:
@@ -504,13 +538,14 @@ def merge_and_deduplicate_temporal_windows(
                 if "raw_similarity" in primary:
                     merged_ev["raw_similarity"] = max(float(x.get("raw_similarity", 0.0) or 0.0) for x in cluster)
 
-                primary_bbox = primary.get("bbox") or primary.get("box") or primary.get("last_box")
-                if primary_bbox is None:
+                raw_b = _sanitize_bbox(primary.get("bbox") or primary.get("box") or primary.get("last_box"))
+                if raw_b is None:
                     for x in cluster:
-                        b = x.get("bbox") or x.get("box") or x.get("last_box")
-                        if b is not None:
-                            primary_bbox = b
+                        cand_b = _sanitize_bbox(x.get("bbox") or x.get("box") or x.get("last_box"))
+                        if cand_b is not None:
+                            raw_b = cand_b
                             break
+                primary_bbox = raw_b if raw_b is not None else [0.2, 0.2, 0.8, 0.8]
                 merged_ev["bbox"] = primary_bbox
 
                 # Construct bbox_timeline preserving distinct detection windows
@@ -518,10 +553,14 @@ def merge_and_deduplicate_temporal_windows(
                 for x in cluster:
                     if x.get("bbox_timeline") and isinstance(x["bbox_timeline"], list):
                         for sub_t in x["bbox_timeline"]:
-                            timeline.append(sub_t)
+                            sub_copy = dict(sub_t)
+                            sb = _sanitize_bbox(sub_copy.get("bbox"))
+                            sub_copy["bbox"] = sb if sb is not None else primary_bbox
+                            timeline.append(sub_copy)
                     else:
                         xs, xe = _get_start_end(x)
-                        xb = x.get("bbox") or x.get("box") or x.get("last_box") or primary_bbox
+                        cand_xb = _sanitize_bbox(x.get("bbox") or x.get("box") or x.get("last_box"))
+                        xb = cand_xb if cand_xb is not None else primary_bbox
                         xl = x.get("class_name") or x.get("label", "")
                         xp = float(x.get("relevance_score", 0.0) or 0.0)
                         timeline.append({
@@ -536,6 +575,8 @@ def merge_and_deduplicate_temporal_windows(
                 timeline = sorted(timeline, key=lambda t: (float(t["start_ts"]), float(t["end_ts"])))
                 deduped_timeline: list[dict[str, Any]] = []
                 for entry in timeline:
+                    if not entry.get("bbox") or len(entry["bbox"]) < 4:
+                        entry["bbox"] = primary_bbox
                     if deduped_timeline:
                         prev = deduped_timeline[-1]
                         if (
@@ -711,7 +752,7 @@ class SemanticVideoDataLake:
             return self.table_name in self.db.table_names()
 
     def _ensure_table_schema(self, tbl):
-        """Ensures LanceDB table schema includes threat_tag, pose_tag, ppe_tag, gunshot_tag, gunshot_conf, intrusion_tag, and intrusion_score columns."""
+        """Ensures LanceDB table schema includes threat_tag, pose_tag, ppe_tag, gunshot_tag, gunshot_conf, intrusion_tag, intrusion_score, and bbox columns."""
         existing = set(tbl.schema.names)
         missing_str = {}
         missing_float = {}
@@ -722,6 +763,8 @@ class SemanticVideoDataLake:
             if col not in existing:
                 missing_float[col] = "0.0"
         all_missing = {**missing_str, **missing_float}
+        if "bbox" not in existing:
+            all_missing["bbox"] = "[0.2, 0.2, 0.8, 0.8]"
         if all_missing:
             try:
                 tbl.add_columns(all_missing)
@@ -1052,6 +1095,135 @@ class SemanticVideoDataLake:
         except Exception:
             pass
         return crop_path or ""
+
+    def resolve_tracklet_bbox(
+        self,
+        video_path: str,
+        start_ts: float,
+        class_name: str = "",
+        crop_path: Optional[str] = None,
+    ) -> list[float]:
+        """
+        Dynamically resolves a normalized [x1/w, y1/h, x2/w, y2/h] bounding box for a tracklet.
+        1. Fast seek to max(0.0, start_ts) * 1000.0 ms.
+        2. Run detector (YOLO11 takes ~10-15ms on Apple Silicon).
+        3. Match class_name or fallback to highest confidence detection.
+        4. Normalize to [round(x1/w, 4), round(y1/h, 4), round(x2/w, 4), round(y2/h, 4)].
+        5. Cache results in self._bbox_cache by (video_path, round(start_ts, 1), class_name).
+        6. Falls back to [0.2, 0.2, 0.8, 0.8] if frame seek or detection fails.
+        """
+        if not hasattr(self, "_bbox_cache"):
+            self._bbox_cache = {}
+
+        vp_str = str(video_path or "")
+        st_val = round(float(start_ts or 0.0), 1)
+        cls_str = str(class_name or "").lower().strip()
+        cache_key = (vp_str, st_val, cls_str)
+        if cache_key in self._bbox_cache:
+            return list(self._bbox_cache[cache_key])
+
+        default_box = [0.2, 0.2, 0.8, 0.8]
+
+        # Resolve video path if relative or symlink
+        resolved_vpath = None
+        if vp_str:
+            candidates = [
+                vp_str,
+                os.path.join("demo_videos_hq", Path(vp_str).name),
+                os.path.join("sample_videos", Path(vp_str).name),
+                os.path.join("videos", Path(vp_str).name),
+            ]
+            for cand in candidates:
+                if os.path.exists(cand):
+                    resolved_vpath = cand
+                    break
+
+        if not resolved_vpath or not os.path.exists(resolved_vpath):
+            self._bbox_cache[cache_key] = default_box
+            return list(default_box)
+
+        try:
+            cap = cv2.VideoCapture(resolved_vpath)
+            if not cap.isOpened():
+                self._bbox_cache[cache_key] = default_box
+                return list(default_box)
+
+            seek_ms = max(0.0, float(start_ts or 0.0) * 1000.0)
+            cap.set(cv2.CAP_PROP_POS_MSEC, seek_ms)
+            ret, frame = cap.read()
+            if not ret or frame is None or frame.size == 0:
+                # Seek fallback slightly earlier in video stream
+                cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, seek_ms - 200.0))
+                ret, frame = cap.read()
+            cap.release()
+
+            if not ret or frame is None or frame.size == 0:
+                self._bbox_cache[cache_key] = default_box
+                return list(default_box)
+
+            h, w = frame.shape[:2]
+            if h <= 0 or w <= 0:
+                self._bbox_cache[cache_key] = default_box
+                return list(default_box)
+
+            detector = getattr(self, "detector", None)
+            if detector is None:
+                self._bbox_cache[cache_key] = default_box
+                return list(default_box)
+
+            det_res = detector(frame, verbose=False)
+            if not det_res or len(det_res) == 0:
+                self._bbox_cache[cache_key] = default_box
+                return list(default_box)
+
+            boxes = det_res[0].boxes
+            if boxes is None or len(boxes) == 0:
+                self._bbox_cache[cache_key] = default_box
+                return list(default_box)
+
+            names = getattr(detector, "names", {}) or {}
+            best_box = None
+            best_conf = -1.0
+
+            # 1st pass: match class_name
+            if cls_str:
+                for b in boxes:
+                    cls_id = int(b.cls[0].item())
+                    det_label = str(names.get(cls_id, "")).lower()
+                    conf = float(b.conf[0].item())
+                    if cls_str == det_label or det_label in cls_str or cls_str in det_label:
+                        if conf > best_conf:
+                            best_conf = conf
+                            best_box = b
+
+            # 2nd pass: fallback to highest confidence detection
+            if best_box is None:
+                for b in boxes:
+                    conf = float(b.conf[0].item())
+                    if conf > best_conf:
+                        best_conf = conf
+                        best_box = b
+
+            if best_box is not None:
+                xyxy = best_box.xyxy[0].tolist()
+                x1 = max(0.0, min(float(w), float(xyxy[0])))
+                y1 = max(0.0, min(float(h), float(xyxy[1])))
+                x2 = max(0.0, min(float(w), float(xyxy[2])))
+                y2 = max(0.0, min(float(h), float(xyxy[3])))
+                norm_box = [
+                    round(max(0.0, min(1.0, x1 / max(1, w))), 4),
+                    round(max(0.0, min(1.0, y1 / max(1, h))), 4),
+                    round(max(0.0, min(1.0, x2 / max(1, w))), 4),
+                    round(max(0.0, min(1.0, y2 / max(1, h))), 4),
+                ]
+                self._bbox_cache[cache_key] = norm_box
+                return norm_box
+
+        except Exception as e:
+            logger.warning(f"resolve_tracklet_bbox failed for {resolved_vpath} at {start_ts}: {e}")
+
+        self._bbox_cache[cache_key] = default_box
+        return list(default_box)
 
     def is_night_video(self, video_path: str = None, crop_path: str = None) -> bool:
         """Determines if a video or evidence crop was recorded under low-light / night conditions."""
@@ -1727,6 +1899,19 @@ class SemanticVideoDataLake:
             reverse=True,
         )
 
+        # Resolve tracklet bounding boxes dynamically for candidate results
+        for r in filtered:
+            raw_b = _sanitize_bbox(r.get("bbox"))
+            if raw_b is None or raw_b == [0.2, 0.2, 0.8, 0.8]:
+                r["bbox"] = self.resolve_tracklet_bbox(
+                    r.get("video_path"),
+                    float(r.get("start_ts", 0.0) or 0.0),
+                    r.get("class_name", ""),
+                    r.get("crop_path"),
+                )
+            else:
+                r["bbox"] = raw_b
+
         # Apply robust temporal deduplication and merging across proximity windows
         merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0)
 
@@ -1828,10 +2013,22 @@ class SemanticVideoDataLake:
             pil_crop = Image.fromarray(cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB))
             pil_crops.append(pil_crop)
             class_names.append(str(final_cls))
+
+            lx1, ly1, lx2, ly2 = t.get("last_box", (0, 0, 1, 1))
+            fw, fh = t.get("frame_size", (1, 1))
+            fw, fh = max(1, fw), max(1, fh)
+            norm_box = [
+                round(max(0.0, min(1.0, float(lx1) / fw)), 4),
+                round(max(0.0, min(1.0, float(ly1) / fh)), 4),
+                round(max(0.0, min(1.0, float(lx2) / fw)), 4),
+                round(max(0.0, min(1.0, float(ly2) / fh)), 4),
+            ]
+
             track_meta.append({
                 "track_id": int(t["track_id"]),
                 "camera_id": str(t["camera_id"]),
                 "class_name": str(final_cls),
+                "bbox": norm_box,
                 "start_ts": float(t["start_ts"]),
                 "end_ts": float(t["end_ts"]),
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),
@@ -2558,10 +2755,22 @@ class SemanticVideoDataLake:
             pil_crop = Image.fromarray(cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB))
             pil_crops.append(pil_crop)
             class_names.append(str(final_cls))
+
+            lx1, ly1, lx2, ly2 = t.get("last_box", (0, 0, 1, 1))
+            fw, fh = t.get("frame_size", (1, 1))
+            fw, fh = max(1, fw), max(1, fh)
+            norm_box = [
+                round(max(0.0, min(1.0, float(lx1) / fw)), 4),
+                round(max(0.0, min(1.0, float(ly1) / fh)), 4),
+                round(max(0.0, min(1.0, float(lx2) / fw)), 4),
+                round(max(0.0, min(1.0, float(ly2) / fh)), 4),
+            ]
+
             track_meta.append({
                 "track_id": int(t["track_id"]),
                 "camera_id": str(t["camera_id"]),
                 "class_name": str(final_cls),
+                "bbox": norm_box,
                 "start_ts": float(t["start_ts"]),
                 "end_ts": float(t["end_ts"]),
                 "duration_sec": round(float(t["end_ts"] - t["start_ts"]), 2),

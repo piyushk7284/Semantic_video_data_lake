@@ -673,25 +673,37 @@ def create_bounded_video_snippet(
     duration = max(0.3, eff_end - eff_start)
 
     # 4. Scale bbox and bbox_timeline to preview dimensions if given in pixel coordinates
-    has_bbox = bbox is not None and len(bbox) >= 4 and any(float(v) > 0 for v in bbox[:4])
+    valid_bbox = (
+        bbox is not None
+        and isinstance(bbox, (list, tuple))
+        and len(bbox) >= 4
+        and any(float(v) > 0 for v in bbox[:4])
+    )
+    if not valid_bbox:
+        bbox = [0.2, 0.2, 0.8, 0.8]
+    has_bbox = True
+
     scale_x = out_w / max(1, raw_w) if raw_w != out_w else 1.0
     scale_y = out_h / max(1, raw_h) if raw_h != out_h else 1.0
 
-    if has_bbox:
-        coords = [float(v) for v in bbox[:4]]
-        if max(coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
-            scaled_bbox = [coords[0] * scale_x, coords[1] * scale_y, coords[2] * scale_x, coords[3] * scale_y]
-        else:
-            scaled_bbox = coords
+    coords = [float(v) for v in bbox[:4]]
+    if max(coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
+        scaled_bbox = [coords[0] * scale_x, coords[1] * scale_y, coords[2] * scale_x, coords[3] * scale_y]
     else:
-        scaled_bbox = None
+        scaled_bbox = coords
 
     scaled_timeline = []
     if has_timeline:
         for it in bbox_timeline:
             it_copy = dict(it)
             it_box = it.get("bbox")
-            if it_box and len(it_box) >= 4:
+            it_box_valid = (
+                it_box is not None
+                and isinstance(it_box, (list, tuple))
+                and len(it_box) >= 4
+                and any(float(v) > 0 for v in it_box[:4])
+            )
+            if it_box_valid:
                 b_coords = [float(v) for v in it_box[:4]]
                 if max(b_coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
                     it_copy["bbox"] = [
@@ -702,6 +714,8 @@ def create_bounded_video_snippet(
                     ]
                 else:
                     it_copy["bbox"] = b_coords
+            else:
+                it_copy["bbox"] = scaled_bbox or [0.2, 0.2, 0.8, 0.8]
             scaled_timeline.append(it_copy)
 
     # Atomic temporary target file
@@ -709,37 +723,7 @@ def create_bounded_video_snippet(
     temp_out = f"{output_path}.{temp_id}.tmp.mp4"
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
 
-    should_draw = has_bbox or has_timeline
-
-    # FAST PATH 1: No bounding box -> direct stream trim with -ss before -i
-    if not should_draw:
-        try:
-            trim_cmd = [
-                ffmpeg_bin, "-y",
-                "-ss", f"{eff_start:.3f}",
-                "-t", f"{duration:.3f}",
-                "-i", video_path,
-                "-vf", f"scale={out_w}:{out_h}",
-                "-c:v", "libx264",
-                "-preset", "ultrafast",
-                "-tune", "zerolatency",
-                "-crf", "26",
-                "-pix_fmt", "yuv420p",
-                "-map", "0:v:0",
-                "-map", "0:a?",
-                "-c:a", "aac",
-                "-b:a", "128k",
-                "-movflags", "+faststart",
-                str(temp_out),
-            ]
-            res = subprocess.run(trim_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20)
-            if res.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
-                os.replace(temp_out, output_path)
-                return output_path
-        except Exception:
-            pass
-
-    # FAST PATH 2: Bounded video clip -> Fast seek decode pipe + draw + encode pipe directly to final mp4
+    # FAST PATH: Bounded video clip -> Fast seek decode pipe + draw + encode pipe directly to final mp4
     cmd_in = [
         ffmpeg_bin,
         "-ss", f"{eff_start:.3f}",
@@ -796,19 +780,18 @@ def create_bounded_video_snippet(
                     i_start = float(interval.get("start_ts", 0.0))
                     i_end = float(interval.get("end_ts", 0.0))
                     if i_start <= frame_ts <= i_end:
-                        int_box = interval.get("bbox")
-                        if int_box and len(int_box) >= 4:
-                            int_label = interval.get("label", label)
-                            int_match = interval.get("match_pct", match_pct)
-                            int_color = interval.get("color", color)
-                            frame = draw_bounding_box_on_image(
-                                frame,
-                                bbox=int_box,
-                                label=int_label,
-                                match_pct=int_match,
-                                color=int_color,
-                            )
-            elif has_bbox:
+                        int_box = interval.get("bbox") or scaled_bbox or [0.2, 0.2, 0.8, 0.8]
+                        int_label = interval.get("label") or label
+                        int_match = interval.get("match_pct") if interval.get("match_pct") is not None else match_pct
+                        int_color = interval.get("color") or color
+                        frame = draw_bounding_box_on_image(
+                            frame,
+                            bbox=int_box,
+                            label=int_label,
+                            match_pct=int_match,
+                            color=int_color,
+                        )
+            else:
                 frame = draw_bounding_box_on_image(
                     frame,
                     bbox=scaled_bbox,
@@ -874,19 +857,18 @@ def create_bounded_video_snippet(
                             i_start = float(interval.get("start_ts", 0.0))
                             i_end = float(interval.get("end_ts", 0.0))
                             if i_start <= frame_ts <= i_end:
-                                int_box = interval.get("bbox")
-                                if int_box and len(int_box) >= 4:
-                                    int_label = interval.get("label", label)
-                                    int_match = interval.get("match_pct", match_pct)
-                                    int_color = interval.get("color", color)
-                                    frame = draw_bounding_box_on_image(
-                                        frame,
-                                        bbox=int_box,
-                                        label=int_label,
-                                        match_pct=int_match,
-                                        color=int_color,
-                                    )
-                    elif has_bbox:
+                                int_box = interval.get("bbox") or scaled_bbox or [0.2, 0.2, 0.8, 0.8]
+                                int_label = interval.get("label") or label
+                                int_match = interval.get("match_pct") if interval.get("match_pct") is not None else match_pct
+                                int_color = interval.get("color") or color
+                                frame = draw_bounding_box_on_image(
+                                    frame,
+                                    bbox=int_box,
+                                    label=int_label,
+                                    match_pct=int_match,
+                                    color=int_color,
+                                )
+                    else:
                         frame = draw_bounding_box_on_image(
                             frame,
                             bbox=scaled_bbox,
@@ -954,7 +936,11 @@ def batch_pregenerate_bounded_snippets(
 
             start_t = float(ev.get("start_ts", 0.0) or 0.0)
             end_t = float(ev.get("end_ts", 0.0) or 0.0)
-            bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+            raw_box = ev.get("bbox") or ev.get("box") or ev.get("last_box")
+            if raw_box and isinstance(raw_box, (list, tuple)) and len(raw_box) >= 4 and any(float(v) > 0 for v in raw_box[:4]):
+                bbox = [float(v) for v in raw_box[:4]]
+            else:
+                bbox = [0.2, 0.2, 0.8, 0.8]
             lbl = ev.get("class_name", "")
             pct = float(ev.get("relevance_score", 95.0) or 95.0)
             bbox_timeline = ev.get("bbox_timeline")
@@ -1667,7 +1653,11 @@ def render_search_results_grid(
                 # 1. Resolve Bounded Video Snippet (Deterministic Cache or Pregenerated)
                 snippet_path = ev.get("snippet_path")
                 if not snippet_path or not os.path.exists(snippet_path):
-                    ev_bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+                    raw_box = ev.get("bbox") or ev.get("box") or ev.get("last_box")
+                    if raw_box and isinstance(raw_box, (list, tuple)) and len(raw_box) >= 4 and any(float(v) > 0 for v in raw_box[:4]):
+                        ev_bbox = [float(v) for v in raw_box[:4]]
+                    else:
+                        ev_bbox = [0.2, 0.2, 0.8, 0.8]
                     ev_timeline = ev.get("bbox_timeline")
                     snippet_path = create_bounded_video_snippet(
                         video_path=vpath,
@@ -1799,7 +1789,11 @@ def render_chat_results_stream(
             end_t = float(ev.get("end_ts", 0.0) or 0.0)
             dur = float(ev.get("duration_sec", max(0.1, end_t - start_t)) or max(0.1, end_t - start_t))
             cls_name = str(ev.get("class_name", "detected object")).upper()
-            bbox = ev.get("bbox") or ev.get("box") or ev.get("last_box") or [0.2, 0.2, 0.8, 0.8]
+            raw_box = ev.get("bbox") or ev.get("box") or ev.get("last_box")
+            if raw_box and isinstance(raw_box, (list, tuple)) and len(raw_box) >= 4 and any(float(v) > 0 for v in raw_box[:4]):
+                ev_bbox = [float(v) for v in raw_box[:4]]
+            else:
+                ev_bbox = [0.2, 0.2, 0.8, 0.8]
 
             with c1:
                 # 1. Resolve Bounded Video Snippet (Deterministic Cache or Pregenerated)
@@ -1810,7 +1804,7 @@ def render_chat_results_stream(
                         video_path=vpath,
                         start_ts=start_t,
                         end_ts=end_t,
-                        bbox=bbox,
+                        bbox=ev_bbox,
                         label=cls_name,
                         match_pct=match_score,
                         bbox_timeline=ev_timeline,

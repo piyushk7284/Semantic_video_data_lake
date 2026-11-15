@@ -447,7 +447,7 @@ def generate_bounded_video_clip(
                             i_start = float(interval.get("start_ts", 0.0))
                             i_end = float(interval.get("end_ts", 0.0))
                             if i_start <= frame_ts <= i_end:
-                                int_box = interval.get("bbox")
+                                int_box = interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
                                 if int_box and len(int_box) >= 4:
                                     int_label = interval.get("label", label)
                                     int_match = interval.get("match_pct", match_pct)
@@ -550,7 +550,7 @@ def generate_bounded_video_clip(
                             i_start = float(interval.get("start_ts", 0.0))
                             i_end = float(interval.get("end_ts", 0.0))
                             if i_start <= frame_ts <= i_end:
-                                int_box = interval.get("bbox")
+                                int_box = interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
                                 if int_box and len(int_box) >= 4:
                                     int_label = interval.get("label", label)
                                     int_match = interval.get("match_pct", match_pct)

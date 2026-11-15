@@ -3010,5 +3010,113 @@
     "total_queries": 20,
     "failure_count": 0,
     "failure_cases": []
+  },
+  {
+    "run_id": "eval_20261115_155118",
+    "timestamp": "2026-11-15T15:51:18.543753",
+    "git_commit": "9e861de",
+    "suite_name": "quick",
+    "notes": "",
+    "config": {
+      "sample_fps": 2,
+      "enable_hazards": true,
+      "detector": "yolo11n.pt",
+      "total_test_videos": 10
+    },
+    "summary_metrics": {
+      "mAP": 1.0,
+      "p_at_1": 1.0,
+      "p_at_3": 0.583,
+      "p_at_5": 0.37,
+      "mrr": 1.0,
+      "temporal_iou": 0.017,
+      "pass_rate_pct": 100.0,
+      "avg_latency_ms": 721.9
+    },
+    "category_metrics": {
+      "01_road_accidents": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "02_robbery_theft": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.3,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "03_burglary_intrusion": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.4,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "04_fighting_violence": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.6,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "05_fire_smoke_hazards": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.8,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "06_explosions": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "07_shoplifting_retail": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "11_vandalism_arrest": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.6,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "08_traffic_mobility": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      },
+      "09_street_pedestrians": {
+        "mAP": 1.0,
+        "p_at_1": 1.0,
+        "p_at_5": 0.2,
+        "mrr": 1.0,
+        "queries_tested": 2,
+        "pass_rate_pct": 100.0
+      }
+    },
+    "total_queries": 20,
+    "failure_count": 0,
+    "failure_cases": []
   }
 ]
