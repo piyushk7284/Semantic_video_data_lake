@@ -18,6 +18,12 @@ from ultralytics import YOLO
 
 logger = logging.getLogger(__name__)
 
+# Multi-threaded CPU execution for low-latency batch inference on Apple Silicon
+try:
+    torch.set_num_threads(min(6, os.cpu_count() or 6))
+except Exception:
+    pass
+
 
 import difflib
 import re
@@ -49,7 +55,8 @@ def _get_spelling_lexicon() -> tuple[set[str], set[str]]:
     domain_words = set()
     try:
         from ultralytics import YOLO
-        det = YOLO("yolo11n.pt")
+        det_path = "yolo11s.pt" if os.path.exists("yolo11s.pt") else ("weights/yolo11s.pt" if os.path.exists("weights/yolo11s.pt") else "yolo11s.pt")
+        det = YOLO(det_path)
         for name in det.names.values():
             for w in str(name).replace("_", " ").split():
                 if w.isalpha():
@@ -402,6 +409,7 @@ def _sanitize_bbox(b: Any) -> Optional[list]:
 def merge_and_deduplicate_temporal_windows(
     results: list[dict[str, Any]],
     max_gap_sec: float = 5.0,
+    max_cluster_dur: Optional[float] = 10.0,
 ) -> list[dict[str, Any]]:
     """
     Deduplicates and merges overlapping, subset, or proximate temporal windows for search results.
@@ -470,7 +478,9 @@ def merge_and_deduplicate_temporal_windows(
                 cluster_end = e
             else:
                 gap = s - cluster_end
-                if gap <= max_gap_sec:
+                cluster_start = min(_get_start_end(x)[0] for x in current_cluster)
+                potential_dur = max(cluster_end, e) - cluster_start
+                if gap <= max_gap_sec and (max_cluster_dur is None or potential_dur <= max_cluster_dur):
                     # Merge into current cluster (subset, overlap, or proximity gap <= max_gap_sec)
                     current_cluster.append(ev)
                     if e > cluster_end:
@@ -489,6 +499,8 @@ def merge_and_deduplicate_temporal_windows(
             if len(cluster) == 1:
                 ev = cluster[0].copy()
                 s, e = _get_start_end(ev)
+                if max_cluster_dur is not None and (e - s) > max_cluster_dur:
+                    e = s + max_cluster_dur
                 ev["start_ts"] = round(s, 2)
                 ev["end_ts"] = round(e, 2)
                 ev["duration_sec"] = round(max(0.0, e - s), 2)
@@ -530,6 +542,8 @@ def merge_and_deduplicate_temporal_windows(
                 ends = [_get_start_end(x)[1] for x in cluster]
                 min_s = min(starts)
                 max_e = max(ends)
+                if max_cluster_dur is not None and (max_e - min_s) > max_cluster_dur:
+                    max_e = min_s + max_cluster_dur
 
                 merged_ev["start_ts"] = round(min_s, 2)
                 merged_ev["end_ts"] = round(max_e, 2)
@@ -629,20 +643,20 @@ class SemanticVideoDataLake:
         if detector_model is None and "detector" in kwargs:
             detector_model = kwargs.get("detector")
 
-        # High-Speed & High-Accuracy Detector Selection
-        # Defaults to YOLO11n (ultra-fast, 5.4MB, 23+ FPS), fallback to YOLO11s
-        if detector_model is not None and (os.path.exists(str(detector_model)) or str(detector_model).endswith(".pt")):
+        # High-Accuracy Primary Detector Selection
+        # Defaults to YOLO11s (47.0 mAP), CoreML ANE acceleration when available
+        if detector_model is not None and (os.path.exists(str(detector_model)) or str(detector_model).endswith(".pt") or str(detector_model).endswith(".mlpackage")):
             model_path = str(detector_model)
-        elif os.path.exists("yolo11n.pt"):
-            model_path = "yolo11n.pt"
-        elif os.path.exists("yolo11n.mlpackage"):
-            model_path = "yolo11n.mlpackage"
-        elif os.path.exists("yolo11s.pt"):
-            model_path = "yolo11s.pt"
         elif os.path.exists("yolo11s.mlpackage"):
             model_path = "yolo11s.mlpackage"
+        elif os.path.exists("yolo11s.pt"):
+            model_path = "yolo11s.pt"
+        elif os.path.exists("weights/yolo11s.pt"):
+            model_path = "weights/yolo11s.pt"
+        elif os.path.exists("yolo11m.pt"):
+            model_path = "yolo11m.pt"
         else:
-            model_path = "yolo11n.pt"
+            model_path = "yolo11s.pt"
 
         self.detector_model_path = model_path
         self.detector = YOLO(model_path)
@@ -1168,10 +1182,11 @@ class SemanticVideoDataLake:
 
             detector = getattr(self, "detector", None)
             if detector is None:
-                self._bbox_cache[cache_key] = default_box
-                return list(default_box)
+                detector_path = "yolo11s.pt" if os.path.exists("yolo11s.pt") else ("weights/yolo11s.pt" if os.path.exists("weights/yolo11s.pt") else "yolo11s.pt")
+                detector = YOLO(detector_path)
+                self.detector = detector
 
-            det_res = detector(frame, verbose=False)
+            det_res = detector(frame, verbose=False, conf=0.22)
             if not det_res or len(det_res) == 0:
                 self._bbox_cache[cache_key] = default_box
                 return list(default_box)
@@ -1912,8 +1927,8 @@ class SemanticVideoDataLake:
             else:
                 r["bbox"] = raw_b
 
-        # Apply robust temporal deduplication and merging across proximity windows
-        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0)
+        # Apply robust temporal deduplication and merging across proximity windows (capped to max 10.0s)
+        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0, max_cluster_dur=10.0)
 
         return merged[:limit]
 
@@ -1941,8 +1956,8 @@ class SemanticVideoDataLake:
             ts = item["timestamp_sec"]
             h, w, _ = frame.shape
 
-            # 1. Run YOLO + ByteTrack on Apple Neural Engine
-            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.15)
+            # 1. Run YOLO11s + ByteTrack on Apple Silicon
+            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.22)
             detected_any = False
 
             if results and results[0].boxes is not None and len(results[0].boxes) > 0:
@@ -2199,7 +2214,7 @@ class SemanticVideoDataLake:
                         persist=True,
                         tracker="bytetrack.yaml",
                         verbose=False,
-                        conf=0.15,
+                        conf=0.22,
                         imgsz=optimal_imgsz,
                     )
                 if enabled_detectors.get("hazard", False) and getattr(self, "hazard_detector", None) is not None and hazard_frames:

@@ -15,6 +15,12 @@ from pathlib import Path
 import numpy as np
 import cv2
 import streamlit as st
+import torch
+
+try:
+    torch.set_num_threads(min(6, os.cpu_count() or 6))
+except Exception:
+    pass
 
 # Data Lake and Scenarios Modules
 from data_lake import SemanticVideoDataLake, normalize_natural_query, parse_attribute_query
@@ -495,7 +501,7 @@ defaults = {
     "last_search_latency_ms": 0.0,
     "messages": [],
     "vlm_cache": {},
-    "selected_detector_path": "yolo11n.pt",
+    "selected_detector_path": "yolo11s.pt",
     "selected_vlm_model": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
     "active_detectors": {
         "objects": True,
@@ -533,16 +539,18 @@ for k, v in defaults.items():
 st.session_state.enable_hazards = st.session_state.active_detectors.get("hazard", True)
 st.session_state.run_vlm = st.session_state.active_detectors.get("vlm", False)
 
-# Detector Model Options
+# High-Accuracy Primary Detector Model Options (YOLO11s Primary Default)
 detector_choices = {}
-if os.path.exists("yolo11n.pt"):
-    detector_choices["⚡ YOLO11n (Ultra Fast · PyTorch)"] = "yolo11n.pt"
-if os.path.exists("yolo11n.mlpackage"):
-    detector_choices["⚡ YOLO11n (Ultra Fast · CoreML)"] = "yolo11n.mlpackage"
 if os.path.exists("yolo11s.pt"):
-    detector_choices["🎯 YOLO11s (High Accuracy · PyTorch)"] = "yolo11s.pt"
+    detector_choices["🎯 YOLO11s (High Accuracy · 47.0 mAP)"] = "yolo11s.pt"
+if os.path.exists("yolo11s.mlpackage"):
+    detector_choices["🎯 YOLO11s (High Accuracy · CoreML)"] = "yolo11s.mlpackage"
+if os.path.exists("weights/yolo11s.pt"):
+    detector_choices["🎯 YOLO11s (High Accuracy · PyTorch)"] = "weights/yolo11s.pt"
+if os.path.exists("yolo11m.pt"):
+    detector_choices["🎯 YOLO11m (Very High Accuracy · 51.5 mAP)"] = "yolo11m.pt"
 if not detector_choices:
-    detector_choices["⚡ YOLO11n (Ultra Fast)"] = "yolo11n.pt"
+    detector_choices["🎯 YOLO11s (High Accuracy · 47.0 mAP)"] = "yolo11s.pt"
 
 lake = get_lake(st.session_state.selected_detector_path)
 

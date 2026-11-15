@@ -288,6 +288,127 @@ def draw_surveillance_box(
     return frame
 
 
+class OpticalFlowBoxTracker:
+    """
+    Dynamic Optical Flow Tracker using Lucas-Kanade pyramid tracking.
+    Extracts Shi-Tomasi feature points inside the target bounding box and tracks
+    frame-to-frame displacement using median filtering and velocity clamping.
+    Guarantees the bounding box smoothly glides and tracks moving objects across all frames.
+    """
+    def __init__(self, out_w: int, out_h: int):
+        self.out_w = out_w
+        self.out_h = out_h
+        self.curr_box: Optional[List[float]] = None
+        self.prev_gray: Optional[np.ndarray] = None
+        self.pts: Optional[np.ndarray] = None
+
+    def reset(self, initial_box: Union[List[float], Tuple[float, ...]], gray_frame: np.ndarray):
+        """Initializes or re-seeds tracking on a new bounding box."""
+        c = [float(v) for v in initial_box[:4]]
+        if max(c) <= 1.0:
+            x1 = c[0] * self.out_w
+            y1 = c[1] * self.out_h
+            x2 = c[2] * self.out_w
+            y2 = c[3] * self.out_h
+        else:
+            x1, y1, x2, y2 = c[0], c[1], c[2], c[3]
+
+        x1 = max(0.0, min(float(self.out_w - 10), x1))
+        y1 = max(0.0, min(float(self.out_h - 10), y1))
+        x2 = max(x1 + 10.0, min(float(self.out_w), x2))
+        y2 = max(y1 + 10.0, min(float(self.out_h), y2))
+
+        self.curr_box = [x1, y1, x2, y2]
+        self.prev_gray = gray_frame.copy()
+        self.pts = self._extract_features(gray_frame, self.curr_box)
+
+    def _extract_features(self, gray_img: np.ndarray, box: List[float]) -> np.ndarray:
+        """Extracts Shi-Tomasi corner features inside bounding box with reliable fallback grid."""
+        bx1 = max(0, min(self.out_w - 6, int(round(box[0]))))
+        by1 = max(0, min(self.out_h - 6, int(round(box[1]))))
+        bx2 = max(bx1 + 6, min(self.out_w, int(round(box[2]))))
+        by2 = max(by1 + 6, min(self.out_h, int(round(box[3]))))
+
+        mask = np.zeros_like(gray_img, dtype=np.uint8)
+        mask[by1:by2, bx1:bx2] = 255
+        pts = cv2.goodFeaturesToTrack(
+            gray_img,
+            mask=mask,
+            maxCorners=45,
+            qualityLevel=0.03,
+            minDistance=5,
+        )
+        if pts is None or len(pts) < 4:
+            pts = cv2.goodFeaturesToTrack(
+                gray_img,
+                mask=mask,
+                maxCorners=45,
+                qualityLevel=0.01,
+                minDistance=3,
+            )
+        if pts is None or len(pts) < 4:
+            gx = np.linspace(bx1 + 3, bx2 - 3, 4)
+            gy = np.linspace(by1 + 3, by2 - 3, 4)
+            pts = np.array([[[float(x), float(y)]] for x in gx for y in gy], dtype=np.float32)
+        return pts
+
+    def update(self, curr_gray: np.ndarray) -> List[float]:
+        """Calculates frame-to-frame displacement via Lucas-Kanade and glides bounding box."""
+        if self.curr_box is None:
+            self.curr_box = [0.2 * self.out_w, 0.2 * self.out_h, 0.8 * self.out_w, 0.8 * self.out_h]
+            self.prev_gray = curr_gray.copy()
+            self.pts = self._extract_features(curr_gray, self.curr_box)
+            return self.curr_box
+
+        if self.prev_gray is not None and self.pts is not None and len(self.pts) >= 4:
+            curr_pts, status, _ = cv2.calcOpticalFlowPyrLK(
+                self.prev_gray,
+                curr_gray,
+                self.pts,
+                None,
+                winSize=(15, 15),
+                maxLevel=2,
+            )
+            if curr_pts is not None and status is not None:
+                good_prev = self.pts[status == 1]
+                good_curr = curr_pts[status == 1]
+                if len(good_curr) >= 4:
+                    displacements = good_curr - good_prev
+                    dx = float(np.median(displacements[:, 0]))
+                    dy = float(np.median(displacements[:, 1]))
+                    # Clamp median displacement to [-12, 12] px/frame to prevent erratic jumps
+                    dx = max(-12.0, min(12.0, dy))
+                    dy = max(-12.0, min(12.0, dy))
+
+                    box_w = self.curr_box[2] - self.curr_box[0]
+                    box_h = self.curr_box[3] - self.curr_box[1]
+                    nx1 = max(0.0, min(float(self.out_w - box_w), self.curr_box[0] + dx))
+                    ny1 = max(0.0, min(float(self.out_h - box_h), self.curr_box[1] + dy))
+                    nx2 = nx1 + box_w
+                    ny2 = ny1 + box_h
+                    self.curr_box = [nx1, ny1, nx2, ny2]
+
+                    # Filter points that remain inside the updated box
+                    in_box = (
+                        (good_curr[:, 0] >= nx1) & (good_curr[:, 0] <= nx2) &
+                        (good_curr[:, 1] >= ny1) & (good_curr[:, 1] <= ny2)
+                    )
+                    tracked = good_curr[in_box].reshape(-1, 1, 2)
+                    if len(tracked) >= 4:
+                        self.pts = tracked
+                    else:
+                        self.pts = self._extract_features(curr_gray, self.curr_box)
+                else:
+                    self.pts = self._extract_features(curr_gray, self.curr_box)
+            else:
+                self.pts = self._extract_features(curr_gray, self.curr_box)
+        else:
+            self.pts = self._extract_features(curr_gray, self.curr_box)
+
+        self.prev_gray = curr_gray.copy()
+        return self.curr_box
+
+
 def generate_bounded_video_clip(
     video_path: str,
     start_ts: float,
@@ -326,11 +447,14 @@ def generate_bounded_video_clip(
     src_fps = meta["fps"]
     video_dur = meta["duration"] if meta["duration"] > 0 else 99999.0
 
-    # Timing calculations with optional ±pad_sec, clamped to video duration
+    # Timing calculations with optional ±pad_sec, clamped to video duration and max_duration = 8.0s
+    max_duration = 8.0
     clip_start = max(0.0, float(start_ts) - float(pad_sec))
     clip_end = min(video_dur, float(end_ts) + float(pad_sec))
     if clip_end <= clip_start:
         clip_end = min(video_dur, clip_start + 1.0)
+    if (clip_end - clip_start) > max_duration:
+        clip_end = min(video_dur, clip_start + max_duration)
     duration = max(0.2, clip_end - clip_start)
 
     # Deterministic MD5 cache key
@@ -430,6 +554,8 @@ def generate_bounded_video_clip(
             ]
 
             proc = None
+            tracker = OpticalFlowBoxTracker(out_w, out_h)
+            active_interval_id = -1
             try:
                 proc = subprocess.Popen(
                     cmd_pipe,
@@ -441,26 +567,52 @@ def generate_bounded_video_clip(
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
+                    if frame.shape[1] != out_w or frame.shape[0] != out_h:
+                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
+                    curr_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                     frame_ts = clip_start + (frame_idx / max(1.0, src_fps))
+
                     if has_timeline:
-                        for interval in bbox_timeline:
+                        matched_interval = None
+                        matched_idx = -1
+                        for idx, interval in enumerate(bbox_timeline):
                             i_start = float(interval.get("start_ts", 0.0))
                             i_end = float(interval.get("end_ts", 0.0))
                             if i_start <= frame_ts <= i_end:
-                                int_box = interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
-                                if int_box and len(int_box) >= 4:
-                                    int_label = interval.get("label", label)
-                                    int_match = interval.get("match_pct", match_pct)
-                                    int_color = interval.get("box_color") or interval.get("color") or box_color
-                                    frame = draw_surveillance_box(
-                                        frame, int_box, label=int_label, match_pct=int_match, box_color=int_color
-                                    )
+                                matched_interval = interval
+                                matched_idx = idx
+                                break
+
+                        if matched_interval is not None:
+                            if active_interval_id != matched_idx:
+                                active_interval_id = matched_idx
+                                int_box = matched_interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
+                                tracker.reset(int_box, curr_gray)
+                                box_to_draw = tracker.curr_box
+                            else:
+                                box_to_draw = tracker.update(curr_gray)
+
+                            int_label = matched_interval.get("label", label)
+                            int_match = matched_interval.get("match_pct", match_pct)
+                            int_color = matched_interval.get("box_color") or matched_interval.get("color") or box_color
+                            frame = draw_surveillance_box(
+                                frame, box_to_draw, label=int_label, match_pct=int_match, box_color=int_color
+                            )
+                        else:
+                            active_interval_id = -1
+                            tracker.curr_box = None
                     elif has_bbox:
+                        if frame_idx == 0 or tracker.curr_box is None:
+                            tracker.reset(bbox, curr_gray)
+                            box_to_draw = tracker.curr_box
+                        else:
+                            box_to_draw = tracker.update(curr_gray)
+
                         frame = draw_surveillance_box(
-                            frame, bbox, label=label, match_pct=match_pct, box_color=box_color
+                            frame, box_to_draw, label=label, match_pct=match_pct, box_color=box_color
                         )
-                    if frame.shape[1] != out_w or frame.shape[0] != out_h:
-                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
                     proc.stdin.write(frame.tobytes())
 
                 proc.stdin.close()
@@ -478,6 +630,8 @@ def generate_bounded_video_clip(
             # Fallback 1: Pipe video-only without audio mapping
             if not rendered_successfully:
                 cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+                tracker = OpticalFlowBoxTracker(out_w, out_h)
+                active_interval_id = -1
                 cmd_pipe_video = [
                     ffmpeg_bin, "-y",
                     "-f", "rawvideo",
@@ -504,26 +658,52 @@ def generate_bounded_video_clip(
                         ret, frame = cap.read()
                         if not ret or frame is None:
                             break
+                        if frame.shape[1] != out_w or frame.shape[0] != out_h:
+                            frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
+                        curr_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                         frame_ts = clip_start + (frame_idx / max(1.0, src_fps))
+
                         if has_timeline:
-                            for interval in bbox_timeline:
+                            matched_interval = None
+                            matched_idx = -1
+                            for idx, interval in enumerate(bbox_timeline):
                                 i_start = float(interval.get("start_ts", 0.0))
                                 i_end = float(interval.get("end_ts", 0.0))
                                 if i_start <= frame_ts <= i_end:
-                                    int_box = interval.get("bbox")
-                                    if int_box and len(int_box) >= 4:
-                                        int_label = interval.get("label", label)
-                                        int_match = interval.get("match_pct", match_pct)
-                                        int_color = interval.get("box_color") or interval.get("color") or box_color
-                                        frame = draw_surveillance_box(
-                                            frame, int_box, label=int_label, match_pct=int_match, box_color=int_color
-                                        )
+                                    matched_interval = interval
+                                    matched_idx = idx
+                                    break
+
+                            if matched_interval is not None:
+                                if active_interval_id != matched_idx:
+                                    active_interval_id = matched_idx
+                                    int_box = matched_interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
+                                    tracker.reset(int_box, curr_gray)
+                                    box_to_draw = tracker.curr_box
+                                else:
+                                    box_to_draw = tracker.update(curr_gray)
+
+                                int_label = matched_interval.get("label", label)
+                                int_match = matched_interval.get("match_pct", match_pct)
+                                int_color = matched_interval.get("box_color") or matched_interval.get("color") or box_color
+                                frame = draw_surveillance_box(
+                                    frame, box_to_draw, label=int_label, match_pct=int_match, box_color=int_color
+                                )
+                            else:
+                                active_interval_id = -1
+                                tracker.curr_box = None
                         elif has_bbox:
+                            if frame_idx == 0 or tracker.curr_box is None:
+                                tracker.reset(bbox, curr_gray)
+                                box_to_draw = tracker.curr_box
+                            else:
+                                box_to_draw = tracker.update(curr_gray)
+
                             frame = draw_surveillance_box(
-                                frame, bbox, label=label, match_pct=match_pct, box_color=box_color
+                                frame, box_to_draw, label=label, match_pct=match_pct, box_color=box_color
                             )
-                        if frame.shape[1] != out_w or frame.shape[0] != out_h:
-                            frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
                         proc2.stdin.write(frame.tobytes())
                     proc2.stdin.close()
                     proc2.wait(timeout=40)
@@ -536,6 +716,8 @@ def generate_bounded_video_clip(
         if not rendered_successfully:
             logger.info("Using cv2.VideoWriter fallback for clip encoding...")
             cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+            tracker = OpticalFlowBoxTracker(out_w, out_h)
+            active_interval_id = -1
             raw_tmp = out_dir / f"raw_tmp_{temp_id}.mp4"
             fourcc = cv2.VideoWriter_fourcc(*"mp4v")
             writer = cv2.VideoWriter(str(raw_tmp), fourcc, src_fps, (out_w, out_h))
@@ -544,26 +726,52 @@ def generate_bounded_video_clip(
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
+                    if frame.shape[1] != out_w or frame.shape[0] != out_h:
+                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
+                    curr_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                     frame_ts = clip_start + (frame_idx / max(1.0, src_fps))
+
                     if has_timeline:
-                        for interval in bbox_timeline:
+                        matched_interval = None
+                        matched_idx = -1
+                        for idx, interval in enumerate(bbox_timeline):
                             i_start = float(interval.get("start_ts", 0.0))
                             i_end = float(interval.get("end_ts", 0.0))
                             if i_start <= frame_ts <= i_end:
-                                int_box = interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
-                                if int_box and len(int_box) >= 4:
-                                    int_label = interval.get("label", label)
-                                    int_match = interval.get("match_pct", match_pct)
-                                    int_color = interval.get("box_color") or interval.get("color") or box_color
-                                    frame = draw_surveillance_box(
-                                        frame, int_box, label=int_label, match_pct=int_match, box_color=int_color
-                                    )
+                                matched_interval = interval
+                                matched_idx = idx
+                                break
+
+                        if matched_interval is not None:
+                            if active_interval_id != matched_idx:
+                                active_interval_id = matched_idx
+                                int_box = matched_interval.get("bbox") or bbox or [0.2, 0.2, 0.8, 0.8]
+                                tracker.reset(int_box, curr_gray)
+                                box_to_draw = tracker.curr_box
+                            else:
+                                box_to_draw = tracker.update(curr_gray)
+
+                            int_label = matched_interval.get("label", label)
+                            int_match = matched_interval.get("match_pct", match_pct)
+                            int_color = matched_interval.get("box_color") or matched_interval.get("color") or box_color
+                            frame = draw_surveillance_box(
+                                frame, box_to_draw, label=int_label, match_pct=int_match, box_color=int_color
+                            )
+                        else:
+                            active_interval_id = -1
+                            tracker.curr_box = None
                     elif has_bbox:
+                        if frame_idx == 0 or tracker.curr_box is None:
+                            tracker.reset(bbox, curr_gray)
+                            box_to_draw = tracker.curr_box
+                        else:
+                            box_to_draw = tracker.update(curr_gray)
+
                         frame = draw_surveillance_box(
-                            frame, bbox, label=label, match_pct=match_pct, box_color=box_color
+                            frame, box_to_draw, label=label, match_pct=match_pct, box_color=box_color
                         )
-                    if frame.shape[1] != out_w or frame.shape[0] != out_h:
-                        frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
                     writer.write(frame)
             finally:
                 writer.release()

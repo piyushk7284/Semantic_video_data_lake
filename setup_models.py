@@ -20,8 +20,8 @@ def main():
     print("Target Architecture: Apple Silicon (M1/M2/M3/M4) 8GB Unified Memory")
     print("=" * 60)
 
-    # 1. YOLO11s (High-Accuracy, 47.0 mAP) & YOLO11n CoreML exports for Apple Neural Engine
-    print("\n[1/3] Setting up YOLO object detector (Apple Neural Engine accelerated)...")
+    # 1. YOLO11s (High-Accuracy, 47.0 mAP) CoreML exports for Apple Neural Engine
+    print("\n[1/3] Setting up YOLO11s high-accuracy object detector (Apple Neural Engine accelerated)...")
     if not os.path.exists("yolo11s.mlpackage"):
         print("  -> Pre-caching YOLO11s (High-Accuracy 47.0 mAP)...")
         if not os.path.exists("yolo11s.pt"):
@@ -38,14 +38,6 @@ def main():
             print("  ✓ Exported yolo11s.mlpackage for 16-Core Apple Neural Engine (ANE ~18MB).")
     else:
         print("  ✓ yolo11s.mlpackage already exists (High-Accuracy 47.0 mAP).")
-
-    if not os.path.exists("yolo11n.mlpackage"):
-        if os.path.exists("yolo11n.pt"):
-            model = YOLO("yolo11n.pt")
-            model.export(format="coreml", half=True, imgsz=640)
-            print("  ✓ Exported yolo11n.mlpackage for 16-Core Apple Neural Engine (ANE ~10MB).")
-    else:
-        print("  ✓ yolo11n.mlpackage already exists.")
 
     # 2. OpenAI ViT-B-32 Multimodal Embeddings
     print("\n[2/3] Pre-caching ViT-B-32 (OpenAI) weights...")

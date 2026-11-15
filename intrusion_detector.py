@@ -87,8 +87,8 @@ class NightModeIntrusionDetector:
     Parameters
     ----------
     yolo_detector : YOLO model instance (optional)
-        If None, the detector will attempt to initialise a lightweight model
-        from disk (yolo11n.pt / yolov8n.pt) or fall back gracefully.
+        If None, the detector will attempt to initialise a high-accuracy model
+        from disk (yolo11s.pt / yolo11s.mlpackage) or fall back gracefully.
     clip_model : open_clip model (optional)
         Pre-loaded ViT-B-32 or compatible.  When None, CLIP verification is
         skipped and the layer scores are reweighted.
@@ -135,8 +135,10 @@ class NightModeIntrusionDetector:
     def _init_fallback_yolo(self):
         """Try to load a YOLO model from common on-disk locations."""
         candidates = [
-            "yolo11n.pt", "yolov8n.pt",
-            "weights/yolo11n.pt", "weights/yolov8n.pt",
+            "yolo11s.pt", "yolo11s.mlpackage",
+            "weights/yolo11s.pt",
+            "yolo11m.pt",
+            "yolov8s.pt",
         ]
         for p in candidates:
             if os.path.exists(p):

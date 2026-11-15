@@ -577,6 +577,127 @@ def draw_bounding_box_on_image(
     return frame
 
 
+class OpticalFlowBoxTracker:
+    """
+    Dynamic Optical Flow Tracker using Lucas-Kanade pyramid tracking.
+    Extracts Shi-Tomasi feature points inside the target bounding box and tracks
+    frame-to-frame displacement using median filtering and velocity clamping.
+    Guarantees the bounding box smoothly glides and tracks moving objects across all frames.
+    """
+    def __init__(self, out_w: int, out_h: int):
+        self.out_w = out_w
+        self.out_h = out_h
+        self.curr_box: Optional[List[float]] = None
+        self.prev_gray: Optional[np.ndarray] = None
+        self.pts: Optional[np.ndarray] = None
+
+    def reset(self, initial_box: Union[List[float], Tuple[float, ...]], gray_frame: np.ndarray):
+        """Initializes or re-seeds tracking on a new bounding box."""
+        c = [float(v) for v in initial_box[:4]]
+        if max(c) <= 1.0:
+            x1 = c[0] * self.out_w
+            y1 = c[1] * self.out_h
+            x2 = c[2] * self.out_w
+            y2 = c[3] * self.out_h
+        else:
+            x1, y1, x2, y2 = c[0], c[1], c[2], c[3]
+
+        x1 = max(0.0, min(float(self.out_w - 10), x1))
+        y1 = max(0.0, min(float(self.out_h - 10), y1))
+        x2 = max(x1 + 10.0, min(float(self.out_w), x2))
+        y2 = max(y1 + 10.0, min(float(self.out_h), y2))
+
+        self.curr_box = [x1, y1, x2, y2]
+        self.prev_gray = gray_frame.copy()
+        self.pts = self._extract_features(gray_frame, self.curr_box)
+
+    def _extract_features(self, gray_img: np.ndarray, box: List[float]) -> np.ndarray:
+        """Extracts Shi-Tomasi corner features inside bounding box with reliable fallback grid."""
+        bx1 = max(0, min(self.out_w - 6, int(round(box[0]))))
+        by1 = max(0, min(self.out_h - 6, int(round(box[1]))))
+        bx2 = max(bx1 + 6, min(self.out_w, int(round(box[2]))))
+        by2 = max(by1 + 6, min(self.out_h, int(round(box[3]))))
+
+        mask = np.zeros_like(gray_img, dtype=np.uint8)
+        mask[by1:by2, bx1:bx2] = 255
+        pts = cv2.goodFeaturesToTrack(
+            gray_img,
+            mask=mask,
+            maxCorners=45,
+            qualityLevel=0.03,
+            minDistance=5,
+        )
+        if pts is None or len(pts) < 4:
+            pts = cv2.goodFeaturesToTrack(
+                gray_img,
+                mask=mask,
+                maxCorners=45,
+                qualityLevel=0.01,
+                minDistance=3,
+            )
+        if pts is None or len(pts) < 4:
+            gx = np.linspace(bx1 + 3, bx2 - 3, 4)
+            gy = np.linspace(by1 + 3, by2 - 3, 4)
+            pts = np.array([[[float(x), float(y)]] for x in gx for y in gy], dtype=np.float32)
+        return pts
+
+    def update(self, curr_gray: np.ndarray) -> List[float]:
+        """Calculates frame-to-frame displacement via Lucas-Kanade and glides bounding box."""
+        if self.curr_box is None:
+            self.curr_box = [0.2 * self.out_w, 0.2 * self.out_h, 0.8 * self.out_w, 0.8 * self.out_h]
+            self.prev_gray = curr_gray.copy()
+            self.pts = self._extract_features(curr_gray, self.curr_box)
+            return self.curr_box
+
+        if self.prev_gray is not None and self.pts is not None and len(self.pts) >= 4:
+            curr_pts, status, _ = cv2.calcOpticalFlowPyrLK(
+                self.prev_gray,
+                curr_gray,
+                self.pts,
+                None,
+                winSize=(15, 15),
+                maxLevel=2,
+            )
+            if curr_pts is not None and status is not None:
+                good_prev = self.pts[status == 1]
+                good_curr = curr_pts[status == 1]
+                if len(good_curr) >= 4:
+                    displacements = good_curr - good_prev
+                    dx = float(np.median(displacements[:, 0]))
+                    dy = float(np.median(displacements[:, 1]))
+                    # Clamp median displacement to [-12, 12] px/frame to prevent erratic jumps
+                    dx = max(-12.0, min(12.0, dx))
+                    dy = max(-12.0, min(12.0, dy))
+
+                    box_w = self.curr_box[2] - self.curr_box[0]
+                    box_h = self.curr_box[3] - self.curr_box[1]
+                    nx1 = max(0.0, min(float(self.out_w - box_w), self.curr_box[0] + dx))
+                    ny1 = max(0.0, min(float(self.out_h - box_h), self.curr_box[1] + dy))
+                    nx2 = nx1 + box_w
+                    ny2 = ny1 + box_h
+                    self.curr_box = [nx1, ny1, nx2, ny2]
+
+                    # Filter points that remain inside the updated box
+                    in_box = (
+                        (good_curr[:, 0] >= nx1) & (good_curr[:, 0] <= nx2) &
+                        (good_curr[:, 1] >= ny1) & (good_curr[:, 1] <= ny2)
+                    )
+                    tracked = good_curr[in_box].reshape(-1, 1, 2)
+                    if len(tracked) >= 4:
+                        self.pts = tracked
+                    else:
+                        self.pts = self._extract_features(curr_gray, self.curr_box)
+                else:
+                    self.pts = self._extract_features(curr_gray, self.curr_box)
+            else:
+                self.pts = self._extract_features(curr_gray, self.curr_box)
+        else:
+            self.pts = self._extract_features(curr_gray, self.curr_box)
+
+        self.prev_gray = curr_gray.copy()
+        return self.curr_box
+
+
 def create_bounded_video_snippet(
     video_path: str,
     start_ts: float,
@@ -592,41 +713,21 @@ def create_bounded_video_snippet(
 ) -> str:
     """
     Creates an ultra-fast, web-optimized H.264 MP4 video snippet of the target event
-    with anti-aliased surveillance bounding box and match badge overlaid on every frame.
+    with 100% continuous, smooth frame playback and dynamic Optical Flow bounding box tracking.
 
-    Supports temporal merging via `bbox_timeline`:
-    If `bbox_timeline` is provided, bounding boxes are only drawn during active intervals.
-    Gaps between merged events (no detection) have no bounding box drawn.
-
-    Performance & Resource Optimizations:
-    1. Zero intermediate disk writes: pipes frames directly to FFmpeg.
-    2. Fast seek with -ss before -i in FFmpeg for instant clip extraction without decoding full video.
-    3. Downscaled preview resolution (max_width 640, keeping aspect ratio, even dimensions),
-       cutting pixel operations and memory by 4x to 9x.
-    4. Hardware/fast H.264 encode: -preset ultrafast -tune zerolatency -crf 26 -pix_fmt yuv420p.
-    5. Deterministic MD5 caching: instant 0ms return for repeated requests.
-    6. Strict memory hygiene: releases buffers, closes pipes, zero memory bloat.
-
-    Args:
-        video_path: Source surveillance video file.
-        start_ts: Event start timestamp in seconds.
-        end_ts: Event end timestamp in seconds.
-        bbox: Bounding box coordinates [x1, y1, x2, y2] or normalized.
-        output_path: Optional output path. If None, computes cached path.
-        label: Target object label (e.g. "FedEx truck").
-        match_pct: Match score percentage (e.g. 95.0).
-        color: RGB bounding box color (Emerald default).
-        temporal_padding: Seconds before and after event to preserve context.
-        max_width: Downscaled width limit for container playback (default 640).
-        bbox_timeline: Optional list of active detection intervals with their respective bboxes.
-
-    Returns:
-        Absolute or relative path to the generated MP4 file.
+    Key Engineering Capabilities:
+    1. Continuous OpenCV Sequential Read: Eliminates FFmpeg decode keyframe-jumping artifacts.
+    2. Dynamic Optical Flow Tracking: Lucas-Kanade pyramid tracking glides bounding box and match
+       badge with moving subjects across frames (never frozen or stuck).
+    3. Max Duration Capping (8.0s): Prevents excessively long merged event videos from bloating UI.
+    4. Proximity Merge Timeline Support: Respects `bbox_timeline`; leaves merged gaps clean without boxes.
+    5. Direct FFmpeg H.264 Encoding: Ultrafast zero-latency MP4 with +faststart for immediate HTML5 playback.
+    6. Deterministic Disk Caching: Instantaneous 0ms return for repeated requests.
     """
     if not video_path or not os.path.exists(video_path):
         return ""
 
-    # Generate permanent cache hash
+    # Generate permanent cache hash (including dynamic tracking tag)
     stem = Path(video_path).stem
     if bbox and len(bbox) >= 4:
         box_str = "_".join(f"{float(v):.2f}" for v in bbox[:4])
@@ -635,7 +736,7 @@ def create_bounded_video_snippet(
     lbl_str = (label or "").strip()
     has_timeline = bool(bbox_timeline and len(bbox_timeline) > 0)
     tl_str = json.dumps(bbox_timeline, sort_keys=True) if has_timeline else "notimeline"
-    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}_{tl_str}"
+    cache_key = f"{video_path}_{start_ts:.2f}_{end_ts:.2f}_{box_str}_{lbl_str}_{max_width}_{tl_str}_dyn_track_v2"
     clip_hash = hashlib.md5(cache_key.encode()).hexdigest()[:12]
     if not output_path:
         output_path = str(SNIPPETS_DIR / f"snippet_{stem}_{clip_hash}.mp4")
@@ -665,14 +766,17 @@ def create_bounded_video_snippet(
     out_w = out_w if out_w % 2 == 0 else max(2, out_w - 1)
     out_h = out_h if out_h % 2 == 0 else max(2, out_h - 1)
 
-    # 3. Calculate time window with temporal padding
+    # 3. Calculate time window with temporal padding and max duration cap (8.0s)
+    max_duration = 8.0
     eff_start = max(0.0, float(start_ts) - float(temporal_padding))
     eff_end = min(total_dur, float(end_ts) + float(temporal_padding))
     if eff_end <= eff_start:
         eff_end = min(total_dur, eff_start + 1.2)
+    if (eff_end - eff_start) > max_duration:
+        eff_end = min(total_dur, eff_start + max_duration)
     duration = max(0.3, eff_end - eff_start)
 
-    # 4. Scale bbox and bbox_timeline to preview dimensions if given in pixel coordinates
+    # 4. Scale bbox and bbox_timeline to preview dimensions in pixel coordinates
     valid_bbox = (
         bbox is not None
         and isinstance(bbox, (list, tuple))
@@ -681,16 +785,29 @@ def create_bounded_video_snippet(
     )
     if not valid_bbox:
         bbox = [0.2, 0.2, 0.8, 0.8]
-    has_bbox = True
 
     scale_x = out_w / max(1, raw_w) if raw_w != out_w else 1.0
     scale_y = out_h / max(1, raw_h) if raw_h != out_h else 1.0
 
-    coords = [float(v) for v in bbox[:4]]
-    if max(coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
-        scaled_bbox = [coords[0] * scale_x, coords[1] * scale_y, coords[2] * scale_x, coords[3] * scale_y]
-    else:
-        scaled_bbox = coords
+    def to_pixel_box(box_coords: Union[List[float], Tuple[float, ...]]) -> List[float]:
+        c = [float(v) for v in box_coords[:4]]
+        if max(c) <= 1.0:
+            bx1 = c[0] * out_w
+            by1 = c[1] * out_h
+            bx2 = c[2] * out_w
+            by2 = c[3] * out_h
+        else:
+            bx1 = c[0] * scale_x
+            by1 = c[1] * scale_y
+            bx2 = c[2] * scale_x
+            by2 = c[3] * scale_y
+        bx1 = max(0.0, min(float(out_w - 10), bx1))
+        by1 = max(0.0, min(float(out_h - 10), by1))
+        bx2 = max(bx1 + 10.0, min(float(out_w), bx2))
+        by2 = max(by1 + 10.0, min(float(out_h), by2))
+        return [bx1, by1, bx2, by2]
+
+    scaled_bbox = to_pixel_box(bbox)
 
     scaled_timeline = []
     if has_timeline:
@@ -704,18 +821,9 @@ def create_bounded_video_snippet(
                 and any(float(v) > 0 for v in it_box[:4])
             )
             if it_box_valid:
-                b_coords = [float(v) for v in it_box[:4]]
-                if max(b_coords) > 1.0 and (scale_x != 1.0 or scale_y != 1.0):
-                    it_copy["bbox"] = [
-                        b_coords[0] * scale_x,
-                        b_coords[1] * scale_y,
-                        b_coords[2] * scale_x,
-                        b_coords[3] * scale_y,
-                    ]
-                else:
-                    it_copy["bbox"] = b_coords
+                it_copy["bbox"] = to_pixel_box(it_box)
             else:
-                it_copy["bbox"] = scaled_bbox or [0.2, 0.2, 0.8, 0.8]
+                it_copy["bbox"] = list(scaled_bbox)
             scaled_timeline.append(it_copy)
 
     # Atomic temporary target file
@@ -723,18 +831,7 @@ def create_bounded_video_snippet(
     temp_out = f"{output_path}.{temp_id}.tmp.mp4"
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
 
-    # FAST PATH: Bounded video clip -> Fast seek decode pipe + draw + encode pipe directly to final mp4
-    cmd_in = [
-        ffmpeg_bin,
-        "-ss", f"{eff_start:.3f}",
-        "-t", f"{duration:.3f}",
-        "-i", video_path,
-        "-vf", f"scale={out_w}:{out_h}",
-        "-f", "rawvideo",
-        "-pix_fmt", "bgr24",
-        "-",
-    ]
-
+    # Single FFmpeg pipe command encoding raw video frames directly to final mp4
     cmd_out = [
         ffmpeg_bin, "-y",
         "-f", "rawvideo",
@@ -743,151 +840,184 @@ def create_bounded_video_snippet(
         "-pix_fmt", "bgr24",
         "-r", f"{fps:.3f}",
         "-i", "-",
-        "-ss", f"{eff_start:.3f}",
-        "-t", f"{duration:.3f}",
-        "-i", video_path,
-        "-map", "0:v:0",
-        "-map", "1:a?",
         "-c:v", "libx264",
         "-preset", "ultrafast",
         "-tune", "zerolatency",
         "-crf", "26",
         "-pix_fmt", "yuv420p",
-        "-c:a", "aac",
-        "-b:a", "128k",
         "-movflags", "+faststart",
         str(temp_out),
     ]
 
+    start_frame = max(0, int(eff_start * fps))
+    end_frame = max(start_frame + 1, min(total_frames - 1 if total_frames > 0 else 999999, int(round(eff_end * fps))))
+    total_frames_to_read = end_frame - start_frame + 1
+
     rendered = False
-    proc_in = None
-    proc_out = None
-    frame_len = out_w * out_h * 3
+    proc = None
+    tracker = OpticalFlowBoxTracker(out_w, out_h)
+    active_interval_id = -1
+
+    cap = cv2.VideoCapture(video_path)
+    if not cap.isOpened():
+        return ""
 
     try:
-        proc_in = subprocess.Popen(cmd_in, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        proc_out = subprocess.Popen(cmd_out, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        frame_idx = 0
-        while True:
-            data = proc_in.stdout.read(frame_len)
-            if not data or len(data) < frame_len:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+        proc = subprocess.Popen(cmd_out, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        for frame_idx in range(total_frames_to_read):
+            ret, frame = cap.read()
+            if not ret or frame is None:
                 break
-            frame = np.frombuffer(data, dtype=np.uint8).reshape((out_h, out_w, 3)).copy()
+
+            if (frame.shape[1], frame.shape[0]) != (out_w, out_h):
+                frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
+            curr_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             frame_ts = eff_start + (frame_idx / max(1.0, fps))
 
             if has_timeline:
-                for interval in scaled_timeline:
+                matched_interval = None
+                matched_idx = -1
+                for idx, interval in enumerate(scaled_timeline):
                     i_start = float(interval.get("start_ts", 0.0))
                     i_end = float(interval.get("end_ts", 0.0))
                     if i_start <= frame_ts <= i_end:
-                        int_box = interval.get("bbox") or scaled_bbox or [0.2, 0.2, 0.8, 0.8]
-                        int_label = interval.get("label") or label
-                        int_match = interval.get("match_pct") if interval.get("match_pct") is not None else match_pct
-                        int_color = interval.get("color") or color
-                        frame = draw_bounding_box_on_image(
-                            frame,
-                            bbox=int_box,
-                            label=int_label,
-                            match_pct=int_match,
-                            color=int_color,
-                        )
+                        matched_interval = interval
+                        matched_idx = idx
+                        break
+
+                if matched_interval is not None:
+                    if active_interval_id != matched_idx:
+                        active_interval_id = matched_idx
+                        int_box = matched_interval.get("bbox") or scaled_bbox
+                        tracker.reset(int_box, curr_gray)
+                        box_to_draw = tracker.curr_box
+                    else:
+                        box_to_draw = tracker.update(curr_gray)
+
+                    int_label = matched_interval.get("label") or label
+                    int_match = matched_interval.get("match_pct") if matched_interval.get("match_pct") is not None else match_pct
+                    int_color = matched_interval.get("color") or color
+                    frame = draw_bounding_box_on_image(
+                        frame,
+                        bbox=box_to_draw,
+                        label=int_label,
+                        match_pct=int_match,
+                        color=int_color,
+                    )
+                else:
+                    active_interval_id = -1
+                    tracker.curr_box = None
+                    # Clean frame during merged interval gap (no detection)
             else:
+                if frame_idx == 0 or tracker.curr_box is None:
+                    tracker.reset(scaled_bbox, curr_gray)
+                    box_to_draw = tracker.curr_box
+                else:
+                    box_to_draw = tracker.update(curr_gray)
+
                 frame = draw_bounding_box_on_image(
                     frame,
-                    bbox=scaled_bbox,
+                    bbox=box_to_draw,
                     label=label,
                     match_pct=match_pct,
                     color=color,
                 )
 
-            proc_out.stdin.write(frame.tobytes())
-            frame_idx += 1
+            proc.stdin.write(frame.tobytes())
             del frame
+            del curr_gray
 
-        proc_out.stdin.close()
-        proc_in.stdout.close()
-        proc_in.wait(timeout=25)
-        proc_out.wait(timeout=25)
-        if proc_out.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
+        proc.stdin.close()
+        proc.wait(timeout=30)
+        if proc.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
             rendered = True
-    except Exception:
-        if proc_in:
-            try: proc_in.kill()
+    except Exception as e:
+        logger.warning(f"Error during video snippet generation: {e}")
+        if proc:
+            try: proc.kill()
             except Exception: pass
-        if proc_out:
-            try: proc_out.kill()
-            except Exception: pass
+    finally:
+        cap.release()
 
-    # FALLBACK: If pipe or audio mapping had any issue, run video-only encode pipe
+    # FALLBACK: If FFmpeg failed or was unavailable, use cv2.VideoWriter
     if not rendered:
-        cmd_out_vonly = [
-            ffmpeg_bin, "-y",
-            "-f", "rawvideo",
-            "-vcodec", "rawvideo",
-            "-s", f"{out_w}x{out_h}",
-            "-pix_fmt", "bgr24",
-            "-r", f"{fps:.3f}",
-            "-i", "-",
-            "-c:v", "libx264",
-            "-preset", "ultrafast",
-            "-tune", "zerolatency",
-            "-crf", "26",
-            "-pix_fmt", "yuv420p",
-            "-movflags", "+faststart",
-            str(temp_out),
-        ]
         cap = cv2.VideoCapture(video_path)
         if cap.isOpened():
-            cap.set(cv2.CAP_PROP_POS_MSEC, eff_start * 1000.0)
-            pout = None
+            cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+            fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+            out_writer = cv2.VideoWriter(temp_out, fourcc, fps, (out_w, out_h))
+            tracker = OpticalFlowBoxTracker(out_w, out_h)
+            active_interval_id = -1
             try:
-                pout = subprocess.Popen(cmd_out_vonly, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                num_frames = max(1, int(fps * duration))
-                frame_idx = 0
-                for _ in range(num_frames):
+                for frame_idx in range(total_frames_to_read):
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
                     if (frame.shape[1], frame.shape[0]) != (out_w, out_h):
                         frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
+
+                    curr_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                     frame_ts = eff_start + (frame_idx / max(1.0, fps))
 
                     if has_timeline:
-                        for interval in scaled_timeline:
+                        matched_interval = None
+                        matched_idx = -1
+                        for idx, interval in enumerate(scaled_timeline):
                             i_start = float(interval.get("start_ts", 0.0))
                             i_end = float(interval.get("end_ts", 0.0))
                             if i_start <= frame_ts <= i_end:
-                                int_box = interval.get("bbox") or scaled_bbox or [0.2, 0.2, 0.8, 0.8]
-                                int_label = interval.get("label") or label
-                                int_match = interval.get("match_pct") if interval.get("match_pct") is not None else match_pct
-                                int_color = interval.get("color") or color
-                                frame = draw_bounding_box_on_image(
-                                    frame,
-                                    bbox=int_box,
-                                    label=int_label,
-                                    match_pct=int_match,
-                                    color=int_color,
-                                )
+                                matched_interval = interval
+                                matched_idx = idx
+                                break
+
+                        if matched_interval is not None:
+                            if active_interval_id != matched_idx:
+                                active_interval_id = matched_idx
+                                int_box = matched_interval.get("bbox") or scaled_bbox
+                                tracker.reset(int_box, curr_gray)
+                                box_to_draw = tracker.curr_box
+                            else:
+                                box_to_draw = tracker.update(curr_gray)
+
+                            int_label = matched_interval.get("label") or label
+                            int_match = matched_interval.get("match_pct") if matched_interval.get("match_pct") is not None else match_pct
+                            int_color = matched_interval.get("color") or color
+                            frame = draw_bounding_box_on_image(
+                                frame,
+                                bbox=box_to_draw,
+                                label=int_label,
+                                match_pct=int_match,
+                                color=int_color,
+                            )
+                        else:
+                            active_interval_id = -1
+                            tracker.curr_box = None
                     else:
+                        if frame_idx == 0 or tracker.curr_box is None:
+                            tracker.reset(scaled_bbox, curr_gray)
+                            box_to_draw = tracker.curr_box
+                        else:
+                            box_to_draw = tracker.update(curr_gray)
+
                         frame = draw_bounding_box_on_image(
                             frame,
-                            bbox=scaled_bbox,
+                            bbox=box_to_draw,
                             label=label,
                             match_pct=match_pct,
                             color=color,
                         )
 
-                    pout.stdin.write(frame.tobytes())
-                    frame_idx += 1
+                    out_writer.write(frame)
                     del frame
-                pout.stdin.close()
-                pout.wait(timeout=25)
-                if pout.returncode == 0 and os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
+                    del curr_gray
+                out_writer.release()
+                if os.path.exists(temp_out) and os.path.getsize(temp_out) > 1024:
                     rendered = True
-            except Exception:
-                if pout:
-                    try: pout.kill()
-                    except Exception: pass
+            except Exception as fe:
+                logger.warning(f"cv2 fallback error: {fe}")
             finally:
                 cap.release()
 
