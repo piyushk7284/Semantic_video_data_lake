@@ -1,5 +1,5 @@
 """
-BLUE Video Lakehouse — Diverse Test Dataset Downloader.
+VitaSense — Diverse Test Dataset Downloader.
 Downloads 300+ diverse real-world surveillance videos (~3.4 GB, within 5 GB budget)
 spanning all 50 Indoor & Outdoor AI scenarios from open Hugging Face benchmark repositories.
 """

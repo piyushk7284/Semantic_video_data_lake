@@ -234,7 +234,7 @@ def run_top5_batch_benchmark(videos: List[Dict[str, Any]], output_dir: str) -> D
 
 def main():
     print("=" * 80)
-    print("🚀 BLUE VIDEO LAKEHOUSE — BOUNDED VIDEO SNIPPET BENCHMARK AUDIT")
+    print("🚀 VITASENSE — BOUNDED VIDEO SNIPPET BENCHMARK AUDIT")
     print("=" * 80)
 
     clean_dir = os.path.abspath(BENCHMARK_OUTPUT_DIR)

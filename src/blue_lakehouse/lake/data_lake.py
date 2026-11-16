@@ -19,7 +19,80 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 from ultralytics import YOLO
 
+from blue_lakehouse.lake.ids import make_event_id, make_video_id
+import json
+import collections
+import copy
+
 logger = logging.getLogger(__name__)
+
+
+class _Prof:
+    """Thread-safe cumulative stage timers (thread-time: concurrent stages can sum to > wall)."""
+
+    def __init__(self):
+        self._d = collections.defaultdict(float)
+        self._lock = threading.Lock()
+
+    def t(self, name):
+        prof = self
+
+        class _Ctx:
+            def __enter__(self_):
+                self_.t0 = time.perf_counter()
+
+            def __exit__(self_, *a):
+                dt = time.perf_counter() - self_.t0
+                with prof._lock:
+                    prof._d[name] += dt
+        return _Ctx()
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            return dict(self._d)
+
+    def reset(self):
+        with self._lock:
+            self._d.clear()
+
+
+def _yolo(path):
+    """YOLO model pinned to MPS (2.1x faster than ultralytics' default CPU on M1, identical detections;
+    CoreML export measured 1.2x slower than MPS). Override with LAKE_YOLO_DEVICE=cpu."""
+    m = YOLO(path)
+    dev = os.environ.get("LAKE_YOLO_DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
+    try:
+        m.overrides["device"] = dev
+    except Exception:
+        pass
+    return m
+
+
+class _ClipRunner:
+    """Wraps an open_clip model: runs on MPS (fp16) when available, batched, and always
+    returns float32 CPU tensors so legacy call sites (`encode_image(cpu_tensor)`) keep working."""
+
+    def __init__(self, model, device: str = None, fp16: bool = True):
+        if device is None:
+            device = "mps" if (os.environ.get("LAKE_CLIP_DEVICE", "") or ("mps" if torch.backends.mps.is_available() else "cpu")) == "mps" else "cpu"
+        self.device = device
+        self.dtype = torch.float16 if (fp16 and device != "cpu") else torch.float32
+        self.model = model.to(device=device, dtype=self.dtype).eval()
+
+    def encode_image(self, x):
+        with torch.no_grad():
+            return self.model.encode_image(x.to(self.device, self.dtype)).float().cpu()
+
+    def encode_text(self, tok):
+        with torch.no_grad():
+            return self.model.encode_text(tok.to(self.device)).float().cpu()
+
+    def eval(self):
+        return self
+
+    def __getattr__(self, name):
+        return getattr(self.__dict__["model"], name)
+
 
 # Multi-threaded CPU execution for low-latency batch inference on Apple Silicon
 try:
@@ -409,6 +482,92 @@ def _sanitize_bbox(b: Any) -> Optional[list]:
     return None
 
 
+_VEHICLES = {"car", "truck", "bus", "motorcycle"}
+_EXPLICIT_CLASS_TERMS = {
+    "person": {"person"}, "people": {"person"}, "persons": {"person"}, "pedestrian": {"person"},
+    "pedestrians": {"person"}, "man": {"person"}, "woman": {"person"}, "human": {"person"}, "humans": {"person"},
+    "car": _VEHICLES, "cars": _VEHICLES, "vehicle": _VEHICLES, "vehicles": _VEHICLES,
+    "automobile": _VEHICLES, "automobiles": _VEHICLES, "van": _VEHICLES,
+    "truck": {"truck"}, "trucks": {"truck"}, "bus": {"bus"}, "buses": {"bus"},
+    "motorcycle": {"motorcycle"}, "motorcycles": {"motorcycle"}, "motorbike": {"motorcycle"},
+    "bicycle": {"bicycle"}, "bicycles": {"bicycle"}, "bike": {"bicycle", "motorcycle"},
+    "dog": {"dog"}, "dogs": {"dog"}, "cat": {"cat"}, "cats": {"cat"},
+}
+_FILLER_WORDS = {"a", "an", "the", "any", "all", "some", "of", "and", "or", "in", "on", "video", "footage"}
+
+
+def explicit_query_classes(clean_query: str, is_scenario: bool = False) -> Optional[set]:
+    """Class set when the query is nothing but explicit object-class words (e.g. 'person', 'cars',
+    'vehicles'); None for scenario/incident/free-text queries (those are never class-filtered)."""
+    if is_scenario:
+        return None
+    words = re.findall(r"[a-z]+", str(clean_query).lower())
+    classes: set = set()
+    seen_class = False
+    for w in words:
+        if w in _EXPLICIT_CLASS_TERMS:
+            classes |= _EXPLICIT_CLASS_TERMS[w]
+            seen_class = True
+        elif w not in _FILLER_WORDS:
+            return None
+    return classes if seen_class else None
+
+
+# Max plausible fraction of the frame for specialist-detector tracklets (class -> area)
+_SPECIALIST_MAX_AREA = {"weapon": 0.05, "gun": 0.05, "knife": 0.03, "pistol": 0.05, "firearm": 0.05,
+                        "ppe": 0.25, "helmet": 0.10, "vest": 0.25, "hazard": 0.35}
+
+
+def is_implausible_specialist(row: dict[str, Any]) -> bool:
+    """True for unverified weapon/hazard/ppe tracklets whose box is >50% of the frame or far larger
+    than typical for that class (probable detector false positives)."""
+    cls = str(row.get("class_name") or "").lower()
+    if cls not in _SPECIALIST_MAX_AREA:
+        return False
+    if row.get("vlm_verified"):  # CLIP attribute_verified is too weak to override geometry
+        return False
+    b = _sanitize_bbox(row.get("bbox"))
+    if b is None:
+        return False
+    area = max(0.0, float(b[2]) - float(b[0])) * max(0.0, float(b[3]) - float(b[1]))
+    return area > 0.5 or area > _SPECIALIST_MAX_AREA[cls]
+
+
+_PLACEHOLDER_BBOX = [0.2, 0.2, 0.8, 0.8]
+
+
+def _is_placeholder_bbox(b) -> bool:
+    if b is None:
+        return True
+    try:
+        return [round(float(v), 3) for v in b[:4]] == _PLACEHOLDER_BBOX
+    except Exception:
+        return True
+
+
+def normalize_timeline(ev: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return ev's bbox_timeline as entries {start_ts,end_ts,bbox,label,track_id[,placeholder]},
+    lazily filling label/track_id from the row (legacy rows lack them) and flagging placeholder boxes."""
+    tid = int(ev.get("track_id", 0) or 0)
+    lbl = ev.get("class_name") or ev.get("label", "") or ""
+    out: list[dict[str, Any]] = []
+    for t in (ev.get("bbox_timeline") or []):
+        if not isinstance(t, dict):
+            continue
+        e = dict(t)
+        sb = _sanitize_bbox(e.get("bbox"))
+        e["bbox"] = sb if sb is not None else list(_PLACEHOLDER_BBOX)
+        e.setdefault("label", lbl)
+        if e.get("track_id") is None:
+            e["track_id"] = tid
+        if _is_placeholder_bbox(e["bbox"]):
+            e["placeholder"] = True
+        else:
+            e.pop("placeholder", None)
+        out.append(e)
+    return out
+
+
 def _merge_cluster_events(cluster: list[dict[str, Any]]) -> dict[str, Any]:
     """Merges a list of overlapping or proximate constituent events into a single unified event."""
     if not cluster:
@@ -439,12 +598,10 @@ def _merge_cluster_events(cluster: list[dict[str, Any]]) -> dict[str, Any]:
                 "end_ts": round(e, 2),
                 "bbox": primary_bbox,
                 "label": lbl,
+                "track_id": int(ev.get("track_id", 0) or 0),
                 "match_pct": round(pct, 1),
             }]
-        else:
-            for entry in ev["bbox_timeline"]:
-                ent_b = _sanitize_bbox(entry.get("bbox"))
-                entry["bbox"] = ent_b if ent_b is not None else primary_bbox
+        ev["bbox_timeline"] = normalize_timeline(ev)
         ev["num_merged_events"] = 1
         return ev
 
@@ -492,46 +649,52 @@ def _merge_cluster_events(cluster: list[dict[str, Any]]) -> dict[str, Any]:
     primary_bbox = raw_b if raw_b is not None else [0.2, 0.2, 0.8, 0.8]
     merged_ev["bbox"] = primary_bbox
 
-    # Construct bbox_timeline preserving distinct detection windows
+    # bbox_timeline purity: only the best-scoring track's boxes (same class as the
+    # primary; rows of other tracks / classes in the window must never be drawn).
+    p_tid = int(primary.get("track_id", 0) or 0)
+    p_cls = primary.get("class_name") or primary.get("label", "")
     timeline: list[dict[str, Any]] = []
     for x in cluster:
+        if int(x.get("track_id", 0) or 0) != p_tid:
+            continue
+        if (x.get("class_name") or x.get("label", "")) != p_cls:
+            continue
         if x.get("bbox_timeline") and isinstance(x["bbox_timeline"], list):
-            for sub_t in x["bbox_timeline"]:
-                sub_copy = dict(sub_t)
-                sb = _sanitize_bbox(sub_copy.get("bbox"))
-                sub_copy["bbox"] = sb if sb is not None else primary_bbox
-                timeline.append(sub_copy)
+            timeline.extend(normalize_timeline(x))
         else:
             xs, xe = _get_se(x)
-            cand_xb = _sanitize_bbox(x.get("bbox") or x.get("box") or x.get("last_box"))
-            xb = cand_xb if cand_xb is not None else primary_bbox
-            xl = x.get("class_name") or x.get("label", "")
-            xp = float(x.get("relevance_score", 0.0) or 0.0)
+            xb = _sanitize_bbox(x.get("bbox") or x.get("box") or x.get("last_box")) or primary_bbox
             timeline.append({
-                "start_ts": round(xs, 2),
-                "end_ts": round(xe, 2),
-                "bbox": xb,
-                "label": xl,
-                "match_pct": round(xp, 1),
+                "start_ts": round(xs, 2), "end_ts": round(xe, 2), "bbox": xb,
+                "label": p_cls, "track_id": p_tid,
+                "match_pct": round(float(x.get("relevance_score", 0.0) or 0.0), 1),
+                **({"placeholder": True} if _is_placeholder_bbox(xb) else {}),
             })
 
     timeline = sorted(timeline, key=lambda t: (float(t["start_ts"]), float(t["end_ts"])))
     deduped_timeline: list[dict[str, Any]] = []
     for entry in timeline:
-        if not entry.get("bbox") or len(entry["bbox"]) < 4:
-            entry["bbox"] = primary_bbox
         if deduped_timeline:
             prev = deduped_timeline[-1]
             if (
-                abs(prev["start_ts"] - entry["start_ts"]) < 0.1 and
-                abs(prev["end_ts"] - entry["end_ts"]) < 0.1 and
+                abs(prev["start_ts"] - entry["start_ts"]) < 0.05 and
+                abs(prev["end_ts"] - entry["end_ts"]) < 0.05 and
                 prev.get("bbox") == entry.get("bbox")
             ):
-                prev["match_pct"] = max(prev["match_pct"], entry["match_pct"])
+                prev["match_pct"] = max(prev.get("match_pct", 0), entry.get("match_pct", 0))
                 continue
         deduped_timeline.append(entry)
 
     merged_ev["bbox_timeline"] = deduped_timeline
+    # Window follows the matched object's own track so the visible span has a box on it.
+    own = [x for x in cluster if int(x.get("track_id", 0) or 0) == p_tid
+           and (x.get("class_name") or x.get("label", "")) == p_cls]
+    if own:
+        o_s = min(_get_se(x)[0] for x in own)
+        o_e = max(_get_se(x)[1] for x in own)
+        merged_ev["start_ts"] = round(o_s, 2)
+        merged_ev["end_ts"] = round(o_e, 2)
+        merged_ev["duration_sec"] = round(max(0.0, o_e - o_s), 2)
     merged_ev["num_merged_events"] = sum(int(x.get("num_merged_events", 1)) for x in cluster)
 
     # Consolidate alerts and flags across cluster
@@ -581,7 +744,7 @@ def merge_and_deduplicate_temporal_windows(
     video_groups: dict[str, list[dict[str, Any]]] = {}
     for r in results:
         vp = str(r.get("video_path", ""))
-        v_key = Path(vp).name.lower() if vp else "default"
+        v_key = (Path(vp).name.lower() if vp else "default") + "||" + str(r.get("class_name") or r.get("label") or "")
         video_groups.setdefault(v_key, []).append(r)
 
     merged_all: list[dict[str, Any]] = []
@@ -721,7 +884,7 @@ class SemanticVideoDataLake:
                 model_path = "yolo11s.pt"
 
         self.detector_model_path = model_path
-        self.detector = YOLO(model_path)
+        self.detector = _yolo(model_path)
 
         # Specialized Scenario Detectors (Multi-Model Hub for 50 AI Scenarios)
         self.hazard_detector = self._init_hazard_detector(hazard_model or kwargs.get("hazard_detector"))
@@ -743,6 +906,10 @@ class SemanticVideoDataLake:
             )
         self.tokenizer = open_clip.get_tokenizer("ViT-B-32")
         self.clip_model.eval()
+        try:
+            self.clip_model = _ClipRunner(self.clip_model)
+        except Exception as e:
+            logger.warning(f"CLIP accelerator unavailable, staying on CPU: {e}")
 
         # All 80 COCO target classes + industrial dynamic motion fallback + open-vocabulary hazards
         self.target_classes = list(self.detector.names.values()) + ["moving_object", "fire", "smoke"]
@@ -769,9 +936,41 @@ class SemanticVideoDataLake:
             c_centered /= c_centered.norm(dim=-1, keepdim=True)
             self.concept_embeddings = c_centered
 
+        try:  # warm up accelerator kernels so the first user query is not penalised
+            self.clip_model.encode_text(self.tokenizer(["warmup"]))
+            self.clip_model.encode_image(torch.zeros(2, 3, 224, 224))
+        except Exception:
+            pass
         self.db = lancedb.connect(db_path)
         self.table_name = "video_tracklets"
         self._ingest_lock = threading.Lock()
+        self.prof = _Prof()
+        # ingest tuning knobs (env-overridable)
+        self.specialist_fps = float(os.environ.get("LAKE_SPECIALIST_FPS", "1.5"))
+        self.gate_weapon = os.environ.get("LAKE_GATE_WEAPON", "0") == "1"
+        self.gate_person = os.environ.get("LAKE_GATE_PERSON", "0") == "1"
+        self.spec_threads = int(os.environ.get("LAKE_SPEC_THREADS", "0"))
+        self._spec_pool = None
+        self._schema_checked = False
+
+        def _warm_post_imports():  # librosa import is ~2.5 s; do it off the ingest critical path
+            try:
+                import blue_lakehouse.detectors.gunshot_detector  # noqa: F401
+                import blue_lakehouse.detectors.intrusion_detector  # noqa: F401
+            except Exception:
+                pass
+        threading.Thread(target=_warm_post_imports, daemon=True, name="warm-imports").start()
+        self.db_path = str(db_path)
+        self._search_cache = collections.OrderedDict()
+        self._search_cache_max = 128
+        from blue_lakehouse.lake.verify_store import VerificationStore
+        self.verification_store = VerificationStore(Path(self.db_path) / "_verifications.sqlite")
+        self._vlm_instance = None
+        try:
+            if self.table_exists():
+                self.migrate_schema()
+        except Exception as e:
+            logger.warning(f"Lake migration skipped: {e}")
 
     def set_accuracy_mode(self, mode: str) -> str:
         """
@@ -793,11 +992,13 @@ class SemanticVideoDataLake:
                 target_model = "weights/yolo11s.pt"
 
         if target_model != getattr(self, "detector_model_path", None):
-            self.detector = YOLO(target_model)
+            self.detector = _yolo(target_model)
             self.detector_model_path = target_model
             self.target_classes = list(self.detector.names.values()) + ["moving_object", "fire", "smoke"]
             if hasattr(self, "_bbox_cache"):
                 self._bbox_cache.clear()
+            self.__dict__.pop("_category_cache", None)
+            self._search_cache.clear()
         return self.detector_model_path
 
     def resolve_category_embedding(self, query_phrase: str) -> str:
@@ -809,6 +1010,9 @@ class SemanticVideoDataLake:
         q_clean = query_phrase.strip().lower()
         if q_clean in self.target_classes:
             return q_clean
+        cache = self.__dict__.setdefault("_category_cache", {})
+        if q_clean in cache:
+            return cache[q_clean]
 
         with torch.no_grad():
             tok = self.tokenizer([q_clean])
@@ -822,9 +1026,10 @@ class SemanticVideoDataLake:
 
         # Route incident concepts to primary detectable entities
         if best_concept in ["accident", "collision"]:
-            return "car"
-        if best_concept in ["robbery", "theft", "fighting", "assault"]:
-            return "person"
+            best_concept = "car"
+        elif best_concept in ["robbery", "theft", "fighting", "assault"]:
+            best_concept = "person"
+        cache[q_clean] = best_concept
         return best_concept
 
     def find_closest_category(self, query_phrase: str) -> tuple[str, float]:
@@ -868,6 +1073,11 @@ class SemanticVideoDataLake:
         all_missing = {**missing_str, **missing_float}
         if "bbox" not in existing:
             all_missing["bbox"] = "[0.2, 0.2, 0.8, 0.8]"
+        if "video_id" not in existing:
+            all_missing["video_id"] = "regexp_replace(video_path, '^.*/', '')"
+        for col in ["thumb_path", "bbox_timeline"]:
+            if col not in existing:
+                all_missing[col] = "''"
         if all_missing:
             try:
                 tbl.add_columns(all_missing)
@@ -875,6 +1085,240 @@ class SemanticVideoDataLake:
             except Exception as e:
                 logger.warning(f"Could not add columns {all_missing} to LanceDB table: {e}")
 
+
+    # ------------------------------------------------------------------
+    # Schema migration / indexes / event lookup (query-time = zero decoding)
+    # ------------------------------------------------------------------
+    VECTOR_INDEX_MIN_ROWS = 50_000
+
+    def migrate_schema(self) -> dict:
+        """Idempotent, backward-compatible migration of an existing lake: adds video_id /
+        thumb_path / bbox_timeline columns (video_id derived from video_path in-place), and
+        builds the video_id scalar index (+ vector index for large tables)."""
+        if not self.table_exists():
+            return {}
+        tbl = self.db.open_table(self.table_name)
+        before = set(tbl.schema.names)
+        self._ensure_table_schema(tbl)
+        tbl = self.db.open_table(self.table_name)
+        info = {"added_columns": sorted(set(tbl.schema.names) - before)}
+        info.update(self._ensure_indexes(tbl))
+        return info
+
+    def _ensure_indexes(self, tbl=None) -> dict:
+        tbl = tbl or self.db.open_table(self.table_name)
+        out = {}
+        try:
+            have = {c for i in tbl.list_indices() for c in i.columns}
+            if "video_id" in tbl.schema.names and "video_id" not in have:
+                tbl.create_scalar_index("video_id", index_type="BTREE")
+                out["video_id_index"] = True
+            n = tbl.count_rows()
+            if n >= self.VECTOR_INDEX_MIN_ROWS and "vector" not in have:
+                parts = int(max(8, min(512, (n ** 0.5))))
+                tbl.create_index(metric="cosine", vector_column_name="vector", index_type="IVF_PQ",
+                                 num_partitions=parts, num_sub_vectors=64)
+                out["vector_index"] = True
+        except Exception as e:
+            logger.warning(f"Index build skipped: {e}")
+        return out
+
+    def backfill_bboxes(self, limit: int = None) -> int:
+        """Legacy rows only: resolve placeholder bboxes via YOLO (video must exist) and write a
+        single-entry bbox_timeline. Run offline (scripts/migrate_lake.py --resolve-bboxes)."""
+        tbl = self.db.open_table(self.table_name)
+        df = tbl.search().where("bbox_timeline = ''").select(
+            ["video_id", "track_id", "start_ts", "end_ts", "class_name", "video_path", "crop_path", "bbox"]).limit(10_000_000).to_pandas()
+        n = 0
+        for r in df.to_dict("records"):
+            if limit and n >= limit:
+                break
+            b = _sanitize_bbox(r.get("bbox"))
+            if b is None or b == [0.2, 0.2, 0.8, 0.8]:
+                b = self.resolve_tracklet_bbox(r["video_path"], float(r["start_ts"]), r["class_name"], r["crop_path"])
+            tl = json.dumps([{"start_ts": float(r["start_ts"]), "end_ts": float(r["end_ts"]), "bbox": list(map(float, b))}])
+            where = (f"video_id = '{self._quote(r['video_id'])}' AND track_id = {int(r['track_id'])} "
+                     f"AND start_ts > {r['start_ts'] - 0.005} AND start_ts < {r['start_ts'] + 0.005}")
+            tbl.update(where=where, values={"bbox": list(map(float, b)), "bbox_timeline": tl})
+            n += 1
+        self._search_cache.clear()
+        return n
+
+    def finalize_ingest(self) -> None:
+        """Call after ingest completes: refresh indexes and drop cached search results."""
+        with self._ingest_lock:
+            if self.table_exists():
+                self._ensure_indexes()
+        self._search_cache.clear()
+        self._event_index = None
+
+    @staticmethod
+    def _parse_timeline(v) -> list:
+        if isinstance(v, list):
+            return v
+        if isinstance(v, str) and v.strip().startswith("["):
+            try:
+                return json.loads(v)
+            except Exception:
+                return []
+        return []
+
+    @staticmethod
+    def _quote(v: str) -> str:
+        return str(v).replace("'", "''")
+
+    def _video_filter(self, video_id: str = None, video_path: str = None, cols=None) -> Optional[str]:
+        vid = video_id or (make_video_id(video_path) if video_path else None)
+        if not vid:
+            return None
+        return f"video_id = '{self._quote(vid)}'"
+
+    def _scalar_cols(self, tbl) -> list:
+        return [c for c in tbl.schema.names if c != "vector"]
+
+    def _crop_feats(self, paths: list) -> None:
+        """Ensure normalised CLIP image features exist for crops (memory + `<crop>.clip.npy` sidecar).
+        Missing ones are encoded in one batch."""
+        fc = self.__dict__.setdefault("_crop_feat_cache", {})
+        todo = []
+        for pth in paths:
+            if pth in fc or not pth or not os.path.exists(pth):
+                continue
+            side = pth + ".clip.npy"
+            try:
+                if os.path.exists(side):
+                    fc[pth] = torch.from_numpy(np.load(side).astype(np.float32))[None]
+                    continue
+            except Exception:
+                pass
+            todo.append(pth)
+        for i in range(0, len(todo), 32):
+            chunk = todo[i:i + 32]
+            imgs, ok = [], []
+            for pth in chunk:
+                try:
+                    imgs.append(self.preprocess(Image.open(pth).convert("RGB")))
+                    ok.append(pth)
+                except Exception:
+                    pass
+            if not imgs:
+                continue
+            f = self.clip_model.encode_image(torch.stack(imgs))
+            f = f / f.norm(dim=-1, keepdim=True)
+            for pth, vec in zip(ok, f):
+                fc[pth] = vec[None]
+                try:
+                    np.save(pth + ".clip.npy", vec.numpy().astype(np.float16))
+                except Exception:
+                    pass
+        if len(fc) > 50000:
+            fc.clear()
+
+    def _crop_attr_diff(self, crop_path: str, pos_feat, neg_feat, key) -> float:
+        """CLIP contrastive (pos - neg) similarity of an evidence crop (features cached)."""
+        self._crop_feats([crop_path])
+        f = self._crop_feat_cache.get(crop_path)
+        if f is None:
+            return 0.0
+        return float((f @ pos_feat.T).item()) - float((f @ neg_feat.T).item())
+
+    def _row_postprocess(self, row: dict) -> dict:
+        row["video_id"] = row.get("video_id") or make_video_id(row.get("video_path", ""))
+        row["event_id"] = make_event_id(row["video_id"], row.get("track_id", 0) or 0, row.get("start_ts", 0.0))
+        row["bbox_timeline"] = self._parse_timeline(row.get("bbox_timeline"))
+        return row
+
+    def get_event_row(self, event_id: str) -> Optional[dict]:
+        """Resolve an event_id (see ids.make_event_id) to its stored row, or None."""
+        if not self.table_exists():
+            return None
+        tbl = self.db.open_table(self.table_name)
+        ver = tbl.version
+        idx = getattr(self, "_event_index", None)
+        if idx is None or idx[0] != ver:
+            df = tbl.search().select(["video_id", "track_id", "start_ts"]).limit(10_000_000).to_pandas()
+            m = {}
+            for v, t, s_ in zip(df["video_id"], df["track_id"], df["start_ts"]):
+                m[make_event_id(v, t, s_)] = (str(v), int(t), float(s_))
+            idx = (ver, m)
+            self._event_index = idx
+        key = idx[1].get(event_id)
+        if not key:
+            return None
+        vid, trk, st = key
+        df = tbl.search().where(
+            f"video_id = '{self._quote(vid)}' AND track_id = {trk} AND start_ts > {st - 0.005} AND start_ts < {st + 0.005}"
+        ).select(self._scalar_cols(tbl)).limit(1).to_pandas()
+        if df.empty:
+            return None
+        row = df.iloc[0].to_dict()
+        row["relevance_score"] = 0.0
+        return self._row_postprocess(row)
+
+    def list_videos(self) -> list:
+        if not self.table_exists():
+            return []
+        tbl = self.db.open_table(self.table_name)
+        df = tbl.search().select(["video_id", "video_path", "class_name", "end_ts", "thumb_path", "crop_path"]).limit(10_000_000).to_pandas()
+        out = []
+        for vid, g in df.groupby("video_id", sort=True):
+            vp = str(g["video_path"].iloc[0])
+            out.append({
+                "video_id": str(vid),
+                "video_path": vp,
+                "duration": float(g["end_ts"].max()),
+                "n_events": int(len(g)),
+                "classes": sorted(g["class_name"].dropna().unique().tolist()),
+                "thumb_path": str(next((x for x in g["thumb_path"].tolist() if x), g["crop_path"].iloc[0])),
+            })
+        return out
+
+    def _get_vlm(self):
+        if self._vlm_instance is None:
+            from blue_lakehouse.vlm.agent_query import VLMVerifierM1
+            self._vlm_instance = VLMVerifierM1()
+        return self._vlm_instance
+
+    def unload_vlm(self) -> None:
+        """Free the VLM (8GB machine): drop references and clear Metal cache."""
+        self._vlm_instance = None
+        import gc
+        gc.collect()
+        try:
+            import mlx.core as mx
+            mx.clear_cache()
+        except Exception:
+            pass
+
+    def verify_event(self, event_id: str, scenario: str = None, vlm_verifier: Any = None, force: bool = False) -> dict:
+        """On-demand VLM verification of one event against `scenario` (free text / scenario name;
+        default = the event's class). Cached in-memory and in sqlite keyed by (event_id, query)."""
+        row = self.get_event_row(event_id)
+        if row is None:
+            return {"error": f"unknown event_id {event_id}"}
+        query = normalize_natural_query(scenario or row.get("class_name", "object"))["clean_query"] or str(row.get("class_name", ""))
+        return self._verify_row(row, query, vlm_verifier=vlm_verifier, force=force)
+
+    def _verify_row(self, row: dict, query: str, vlm_verifier: Any = None, force: bool = False) -> dict:
+        eid = row["event_id"]
+        if not force:
+            hit = self.verification_store.get(eid, query)
+            if hit:
+                return hit
+        crop = self.ensure_crop_exists(str(row.get("crop_path", "")), row.get("video_path"), float(row.get("start_ts", 0.0)))
+        if not crop or not os.path.exists(crop):
+            return {"error": "evidence crop unavailable", "query": query}
+        vlm = vlm_verifier or self._get_vlm()
+        verdict = vlm.verify_evidence(crop, query)
+        text = str(verdict)
+        if "[VLM Offline]" in text:
+            return {"is_match": None, "confidence": 0.0, "verdict": text, "query": query,
+                    "model": getattr(vlm, "model_id", ""), "cached": False, "offline": True}
+        res = {"is_match": bool(getattr(verdict, "is_match", False)),
+               "confidence": float(getattr(verdict, "confidence", 0.0)),
+               "verdict": text, "query": query, "model": getattr(vlm, "model_id", ""), "cached": False}
+        self.verification_store.put(eid, query, res)
+        return res
 
     def _init_hazard_detector(self, override_path=None):
         """Initializes specialized YOLO hazard model for fire, explosion, and smoke detection."""
@@ -891,7 +1335,7 @@ class SemanticVideoDataLake:
             if os.path.exists(p):
                 try:
                     logger.info(f"Loaded fire/smoke hazard model from {p}")
-                    return YOLO(p)
+                    return _yolo(p)
                 except Exception as e:
                     logger.warning(f"Failed to load hazard model at {p}: {e}")
 
@@ -905,7 +1349,7 @@ class SemanticVideoDataLake:
                 local_dir="weights"
             )
             logger.info(f"Downloaded fire/smoke hazard model to {p}")
-            return YOLO(p)
+            return _yolo(p)
         except Exception as e:
             logger.warning(f"Could not initialize hazard detector: {e}")
             return None
@@ -921,7 +1365,7 @@ class SemanticVideoDataLake:
             if p and os.path.exists(str(p)):
                 try:
                     logger.info(f"Loaded weapon detector from {p}")
-                    return YOLO(str(p))
+                    return _yolo(str(p))
                 except Exception as e:
                     logger.warning(f"Failed to load weapon detector: {e}")
         return None
@@ -938,7 +1382,7 @@ class SemanticVideoDataLake:
             if p and os.path.exists(str(p)):
                 try:
                     logger.info(f"Loaded pose detector from {p}")
-                    return YOLO(str(p))
+                    return _yolo(str(p))
                 except Exception as e:
                     logger.warning(f"Failed to load pose detector: {e}")
         return None
@@ -954,7 +1398,7 @@ class SemanticVideoDataLake:
             if p and os.path.exists(str(p)):
                 try:
                     logger.info(f"Loaded PPE detector from {p}")
-                    return YOLO(str(p))
+                    return _yolo(str(p))
                 except Exception as e:
                     logger.warning(f"Failed to load PPE detector: {e}")
         return None
@@ -1082,14 +1526,16 @@ class SemanticVideoDataLake:
         pil_crops: list[Image.Image],
         class_names: list[str],
         batch_size: int = 32,
-    ) -> list[list[float]]:
+        return_img_feats: bool = False,
+    ):
         """Batched multimodal anchored embedding.
         Fuses visual crop features (60%) with target class semantics (40%) across batches,
         slashing CLIP forward-pass overhead by 3-4x compared to serial encoding."""
         if not pil_crops:
-            return []
+            return ([], []) if return_img_feats else []
 
         all_embeddings = []
+        all_img_feats = []
         with torch.no_grad():
             for i in range(0, len(pil_crops), batch_size):
                 b_crops = pil_crops[i : i + batch_size]
@@ -1098,6 +1544,8 @@ class SemanticVideoDataLake:
                 tensors = torch.stack([self.preprocess(c) for c in b_crops])
                 f_imgs = self.clip_model.encode_image(tensors)
                 f_imgs /= f_imgs.norm(dim=-1, keepdim=True)
+                if return_img_feats:
+                    all_img_feats.extend(list(f_imgs))
 
                 prompts = []
                 for c in b_classes:
@@ -1116,6 +1564,8 @@ class SemanticVideoDataLake:
 
                 all_embeddings.extend(f_fused.cpu().numpy().astype(np.float32).tolist())
 
+        if return_img_feats:
+            return all_embeddings, all_img_feats
         return all_embeddings
 
     def compute_class_alignment(self, q_tensor: torch.Tensor, class_name: str, base_class: str = None) -> float:
@@ -1281,7 +1731,7 @@ class SemanticVideoDataLake:
             detector = getattr(self, "detector", None)
             if detector is None:
                 detector_path = "yolo11s.pt" if os.path.exists("yolo11s.pt") else ("weights/yolo11s.pt" if os.path.exists("weights/yolo11s.pt") else "yolo11s.pt")
-                detector = YOLO(detector_path)
+                detector = _yolo(detector_path)
                 self.detector = detector
 
             det_res = detector(frame, verbose=False, conf=0.22)
@@ -1438,9 +1888,7 @@ class SemanticVideoDataLake:
             return []
         tbl = self.db.open_table(self.table_name)
         if video_path:
-            v_name = Path(video_path).name.replace("'", "''")
-            safe_path = video_path.replace("'", "''")
-            df = tbl.search().where(f"(video_path = '{safe_path}' OR video_path LIKE '%{v_name}')").select(["class_name"]).limit(5000).to_pandas()
+            df = tbl.search().where(self._video_filter(video_path=video_path)).select(["class_name"]).limit(100000).to_pandas()
         else:
             df = tbl.to_pandas()
         if df.empty:
@@ -1453,10 +1901,8 @@ class SemanticVideoDataLake:
             return []
         tbl = self.db.open_table(self.table_name)
         if video_path:
-            v_name = Path(video_path).name.replace("'", "''")
-            safe_path = video_path.replace("'", "''")
             cols = [c for c in tbl.schema.names if c != "vector"]
-            df = tbl.search().where(f"(video_path = '{safe_path}' OR video_path LIKE '%{v_name}')").select(cols).limit(10000).to_pandas()
+            df = tbl.search().where(self._video_filter(video_path=video_path)).select(cols).limit(100000).to_pandas()
         else:
             df = tbl.to_pandas()
         if df.empty:
@@ -1467,10 +1913,14 @@ class SemanticVideoDataLake:
 
     def get_max_indexed_timestamp(self, video_path: str = None) -> float:
         """Returns the maximum indexed end timestamp for a video in LanceDB, or 0.0 if not indexed."""
-        tracks = self.get_all_tracklets(video_path=video_path)
-        if not tracks:
+        if not self.table_exists():
             return 0.0
-        return max((float(t.get("end_ts", 0.0)) for t in tracks), default=0.0)
+        tbl = self.db.open_table(self.table_name)
+        q = tbl.search()
+        if video_path:
+            q = q.where(self._video_filter(video_path=video_path))
+        df = q.select(["end_ts"]).limit(10_000_000).to_pandas()
+        return float(df["end_ts"].max()) if not df.empty else 0.0
 
     def search_lake(
         self,
@@ -1481,9 +1931,34 @@ class SemanticVideoDataLake:
         min_relevance: float = 50.0,
         run_vlm: bool = False,
         vlm_verifier: Any = None,
+        video_id: str = None,
+        verify_top_k: int = 0,
+        resolve_missing_bbox: bool = False,
+        on_demand_detectors: bool = False,
     ) -> list[dict]:
+        """Retrieval + rerank only (no video decoding / YOLO / VLM) unless explicitly requested.
+        run_vlm/vlm_verifier = legacy full VLM re-scoring; verify_top_k>0 = opt-in VLM verification of
+        the top-k merged results (cached). Results are LRU-cached per (query, video, min_rel, limit)."""
         if not self.table_exists():
             return []
+        vid_key = video_id or (make_video_id(video_path) if video_path else None)
+        cacheable = vlm_verifier is None and not run_vlm
+        key = (str(query).strip().lower(), vid_key, float(min_relevance), int(limit), float(min_dur),
+               int(verify_top_k), bool(resolve_missing_bbox), bool(on_demand_detectors), self.accuracy_mode,
+               self.db.open_table(self.table_name).version)
+        if cacheable and key in self._search_cache:
+            self._search_cache.move_to_end(key)
+            return copy.deepcopy(self._search_cache[key])
+        res = self._search_lake_impl(query, limit, min_dur, video_path, min_relevance, run_vlm, vlm_verifier,
+                                     vid_key, verify_top_k, resolve_missing_bbox, on_demand_detectors)
+        if cacheable:
+            self._search_cache[key] = copy.deepcopy(res)
+            while len(self._search_cache) > self._search_cache_max:
+                self._search_cache.popitem(last=False)
+        return res
+
+    def _search_lake_impl(self, query, limit, min_dur, video_path, min_relevance, run_vlm, vlm_verifier,
+                          vid_key, verify_top_k, resolve_missing_bbox, on_demand_detectors) -> list[dict]:
 
         norm = normalize_natural_query(query)
         clean_query = norm["clean_query"]
@@ -1516,27 +1991,25 @@ class SemanticVideoDataLake:
         filters = []
         if min_dur > 0:
             filters.append(f"duration_sec >= {min_dur}")
-        if video_path:
-            v_name = Path(video_path).name
-            safe_name = v_name.replace("'", "''")
-            safe_path = video_path.replace("'", "''")
-            filters.append(f"(video_path = '{safe_path}' OR video_path LIKE '%{safe_name}')")
+        if vid_key:
+            filters.append(f"video_id = '{self._quote(vid_key)}'")
 
         if filters:
-            search_q = search_q.where(" AND ".join(filters))
+            search_q = search_q.where(" AND ".join(filters), prefilter=True)
 
         df = search_q.to_pandas()
         if df.empty:
             return []
+        if "vector" in df.columns:
+            df = df.drop(columns=["vector"])
+        df["bbox_timeline"] = df["bbox_timeline"].map(self._parse_timeline) if "bbox_timeline" in df.columns else [[] for _ in range(len(df))]
 
         phone_intervals_by_video = {}
         if is_phone_query:
             try:
                 video_paths_in_df = df["video_path"].unique()
                 for vp in video_paths_in_df:
-                    safe_vp = str(vp).replace("'", "''")
-                    v_name = Path(str(vp)).name.replace("'", "''")
-                    phone_q = tbl.search().where(f"(video_path = '{safe_vp}' OR video_path LIKE '%{v_name}') AND class_name = 'cell phone'").limit(200)
+                    phone_q = tbl.search().where(f"video_id = '{self._quote(make_video_id(str(vp)))}' AND class_name = 'cell phone'").select(["start_ts", "duration_sec"]).limit(200)
                     phone_df = phone_q.to_pandas()
                     intervals = []
                     for _, pr in phone_df.iterrows():
@@ -1574,8 +2047,12 @@ class SemanticVideoDataLake:
 
         results = []
         on_demand_eval_count = 0
-        for _, row in df.iterrows():
-            row_dict = row.to_dict()
+        if is_attr:
+            try:
+                self._crop_feats([str(c) for c in df["crop_path"].tolist()])
+            except Exception as e:
+                logger.warning(f"crop feature prefetch failed: {e}")
+        for row_dict in df.to_dict("records"):
             cls_name = str(row_dict.get("class_name", ""))
             raw_sim = float(row_dict.get("raw_similarity", 0.0))
             crop_path = str(row_dict.get("crop_path", ""))
@@ -1695,7 +2172,7 @@ class SemanticVideoDataLake:
                         elif threat_tag == "" and "threat_tag" in row_dict:
                             spec_verified = False
                             spec_msg = "No weapon detected"
-                        elif getattr(self, "weapon_detector", None) is not None and on_demand_eval_count < 1:
+                        elif on_demand_detectors and getattr(self, "weapon_detector", None) is not None and on_demand_eval_count < 1:
                             spec_verified, spec_conf, spec_msg = self.verify_weapon_crop(crop_path)
                             on_demand_eval_count += 1
                         else:
@@ -1709,7 +2186,7 @@ class SemanticVideoDataLake:
                         elif pose_tag != "" and pose_tag != "fall_detected":
                             spec_verified = False
                             spec_msg = "Upright posture (No fall)"
-                        elif getattr(self, "pose_detector", None) is not None and on_demand_eval_count < 1:
+                        elif on_demand_detectors and getattr(self, "pose_detector", None) is not None and on_demand_eval_count < 1:
                             mode = "fall"
                             spec_verified, spec_conf, spec_msg = self.verify_pose_crop(crop_path, mode=mode)
                             on_demand_eval_count += 1
@@ -1724,7 +2201,7 @@ class SemanticVideoDataLake:
                         elif ppe_tag == "" and "ppe_tag" in row_dict:
                             spec_verified = False
                             spec_msg = "No PPE detected"
-                        elif getattr(self, "ppe_detector", None) is not None and on_demand_eval_count < 1:
+                        elif on_demand_detectors and getattr(self, "ppe_detector", None) is not None and on_demand_eval_count < 1:
                             spec_verified, spec_conf, spec_msg = self.verify_ppe_crop(crop_path)
                             on_demand_eval_count += 1
                         else:
@@ -1750,14 +2227,7 @@ class SemanticVideoDataLake:
                             diff = -0.05
                         else:
                             if on_demand_eval_count < 8:
-                                img = Image.open(crop_path).convert("RGB")
-                                tensor = self.preprocess(img).unsqueeze(0)
-                                with torch.no_grad():
-                                    img_f = self.clip_model.encode_image(tensor)
-                                    img_f /= img_f.norm(dim=-1, keepdim=True)
-                                    sim_pos = float((img_f @ pos_feat.T).item())
-                                    sim_neg = float((img_f @ neg_feat.T).item())
-                                diff = sim_pos - sim_neg
+                                diff = self._crop_attr_diff(crop_path, pos_feat, neg_feat, (pos_prompt_text, neg_prompt))
                                 on_demand_eval_count += 1
                             else:
                                 diff = -0.01
@@ -1776,14 +2246,7 @@ class SemanticVideoDataLake:
                             attr_verified = True
                             detail = "Confirmed Cell Phone Detection (YOLO Timeline)"
                         else:
-                            img = Image.open(crop_path).convert("RGB")
-                            tensor = self.preprocess(img).unsqueeze(0)
-                            with torch.no_grad():
-                                img_f = self.clip_model.encode_image(tensor)
-                                img_f /= img_f.norm(dim=-1, keepdim=True)
-                                sim_pos = float((img_f @ pos_feat.T).item())
-                                sim_neg = float((img_f @ neg_feat.T).item())
-                            diff = sim_pos - sim_neg
+                            diff = self._crop_attr_diff(crop_path, pos_feat, neg_feat, (pos_prompt_text, neg_prompt))
 
                             if has_timeline_phone and diff >= 0.005:
                                 attr_score = 82.0 + (diff - 0.005) / 0.02 * 14.0
@@ -1801,14 +2264,7 @@ class SemanticVideoDataLake:
                                 detail = "No cell phone detected (benign hand-to-head motion)"
                     else:
                         if on_demand_eval_count < 8:
-                            img = Image.open(crop_path).convert("RGB")
-                            tensor = self.preprocess(img).unsqueeze(0)
-                            with torch.no_grad():
-                                img_f = self.clip_model.encode_image(tensor)
-                                img_f /= img_f.norm(dim=-1, keepdim=True)
-                                sim_pos = float((img_f @ pos_feat.T).item())
-                                sim_neg = float((img_f @ neg_feat.T).item())
-                            diff = sim_pos - sim_neg
+                            diff = self._crop_attr_diff(crop_path, pos_feat, neg_feat, (pos_prompt_text, neg_prompt))
                             on_demand_eval_count += 1
                         else:
                             diff = 0.0
@@ -2006,6 +2462,21 @@ class SemanticVideoDataLake:
                 except Exception as e:
                     logger.warning(f"VLM verification failed for {crop_p}: {e}")
 
+        # Query-class purity: an explicit class query returns only that class; implausible
+        # specialist-detector tracklets are dropped unless verified.
+        self.last_drop_stats = {"class_mismatch": 0, "implausible_specialist": 0}
+        want = explicit_query_classes(clean_query, is_scenario=bool(matched_scenario and matched_scenario.get("id") != 35) or is_phone_query)
+        kept = []
+        for r in results:
+            if want is not None and str(r.get("class_name", "")).lower() not in want:
+                self.last_drop_stats["class_mismatch"] += 1
+                continue
+            if is_implausible_specialist(r):
+                self.last_drop_stats["implausible_specialist"] += 1
+                continue
+            kept.append(r)
+        results = kept
+
         # Filter strictly by minimum relevance percentage (e.g. >= 50%)
         filtered = [r for r in results if r["relevance_score"] >= min_relevance]
         filtered.sort(
@@ -2021,6 +2492,9 @@ class SemanticVideoDataLake:
         for r in filtered:
             raw_b = _sanitize_bbox(r.get("bbox"))
             if raw_b is None or raw_b == [0.2, 0.2, 0.8, 0.8]:
+                if not resolve_missing_bbox:
+                    r["bbox"] = raw_b or [0.2, 0.2, 0.8, 0.8]
+                    continue
                 r["bbox"] = self.resolve_tracklet_bbox(
                     r.get("video_path"),
                     float(r.get("start_ts", 0.0) or 0.0),
@@ -2030,13 +2504,32 @@ class SemanticVideoDataLake:
             else:
                 r["bbox"] = raw_b
 
-        # Apply robust temporal deduplication and merging across proximity windows
-        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0)
+        for r in filtered:
+            self._row_postprocess(r)
 
-        return merged[:limit]
+        # Apply robust temporal deduplication and merging across proximity windows
+        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0)[:limit]
+
+        if verify_top_k and verify_top_k > 0:
+            for r in merged[:verify_top_k]:
+                try:
+                    r["verification"] = self._verify_row(r, clean_query)
+                except Exception as e:
+                    logger.warning(f"verify_top_k failed: {e}")
+        return merged
 
     search = search_lake
     merge_and_deduplicate_temporal_windows = staticmethod(merge_and_deduplicate_temporal_windows)
+
+    def _get_write_pool(self):
+        if getattr(self, "_write_pool", None) is None:
+            self._write_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="crop-io")
+        return self._write_pool
+
+    def _get_spec_pool(self):
+        if self._spec_pool is None:
+            self._spec_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="spec")
+        return self._spec_pool
 
     def reset_tracker(self):
         """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
@@ -2160,10 +2653,15 @@ class SemanticVideoDataLake:
                 "gunshot_conf": float(t.get("gunshot_conf", 0.0)),
                 "intrusion_tag": str(t.get("intrusion_tag", "")),
                 "intrusion_score": float(t.get("intrusion_score", 0.0)),
+                **self._persist_extras(t, video_path, crop_path, camera_id),
             })
 
         if pil_crops:
             vectors = self.embed_tracklets_batch(pil_crops, class_names, batch_size=32)
+            try:  # precompute per-crop CLIP features so the first query pays no encode cost
+                self._crop_feats([m["crop_path"] for m in track_meta])
+            except Exception as e:
+                logger.warning(f"crop feature precompute failed: {e}")
             for meta, vec in zip(track_meta, vectors):
                 meta["vector"] = vec
                 records.append(meta)
@@ -2193,6 +2691,8 @@ class SemanticVideoDataLake:
         start_sec: float = 0.0,
         max_duration_sec: float = None,
         run_post_detectors: bool = True,
+        specialist_fps: float = None,
+        post_futures: dict = None,
     ) -> tuple[int, dict]:
         """Fast direct ingestion: samples frames at sample_fps directly from the video.
         Executes all active detectors in parallel using ThreadPoolExecutor across CPU/GPU cores on Apple Silicon.
@@ -2234,7 +2734,8 @@ class SemanticVideoDataLake:
             optimal_imgsz = 640
 
         step = max(1, int(round(video_fps / sample_fps)))
-        hazard_subsample_step = max(1, int(round(sample_fps / 2)))  # Subsample specialized models to ~2 FPS
+        # Specialist models (fire/weapon/pose/ppe) run at ~specialist_fps (default 1.5) instead of 2.5 fps
+        hazard_subsample_step = max(1, int(round(sample_fps / max(0.1, float(specialist_fps or self.specialist_fps)))))
 
         # Model Hub Configuration
         if enabled_detectors is None:
@@ -2284,93 +2785,85 @@ class SemanticVideoDataLake:
         ppe_active_tracks = {}
         next_ppe_id = 80001
 
-        frame_idx = 0
+        frame_idx = start_frame  # absolute frame index (fixes per-chunk timestamp/over-read bug)
         sampled_count = 0
+        prof = self.prof
+        read_state = {"frame_idx": frame_idx, "sampled": 0}
 
-        batch_frames = []
-        batch_timestamps = []
-        batch_sample_indices = []
-
-        def _flush_batch():
-            nonlocal next_spatial_id, next_hazard_id, next_weapon_id, next_pose_id, next_ppe_id
-            if not batch_frames:
-                return
-
-            hazard_frames = []
-            hazard_ts_list = []
-            for frm, ts, s_idx in zip(batch_frames, batch_timestamps, batch_sample_indices):
-                if s_idx % hazard_subsample_step == 0:
-                    hazard_frames.append(frm)
-                    hazard_ts_list.append(ts)
-            if not hazard_frames and batch_frames:
-                hazard_frames.append(batch_frames[0])
-                hazard_ts_list.append(batch_timestamps[0])
-
-            # Concurrent Multi-Model Parallel Inference across CPU/GPU cores on Apple Silicon
-            active_count = max(1, sum(1 for v in enabled_detectors.values() if v))
-            futures = {}
-            with ThreadPoolExecutor(max_workers=min(4, active_count)) as executor:
-                if enabled_detectors.get("objects", False) and getattr(self, "detector", None) is not None:
-                    futures["objects"] = executor.submit(
-                        self.detector.track,
-                        batch_frames,
-                        persist=True,
-                        tracker="bytetrack.yaml",
-                        verbose=False,
-                        conf=0.22,
-                        imgsz=optimal_imgsz,
-                    )
-                if enabled_detectors.get("hazard", False) and getattr(self, "hazard_detector", None) is not None and hazard_frames:
-                    futures["hazard"] = executor.submit(
-                        self.hazard_detector,
-                        hazard_frames,
-                        verbose=False,
-                        conf=0.18,
-                        imgsz=optimal_imgsz,
-                    )
-                if enabled_detectors.get("weapon", False) and getattr(self, "weapon_detector", None) is not None and hazard_frames:
-                    futures["weapon"] = executor.submit(
-                        self.weapon_detector,
-                        hazard_frames,
-                        verbose=False,
-                        conf=0.20,
-                        imgsz=optimal_imgsz,
-                    )
-                if enabled_detectors.get("pose", False) and getattr(self, "pose_detector", None) is not None and hazard_frames:
-                    futures["pose"] = executor.submit(
-                        self.pose_detector,
-                        hazard_frames,
-                        verbose=False,
-                        conf=0.25,
-                        imgsz=optimal_imgsz,
-                    )
-                if enabled_detectors.get("ppe", False) and getattr(self, "ppe_detector", None) is not None and hazard_frames:
-                    futures["ppe"] = executor.submit(
-                        self.ppe_detector,
-                        hazard_frames,
-                        verbose=False,
-                        conf=0.20,
-                        imgsz=optimal_imgsz,
-                    )
-
-            # 1. Harvest Object Tracking Results
-            active_by_ts = {}
-            results = []
-            if "objects" in futures:
+        # ---- inference stage (runs in a dedicated thread; keeps the accelerator fed) ----
+        def _run_spec(name, det, frames, conf):
+            if not frames:
+                return []
+            with prof.t("m_" + name):
                 try:
-                    results = futures["objects"].result()
+                    return det(frames, verbose=False, conf=conf, imgsz=optimal_imgsz)
                 except Exception as e:
-                    logger.debug(f"Object tracking error in batch: {e}, falling back to direct detection")
+                    logger.warning(f"{name} detection error: {e}")
+                    return []
+
+        def _infer(frames, tss, sidx):
+            hz = [i for i, s in enumerate(sidx) if s % hazard_subsample_step == 0]
+            if not hz:
+                hz = [0]
+            out = {"frames": frames, "ts": tss, "objects": [], "spec": {}, "sel": {}}
+            if enabled_detectors.get("objects", False) and getattr(self, "detector", None) is not None:
+                with prof.t("yolo_track"):
                     try:
-                        results = self.detector(
-                            batch_frames,
-                            verbose=False,
-                            conf=0.22,
-                            imgsz=optimal_imgsz,
+                        out["objects"] = self.detector.track(
+                            frames, persist=True, tracker="bytetrack.yaml", verbose=False,
+                            conf=0.22, imgsz=optimal_imgsz,
                         )
-                    except Exception as e2:
-                        logger.warning(f"Fallback object detection error: {e2}")
-                        results = []
+                    except Exception as e:
+                        logger.debug(f"Object tracking error in batch: {e}, falling back to direct detection")
+                        try:
+                            out["objects"] = self.detector(frames, verbose=False, conf=0.22, imgsz=optimal_imgsz)
+                        except Exception as e2:
+                            logger.warning(f"Fallback object detection error: {e2}")
+                            out["objects"] = []
+            objs = out["objects"]
+            # person gating for person-centric specialists: skip frames with no detected person
+            if len(objs) == len(frames) and self.detector is not None:
+                try:
+                    person_ids = [k for k, v in self.detector.names.items() if v == "person"]
+                    has_person = {}
+                    for i in hz:
+                        b = objs[i].boxes
+                        has_person[i] = bool(b is not None and len(b) > 0 and
+                                             any(int(c) in person_ids for c in b.cls.cpu().numpy()))
+                except Exception:
+                    has_person = {i: True for i in hz}
+            else:
+                has_person = {i: True for i in hz}
+            jobs = []
+            for name, attr, conf, gated in (
+                ("hazard", "hazard_detector", 0.18, False),
+                ("weapon", "weapon_detector", 0.20, self.gate_weapon),
+                ("pose", "pose_detector", 0.25, self.gate_person),
+                ("ppe", "ppe_detector", 0.20, self.gate_person),
+            ):
+                det = getattr(self, attr, None)
+                if not (enabled_detectors.get(name, False) and det is not None):
+                    continue
+                sel = [i for i in hz if (not gated or has_person.get(i, True))]
+                out["sel"][name] = ([frames[i] for i in sel], [tss[i] for i in sel])
+                jobs.append((name, det, out["sel"][name][0], conf))
+            if jobs:
+                if self.spec_threads > 1 and len(jobs) > 1:
+                    pool = self._get_spec_pool()
+                    futs = {n: pool.submit(_run_spec, n, d, f, c) for n, d, f, c in jobs}
+                    out["spec"] = {n: fu.result() for n, fu in futs.items()}
+                else:
+                    out["spec"] = {n: _run_spec(n, d, f, c) for n, d, f, c in jobs}
+            return out
+
+        def _post_batch(pb):
+            nonlocal next_spatial_id, next_hazard_id, next_weapon_id, next_pose_id, next_ppe_id
+            batch_frames = pb["frames"]
+            batch_timestamps = pb["ts"]
+            results = pb["objects"]
+            fut_res = pb["spec"]
+            sel = pb["sel"]
+            active_by_ts = {}
 
             for res, ts, frm in zip(results, batch_timestamps, batch_frames):
                 active_in_frame = []
@@ -2483,13 +2976,9 @@ class SemanticVideoDataLake:
 
             # 2. Specialized Fire, Smoke & Explosion Hazard Detection
             h_results = []
-            if "hazard" in futures:
-                try:
-                    h_results = futures["hazard"].result()
-                except Exception as e:
-                    logger.warning(f"Hazard detection future error: {e}")
+            h_results = fut_res.get("hazard", [])
 
-            for h_res, ts, frm in zip(h_results, hazard_ts_list, hazard_frames):
+            for h_res, ts, frm in zip(h_results, sel.get('hazard', ([], []))[1], sel.get('hazard', ([], []))[0]):
                 if h_res.boxes is not None and len(h_res.boxes) > 0:
                     for b in h_res.boxes:
                         raw_cls = self.hazard_detector.names[int(b.cls[0])]
@@ -2535,13 +3024,9 @@ class SemanticVideoDataLake:
 
             # 3. Specialized CCTV Weapon & Threat Detection
             w_results = []
-            if "weapon" in futures:
-                try:
-                    w_results = futures["weapon"].result()
-                except Exception as e:
-                    logger.warning(f"Weapon detection future error: {e}")
+            w_results = fut_res.get("weapon", [])
 
-            for w_res, ts, frm in zip(w_results, hazard_ts_list, hazard_frames):
+            for w_res, ts, frm in zip(w_results, sel.get('weapon', ([], []))[1], sel.get('weapon', ([], []))[0]):
                 if w_res.boxes is not None and len(w_res.boxes) > 0:
                     for b in w_res.boxes:
                         cls_id = int(b.cls[0])
@@ -2617,13 +3102,9 @@ class SemanticVideoDataLake:
 
             # 4. Specialized Human Pose & Fall Detection (17 keypoints)
             p_results = []
-            if "pose" in futures:
-                try:
-                    p_results = futures["pose"].result()
-                except Exception as e:
-                    logger.warning(f"Pose detection future error: {e}")
+            p_results = fut_res.get("pose", [])
 
-            for p_res, ts, frm in zip(p_results, hazard_ts_list, hazard_frames):
+            for p_res, ts, frm in zip(p_results, sel.get('pose', ([], []))[1], sel.get('pose', ([], []))[0]):
                 if p_res.keypoints is not None and len(p_res.keypoints) > 0:
                     kpts_list = p_res.keypoints.data.cpu().numpy()
                     boxes_list = (
@@ -2705,13 +3186,9 @@ class SemanticVideoDataLake:
 
             # 5. Specialized PPE Safety Compliance Detection
             ppe_results = []
-            if "ppe" in futures:
-                try:
-                    ppe_results = futures["ppe"].result()
-                except Exception as e:
-                    logger.warning(f"PPE detection future error: {e}")
+            ppe_results = fut_res.get("ppe", [])
 
-            for ppe_res, ts, frm in zip(ppe_results, hazard_ts_list, hazard_frames):
+            for ppe_res, ts, frm in zip(ppe_results, sel.get('ppe', ([], []))[1], sel.get('ppe', ([], []))[0]):
                 if ppe_res.boxes is not None and len(ppe_res.boxes) > 0:
                     for b in ppe_res.boxes:
                         cls_id = int(b.cls[0])
@@ -2787,43 +3264,98 @@ class SemanticVideoDataLake:
                                 tracklets[matched_tid]["ppe_tag"] = ppe_item
                             tracklets[matched_tid]["ppe_verified"] = True
 
-            batch_frames.clear()
-            batch_timestamps.clear()
-            batch_sample_indices.clear()
+        import queue as _q
+        q_in = _q.Queue(maxsize=3)
+        q_out = _q.Queue(maxsize=2)
+        stop_evt = threading.Event()
 
-        while frame_idx < end_frame:
-            # Skip full video decoding on unneeded frames using hardware grab()
-            if frame_idx % step != 0:
-                if not cap.grab():
+        def _put(q, item):
+            while not stop_evt.is_set():
+                try:
+                    q.put(item, timeout=0.2)
+                    return True
+                except _q.Full:
+                    continue
+            return False
+
+        def _reader():
+            fi = frame_idx
+            sc = 0
+            bf, bt, bs = [], [], []
+            try:
+                while fi < end_frame and not stop_evt.is_set():
+                    if fi % step != 0:
+                        if not cap.grab():
+                            break
+                        fi += 1
+                        continue
+                    ret, frame = cap.read()
+                    if not ret:
+                        break
+                    bf.append(frame)
+                    bt.append(round(fi / video_fps, 2))
+                    bs.append(sc)
+                    sc += 1
+                    fi += 1
+                    if len(bf) >= batch_size:
+                        if not _put(q_in, (bf, bt, bs)):
+                            return
+                        bf, bt, bs = [], [], []
+                if bf:
+                    _put(q_in, (bf, bt, bs))
+            finally:
+                read_state["frame_idx"] = fi
+                read_state["sampled"] = sc
+                _put(q_in, None)
+
+        def _worker():
+            try:
+                while True:
+                    try:
+                        b = q_in.get(timeout=0.2)
+                    except _q.Empty:
+                        if stop_evt.is_set():
+                            return
+                        continue
+                    if b is None:
+                        break
+                    try:
+                        r = _infer(*b)
+                    except Exception as e:  # propagate to the consumer
+                        r = e
+                    if not _put(q_out, r):
+                        return
+            finally:
+                _put(q_out, None)
+
+        t_read = threading.Thread(target=_reader, daemon=True, name="ingest-reader")
+        t_inf = threading.Thread(target=_worker, daemon=True, name="ingest-infer")
+        t_read.start()
+        t_inf.start()
+        try:
+            while True:
+                with prof.t("wait_infer"):
+                    item = q_out.get()
+                if item is None:
                     break
-                frame_idx += 1
-                continue
-
-            ret, frame = cap.read()
-            if not ret:
-                break
-
-            ts = round(frame_idx / video_fps, 2)
-            batch_frames.append(frame)
-            batch_timestamps.append(ts)
-            batch_sample_indices.append(sampled_count)
-            sampled_count += 1
-            frame_idx += 1
-
-            if len(batch_frames) >= batch_size:
-                _flush_batch()
-
-        _flush_batch()
-        cap.release()
+                if isinstance(item, Exception):
+                    raise item
+                with prof.t("post_batch"):
+                    _post_batch(item)
+        finally:
+            stop_evt.set()
+            t_read.join(timeout=5)
+            t_inf.join(timeout=5)
+            cap.release()
+        frame_idx = read_state["frame_idx"]
+        sampled_count = read_state["sampled"]
 
         # ── 6. Audio-Visual Gunshot & Night Intrusion Post-Processing ────────
-        post_futures = {}
-        if run_post_detectors and (start_sec <= 0.0 or max_duration_sec is None or frame_idx >= total_frames):
-            with ThreadPoolExecutor(max_workers=2) as post_exec:
-                if enabled_detectors.get("gunshot", True):
-                    post_futures["gunshot"] = post_exec.submit(self._run_gunshot_detector, video_path)
-                if enabled_detectors.get("intrusion", True):
-                    post_futures["intrusion"] = post_exec.submit(self._run_intrusion_detector, video_path)
+        stream_mode = post_futures is not None
+        if post_futures is None:
+            post_futures = {}
+            if run_post_detectors and (start_sec <= 0.0 or max_duration_sec is None or frame_idx >= total_frames):
+                post_futures = self.start_post_detectors(video_path, enabled_detectors)
 
         if "gunshot" in post_futures:
             try:
@@ -2844,7 +3376,9 @@ class SemanticVideoDataLake:
             except Exception as e:
                 logger.warning(f"Gunshot post-process error: {e}")
 
-        if "intrusion" in post_futures:
+        if "intrusion" in post_futures and (stream_mode is False or post_futures["intrusion"].done()):
+            # stream mode: never block a chunk on the (night-only, slow) intrusion pass; the stream
+            # applies it to already-committed rows at the end (_finish_intrusion).
             try:
                 intr_res = post_futures["intrusion"].result()
                 max_score = float(intr_res.get("max_intrusion_score", 0.0))
@@ -2866,6 +3400,7 @@ class SemanticVideoDataLake:
         pil_crops = []
         class_names = []
         track_meta = []
+        write_jobs = []
 
         for tid, t in tracklets.items():
             final_cls = self._resolve_tracklet_class(t)
@@ -2878,7 +3413,7 @@ class SemanticVideoDataLake:
             video_stem = Path(video_path).stem
             crop_filename = f"{video_stem}_{camera_id}_track_{tid}_{int(t['start_ts']*10)}.jpg"
             crop_path = str(self.crops_dir / crop_filename)
-            cv2.imwrite(crop_path, crop_bgr)
+            write_jobs.append((crop_path, crop_bgr))
 
             pil_crop = Image.fromarray(cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB))
             pil_crops.append(pil_crop)
@@ -2912,18 +3447,34 @@ class SemanticVideoDataLake:
                 "gunshot_conf": float(t.get("gunshot_conf", 0.0)),
                 "intrusion_tag": str(t.get("intrusion_tag", "")),
                 "intrusion_score": float(t.get("intrusion_score", 0.0)),
+                **self._persist_extras(t, video_path, crop_path, camera_id),
             })
 
         if pil_crops:
-            vectors = self.embed_tracklets_batch(pil_crops, class_names, batch_size=32)
+            # JPEG writes on a thread pool (cv2.imwrite releases the GIL) while CLIP runs on the accelerator
+            wp = self._get_write_pool()
+            wfuts = [wp.submit(cv2.imwrite, pth, img, [cv2.IMWRITE_JPEG_QUALITY, 90]) for pth, img in write_jobs]
+            with self.prof.t("clip_embed"):
+                vectors, img_feats = self.embed_tracklets_batch(pil_crops, class_names, batch_size=64, return_img_feats=True)
+            for f in wfuts:
+                f.result()
+            try:  # seed per-crop CLIP feature cache/sidecars from the same pass (no second encode)
+                fc = self.__dict__.setdefault("_crop_feat_cache", {})
+                for m, vec in zip(track_meta, img_feats):
+                    fc[m["crop_path"]] = vec[None]
+                    np.save(m["crop_path"] + ".clip.npy", vec.numpy().astype(np.float16))
+            except Exception as e:
+                logger.warning(f"crop feature precompute failed: {e}")
             for meta, vec in zip(track_meta, vectors):
                 meta["vector"] = vec
                 records.append(meta)
 
-            with self._ingest_lock:
+            with self._ingest_lock, self.prof.t("lance_write"):
                 if self.table_exists():
                     tbl = self.db.open_table(self.table_name)
-                    self._ensure_table_schema(tbl)
+                    if not self._schema_checked:
+                        self._ensure_table_schema(tbl)
+                        self._schema_checked = True
                     try:
                         tbl.add(records)
                     except Exception:
@@ -2933,6 +3484,10 @@ class SemanticVideoDataLake:
                 else:
                     self.db.create_table(self.table_name, data=records)
 
+        try:
+            self.finalize_ingest()
+        except Exception as e:
+            logger.warning(f"finalize_ingest failed: {e}")
         elapsed_sec = max(0.001, time.perf_counter() - start_time)
         sampled_frames = sampled_count
         ingest_fps = round(sampled_frames / elapsed_sec, 1)
@@ -2973,6 +3528,9 @@ class SemanticVideoDataLake:
 
         current_t = max(0.0, start_from_sec)
         chunk_idx = 0
+        merged = {"gunshot": True, "intrusion": True}
+        merged.update(enabled_detectors or {})
+        post_futures = {}  # whole-file audio/night detectors run AFTER the last chunk (background), not during
         while current_t < total_dur:
             cur_chunk_dur = min(chunk_duration_sec, total_dur - current_t)
             is_last = (current_t + cur_chunk_dur >= total_dur - 0.5)
@@ -2985,10 +3543,13 @@ class SemanticVideoDataLake:
                 enabled_detectors=enabled_detectors,
                 start_sec=current_t,
                 max_duration_sec=cur_chunk_dur,
-                run_post_detectors=(chunk_idx == 0 or is_last),
+                run_post_detectors=True,
+                post_futures=post_futures,
             )
             current_t += cur_chunk_dur
             chunk_idx += 1
+            if is_last:  # before yield: consumers may stop iterating at the last chunk
+                self.start_post_worker(video_path, merged)
             yield {
                 "chunk_idx": chunk_idx,
                 "start_sec": current_t - cur_chunk_dur,
@@ -3000,10 +3561,103 @@ class SemanticVideoDataLake:
             if is_last:
                 break
 
+    def start_post_worker(self, video_path: str, enabled: dict) -> None:
+        """Background thread: run whole-file gunshot (audio) + night-intrusion detectors once the video is
+        fully ingested and queryable, then tag already-committed rows. wait_post() joins it."""
+        if os.environ.get("LAKE_NO_POST", "0") == "1":
+            return
+
+        def _work():
+            try:
+                if enabled.get("gunshot", True):
+                    self._apply_post_rows(video_path, "gunshot", self._timed("audio_gunshot", self._run_gunshot_detector, video_path))
+                if enabled.get("intrusion", True):
+                    self._apply_post_rows(video_path, "intrusion", self._timed("intrusion", self._run_intrusion_detector, video_path))
+            except Exception as e:
+                logger.warning(f"post detectors failed: {e}")
+
+        th = threading.Thread(target=_work, daemon=True, name="post-detectors")
+        self._post_thread = th
+        th.start()
+
+    def wait_post(self, timeout: float = None) -> None:
+        th = getattr(self, "_post_thread", None)
+        if th is not None:
+            th.join(timeout)
+
+    def _apply_post_rows(self, video_path: str, kind: str, res: dict) -> None:
+        """Tag committed rows of this video from a whole-file detector result (same matching rules as the
+        in-chunk path)."""
+        if kind == "gunshot":
+            if not res.get("detected"):
+                return
+            conf = float(res.get("max_fusion_conf", 0.85))
+            tag = "gunshot_confirmed" if conf >= 0.55 else "possible_gunshot"
+            ts_list = [ev["timestamp_sec"] for ev in res.get("events", [])]
+            win = 3.0
+        else:
+            conf = float(res.get("max_intrusion_score", 0.0))
+            if not (res.get("detected") or conf >= 0.35):
+                return
+            tag = "intrusion_alert" if conf >= 0.52 else "suspicious_activity"
+            ts_list = [ev["timestamp_sec"] for ev in res.get("intrusion_events", []) or []]
+            win = 4.0
+        vid = make_video_id(video_path)
+        with self._ingest_lock:
+            if not self.table_exists():
+                return
+            tbl = self.db.open_table(self.table_name)
+            df = tbl.search().where(f"video_id = '{self._quote(vid)}'").select(
+                ["track_id", "start_ts", "end_ts", "class_name", "threat_tag", "event_tag"]).limit(10_000_000).to_pandas()
+            conds, cond_ev = [], []
+            for r in df.to_dict("records"):
+                st_t, en_t = float(r["start_ts"]), float(r["end_ts"])
+                near = any(abs(g - st_t) <= win or abs(g - en_t) <= win or (st_t <= g <= en_t) for g in ts_list) if ts_list else True
+                if kind == "gunshot":
+                    hit = near or bool(r.get("threat_tag"))
+                else:
+                    hit = near and r["class_name"] in ("person", "moving_object", "object")
+                if not hit:
+                    continue
+                c = f"(track_id = {int(r['track_id'])} AND start_ts > {st_t - 0.005} AND start_ts < {st_t + 0.005})"
+                conds.append(c)
+                if kind == "gunshot" and not r.get("event_tag"):
+                    cond_ev.append(c)
+            base = f"video_id = '{self._quote(vid)}' AND "
+            if kind == "gunshot":
+                vals = {"gunshot_tag": tag, "gunshot_conf": conf}
+            else:
+                vals = {"intrusion_tag": tag, "intrusion_score": conf}
+            for i in range(0, len(conds), 40):
+                tbl.update(where=base + "(" + " OR ".join(conds[i:i + 40]) + ")", values=vals)
+            for i in range(0, len(cond_ev), 40):
+                tbl.update(where=base + "(" + " OR ".join(cond_ev[i:i + 40]) + ")", values={"event_tag": "hazard"})
+        self._search_cache.clear()
+        self._event_index = None
+
     HANDHELD_CLASSES = {
         "cell phone", "remote", "mouse", "toothbrush", "hair drier",
         "fork", "knife", "spoon", "scissors", "toaster", "book"
     }
+
+    def start_post_detectors(self, video_path: str, enabled_detectors: dict = None) -> dict:
+        """Start the whole-file audio (gunshot) and night-intrusion detectors in background threads
+        (non-blocking). Returns {name: Future}. Ingest chunks join them only when tagging."""
+        enabled_detectors = enabled_detectors or {}
+        if os.environ.get("LAKE_NO_POST", "0") == "1":
+            return {}
+        if getattr(self, "_post_pool", None) is None:
+            self._post_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="post")
+        out = {}
+        if enabled_detectors.get("gunshot", True):
+            out["gunshot"] = self._post_pool.submit(self._timed, "audio_gunshot", self._run_gunshot_detector, video_path)
+        if enabled_detectors.get("intrusion", True):
+            out["intrusion"] = self._post_pool.submit(self._timed, "intrusion", self._run_intrusion_detector, video_path)
+        return out
+
+    def _timed(self, stage, fn, *a):
+        with self.prof.t(stage):
+            return fn(*a)
 
     def _run_gunshot_detector(self, video_path: str) -> dict:
         """
@@ -3042,13 +3696,24 @@ class SemanticVideoDataLake:
         """
         try:
             from blue_lakehouse.detectors.intrusion_detector import NightModeIntrusionDetector
+            # dedicated YOLO instance: the tracking detector is mid-.track() on another thread
+            with self._ingest_lock:
+                if getattr(self, "_intrusion_yolo", None) is None:
+                    self._intrusion_yolo = _yolo(self.detector_model_path)
             detector = NightModeIntrusionDetector(
-                yolo_detector=getattr(self, "detector", None),
+                yolo_detector=self._intrusion_yolo,
                 clip_model=getattr(self, "clip_model", None),
                 tokenizer=getattr(self, "tokenizer", None),
                 device="cpu",
                 preprocess=getattr(self, "preprocess", None),
             )
+            # Night-mode detector: skip the (expensive, whole-file) pass for well-lit videos.
+            if os.environ.get("LAKE_INTRUSION_ALWAYS", "0") != "1":
+                light = detector._assess_lighting(video_path, 5.0)
+                if not (light.get("night_mode") or light.get("twilight_mode")):
+                    return {"detected": False, "night_mode": False, "twilight_mode": False,
+                            "intrusion_events": [], "motion_anomalies": [], "max_intrusion_score": 0.0,
+                            "num_events": 0, "summary": "daylight video: night intrusion pass skipped"}
             return detector.detect(video_path)
         except Exception as exc:
             logger.warning(f"Intrusion detector error: {exc}")
@@ -3135,6 +3800,52 @@ class SemanticVideoDataLake:
 
         return dominant_cls
 
+    @staticmethod
+    def _make_scene_thumb(frame, width: int = 320):
+        h, w = frame.shape[:2]
+        if w <= 0:
+            return None
+        sc = width / float(w)
+        return cv2.resize(frame, (width, max(1, int(h * sc))), interpolation=cv2.INTER_LINEAR if w > 3 * width else cv2.INTER_AREA)
+
+    def _persist_extras(self, t: dict, video_path: str, crop_path: str, camera_id: str) -> dict:
+        """Query-time-free fields: exact video_id, best-frame bbox, bbox timeline, scene thumbnail."""
+        fw, fh = t.get("frame_size", (1, 1))
+        fw, fh = max(1, fw), max(1, fh)
+
+        def nb(b):
+            x1, y1, x2, y2 = b
+            return [round(max(0.0, min(1.0, float(x1) / fw)), 4), round(max(0.0, min(1.0, float(y1) / fh)), 4),
+                    round(max(0.0, min(1.0, float(x2) / fw)), 4), round(max(0.0, min(1.0, float(y2) / fh)), 4)]
+
+        tl = t.get("timeline") or []
+        if len(tl) > 120:
+            step = (len(tl) - 1) / 119.0
+            tl = [tl[int(round(i * step))] for i in range(120)]
+        _tid = int(t.get("track_id", 0) or 0)
+        entries = []
+        for i, (ts, b) in enumerate(tl):
+            nxt = tl[i + 1][0] if i + 1 < len(tl) else None
+            end = nxt if (nxt is not None and nxt - ts <= 1.5) else ts + 0.4
+            entries.append({"start_ts": round(float(ts), 2), "end_ts": round(float(end), 2), "bbox": nb(b),
+                            "track_id": _tid})
+        thumb_path = ""
+        st = t.get("scene_thumb")
+        if st is not None:
+            try:
+                tdir = self.crops_dir / "thumbs"
+                tdir.mkdir(parents=True, exist_ok=True)
+                thumb_path = str(tdir / (Path(crop_path).stem + ".jpg"))
+                cv2.imwrite(thumb_path, st, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            except Exception:
+                thumb_path = ""
+        return {
+            "video_id": make_video_id(video_path),
+            "bbox": nb(t.get("best_box") or t.get("last_box", (0, 0, 1, 1))),
+            "bbox_timeline": json.dumps(entries),
+            "thumb_path": thumb_path,
+        }
+
     def _update_tracklet(self, tracklets, tid, camera_id, cls_name, ts, frame, xyxy, video_path):
         x1, y1, x2, y2 = xyxy
         h, w, _ = frame.shape
@@ -3161,6 +3872,9 @@ class SemanticVideoDataLake:
                 "frame_size": (w, h),
                 "video_path": video_path,
                 "last_box": xyxy,
+                "best_box": xyxy,
+                "timeline": [(ts, tuple(int(v) for v in xyxy))],
+                "scene_thumb": self._make_scene_thumb(frame),
                 "event_tag": "",
                 "threat_tag": "",
                 "threat_conf": 0.0,
@@ -3176,7 +3890,12 @@ class SemanticVideoDataLake:
             tracklets[tid]["end_ts"] = ts
             tracklets[tid]["class_votes"][cls_name] = tracklets[tid]["class_votes"].get(cls_name, 0) + 1
             tracklets[tid]["last_box"] = xyxy
+            tl = tracklets[tid]["timeline"]
+            if not tl or ts > tl[-1][0]:
+                tl.append((ts, tuple(int(v) for v in xyxy)))
             if area >= tracklets[tid]["max_area"]:
                 tracklets[tid]["max_area"] = area
                 tracklets[tid]["best_crop"] = crop.copy()
+                tracklets[tid]["best_box"] = xyxy
+                tracklets[tid]["scene_thumb"] = self._make_scene_thumb(frame)
 

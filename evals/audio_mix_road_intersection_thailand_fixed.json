@@ -1,0 +1,89 @@
+{
+ "video": "demo_sources/road_intersection_thailand_fixed.mp4",
+ "bed_s": 120.0,
+ "bed_events": {
+  "cry": [],
+  "glass": []
+ },
+ "snr": {
+  "20": {
+   "cry": {
+    "n_gt": 6,
+    "detected": 1,
+    "onset_err_median_s": 1.76,
+    "onset_errs": [
+     1.76
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   },
+   "glass": {
+    "n_gt": 5,
+    "detected": 3,
+    "onset_err_median_s": 0.26,
+    "onset_errs": [
+     0.25,
+     -0.34,
+     -0.26
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   }
+  },
+  "10": {
+   "cry": {
+    "n_gt": 6,
+    "detected": 2,
+    "onset_err_median_s": 1.11,
+    "onset_errs": [
+     1.76,
+     0.46
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   },
+   "glass": {
+    "n_gt": 5,
+    "detected": 3,
+    "onset_err_median_s": 0.26,
+    "onset_errs": [
+     -0.25,
+     1.16,
+     -0.26
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   }
+  },
+  "5": {
+   "cry": {
+    "n_gt": 6,
+    "detected": 1,
+    "onset_err_median_s": 1.76,
+    "onset_errs": [
+     1.76
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   },
+   "glass": {
+    "n_gt": 5,
+    "detected": 3,
+    "onset_err_median_s": 0.26,
+    "onset_errs": [
+     -0.25,
+     1.16,
+     -0.26
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   }
+  }
+ }
+}

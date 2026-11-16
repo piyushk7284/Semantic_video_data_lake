@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-BLUE Video Lakehouse — Automated Parallel Multi-Model Detectors & Retrieval Benchmark.
+VitaSense — Automated Parallel Multi-Model Detectors & Retrieval Benchmark.
 
 Verifies:
 1. `lake.ingest_video_direct(...)` with all 5 detectors enabled:
@@ -32,7 +32,7 @@ from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
 
 def run_benchmark():
     print("═" * 78)
-    print("🚀 BLUE VIDEO LAKEHOUSE — PARALLEL DETECTORS & MULTI-MODEL BENCHMARK")
+    print("🚀 VITASENSE — PARALLEL DETECTORS & MULTI-MODEL BENCHMARK")
     print("═" * 78)
 
     db_path = "./blue_lancedb"

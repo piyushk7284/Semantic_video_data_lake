@@ -1,5 +1,5 @@
 """
-BLUE Video Lakehouse — Evaluation Metric Tracker.
+VitaSense — Evaluation Metric Tracker.
 Maintains persistent run histories, benchmark comparisons, and regression analytics.
 """
 

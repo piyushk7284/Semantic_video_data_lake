@@ -1,5 +1,5 @@
 """
-BLUE Video Lakehouse — Evaluation Engine & Benchmark Suite.
+VitaSense — Evaluation Engine & Benchmark Suite.
 Evaluates natural language retrieval, temporal IoU, Precision@K, MRR, and mAP
 against UCF-Crime temporal intervals, SmolVLM2 structured ground truth, and BRB Traffic CCTV.
 """

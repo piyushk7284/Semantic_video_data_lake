@@ -1,0 +1,3077 @@
+{
+ "generated": "2026-11-15 21:28",
+ "max_seconds": 90,
+ "rows": [
+  {
+   "scenario_id": 43,
+   "name": "Forklift/machine collision risk alerts",
+   "status": "proxy",
+   "clip": "demo_dataset/forklift_accident__yt_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 11.8,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 43,
+   "name": "Forklift/machine collision risk alerts",
+   "status": "proxy",
+   "clip": "demo_dataset/forklift_overload__mendeley_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 4.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 43,
+   "name": "Forklift/machine collision risk alerts",
+   "status": "proxy",
+   "clip": "demo_dataset/forklift_overload__mendeley_2.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 4.32,
+     "end": 6.24,
+     "score": 0.5,
+     "reason": "person within 0.000 of truck and not receding",
+     "evidence_ts": [
+      4.32,
+      5.28,
+      6.24
+     ],
+     "meta": {
+      "vehicle_class": "truck",
+      "note": "forklifts are not a COCO class; any truck/car/bus counts",
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 3.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 43,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "No person near moving forklift or machine in frames",
+     "evidence_paths": [
+      "evals/scenario_evidence/forklift_overload__mendeley_2_s43_432_f0.jpg",
+      "evals/scenario_evidence/forklift_overload__mendeley_2_s43_432_f1.jpg",
+      "evals/scenario_evidence/forklift_overload__mendeley_2_s43_432_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/forklift_overload__mendeley_2_s43_432_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No person near moving forklift or machine in frames\"}",
+     "scope": "verify",
+     "sec": 5.8,
+     "candidate_start": 4.32
+    }
+   ]
+  },
+  {
+   "scenario_id": 32,
+   "name": "Speeding vehicle detection",
+   "status": "proxy",
+   "clip": "demo_dataset/highway_traffic__tmrqld_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 10.8,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 35,
+   "name": "Vehicle type classification (car, truck, bike, EV)",
+   "status": "implemented",
+   "clip": "demo_dataset/highway_traffic__tmrqld_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 5,
+   "candidates": [
+    {
+     "start": 25.92,
+     "end": 50.4,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      29.76
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 26.4,
+     "end": 52.32,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      52.32
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 26.88,
+     "end": 43.2,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      43.2
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 35,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Highlighted object is a clearly visible vehicle, consistent with a car.",
+     "evidence_paths": [
+      "evals/scenario_evidence/highway_traffic__tmrqld_1_s35_2592_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/highway_traffic__tmrqld_1_s35_2592_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Highlighted object is a clearly visible vehicle, consistent with a car.\"}",
+     "scope": "sanity",
+     "sec": 4.0,
+     "candidate_start": 25.92
+    },
+    {
+     "scenario_id": 35,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Object appears to be a car, consistent with COCO class detection.",
+     "evidence_paths": [
+      "evals/scenario_evidence/highway_traffic__tmrqld_1_s35_2640_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/highway_traffic__tmrqld_1_s35_2640_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Object appears to be a car, consistent with COCO class detection.\"}",
+     "scope": "sanity",
+     "sec": 4.2,
+     "candidate_start": 26.4
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 1.5,
+     "end": 5.0,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      1.5,
+      3.25,
+      5.0
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 3.4,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "No clear unauthorized person detected in dark scene.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_1_s19_150_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_1_s19_150_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_1_s19_150_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_1_s19_150_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No clear unauthorized person detected in dark scene.\"}",
+     "scope": "verify",
+     "sec": 6.5,
+     "candidate_start": 1.5
+    }
+   ]
+  },
+  {
+   "scenario_id": 28,
+   "name": "Suspicious loitering alert",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 3,
+   "name": "Stranger alert (unknown person entry)",
+   "status": "proxy",
+   "clip": "demo_dataset/night_intrusion__sapol_2.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 2.01,
+     "end": 8.53,
+     "score": 0.4,
+     "reason": "new person entered after 2s empty scene",
+     "evidence_ts": [
+      2.01,
+      5.27,
+      8.53
+     ],
+     "meta": {
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 2.4,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 3,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person appears unstaffed, entering at night, not matching staff uniform appearance.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_2_s3_200_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_2_s3_200_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_2_s3_200_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_2_s3_200_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person appears unstaffed, entering at night, not matching staff uniform appearance.\"}",
+     "scope": "verify",
+     "sec": 6.3,
+     "candidate_start": 2.01
+    }
+   ]
+  },
+  {
+   "scenario_id": 4,
+   "name": "Door/Window open detection",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_2.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 3.52,
+     "end": 7.02,
+     "score": 0.45,
+     "reason": "ROI changed vs. baseline (mean abs diff 59)",
+     "evidence_ts": [
+      0.0,
+      5.52,
+      7.02
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.4,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 4,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Door visibly open in later frames, contrasted with earlier closed state.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_2_s4_352_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_2_s4_352_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_2_s4_352_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_2_s4_352_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Door visibly open in later frames, contrasted with earlier closed state.\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 3.52
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_2.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 2.01,
+     "end": 8.53,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      2.01,
+      5.27,
+      8.53
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in night scene, appears unauthorized",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_2_s19_200_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_2_s19_200_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_2_s19_200_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_2_s19_200_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in night scene, appears unauthorized\"}",
+     "scope": "verify",
+     "sec": 6.1,
+     "candidate_start": 2.01
+    }
+   ]
+  },
+  {
+   "scenario_id": 3,
+   "name": "Stranger alert (unknown person entry)",
+   "status": "proxy",
+   "clip": "demo_dataset/night_intrusion__sapol_3.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 1.92,
+     "end": 5.76,
+     "score": 0.4,
+     "reason": "new person entered after 2s empty scene",
+     "evidence_ts": [
+      1.92,
+      3.84,
+      5.76
+     ],
+     "meta": {
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 1.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 3,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person in white gear, not staff uniform, entering warehouse.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_3_s3_192_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_3_s3_192_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_3_s3_192_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_3_s3_192_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person in white gear, not staff uniform, entering warehouse.\"}",
+     "scope": "verify",
+     "sec": 6.5,
+     "candidate_start": 1.92
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_3.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 3,
+   "candidates": [
+    {
+     "start": 1.92,
+     "end": 5.76,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      1.92,
+      3.84,
+      5.76
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 11.04,
+     "end": 14.88,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      11.04,
+      12.96,
+      14.88
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 12.0,
+     "end": 13.92,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      12.0,
+      12.96,
+      13.92
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in low-light, moving suspiciously in dark scene.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_3_s19_192_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_3_s19_192_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_3_s19_192_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_3_s19_192_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in low-light, moving suspiciously in dark scene.\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 1.92
+    },
+    {
+     "scenario_id": 19,
+     "verdict": "no",
+     "confidence": 0.98,
+     "reason": "No person detected; scene static, no movement or intrusion.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_3_s19_1104_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_3_s19_1104_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_3_s19_1104_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_3_s19_1104_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.98, \"reason\": \"No person detected; scene static, no movement or intrusion.\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 11.04
+    }
+   ]
+  },
+  {
+   "scenario_id": 3,
+   "name": "Stranger alert (unknown person entry)",
+   "status": "proxy",
+   "clip": "demo_dataset/night_intrusion__sapol_4.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 5.7,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 4,
+   "name": "Door/Window open detection",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_4.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 2.0,
+     "end": 7.0,
+     "score": 0.45,
+     "reason": "ROI changed vs. baseline (mean abs diff 63)",
+     "evidence_ts": [
+      0.0,
+      4.0,
+      7.0
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 1.1,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 4,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Door appears open at t=4.0s, closed at t=0.0s",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_4_s4_200_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_4_s4_200_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_4_s4_200_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_4_s4_200_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Door appears open at t=4.0s, closed at t=0.0s\"}",
+     "scope": "verify",
+     "sec": 6.6,
+     "candidate_start": 2.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_4.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 3,
+   "candidates": [
+    {
+     "start": 8.0,
+     "end": 31.0,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      8.0,
+      19.5,
+      31.0
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 14.5,
+     "end": 19.5,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      14.5,
+      17.0,
+      19.5
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 26.5,
+     "end": 32.5,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      26.5,
+      29.5,
+      32.5
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Two figures appear suspiciously near entrance, one dragging object.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_4_s19_800_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_4_s19_800_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_4_s19_800_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_4_s19_800_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Two figures appear suspiciously near entrance, one dragging object.\"}",
+     "scope": "verify",
+     "sec": 6.5,
+     "candidate_start": 8.0
+    },
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Two individuals appear to be forcibly removing items from a vehicle in low-light scene.",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_4_s19_1450_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_4_s19_1450_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_4_s19_1450_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_4_s19_1450_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Two individuals appear to be forcibly removing items from a vehicle in low-light scene.\"}",
+     "scope": "verify",
+     "sec": 6.9,
+     "candidate_start": 14.5
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__sapol_5.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 2,
+   "candidates": [
+    {
+     "start": 1.6,
+     "end": 11.73,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      1.6,
+      6.67,
+      11.73
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 2.13,
+     "end": 3.2,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      2.13,
+      2.67,
+      3.2
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 6.2,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in dark scene, appears unauthorized",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_5_s19_160_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_5_s19_160_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_5_s19_160_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_5_s19_160_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in dark scene, appears unauthorized\"}",
+     "scope": "verify",
+     "sec": 6.3,
+     "candidate_start": 1.6
+    },
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in dark scene, appears to be intruding near fence",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__sapol_5_s19_213_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_5_s19_213_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__sapol_5_s19_213_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__sapol_5_s19_213_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in dark scene, appears to be intruding near fence\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 2.13
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__wikimedia_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 4.8,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      0.0,
+      2.4,
+      4.8
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 1.8,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person present at night near vehicle, consistent with intruder behavior",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__wikimedia_1_s19_0_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__wikimedia_1_s19_0_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__wikimedia_1_s19_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__wikimedia_1_s19_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person present at night near vehicle, consistent with intruder behavior\"}",
+     "scope": "verify",
+     "sec": 6.2,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 26,
+   "name": "Intrusion detection (perimeter breach)",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__wikimedia_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 4.8,
+     "score": 0.35,
+     "reason": "person present (no ROI/line configured: any person counts)",
+     "evidence_ts": [
+      0.0,
+      2.4,
+      4.8
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 26,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "Person not visibly crossing or climbing over any barrier or fence",
+     "evidence_paths": [
+      "evals/scenario_evidence/night_intrusion__wikimedia_1_s26_0_f0.jpg",
+      "evals/scenario_evidence/night_intrusion__wikimedia_1_s26_0_f1.jpg",
+      "evals/scenario_evidence/night_intrusion__wikimedia_1_s26_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night_intrusion__wikimedia_1_s26_0_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"Person not visibly crossing or climbing over any barrier or fence\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 28,
+   "name": "Suspicious loitering alert",
+   "status": "implemented",
+   "clip": "demo_dataset/night_intrusion__wikimedia_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 20,
+   "name": "Smart occupancy monitoring (who is home, where)",
+   "status": "implemented",
+   "clip": "demo_dataset/occupancy_retail__wikimedia_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 89.82,
+     "score": 0.767,
+     "reason": "11 persons at peak (mean 7.3)",
+     "evidence_ts": [
+      0.0,
+      54.53,
+      89.82
+     ],
+     "meta": {
+      "peak": 11,
+      "mean": 7.3,
+      "density_per_roi": 11.0,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 13.1,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 20,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Multiple people clearly visible in all frames, room is occupied.",
+     "evidence_paths": [
+      "evals/scenario_evidence/occupancy_retail__wikimedia_1_s20_0_f0.jpg",
+      "evals/scenario_evidence/occupancy_retail__wikimedia_1_s20_0_f1.jpg",
+      "evals/scenario_evidence/occupancy_retail__wikimedia_1_s20_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/occupancy_retail__wikimedia_1_s20_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Multiple people clearly visible in all frames, room is occupied.\"}",
+     "scope": "verify",
+     "sec": 6.9,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 34,
+   "name": "Parking space occupancy detection",
+   "status": "implemented",
+   "clip": "demo_dataset/parking_lot__yt_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 68.5,
+     "score": 0.6,
+     "reason": "13 stationary vehicles",
+     "evidence_ts": [
+      0.0,
+      34.25,
+      68.5
+     ],
+     "meta": {
+      "occupied": 13,
+      "total_slots": null,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 5.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 34,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Numerous parked vehicles clearly visible across all frames.",
+     "evidence_paths": [
+      "evals/scenario_evidence/parking_lot__yt_1_s34_0_f0.jpg",
+      "evals/scenario_evidence/parking_lot__yt_1_s34_0_f1.jpg",
+      "evals/scenario_evidence/parking_lot__yt_1_s34_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/parking_lot__yt_1_s34_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Numerous parked vehicles clearly visible across all frames.\"}",
+     "scope": "sanity",
+     "sec": 6.1,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 35,
+   "name": "Vehicle type classification (car, truck, bike, EV)",
+   "status": "implemented",
+   "clip": "demo_dataset/parking_lot__yt_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 5,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 68.5,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      49.5
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 68.5,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      58.0
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 68.5,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      2.0
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 35,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Silver car clearly visible in frame",
+     "evidence_paths": [
+      "evals/scenario_evidence/parking_lot__yt_1_s35_0_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/parking_lot__yt_1_s35_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Silver car clearly visible in frame\"}",
+     "scope": "sanity",
+     "sec": 3.8,
+     "candidate_start": 0.0
+    },
+    {
+     "scenario_id": 35,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Highlighted object is clearly a car in parking lot.",
+     "evidence_paths": [
+      "evals/scenario_evidence/parking_lot__yt_1_s35_0_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/parking_lot__yt_1_s35_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Highlighted object is clearly a car in parking lot.\"}",
+     "scope": "sanity",
+     "sec": 4.1,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 37,
+   "name": "Glass-breaking sound detection",
+   "status": "proxy",
+   "clip": "demo_dataset/pet_glass_break__furbo_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 5.3,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 28,
+   "name": "Suspicious loitering alert",
+   "status": "implemented",
+   "clip": "demo_dataset/stranger_near_vehicle__ring_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 3.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 42,
+   "name": "Unsafe worker behavior detection",
+   "status": "proxy",
+   "clip": "demo_dataset/unsafe_worker__mendeley_1.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 7.25,
+     "end": 7.73,
+     "score": 0.5,
+     "reason": "person within 0.011 of truck and not receding",
+     "evidence_ts": [
+      7.49
+     ],
+     "meta": {
+      "vehicle_class": "truck",
+      "note": "forklifts are not a COCO class; any truck/car/bus counts",
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 4.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 42,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "No worker visible; no unsafe activity evident",
+     "evidence_paths": [
+      "evals/scenario_evidence/unsafe_worker__mendeley_1_s42_725_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/unsafe_worker__mendeley_1_s42_725_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No worker visible; no unsafe activity evident\"}",
+     "scope": "verify",
+     "sec": 4.7,
+     "candidate_start": 7.25
+    }
+   ]
+  },
+  {
+   "scenario_id": 42,
+   "name": "Unsafe worker behavior detection",
+   "status": "proxy",
+   "clip": "demo_dataset/unsafe_worker__mendeley_2.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 5.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 42,
+   "name": "Unsafe worker behavior detection",
+   "status": "proxy",
+   "clip": "demo_dataset/unsafe_worker__mendeley_3.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 3.7,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 42,
+   "name": "Unsafe worker behavior detection",
+   "status": "proxy",
+   "clip": "demo_dataset/unsafe_worker__mendeley_4.mp4",
+   "role": "pos",
+   "caveat": "from demo_dataset manifest",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 2.2,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 16,
+   "name": "Child unattended near balcony/window",
+   "status": "proxy",
+   "clip": "demo_videos_hq/child-balcony-risk.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 5,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 9.51,
+     "score": 0.3,
+     "reason": "person present 9.5s (no ROI configured: whole frame)",
+     "evidence_ts": [
+      0.0,
+      4.75,
+      9.51
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 6.01,
+     "score": 0.3,
+     "reason": "person present 6.0s (no ROI configured: whole frame)",
+     "evidence_ts": [
+      0.0,
+      3.0,
+      6.01
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 36.54,
+     "end": 40.54,
+     "score": 0.3,
+     "reason": "person present 4.0s (no ROI configured: whole frame)",
+     "evidence_ts": [
+      36.54,
+      38.54,
+      40.54
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 14.3,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 16,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "No child visible; only adults near balcony edge.",
+     "evidence_paths": [
+      "evals/scenario_evidence/child-balcony-risk_s16_0_f0.jpg",
+      "evals/scenario_evidence/child-balcony-risk_s16_0_f1.jpg",
+      "evals/scenario_evidence/child-balcony-risk_s16_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/child-balcony-risk_s16_0_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No child visible; only adults near balcony edge.\"}",
+     "scope": "verify",
+     "sec": 6.8,
+     "candidate_start": 0.0
+    },
+    {
+     "scenario_id": 16,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "No clearly visible toddler alone near balcony edge in any frame.",
+     "evidence_paths": [
+      "evals/scenario_evidence/child-balcony-risk_s16_0_f0.jpg",
+      "evals/scenario_evidence/child-balcony-risk_s16_0_f1.jpg",
+      "evals/scenario_evidence/child-balcony-risk_s16_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/child-balcony-risk_s16_0_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No clearly visible toddler alone near balcony edge in any frame.\"}",
+     "scope": "verify",
+     "sec": 6.3,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 18,
+   "name": "Elderly wandering at night",
+   "status": "proxy",
+   "clip": "demo_videos_hq/elderly-wandering-night.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 2,
+   "candidates": [
+    {
+     "start": 9.0,
+     "end": 53.01,
+     "score": 0.647,
+     "reason": "night, 44s moving, path 0.5 frames, net 0.11",
+     "evidence_ts": [
+      9.0,
+      31.0,
+      53.01
+     ],
+     "meta": {
+      "night": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 43.01,
+     "end": 68.01,
+     "score": 0.583,
+     "reason": "night, 25s moving, path 0.6 frames, net 0.05",
+     "evidence_ts": [
+      43.01,
+      55.51,
+      68.01
+     ],
+     "meta": {
+      "night": true,
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 7.6,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 18,
+     "verdict": "no",
+     "confidence": 0.1,
+     "reason": "No elderly person visible; scene appears outdoor at night.",
+     "evidence_paths": [
+      "evals/scenario_evidence/elderly-wandering-night_s18_900_f0.jpg",
+      "evals/scenario_evidence/elderly-wandering-night_s18_900_f1.jpg",
+      "evals/scenario_evidence/elderly-wandering-night_s18_900_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/elderly-wandering-night_s18_900_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.1, \"reason\": \"No elderly person visible; scene appears outdoor at night.\"}",
+     "scope": "verify",
+     "sec": 6.3,
+     "candidate_start": 9.0
+    },
+    {
+     "scenario_id": 18,
+     "verdict": "no",
+     "confidence": 0.1,
+     "reason": "No elderly person visible; children present in frames.",
+     "evidence_paths": [
+      "evals/scenario_evidence/elderly-wandering-night_s18_4301_f0.jpg",
+      "evals/scenario_evidence/elderly-wandering-night_s18_4301_f1.jpg",
+      "evals/scenario_evidence/elderly-wandering-night_s18_4301_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/elderly-wandering-night_s18_4301_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.1, \"reason\": \"No elderly person visible; children present in frames.\"}",
+     "scope": "verify",
+     "sec": 6.2,
+     "candidate_start": 43.01
+    }
+   ]
+  },
+  {
+   "scenario_id": 29,
+   "name": "Abandoned object detection (bag/package)",
+   "status": "implemented",
+   "clip": "demo_videos_hq/highway_traffic_monitoring_1080p.mp4",
+   "role": "neg",
+   "caveat": "benign control",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 9.2,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 32,
+   "name": "Speeding vehicle detection",
+   "status": "proxy",
+   "clip": "demo_videos_hq/highway_traffic_monitoring_1080p.mp4",
+   "role": "pos",
+   "caveat": "no ground-truth speeders; uncalibrated",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 33,
+   "name": "Wrong-way driving detection",
+   "status": "proxy",
+   "clip": "demo_videos_hq/highway_traffic_monitoring_1080p.mp4",
+   "role": "pos",
+   "caveat": "no known wrong-way event",
+   "n_candidates": 3,
+   "candidates": [
+    {
+     "start": 21.0,
+     "end": 25.5,
+     "score": 0.3,
+     "reason": "moves against dominant traffic flow (inferred)",
+     "evidence_ts": [
+      21.0,
+      23.25,
+      25.5
+     ],
+     "meta": {
+      "inferred_direction": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 26.5,
+     "end": 29.0,
+     "score": 0.3,
+     "reason": "moves against dominant traffic flow (inferred)",
+     "evidence_ts": [
+      26.5,
+      27.75,
+      29.0
+     ],
+     "meta": {
+      "inferred_direction": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 63.5,
+     "end": 87.5,
+     "score": 0.3,
+     "reason": "moves against dominant traffic flow (inferred)",
+     "evidence_ts": [
+      63.5,
+      75.5,
+      87.5
+     ],
+     "meta": {
+      "inferred_direction": true,
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 33,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Yellow cement mixer moving against traffic flow",
+     "evidence_paths": [
+      "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2100_f0.jpg",
+      "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2100_f1.jpg",
+      "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2100_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2100_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Yellow cement mixer moving against traffic flow\"}",
+     "scope": "sanity",
+     "sec": 7.0,
+     "candidate_start": 21.0
+    },
+    {
+     "scenario_id": 33,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Multiple vehicles clearly visible on road, moving against dominant flow",
+     "evidence_paths": [
+      "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2650_f0.jpg",
+      "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2650_f1.jpg",
+      "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2650_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/highway_traffic_monitoring_1080p_s33_2650_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Multiple vehicles clearly visible on road, moving against dominant flow\"}",
+     "scope": "sanity",
+     "sec": 6.8,
+     "candidate_start": 26.5
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_videos_hq/night-intruder.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 3,
+   "candidates": [
+    {
+     "start": 4.0,
+     "end": 22.52,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      4.0,
+      13.26,
+      22.52
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 33.03,
+     "end": 40.04,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      33.03,
+      36.54,
+      40.04
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 40.04,
+     "end": 82.58,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      40.04,
+      61.31,
+      82.58
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 8.4,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in low-light, moving, appears unauthorized",
+     "evidence_paths": [
+      "evals/scenario_evidence/night-intruder_s19_400_f0.jpg",
+      "evals/scenario_evidence/night-intruder_s19_400_f1.jpg",
+      "evals/scenario_evidence/night-intruder_s19_400_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night-intruder_s19_400_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in low-light, moving, appears unauthorized\"}",
+     "scope": "verify",
+     "sec": 6.2,
+     "candidate_start": 4.0
+    },
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in dark scene, appears to be intruding",
+     "evidence_paths": [
+      "evals/scenario_evidence/night-intruder_s19_3303_f0.jpg",
+      "evals/scenario_evidence/night-intruder_s19_3303_f1.jpg",
+      "evals/scenario_evidence/night-intruder_s19_3303_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night-intruder_s19_3303_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in dark scene, appears to be intruding\"}",
+     "scope": "verify",
+     "sec": 6.5,
+     "candidate_start": 33.03
+    }
+   ]
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_videos_hq/night-mode-intrusion.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 3,
+   "candidates": [
+    {
+     "start": 4.0,
+     "end": 22.52,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      4.0,
+      13.26,
+      22.52
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 33.03,
+     "end": 40.04,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      33.03,
+      36.54,
+      40.04
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 40.04,
+     "end": 82.58,
+     "score": 0.45,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "evidence_ts": [
+      40.04,
+      61.31,
+      82.58
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 8.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in low-light, moving through dark scene, appears unauthorized",
+     "evidence_paths": [
+      "evals/scenario_evidence/night-mode-intrusion_s19_400_f0.jpg",
+      "evals/scenario_evidence/night-mode-intrusion_s19_400_f1.jpg",
+      "evals/scenario_evidence/night-mode-intrusion_s19_400_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night-mode-intrusion_s19_400_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in low-light, moving through dark scene, appears unauthorized\"}",
+     "scope": "verify",
+     "sec": 6.7,
+     "candidate_start": 4.0
+    },
+    {
+     "scenario_id": 19,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person visible in low-light, active, appears unauthorized",
+     "evidence_paths": [
+      "evals/scenario_evidence/night-mode-intrusion_s19_3303_f0.jpg",
+      "evals/scenario_evidence/night-mode-intrusion_s19_3303_f1.jpg",
+      "evals/scenario_evidence/night-mode-intrusion_s19_3303_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/night-mode-intrusion_s19_3303_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person visible in low-light, active, appears unauthorized\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 33.03
+    }
+   ]
+  },
+  {
+   "scenario_id": 31,
+   "name": "ANPR (automatic number plate recognition)",
+   "status": "proxy",
+   "clip": "demo_videos_hq/parking_lot_perimeter_cctv_1080p.mp4",
+   "role": "pos",
+   "caveat": "plates probably too small at 1080p wide-angle",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 15.3,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 34,
+   "name": "Parking space occupancy detection",
+   "status": "implemented",
+   "clip": "demo_videos_hq/parking_lot_perimeter_cctv_1080p.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 90.0,
+     "score": 0.6,
+     "reason": "38 stationary vehicles",
+     "evidence_ts": [
+      0.0,
+      45.0,
+      90.0
+     ],
+     "meta": {
+      "occupied": 38,
+      "total_slots": null,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 34,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "All vehicles clearly parked in designated spaces.",
+     "evidence_paths": [
+      "evals/scenario_evidence/parking_lot_perimeter_cctv_1080p_s34_0_f0.jpg",
+      "evals/scenario_evidence/parking_lot_perimeter_cctv_1080p_s34_0_f1.jpg",
+      "evals/scenario_evidence/parking_lot_perimeter_cctv_1080p_s34_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/parking_lot_perimeter_cctv_1080p_s34_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"All vehicles clearly parked in designated spaces.\"}",
+     "scope": "sanity",
+     "sec": 6.3,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 26,
+   "name": "Intrusion detection (perimeter breach)",
+   "status": "implemented",
+   "clip": "demo_videos_hq/restricted-zone-intrusion.mp4",
+   "role": "pos",
+   "caveat": "no ROI configured",
+   "n_candidates": 5,
+   "candidates": [
+    {
+     "start": 4.0,
+     "end": 9.01,
+     "score": 0.35,
+     "reason": "person present (no ROI/line configured: any person counts)",
+     "evidence_ts": [
+      4.0,
+      6.51,
+      9.01
+     ],
+     "meta": {
+      "night": true,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 14.01,
+     "end": 39.54,
+     "score": 0.25,
+     "reason": "person present (no ROI/line configured: any person counts)",
+     "evidence_ts": [
+      14.01,
+      26.78,
+      39.54
+     ],
+     "meta": {
+      "night": false,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 29.53,
+     "end": 53.55,
+     "score": 0.25,
+     "reason": "person present (no ROI/line configured: any person counts)",
+     "evidence_ts": [
+      29.53,
+      41.54,
+      53.55
+     ],
+     "meta": {
+      "night": false,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 11.1,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 26,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Person walks on marked floor with yellow-black striped tape boundary.",
+     "evidence_paths": [
+      "evals/scenario_evidence/restricted-zone-intrusion_s26_400_f0.jpg",
+      "evals/scenario_evidence/restricted-zone-intrusion_s26_400_f1.jpg",
+      "evals/scenario_evidence/restricted-zone-intrusion_s26_400_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/restricted-zone-intrusion_s26_400_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Person walks on marked floor with yellow-black striped tape boundary.\"}",
+     "scope": "verify",
+     "sec": 6.5,
+     "candidate_start": 4.0
+    },
+    {
+     "scenario_id": 26,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Persons are within marked yellow-black striped perimeter lines.",
+     "evidence_paths": [
+      "evals/scenario_evidence/restricted-zone-intrusion_s26_1401_f0.jpg",
+      "evals/scenario_evidence/restricted-zone-intrusion_s26_1401_f1.jpg",
+      "evals/scenario_evidence/restricted-zone-intrusion_s26_1401_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/restricted-zone-intrusion_s26_1401_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Persons are within marked yellow-black striped perimeter lines.\"}",
+     "scope": "verify",
+     "sec": 6.2,
+     "candidate_start": 14.01
+    }
+   ]
+  },
+  {
+   "scenario_id": 28,
+   "name": "Suspicious loitering alert",
+   "status": "implemented",
+   "clip": "demo_videos_hq/retail-aisle-loitering.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 5.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 11,
+   "name": "Smoke/fire detection in kitchen",
+   "status": "implemented",
+   "clip": "demo_videos_hq/street_pedestrians_1080p.mp4",
+   "role": "neg",
+   "caveat": "benign control",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 1.6,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 19,
+   "name": "Intrusion alert during night mode",
+   "status": "implemented",
+   "clip": "demo_videos_hq/street_pedestrians_1080p.mp4",
+   "role": "neg",
+   "caveat": "benign control",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 1.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 28,
+   "name": "Suspicious loitering alert",
+   "status": "implemented",
+   "clip": "demo_videos_hq/street_pedestrians_1080p.mp4",
+   "role": "neg",
+   "caveat": "benign control",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 39,
+   "name": "Crowd density monitoring (stampede risk)",
+   "status": "implemented",
+   "clip": "demo_videos_hq/street_pedestrians_1080p.mp4",
+   "role": "pos",
+   "caveat": "11s clip",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 35,
+   "name": "Vehicle type classification (car, truck, bike, EV)",
+   "status": "implemented",
+   "clip": "demo_videos_hq/traffic_intersection_dense_1080p.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 5,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 76.5,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      61.5
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 13.5,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      13.5
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 4.0,
+     "score": 0.6,
+     "reason": "COCO class 'car'",
+     "evidence_ts": [
+      4.0
+     ],
+     "meta": {
+      "coco_class": "car",
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 14.7,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 35,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Highlighted object is clearly a car on road.",
+     "evidence_paths": [
+      "evals/scenario_evidence/traffic_intersection_dense_1080p_s35_0_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/traffic_intersection_dense_1080p_s35_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Highlighted object is clearly a car on road.\"}",
+     "scope": "sanity",
+     "sec": 3.8,
+     "candidate_start": 0.0
+    },
+    {
+     "scenario_id": 35,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Silver car clearly visible on road, consistent with motor vehicle",
+     "evidence_paths": [
+      "evals/scenario_evidence/traffic_intersection_dense_1080p_s35_0_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/traffic_intersection_dense_1080p_s35_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Silver car clearly visible on road, consistent with motor vehicle\"}",
+     "scope": "sanity",
+     "sec": 4.2,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 25,
+   "name": "Safety gear detection in labs/indoor factories",
+   "status": "implemented",
+   "clip": "demo_videos_hq/worker-zone-detection.mp4",
+   "role": "pos",
+   "caveat": "unknown whether workers lack PPE",
+   "n_candidates": 4,
+   "candidates": [
+    {
+     "start": 4.0,
+     "end": 9.01,
+     "score": 0.5,
+     "reason": "no helmet detected on person in 11 samples",
+     "evidence_ts": [
+      4.0,
+      6.51,
+      9.01
+     ],
+     "meta": {
+      "missing": [
+       "helmet"
+      ],
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 29.53,
+     "end": 53.55,
+     "score": 0.5,
+     "reason": "no helmet detected on person in 4 samples",
+     "evidence_ts": [
+      29.53,
+      41.54,
+      53.55
+     ],
+     "meta": {
+      "missing": [
+       "helmet"
+      ],
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 30.53,
+     "end": 55.56,
+     "score": 0.5,
+     "reason": "no helmet/vest detected on person in 5 samples",
+     "evidence_ts": [
+      30.53,
+      43.04,
+      55.56
+     ],
+     "meta": {
+      "missing": [
+       "helmet",
+       "vest"
+      ],
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 15.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 25,
+     "verdict": "no",
+     "confidence": 0.98,
+     "reason": "Person wears helmet and high-visibility vest in all frames.",
+     "evidence_paths": [
+      "evals/scenario_evidence/worker-zone-detection_s25_400_f0.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s25_400_f1.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s25_400_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/worker-zone-detection_s25_400_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.98, \"reason\": \"Person wears helmet and high-visibility vest in all frames.\"}",
+     "scope": "verify",
+     "sec": 7.0,
+     "candidate_start": 4.0
+    },
+    {
+     "scenario_id": 25,
+     "verdict": "no",
+     "confidence": 0.98,
+     "reason": "All individuals wear helmets and vests in each frame.",
+     "evidence_paths": [
+      "evals/scenario_evidence/worker-zone-detection_s25_2953_f0.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s25_2953_f1.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s25_2953_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/worker-zone-detection_s25_2953_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.98, \"reason\": \"All individuals wear helmets and vests in each frame.\"}",
+     "scope": "verify",
+     "sec": 6.3,
+     "candidate_start": 29.53
+    }
+   ]
+  },
+  {
+   "scenario_id": 41,
+   "name": "PPE compliance (helmets, gloves, vests)",
+   "status": "implemented",
+   "clip": "demo_videos_hq/worker-zone-detection.mp4",
+   "role": "pos",
+   "caveat": "unknown whether workers lack PPE",
+   "n_candidates": 4,
+   "candidates": [
+    {
+     "start": 4.0,
+     "end": 9.01,
+     "score": 0.5,
+     "reason": "no helmet detected on person in 11 samples",
+     "evidence_ts": [
+      4.0,
+      6.51,
+      9.01
+     ],
+     "meta": {
+      "missing": [
+       "helmet"
+      ],
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 29.53,
+     "end": 53.55,
+     "score": 0.5,
+     "reason": "no helmet detected on person in 4 samples",
+     "evidence_ts": [
+      29.53,
+      41.54,
+      53.55
+     ],
+     "meta": {
+      "missing": [
+       "helmet"
+      ],
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 30.53,
+     "end": 55.56,
+     "score": 0.5,
+     "reason": "no helmet/vest detected on person in 5 samples",
+     "evidence_ts": [
+      30.53,
+      43.04,
+      55.56
+     ],
+     "meta": {
+      "missing": [
+       "helmet",
+       "vest"
+      ],
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 41,
+     "verdict": "no",
+     "confidence": 0.98,
+     "reason": "Worker consistently wears helmet and vest in all frames.",
+     "evidence_paths": [
+      "evals/scenario_evidence/worker-zone-detection_s41_400_f0.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s41_400_f1.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s41_400_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/worker-zone-detection_s41_400_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.98, \"reason\": \"Worker consistently wears helmet and vest in all frames.\"}",
+     "scope": "verify",
+     "sec": 6.4,
+     "candidate_start": 4.0
+    },
+    {
+     "scenario_id": 41,
+     "verdict": "no",
+     "confidence": 0.98,
+     "reason": "All workers wearing helmets and vests in frames.",
+     "evidence_paths": [
+      "evals/scenario_evidence/worker-zone-detection_s41_2953_f0.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s41_2953_f1.jpg",
+      "evals/scenario_evidence/worker-zone-detection_s41_2953_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/worker-zone-detection_s41_2953_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.98, \"reason\": \"All workers wearing helmets and vests in frames.\"}",
+     "scope": "verify",
+     "sec": 6.1,
+     "candidate_start": 29.53
+    }
+   ]
+  },
+  {
+   "scenario_id": 42,
+   "name": "Unsafe worker behavior detection",
+   "status": "proxy",
+   "clip": "demo_videos_hq/worker-zone-detection.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 43,
+   "name": "Forklift/machine collision risk alerts",
+   "status": "proxy",
+   "clip": "demo_videos_hq/worker-zone-detection.mp4",
+   "role": "pos",
+   "caveat": "no forklift confirmed",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 29,
+   "name": "Abandoned object detection (bag/package)",
+   "status": "implemented",
+   "clip": "sample_videos/1080p_abandoned_package_4min.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 26.4,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 30,
+   "name": "Crowd aggression detection",
+   "status": "proxy",
+   "clip": "sample_videos/1080p_street_fight_4min.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 12.4,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 11,
+   "name": "Smoke/fire detection in kitchen",
+   "status": "implemented",
+   "clip": "sample_videos/chemical-fire-smoke.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 2.5,
+     "score": 0.683,
+     "reason": "fire detected in 6 samples (max conf 0.68)",
+     "evidence_ts": [
+      0.0,
+      2.5
+     ],
+     "meta": {
+      "classes": [
+       "fire"
+      ],
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.6,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 11,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Visible fire and smoke in both frames, consistent with real flame and smoke.",
+     "evidence_paths": [
+      "evals/scenario_evidence/chemical-fire-smoke_s11_0_f0.jpg",
+      "evals/scenario_evidence/chemical-fire-smoke_s11_0_f1.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/chemical-fire-smoke_s11_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Visible fire and smoke in both frames, consistent with real flame and smoke.\"}",
+     "scope": "verify",
+     "sec": 5.3,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 20,
+   "name": "Smart occupancy monitoring (who is home, where)",
+   "status": "implemented",
+   "clip": "sample_videos/classroom.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 32.5,
+     "score": 0.567,
+     "reason": "5 persons at peak (mean 4.0)",
+     "evidence_ts": [
+      0.0,
+      19.5,
+      32.5
+     ],
+     "meta": {
+      "peak": 5,
+      "mean": 4.0,
+      "density_per_roi": 5.0,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 3.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 20,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Five people clearly visible in each frame, room is occupied.",
+     "evidence_paths": [
+      "evals/scenario_evidence/classroom_s20_0_f0.jpg",
+      "evals/scenario_evidence/classroom_s20_0_f1.jpg",
+      "evals/scenario_evidence/classroom_s20_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/classroom_s20_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Five people clearly visible in each frame, room is occupied.\"}",
+     "scope": "verify",
+     "sec": 7.6,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 23,
+   "name": "People counting for co-working spaces",
+   "status": "implemented",
+   "clip": "sample_videos/classroom.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 32.5,
+     "score": 0.567,
+     "reason": "5 persons at peak (mean 4.0)",
+     "evidence_ts": [
+      0.0,
+      19.5,
+      32.5
+     ],
+     "meta": {
+      "peak": 5,
+      "mean": 4.0,
+      "density_per_roi": 5.0,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 0.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 23,
+     "verdict": "yes",
+     "confidence": 0.98,
+     "reason": "Five people clearly visible in each frame.",
+     "evidence_paths": [
+      "evals/scenario_evidence/classroom_s23_0_f0.jpg",
+      "evals/scenario_evidence/classroom_s23_0_f1.jpg",
+      "evals/scenario_evidence/classroom_s23_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/classroom_s23_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.98, \"reason\": \"Five people clearly visible in each frame.\"}",
+     "scope": "sanity",
+     "sec": 7.0,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 27,
+   "name": "Weapon detection (knife/gun)",
+   "status": "implemented",
+   "clip": "sample_videos/classroom.mp4",
+   "role": "neg",
+   "caveat": "benign control",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 2.6,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 41,
+   "name": "PPE compliance (helmets, gloves, vests)",
+   "status": "implemented",
+   "clip": "sample_videos/classroom.mp4",
+   "role": "neg",
+   "caveat": "benign control",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 2.2,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 45,
+   "name": "Smoke/fire at construction site",
+   "status": "implemented",
+   "clip": "sample_videos/fire-and-smoke-forest.mp4",
+   "role": "pos",
+   "caveat": "forest fire, not a construction site",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 15.5,
+     "score": 0.968,
+     "reason": "fire/smoke detected in 26 samples (max conf 0.97)",
+     "evidence_ts": [
+      0.0,
+      1.5,
+      15.5
+     ],
+     "meta": {
+      "classes": [
+       "fire",
+       "smoke"
+      ],
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 3.3,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 45,
+     "verdict": "yes",
+     "confidence": 0.97,
+     "reason": "Fire and smoke clearly visible in frames, consistent with real fire event.",
+     "evidence_paths": [
+      "evals/scenario_evidence/fire-and-smoke-forest_s45_0_f0.jpg",
+      "evals/scenario_evidence/fire-and-smoke-forest_s45_0_f1.jpg",
+      "evals/scenario_evidence/fire-and-smoke-forest_s45_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/fire-and-smoke-forest_s45_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.97, \"reason\": \"Fire and smoke clearly visible in frames, consistent with real fire event.\"}",
+     "scope": "verify",
+     "sec": 6.7,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 28,
+   "name": "Suspicious loitering alert",
+   "status": "implemented",
+   "clip": "sample_videos/lobby-loitering-anomaly.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 4.0,
+     "end": 43.0,
+     "score": 0.63,
+     "reason": "stayed 39s within 0.21 of frame",
+     "evidence_ts": [
+      4.0,
+      23.5,
+      43.0
+     ],
+     "meta": {
+      "night": false,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 5.0,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 28,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "Person moves through hallway, no loitering behavior visible",
+     "evidence_paths": [
+      "evals/scenario_evidence/lobby-loitering-anomaly_s28_400_f0.jpg",
+      "evals/scenario_evidence/lobby-loitering-anomaly_s28_400_f1.jpg",
+      "evals/scenario_evidence/lobby-loitering-anomaly_s28_400_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/lobby-loitering-anomaly_s28_400_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"Person moves through hallway, no loitering behavior visible\"}",
+     "scope": "verify",
+     "sec": 6.3,
+     "candidate_start": 4.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 11,
+   "name": "Smoke/fire detection in kitchen",
+   "status": "implemented",
+   "clip": "sample_videos/sudden-flame-ignition.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 4.0,
+     "score": 0.659,
+     "reason": "fire/smoke detected in 9 samples (max conf 0.66)",
+     "evidence_ts": [
+      0.0,
+      2.5,
+      4.0
+     ],
+     "meta": {
+      "classes": [
+       "fire",
+       "smoke"
+      ],
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 1.2,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 11,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Frames show fire and smoke, consistent with explosion, not kitchen steam or light.",
+     "evidence_paths": [
+      "evals/scenario_evidence/sudden-flame-ignition_s11_0_f0.jpg",
+      "evals/scenario_evidence/sudden-flame-ignition_s11_0_f1.jpg",
+      "evals/scenario_evidence/sudden-flame-ignition_s11_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/sudden-flame-ignition_s11_0_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Frames show fire and smoke, consistent with explosion, not kitchen steam or light.\"}",
+     "scope": "verify",
+     "sec": 7.8,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 18,
+   "name": "Elderly wandering at night",
+   "status": "proxy",
+   "clip": "sample_videos_demo/01_night_wandering_and_activity_1080p.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 6.3,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 38,
+   "name": "Firework/explosion detection",
+   "status": "proxy",
+   "clip": "sample_videos_demo/02_warehouse_fire_outbreak_clear.mp4",
+   "role": "pos",
+   "caveat": "warehouse fire, not a firework/explosion",
+   "n_candidates": 2,
+   "candidates": [
+    {
+     "start": 9.51,
+     "end": 10.51,
+     "score": 0.708,
+     "reason": "large fire/smoke region",
+     "evidence_ts": [
+      10.01
+     ],
+     "meta": {
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 13.31,
+     "end": 13.81,
+     "score": 0.4,
+     "reason": "1 flash frames, peak area 0.156",
+     "evidence_ts": [
+      13.01,
+      13.31,
+      13.61
+     ],
+     "meta": {
+      "peak_area": 0.15583333333333332,
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 15.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 38,
+     "verdict": "no",
+     "confidence": 0.98,
+     "reason": "No explosion or fireworks visible in the frame.",
+     "evidence_paths": [
+      "evals/scenario_evidence/02_warehouse_fire_outbreak_clear_s38_951_f0.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/02_warehouse_fire_outbreak_clear_s38_951_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.98, \"reason\": \"No explosion or fireworks visible in the frame.\"}",
+     "scope": "verify",
+     "sec": 4.3,
+     "candidate_start": 9.51
+    },
+    {
+     "scenario_id": 38,
+     "verdict": "yes",
+     "confidence": 0.95,
+     "reason": "Bright flash erupts from left cabinet, consistent with explosion.",
+     "evidence_paths": [
+      "evals/scenario_evidence/02_warehouse_fire_outbreak_clear_s38_1331_f0.jpg",
+      "evals/scenario_evidence/02_warehouse_fire_outbreak_clear_s38_1331_f1.jpg",
+      "evals/scenario_evidence/02_warehouse_fire_outbreak_clear_s38_1331_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/02_warehouse_fire_outbreak_clear_s38_1331_sheet.jpg",
+     "raw": "{\"verdict\": \"yes\", \"confidence\": 0.95, \"reason\": \"Bright flash erupts from left cabinet, consistent with explosion.\"}",
+     "scope": "verify",
+     "sec": 7.1,
+     "candidate_start": 13.31
+    }
+   ]
+  },
+  {
+   "scenario_id": 16,
+   "name": "Child unattended near balcony/window",
+   "status": "proxy",
+   "clip": "sample_videos_demo/03_child_unattended_balcony_window_clear.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 5,
+   "candidates": [
+    {
+     "start": 0.0,
+     "end": 2.5,
+     "score": 0.3,
+     "reason": "person present 2.5s (no ROI configured: whole frame)",
+     "evidence_ts": [
+      0.0,
+      1.25,
+      2.5
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 4.5,
+     "score": 0.3,
+     "reason": "person present 4.5s (no ROI configured: whole frame)",
+     "evidence_ts": [
+      0.0,
+      2.25,
+      4.5
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 6.01,
+     "score": 0.3,
+     "reason": "person present 6.0s (no ROI configured: whole frame)",
+     "evidence_ts": [
+      0.0,
+      3.0,
+      6.01
+     ],
+     "meta": {
+      "default_roi": true,
+      "status": "proxy"
+     }
+    }
+   ],
+   "detect_sec": 7.9,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 16,
+     "verdict": "uncertain",
+     "confidence": 0.3,
+     "reason": "No balcony, railing, or window visible; insufficient context",
+     "evidence_paths": [
+      "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_f0.jpg",
+      "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_f1.jpg",
+      "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_sheet.jpg",
+     "raw": "{\"verdict\": \"uncertain\", \"confidence\": 0.3, \"reason\": \"No balcony, railing, or window visible; insufficient context\"}",
+     "scope": "verify",
+     "sec": 6.7,
+     "candidate_start": 0.0
+    },
+    {
+     "scenario_id": 16,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "No toddler or balcony/railing visible; children are with adult-like figures",
+     "evidence_paths": [
+      "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_f0.jpg",
+      "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_f1.jpg",
+      "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/03_child_unattended_balcony_window_clear_s16_0_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No toddler or balcony/railing visible; children are with adult-like figures\"}",
+     "scope": "verify",
+     "sec": 6.6,
+     "candidate_start": 0.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 26,
+   "name": "Intrusion detection (perimeter breach)",
+   "status": "implemented",
+   "clip": "sample_videos_demo/04_perimeter_fence_intrusion_1080p.mp4",
+   "role": "pos",
+   "caveat": "no ROI configured",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 22.0,
+     "end": 35.0,
+     "score": 0.25,
+     "reason": "person present (no ROI/line configured: any person counts)",
+     "evidence_ts": [
+      22.0,
+      28.5,
+      35.0
+     ],
+     "meta": {
+      "night": false,
+      "default_roi": true,
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 26.7,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 26,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "Person on open road, no visible fencing or restricted area",
+     "evidence_paths": [
+      "evals/scenario_evidence/04_perimeter_fence_intrusion_1080p_s26_2200_f0.jpg",
+      "evals/scenario_evidence/04_perimeter_fence_intrusion_1080p_s26_2200_f1.jpg",
+      "evals/scenario_evidence/04_perimeter_fence_intrusion_1080p_s26_2200_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/04_perimeter_fence_intrusion_1080p_s26_2200_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"Person on open road, no visible fencing or restricted area\"}",
+     "scope": "verify",
+     "sec": 8.3,
+     "candidate_start": 22.0
+    }
+   ]
+  },
+  {
+   "scenario_id": 29,
+   "name": "Abandoned object detection (bag/package)",
+   "status": "implemented",
+   "clip": "sample_videos_demo/05_abandoned_package_and_loitering_1080p.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 25.1,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 36,
+   "name": "Gunshot detection (audio-visual fusion)",
+   "status": "implemented",
+   "clip": "sample_videos_demo/06_gunshot_shooting_cctv_clear.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 0,
+   "candidates": [],
+   "detect_sec": 9.7,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit"
+  },
+  {
+   "scenario_id": 27,
+   "name": "Weapon detection (knife/gun)",
+   "status": "implemented",
+   "clip": "sample_videos_demo/08_weapon_robbery_and_stealing_1080p.mp4",
+   "role": "pos",
+   "caveat": "",
+   "n_candidates": 2,
+   "candidates": [
+    {
+     "start": 54.5,
+     "end": 70.0,
+     "score": 0.854,
+     "reason": "weapon detector hits 27, max conf 0.85",
+     "evidence_ts": [
+      54.5,
+      68.5,
+      70.0
+     ],
+     "meta": {
+      "status": "implemented"
+     }
+    },
+    {
+     "start": 76.5,
+     "end": 85.0,
+     "score": 0.822,
+     "reason": "weapon detector hits 11, max conf 0.82",
+     "evidence_ts": [
+      76.5,
+      83.0,
+      85.0
+     ],
+     "meta": {
+      "status": "implemented"
+     }
+    }
+   ],
+   "detect_sec": 3.8,
+   "vlm_model": "mlx-community/Qwen3-VL-4B-Instruct-4bit",
+   "verifications": [
+    {
+     "scenario_id": 27,
+     "verdict": "no",
+     "confidence": 0.0,
+     "reason": "No visible person holding weapon in frames",
+     "evidence_paths": [
+      "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_5450_f0.jpg",
+      "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_5450_f1.jpg",
+      "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_5450_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_5450_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.0, \"reason\": \"No visible person holding weapon in frames\"}",
+     "scope": "verify",
+     "sec": 6.2,
+     "candidate_start": 54.5
+    },
+    {
+     "scenario_id": 27,
+     "verdict": "no",
+     "confidence": 0.0,
+     "reason": "No clear evidence of a person holding a weapon in any frame.",
+     "evidence_paths": [
+      "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_7650_f0.jpg",
+      "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_7650_f1.jpg",
+      "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_7650_f2.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/08_weapon_robbery_and_stealing_1080p_s27_7650_sheet.jpg",
+     "raw": "{\"verdict\": \"no\", \"confidence\": 0.0, \"reason\": \"No clear evidence of a person holding a weapon in any frame.\"}",
+     "scope": "verify",
+     "sec": 6.2,
+     "candidate_start": 76.5
+    }
+   ]
+  },
+  {
+   "scenario_id": 17,
+   "name": "Pet activity monitoring (distress, unusual movement)",
+   "status": "proxy",
+   "clip": "demo_sources/dogs_cctv_yard.mp4",
+   "role": "pos",
+   "caveat": "real dog attack on cat/kittens, whole clip (130s)",
+   "n_candidates": 3,
+   "candidates": [
+    {
+     "start": 14.4,
+     "end": 31.68,
+     "score": 0.95,
+     "reason": "4 samples of unexplained small motion blobs near animals (possible undetected small animal); 17 samples with >=2 animals touching/crowded, mean motion 0.3 BL/s; 12 samples of unexplained small motion blobs near animals (possible undetected ",
+     "evidence_ts": [
+      14.4,
+      20.16,
+      24.96,
+      31.68
+     ],
+     "meta": {
+      "kinds": [
+       "interaction",
+       "unseen_motion"
+      ],
+      "frames_plus_crop": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 36.48,
+     "end": 46.56,
+     "score": 0.883,
+     "reason": "9 samples with >=2 animals touching/crowded, mean motion 0.3 BL/s; 4 samples of unexplained small motion blobs near animals (possible undetected small animal); 3 samples of unexplained small motion blobs near animals (possible undetected sm",
+     "evidence_ts": [
+      36.48,
+      40.32,
+      43.2,
+      46.56
+     ],
+     "meta": {
+      "kinds": [
+       "interaction",
+       "unseen_motion"
+      ],
+      "frames_plus_crop": true,
+      "status": "proxy"
+     }
+    },
+    {
+     "start": 73.44,
+     "end": 87.84,
+     "score": 0.796,
+     "reason": "19 samples of unexplained small motion blobs near animals (possible undetected small animal); sudden burst 1.9 BL/s vs median 0.16; 3 samples with >=2 animals touching/crowded, mean motion 0.2 BL/s",
+     "evidence_ts": [
+      73.44,
+      76.8,
+      82.08,
+      87.84
+     ],
+     "meta": {
+      "kinds": [
+       "burst",
+       "interaction",
+       "unseen_motion"
+      ],
+      "frames_plus_crop": true,
+      "status": "proxy"
+     }
+    }
+   ],
+   "verifications": [
+    {
+     "scenario_id": 17,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "[play_rest] Dogs playfully interact, no small animals detected. | No aggression or injury; animals appear relaxed and playing.",
+     "evidence_paths": [
+      "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f0.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f1.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f2.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f3.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/dogs_cctv_yard_s17_1440_sheet.jpg",
+     "raw": "{\"description\": \"Dogs playfully interact, no small animals detected.\", \"category\": \"play_rest\", \"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No aggression or injury; animals appear relaxed and playing.\"} || FOCUSED: No. The animals appear to be interacting playfully, with no clear evidence of biting, holding, pinning down, or harmful attacking behavior.",
+     "scope": "verify"
+    },
+    {
+     "scenario_id": 17,
+     "verdict": "yes",
+     "confidence": 0.9,
+     "reason": "[aggression] Dogs playfully interact, one small dog is pinned down. | Small dog appears pinned by larger dog, indicating aggression.",
+     "evidence_paths": [
+      "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f0.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f1.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f2.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f3.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/dogs_cctv_yard_s17_3647_sheet.jpg",
+     "raw": "{\"description\": \"Dogs playfully interact, one small dog is pinned down.\", \"category\": \"aggression\", \"verdict\": \"yes\", \"confidence\": 0.9, \"reason\": \"Small dog appears pinned by larger dog, indicating aggression.\"}",
+     "scope": "verify"
+    },
+    {
+     "scenario_id": 17,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "[play_rest] Multiple dogs play actively, some tumbling, no small animal detected. | No aggression or injury; dogs are playing freely together.",
+     "evidence_paths": [
+      "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f0.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f1.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f2.jpg",
+      "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f3.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/dogs_cctv_yard_s17_7344_sheet.jpg",
+     "raw": "{\"description\": \"Multiple dogs play actively, some tumbling, no small animal detected.\", \"category\": \"play_rest\", \"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No aggression or injury; dogs are playing freely together.\"} || FOCUSED: No. The animals appear to be interacting playfully, with some dogs wrestling or running around each other in a typical social manner, and none show clear signs of aggression or harm toward a smaller or vulnerable animal.",
+     "scope": "verify"
+    }
+   ]
+  },
+  {
+   "scenario_id": 17,
+   "name": "Pet activity monitoring (distress, unusual movement)",
+   "status": "proxy",
+   "clip": "demo_sources_candidates/pet/cats_playfight_bed.mp4",
+   "role": "neg",
+   "caveat": "benign cat play-fight, whole clip",
+   "n_candidates": 1,
+   "candidates": [
+    {
+     "start": 135.36,
+     "end": 145.92,
+     "score": 0.85,
+     "reason": "21 samples of unexplained small motion blobs near animals (possible undetected small animal); 7 samples with >=2 animals touching/crowded, mean motion 0.4 BL/s",
+     "evidence_ts": [
+      135.36,
+      139.2,
+      142.08,
+      145.92
+     ],
+     "meta": {
+      "kinds": [
+       "interaction",
+       "unseen_motion"
+      ],
+      "frames_plus_crop": true,
+      "status": "proxy"
+     }
+    }
+   ],
+   "verifications": [
+    {
+     "scenario_id": 17,
+     "verdict": "no",
+     "confidence": 0.95,
+     "reason": "[play_rest] Two cats playfully wrestle on a bed. | Cats engage in mutual play, no aggression or distress.",
+     "evidence_paths": [
+      "evals/scenario_evidence/cats_playfight_bed_s17_13536_f0.jpg",
+      "evals/scenario_evidence/cats_playfight_bed_s17_13536_f1.jpg",
+      "evals/scenario_evidence/cats_playfight_bed_s17_13536_f2.jpg",
+      "evals/scenario_evidence/cats_playfight_bed_s17_13536_f3.jpg"
+     ],
+     "sheet_path": "evals/scenario_evidence/cats_playfight_bed_s17_13536_sheet.jpg",
+     "raw": "{\"description\": \"Two cats playfully wrestle on a bed.\", \"category\": \"play_rest\", \"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"Cats engage in mutual play, no aggression or distress.\"} || FOCUSED: No. The cats are engaged in typical playful wrestling, with no signs of aggression, biting, or harm toward the other animal.",
+     "scope": "verify"
+    }
+   ]
+  }
+ ],
+ "no_test_footage": [
+  {
+   "scenario_id": 1,
+   "name": "Face recognition for door unlock",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 2,
+   "name": "Multi-factor access (face + badge + gesture)",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 5,
+   "name": "Package delivery detection (courier at door)",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 6,
+   "name": "Fall detection (elderly care)",
+   "status": "implemented",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 7,
+   "name": "Heart-attack/abnormal motion alert",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 8,
+   "name": "Sleep pattern monitoring (restless sleep, apnea)",
+   "status": "implemented",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 9,
+   "name": "Cry detection (infants/kids)",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 10,
+   "name": "Sudden collapse detection (seizures, faints)",
+   "status": "implemented",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 12,
+   "name": "Gas leakage detection",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 13,
+   "name": "Stove/induction left-on detection",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 14,
+   "name": "Short-circuit/sparking detection",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 15,
+   "name": "Overheating appliance detection",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 21,
+   "name": "Desk occupancy tracking",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 22,
+   "name": "Meeting room utilization monitoring",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 24,
+   "name": "Employee posture/focus analysis",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 40,
+   "name": "Public protest/rally monitoring",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 44,
+   "name": "Worker fatigue monitoring",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 46,
+   "name": "Garbage overflow detection in bins",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 47,
+   "name": "Waterlogging/flood detection on roads",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 48,
+   "name": "Wild animal intrusion detection",
+   "status": "implemented",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 49,
+   "name": "Streetlight outage detection",
+   "status": "proxy",
+   "result": "no test footage"
+  },
+  {
+   "scenario_id": 50,
+   "name": "Weather anomaly detection (storm, heavy rain visual cues)",
+   "status": "proxy",
+   "result": "no test footage"
+  }
+ ],
+ "caveat": "No ground-truth labels. 'pos' = clip plausibly contains the scenario (not frame-annotated); results are rule-fire / VLM-verdict counts, not precision/recall."
+}

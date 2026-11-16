@@ -1,5 +1,5 @@
 """
-BLUE Video Lakehouse — 50 Indoor & Outdoor AI Model Scenarios Registry & Engine.
+VitaSense — 50 Indoor & Outdoor AI Model Scenarios Registry & Engine.
 Provides modular scenario dispatch, query intent matching, heuristic evaluation,
 contrastive OpenCLIP prompts, and on-demand VLM forensic auditing.
 """

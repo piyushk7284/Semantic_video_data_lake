@@ -9,14 +9,16 @@ logger = logging.getLogger("VLMVerifier")
 # Global mutex to serialize Metal command buffer submissions and prevent concurrent race conditions
 _VLM_LOCK = threading.Lock()
 
-# Supported Qwen-VL models in priority order (latest 8B flagship first, down to 3B)
+# Benchmarked default (docs/MODEL_SELECTION.md + bench_vlm.py): Qwen3-VL-4B-Instruct-4bit. Qwen3.5-4B/2B (non-thinking)
+# were tested on 44 cached groups and missed real fire/explosion/pet-aggression positives, so they are NOT the default.
+# Override with BLUE_VLM_MODEL=<hf repo id>; unavailable/uncached models fall back down SUPPORTED_VLM_MODELS.
 SUPPORTED_VLM_MODELS = [
+    "mlx-community/Qwen3-VL-4B-Instruct-4bit",
     "mlx-community/Qwen3-VL-8B-Instruct-4bit",
     "mlx-community/Qwen2.5-VL-7B-Instruct-4bit",
-    "mlx-community/Qwen3-VL-4B-Instruct-4bit",
     "mlx-community/Qwen2.5-VL-3B-Instruct-4bit",
 ]
-DEFAULT_VLM_MODEL = "mlx-community/Qwen3-VL-8B-Instruct-4bit"
+DEFAULT_VLM_MODEL = os.environ.get("BLUE_VLM_MODEL") or SUPPORTED_VLM_MODELS[0]
 
 
 def _is_hf_model_cached(repo_id: str) -> bool:
@@ -89,7 +91,7 @@ def _ensure_mlx_vlm() -> bool:
 
 class VLMVerifierM1:
     def __init__(self, model_id: str = None):
-        self.requested_model_id = model_id
+        self.requested_model_id = model_id or os.environ.get("BLUE_VLM_MODEL") or None
         self.model_id = model_id or DEFAULT_VLM_MODEL
         self.model = None
         self.processor = None
@@ -116,7 +118,7 @@ class VLMVerifierM1:
             uncached = [m for m in candidate_list if m not in cached]
 
             # If user explicitly requested a specific model that is not cached, attempt it first
-            if self.requested_model_id and self.requested_model_id != DEFAULT_VLM_MODEL and self.requested_model_id in uncached:
+            if self.requested_model_id and self.requested_model_id in uncached:
                 eval_order = [self.requested_model_id] + cached + [m for m in uncached if m != self.requested_model_id]
             else:
                 eval_order = cached + uncached

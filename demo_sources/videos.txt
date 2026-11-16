@@ -1,0 +1,9 @@
+demo_sources/locker_room_fire_315s.mp4	11,14,38,45
+demo_sources/home_ring_indoor_break_in_wm.mp4	3,4,7
+demo_sources/factory_press_line_camA_compilation.mp4	41,42
+demo_sources/factory_forklift_aisle_compilation.mp4	43
+demo_sources/road_intersection_thailand_fixed.mp4	34,35,39
+demo_sources/parking_lot_wide_fixed_0_154s.mp4	28,34
+demo_sources/night_home_invasion_cam11.mp4	4,19,26
+demo_sources/night-intruder.mp4	19
+demo_sources/dogs_cctv_yard.mp4	17

@@ -592,41 +592,55 @@ class AudioVisualGunshotDetector:
             return []
 
         try:
+            from concurrent.futures import ThreadPoolExecutor
             fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
             step = max(1, int(fps))  # ~1 FPS sampling
             frame_idx = 0
             events = []
+            batch_imgs: list = []
+            batch_ts: list = []
 
-            while True:
-                if frame_idx % step != 0:
-                    if not cap.grab():
-                        break
-                    frame_idx += 1
-                    continue
+            def _prep(rgb):
+                return self._preprocess(Image.fromarray(rgb))
 
-                ret, frame = cap.read()
-                if not ret:
-                    break
-
-                ts = frame_idx / fps
-                frame_idx += 1
-
+            def _flush(pool):
+                if not batch_imgs:
+                    return
                 try:
-                    pil_img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-                    tensor = self._preprocess(pil_img).unsqueeze(0)
-
+                    tensors = list(pool.map(_prep, batch_imgs))  # PIL resize releases the GIL
                     with torch.no_grad():
-                        img_feat = self._clip_model.encode_image(tensor)
-                        img_feat = img_feat / img_feat.norm(dim=-1, keepdim=True)
-                        sim_pos = float((img_feat @ self._pos_feat.T).item())
-                        sim_neg = float((img_feat @ self._neg_feat.T).item())
+                        feats = self._clip_model.encode_image(torch.stack(tensors))  # one batched forward
+                        feats = feats / feats.norm(dim=-1, keepdim=True)
+                        sim_pos = (feats @ self._pos_feat.T).reshape(-1)
+                        sim_neg = (feats @ self._neg_feat.T).reshape(-1)
+                    margins = (sim_pos - sim_neg).cpu().numpy()
+                    for ts_, m in zip(batch_ts, margins):
+                        v_conf = float(np.clip((float(m) + 0.02) / 0.08, 0.0, 1.0))
+                        if v_conf > 0.3:
+                            events.append((round(ts_, 3), round(v_conf, 3)))
+                except Exception as exc:
+                    logger.debug(f"visual scan batch error: {exc}")
+                batch_imgs.clear()
+                batch_ts.clear()
 
-                    margin = sim_pos - sim_neg
-                    v_conf = float(np.clip((margin + 0.02) / 0.08, 0.0, 1.0))
-                    if v_conf > 0.3:
-                        events.append((round(ts, 3), round(v_conf, 3)))
-                except Exception:
-                    continue
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                while True:
+                    if frame_idx % step != 0:
+                        if not cap.grab():
+                            break
+                        frame_idx += 1
+                        continue
+
+                    ret, frame = cap.read()
+                    if not ret:
+                        break
+
+                    batch_ts.append(frame_idx / fps)
+                    batch_imgs.append(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                    frame_idx += 1
+                    if len(batch_imgs) >= 32:
+                        _flush(pool)
+                _flush(pool)
 
             return events
         finally:

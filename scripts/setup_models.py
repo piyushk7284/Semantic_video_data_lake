@@ -16,7 +16,7 @@ import open_clip
 
 def main():
     print("=" * 60)
-    print("BLUE Semantic Video Data Lake — Model Pre-caching & Setup")
+    print("VitaSense Semantic Video Data Lake — Model Pre-caching & Setup")
     print("Target Architecture: Apple Silicon (M1/M2/M3/M4) 8GB Unified Memory")
     print("=" * 60)
 

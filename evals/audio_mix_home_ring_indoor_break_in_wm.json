@@ -1,0 +1,97 @@
+{
+ "video": "demo_sources/home_ring_indoor_break_in_wm.mp4",
+ "bed_s": 120.0,
+ "bed_events": {
+  "cry": [],
+  "glass": []
+ },
+ "snr": {
+  "20": {
+   "cry": {
+    "n_gt": 6,
+    "detected": 3,
+    "onset_err_median_s": 0.46,
+    "onset_errs": [
+     -0.26,
+     1.76,
+     0.46
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   },
+   "glass": {
+    "n_gt": 5,
+    "detected": 4,
+    "onset_err_median_s": 0.35,
+    "onset_errs": [
+     0.25,
+     -0.34,
+     -0.36,
+     -0.76
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   }
+  },
+  "10": {
+   "cry": {
+    "n_gt": 6,
+    "detected": 3,
+    "onset_err_median_s": 1.74,
+    "onset_errs": [
+     1.74,
+     3.26,
+     0.46
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   },
+   "glass": {
+    "n_gt": 5,
+    "detected": 4,
+    "onset_err_median_s": 0.5549999999999999,
+    "onset_errs": [
+     0.75,
+     -0.34,
+     -0.36,
+     -0.76
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   }
+  },
+  "5": {
+   "cry": {
+    "n_gt": 6,
+    "detected": 3,
+    "onset_err_median_s": 1.74,
+    "onset_errs": [
+     1.74,
+     2.76,
+     0.46
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   },
+   "glass": {
+    "n_gt": 5,
+    "detected": 4,
+    "onset_err_median_s": 0.545,
+    "onset_errs": [
+     0.75,
+     -0.34,
+     1.14,
+     -0.26
+    ],
+    "false_events": 0,
+    "false_on_confusers": [],
+    "false_spans": []
+   }
+  }
+ }
+}

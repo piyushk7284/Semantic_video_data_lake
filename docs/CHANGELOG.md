@@ -1,0 +1,37 @@
+# Changelog
+
+Plain-language record of changes, newest first. Dates come from git history and file/document dates; items marked "(reported)" were described to the documentation owner without a commit or artefact in the repo, so the exact day may differ. Nothing below was committed by the documentation pass itself.
+
+## 2026-11-17
+
+* **Documentation rewrite.** README is now the front door (quick start, UI tour, pipeline, current models, rates, env vars, limitations). New: [ARCHITECTURE.md](ARCHITECTURE.md), [SCENARIOS.md](SCENARIOS.md), [OPERATIONS.md](OPERATIONS.md), this changelog. `Video_Lakehouse_MVP.md` is marked as the original design.
+* **Site and traffic scenarios** (34 parking occupancy, 35 vehicle type, 39 crowd density, 29 abandoned object, 5 package delivery, 32 speeding, 33 wrong-way, 31 ANPR, 28 loitering): rules rewritten with boxes and timelines, validated against 17 fresh fixed-camera clips. No scenario met the promotion bar; all stay candidates and 28 moved to `needs_revalidation` because the old "validated" basis was invalid ([scenarios/site_traffic.md](scenarios/site_traffic.md)).
+* **Person-safety scenarios** (6 fall, 10 collapse, 41 PPE, 43 forklift): new pose-based fall rule validated on staged clips (16 of 25 detected, 0 of 36 negatives alerted, recall about 62%); 10, 41 and 43 stay candidates for lack of footage ([scenarios/person_safety.md](scenarios/person_safety.md)).
+* **Audio tagger**: infant-cry and glass-break detection moved from DSP heuristics to the EfficientAT `mn10_as` ONNX model; evaluated on ESC-50 (cry precision 0.97 / recall 0.75, glass 0.79 / 0.375). Scenarios 9 and 37 remain candidates.
+* **Known people / stranger alert (scenario 3)** redesigned as enrolment-based with YuNet + SFace faces, galleries stored locally, a "Known people" dialog and a "Stranger check results" panel. Evaluated on own footage; most tracks stay unresolved at CCTV face sizes, so it remains a candidate ([KNOWN_PEOPLE.md](KNOWN_PEOPLE.md)).
+* **Per-video withdrawals (reported, day not recorded)** added for IR flashes (scenario 38 on two night clips) and for two factory-compilation alerts (26, 28).
+
+## 2026-11-16
+
+* **Enabled-scenarios registry.** `scenarios/enabled.json` + `enabled.py` became the single source of truth: only `validated` scenarios emit alerts; alerts of other scenarios are dropped on load. User-withdrawn scenarios recorded: overheating (15), elderly wandering (18), occupancy (20), gunshot (36), fatigue (44). Policy and promotion steps in [COVERAGE_PLAN.md](COVERAGE_PLAN.md) and [SCENARIOS.md](SCENARIOS.md).
+* **Scenario coverage plan** written (feasibility class per scenario, footage plan, work packages).
+* **Model selection research** written ([MODEL_SELECTION.md](MODEL_SELECTION.md); vendor numbers, not run locally).
+* **VLM benchmark outcome**: Qwen3.5-4B and 2B (non-thinking) missed real fire, explosion and pet-aggression positives on 44 cached groups, so Qwen3-VL-4B-Instruct-4bit stays the verifier.
+* **Optimisation pass (reported)**: ingest bug fix and speed-ups (6.8x, now about 0.24x realtime); specialists at ~1.5 fps; audio and night-intrusion pass moved to a background thread; cached bboxes, thumbnails and CLIP features; search cache; VLM short prompt and 0.75 contact-sheet downscale (~4 s per call), with full resolution kept for fire, flash, explosion and pet scenarios; shared-sheet batching and a contact-sheet prefetch thread in the alerts build.
+* **Streamlit UI rebuilt (reported; files are untracked, day not recorded)** around Home / Alerts / Investigations / Sources / Settings, with background auto-ingest of uploads, alert Inspect with bounding box, saved prompts and a New alert rule dialog. `scripts/serve_ui.sh` added.
+* **Rejected after evaluation (reported)**: two parallel VLM workers (memory), small-model cascade, alternative trackers, YOLO26s, motion gating. See the log in [ARCHITECTURE.md](ARCHITECTURE.md#4-optimisation-log).
+
+## 2026-11-15 (git history)
+
+* `d34c7f1` Split `src/` from `tests/` and `scripts/`.
+* `2d9ef55` Fixed a batch-tracking IndexError, silenced a QuickGELU warning, handled AV1 audio extraction, indexed the full 315 s fire clip.
+* `5f378f9` LanceDB push-down filtering for `get_all_tracklets` and `get_indexed_classes`.
+* `eeb6251` Video snippet duration aligned with the event window.
+* `c9f72a4` Duplicate temporal windows removed; settings popover for accuracy and confidence.
+* `c9a0fcf` YOLO11s promoted to default detector; optical-flow tracking added.
+* `eafec86` Missing bounding boxes resolved by on-demand YOLO inference; box-less cache purged.
+* `9e861de` Overlapping and <= 5 s proximate query windows merged; boxes hidden in detection gaps.
+
+## Before 2026-11-15
+
+Earlier work (2026-11-13/14): query caching for sub-25 ms retrieval, audio-visual gunshot fusion and night intrusion detectors, bounded video snippets in results, demo feeds, lazy-loading search. See `git log`.

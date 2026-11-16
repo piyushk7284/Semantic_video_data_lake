@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-BLUE Video Lakehouse — Evaluation CLI Runner.
+VitaSense — Evaluation CLI Runner.
 Executes ground-truth benchmark evaluations, tracks metrics, and computes improvement deltas.
 
 Usage:
@@ -21,7 +21,7 @@ from blue_lakehouse.evals.eval_engine import run_benchmark
 
 def print_scoreboard(summary: dict, run_id: str, git_commit: str = ""):
     print("\n" + "═" * 70)
-    print(f"📊 BLUE VIDEO LAKEHOUSE — BENCHMARK EVALUATION SCOREBOARD")
+    print(f"📊 VITASENSE — BENCHMARK EVALUATION SCOREBOARD")
     print(f"🆔 Run ID: {run_id} | Git Commit: {git_commit}")
     print("═" * 70)
     print(f"  🎯 Mean Average Precision (mAP):  {summary.get('mAP', 0.0) * 100:5.1f}%")
@@ -91,7 +91,7 @@ def print_history():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="BLUE Video Lakehouse Benchmark Evaluation Runner")
+    parser = argparse.ArgumentParser(description="VitaSense Benchmark Evaluation Runner")
     parser.add_argument("--quick", action="store_true", help="Run 10 benchmark videos (smoke test)")
     parser.add_argument("--standard", action="store_true", help="Run 30 benchmark videos (~3 per category)")
     parser.add_argument("--temporal", action="store_true", help="Run UCF-Crime frame-level temporal benchmark")
