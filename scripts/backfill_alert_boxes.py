@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from blue_lakehouse.alerts import SUPPRESSED  # noqa: E402
-from blue_lakehouse.alerts.boxes import derive_box, ensure_bbox  # noqa: E402
-from blue_lakehouse.scenarios import observations as O  # noqa: E402
+from vitasense.alerts import SUPPRESSED  # noqa: E402
+from vitasense.alerts.boxes import derive_box, ensure_bbox  # noqa: E402
+from vitasense.scenarios import observations as O  # noqa: E402
 
 
 def backfill(alerts: list[dict], cache_dir: Path, force: bool = False) -> int:

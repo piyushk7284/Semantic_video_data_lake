@@ -1,0 +1,60 @@
+"""Scenario packs: a camera/source type -> the scenarios that make sense for it, and from those the observation
+passes / lake detectors that must run. Light on purpose (imports specs only for pass lookup, no models)."""
+from __future__ import annotations
+
+PACKS: dict[str, list[int]] = {
+    # fall 6, collapse 10, fire 11/45, weapon 27, stranger 3, cry 9, glass 37, door/window 4, pets 17
+    "indoor_residential": [3, 4, 6, 9, 10, 11, 17, 19, 27, 37, 45],
+    # intrusion 26, night intruder 19, loitering 28, fire 11/45, weapon 27, vehicle 35, abandoned bag 29, explosion 38
+    "outdoor": [11, 19, 26, 27, 28, 29, 35, 38, 45],
+    # vehicle type 35, parking occupancy 34, loitering 28, intrusion 26, abandoned object 29, weapon 27
+    "parking": [26, 27, 28, 29, 34, 35],
+    # PPE 41, forklift/person 43, vehicle proximity 42, fire 11/45, intrusion 26, loitering 28, fall 6
+    "industrial": [6, 11, 26, 28, 41, 42, 43, 45],
+    # loitering 28, fall 6, collapse 10, fire 11/45, stranger 3, weapon 27, intrusion 26
+    "office": [3, 6, 10, 11, 26, 27, 28, 45],
+}
+PACK_LABELS = {"indoor_residential": "Indoor / residential", "outdoor": "Outdoor", "parking": "Parking",
+               "industrial": "Industrial", "office": "Office"}
+
+# scenarios whose evidence comes from a lake detector other than the pass-derived ones
+_LAKE_EXTRA = {36: {"gunshot"}, 19: {"intrusion"}, 26: {"intrusion"}}   # 36 (gunshot) is withdrawn today; kept for when it returns
+_PASS_TO_DETECTOR = {"coco": "objects", "forklift": "objects", "fire": "hazard", "weapon": "weapon", "pose": "pose", "ppe": "ppe"}
+
+
+def scenarios_for_pack(name: str) -> list[int]:
+    if name not in PACKS:
+        raise KeyError(f"unknown pack {name!r}; known: {sorted(PACKS)}")
+    return list(PACKS[name])
+
+
+def _specs():
+    from .specs import SPECS
+    return SPECS
+
+
+def passes_for(scenario_ids) -> set:
+    """Observation passes the union of scenarios needs: coco/pose/fire/weapon/ppe/forklift (+ 'audio', 'gallery')."""
+    SP = _specs()
+    out: set = set()
+    for sid in scenario_ids or []:
+        sp = SP.get(int(sid))
+        if sp is None:
+            continue
+        out.update(sp.passes)
+        if "audio" in sp.needs:
+            out.add("audio")
+        if "gallery" in sp.needs:
+            out.add("gallery")
+    return out
+
+
+def detectors_for(scenario_ids) -> set:
+    """Lake detector names {objects, hazard, weapon, pose, ppe, gunshot, intrusion} the scenarios rely on."""
+    out: set = set()
+    for p in passes_for(scenario_ids):
+        if p in _PASS_TO_DETECTOR:
+            out.add(_PASS_TO_DETECTOR[p])
+    for sid in scenario_ids or []:
+        out |= _LAKE_EXTRA.get(int(sid), set())
+    return out

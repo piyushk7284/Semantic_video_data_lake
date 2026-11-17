@@ -90,3 +90,7 @@ evals/validation/_cache/
 evals/validation/**/*.jpg
 evals/stranger_labels.json
 bench_work/
+evals/validation/_obs_full/
+bench_work/
+vitasense_lancedb*/
+blue_lancedb*/

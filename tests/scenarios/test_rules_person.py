@@ -1,6 +1,6 @@
 """Synthetic-observation tests for rules_person (fall 6, collapse 10, PPE 41, forklift 43). No models."""
-from blue_lakehouse.scenarios import rules_person as RP
-from blue_lakehouse.scenarios.observations import Det, VideoObs
+from vitasense.scenarios import rules_person as RP
+from vitasense.scenarios.observations import Det, VideoObs
 
 
 def D(t, cls, cx, cy, w, h, tid=1, conf=0.9):

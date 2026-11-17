@@ -18,7 +18,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from blue_lakehouse.detectors import audio_events as ae  # noqa: E402
+from vitasense.detectors import audio_events as ae  # noqa: E402
 
 POS = {"cry": "crying_baby", "glass": "glass_breaking"}
 IDX = [22, 23, 24, 441, 442, 443, 469, 470]

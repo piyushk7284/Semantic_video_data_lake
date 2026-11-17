@@ -1,16 +1,17 @@
 #!/usr/bin/env python
-"""Build the demo lake (demo_lancedb/) from verified clips and compute VLM-verified alerts.
+"""Build the demo lake (demo_lancedb/) from verified clips and compute verifier-confirmed alerts.
 
   PYTHONPATH=src .venv/bin/python scripts/build_demo.py [--ingest-only|--alerts-only] [--limit-clips N]
 
-Stages (sequential, 8GB-safe): ingest -> detect (rules, all scenarios) -> VLM verify -> write alerts.
-Resumable: ingest skips indexed videos; candidates.json / verdicts.json cache detect + VLM work.
+Stages (sequential, 8GB-safe): ingest -> per video: observations (only the passes its scenarios need) -> rules ->
+lightweight CLIP verifier (scenarios/verifier.py) -> alerts.json / audit_rejected.json (merged per video).
+Resumable: ingest skips indexed videos; observations are cached by content hash (demo_lancedb/obs_cache) and
+verifier embeddings in demo_lancedb/verifier_cache.
 """
 from __future__ import annotations
 
 import argparse
 import gc
-import hashlib
 import json
 import sys
 import time
@@ -84,8 +85,8 @@ def jsave(p, obj):
 
 
 def ingest_stage(clips):
-    from blue_lakehouse.lake import service
-    from blue_lakehouse.scenarios import observations
+    from vitasense.lake import service
+    from vitasense.scenarios import observations
     service.configure(db_path=str(DB), crops_dir=str(CROPS))
     res = {}
     rpath = DB / "ingest_log.json"
@@ -104,10 +105,6 @@ def ingest_stage(clips):
             log(f"[{i}/{len(clips)}] ingest FAILED {name}: {e}")
         jsave(rpath, res)
         observations.free_models()
-        try:
-            service.get_lake().unload_vlm()
-        except Exception:
-            pass
         gc.collect()
     try:
         vids = {v["video_id"]: v.get("n_events") for v in service.list_videos()}
@@ -125,155 +122,44 @@ def _rss_gb():
         return 0.0
 
 
-def _ck(k, d):
-    return k + "|" + hashlib.sha1(json.dumps([d["start_ts"], d["end_ts"]]).encode()).hexdigest()[:8]
-
-
-def alerts_stage(clips, combine=False, verbose_mem=True):
-    from blue_lakehouse.alerts import merge_alerts
-    from blue_lakehouse.alerts.boxes import alert_fields
-    from blue_lakehouse.scenarios import SPECS, Candidate, detect, list_scenarios, observations, prepare_observations
-    from blue_lakehouse.scenarios import verify_batch as VB
+def scenario_scope(include_candidates=False):
+    """Scenario ids that may run: implemented/proxy specs that pass the enabled.json gate (minus the user-dropped SKIP set)."""
+    from vitasense.scenarios import list_scenarios
     meta = {s["id"]: s for s in list_scenarios()}
-    ok = ("validated", "candidate") if INCLUDE_CANDIDATES else ("validated",)   # enabled.json gate
-    scope = sorted(i for i in meta if i not in SKIP and 1 <= i <= 45 and meta[i]["status"] in ("implemented", "proxy")
-                   and meta[i]["registry_status"] in ok)
-    log(f"in-scope scenarios ({len(scope)}): {scope}")
-    EVID.mkdir(parents=True, exist_ok=True)
-    cpath = DB / "candidates.json"
-    cands = jload(cpath, {})     # key "video|sid" -> [candidate dicts]
-    failures = jload(DB / "alert_failures.json", [])
-    peak = [_rss_gb()]
-    T0 = time.time()
+    ok = ("validated", "candidate") if include_candidates else ("validated",)
+    return sorted(i for i in meta if i not in SKIP and 1 <= i <= 45 and meta[i]["status"] in ("implemented", "proxy")
+                  and meta[i]["registry_status"] in ok)
 
-    # ---- phase 1: rule detection. ONE decode + shared model passes per video (cached on disk by content hash) ----
-    t_rules = 0.0
+
+def alerts_stage(clips, verbose_mem=True):
+    """One scenarios.run_for_video() per clip. Per-video scenario subset = the clip's `mapped` column (all in-scope
+    scenarios when it is empty). alerts.json / audit_rejected.json are merged per video (other videos untouched)."""
+    from collections import Counter
+    from vitasense.scenarios import run_for_video
+    scope = scenario_scope(INCLUDE_CANDIDATES)
+    log(f"in-scope scenarios ({len(scope)}): {scope}")
+    failures = jload(DB / "alert_failures.json", [])
+    T0 = time.time()
+    peak = _rss_gb()
+    n_alerts = Counter()
     for i, c in enumerate(clips, 1):
         name = Path(c["path"]).name
-        if all(f"{name}|{sid}" in cands for sid in scope):
-            continue
+        ids = [s for s in scope if not c["mapped"] or s in c["mapped"]]
         t0 = time.time()
-        tm = {}
         try:
-            prepare_observations(c["path"], {}, cache_dir=str(DB / "obs_cache"), timings=tm)
+            al = run_for_video(c["path"], ids, db_dir=str(DB), include_candidates=INCLUDE_CANDIDATES, tags=c["tags"])
+            n_alerts.update(a["scenario_id"] for a in al)
+            log(f"[{i}/{len(clips)}] {name}: scenarios {ids} -> {len(al)} alerts, {time.time()-t0:.0f}s rss={_rss_gb():.1f}GB")
         except Exception as e:
             traceback.print_exc()
-            failures.append(dict(video=name, scenario=0, stage="observe", error=str(e)))
-            log(f"observe FAIL {name}: {e}")
-        for sid in scope:
-            key = f"{name}|{sid}"
-            if key in cands:
-                continue
-            try:
-                cs = detect(sid, c["path"], None, {}, include_candidates=INCLUDE_CANDIDATES)
-                cands[key] = [x.to_dict() for x in cs[:TOP_K]]
-            except Exception as e:
-                failures.append(dict(video=name, scenario=sid, stage="detect", error=str(e)))
-                log(f"detect FAIL {name} s{sid}: {e}")
-                cands[key] = []
-        jsave(cpath, cands)
-        n = sum(len(cands.get(f"{name}|{s}", [])) for s in scope)
-        peak[0] = max(peak[0], _rss_gb())
-        t_rules += time.time() - t0
-        log(f"[{i}/{len(clips)}] detect {name}: {n} candidates, {time.time()-t0:.0f}s {tm} rss={_rss_gb():.1f}GB")
-    observations.free_models()
-    gc.collect()
-    log(f"rule stage wall {t_rules:.0f}s")
-
-    # ---- phase 2: VLM verify, single model load, shared-sheet batching, sanity scope never calls the VLM ----
-    from blue_lakehouse.scenarios import AgentQueryVLMClient
-    vpath = DB / "verdicts.json"
-    verd = jload(vpath, {})
-    byname_v = {Path(c["path"]).name for c in clips}
-    items = []
-    for k, ds in cands.items():
-        if k.split("|")[0] not in byname_v:
-            continue
-        for d in ds:
-            if _ck(k, d) not in verd:
-                items.append((_ck(k, d), Candidate(**d)))
-    groups, skipped = VB.plan(items)
-    n_single = sum(len(g) for g in groups)
-    log(f"VLM verify: {n_single} pending candidates in {len(groups)} calls-groups; {len(skipped)} sanity-scope skipped (no VLM)")
-    client = AgentQueryVLMClient()
-    t0 = time.time()
-    from concurrent.futures import ThreadPoolExecutor
-    pre = ThreadPoolExecutor(1)       # contact sheets for upcoming calls are built while the VLM is busy
-    ahead = {}
-    for j, g in enumerate(groups, 1):
-        for jj in range(j - 1, min(len(groups), j + 2)):
-            if jj not in ahead:
-                ahead[jj] = pre.submit(VB.prefetch, groups[jj], str(EVID), combine)
-        ahead.pop(j - 2, None)
-        try:
-            res = VB.verify_group(g, client, str(EVID), combine=combine)
-            model_name = getattr(client._verifier, "model_id", "") or ""
-            for ck, v in res.items():
-                verd[ck] = dict(v.to_dict(), model=model_name)
-        except Exception as e:
-            for ck, cand in g:
-                failures.append(dict(video=Path(cand.video_path).name, scenario=cand.scenario_id, stage="verify", error=str(e)))
-                verd[ck] = dict(verdict="uncertain", confidence=0.0, reason=f"error: {e}", evidence_paths=[],
-                                sheet_path="", scope="verify", scenario_id=cand.scenario_id, model="")
-        for ck, cand in g:
-            verd[ck]["_k"] = f"{Path(cand.video_path).name}|{cand.scenario_id}"
-        if j % 4 == 0 or j == len(groups):
-            jsave(vpath, verd)
-            peak[0] = max(peak[0], _rss_gb())
-            log(f"verify {j}/{len(groups)} groups ({time.time()-t0:.0f}s) rss={_rss_gb():.1f}GB")
-    pre.shutdown()
-    jsave(vpath, verd)
-    t_vlm = time.time() - t0
-    jsave(DB / "alert_failures.json", failures)
-    client._verifier = None
-    gc.collect()
-    try:
-        import mlx.core as mx
-        mx.clear_cache()
-    except Exception:
-        pass
-    log(f"VLM stage wall {t_vlm:.0f}s; total alerts-stage wall {time.time()-T0:.0f}s; peak RSS {peak[0]:.2f}GB")
-
-    # ---- assemble ----
-    byname = {Path(c["path"]).name: c for c in clips}
-    alerts, rejected, unconfirmed = [], [], []
-    for k, ds in cands.items():
-        name, sid = k.split("|")[0], int(k.split("|")[1])
-        if name not in byname:
-            continue
-        for d in ds:
-            ck = _ck(k, d)
-            v = verd.get(ck)
-            if meta[sid]["vlm_scope"] != "verify":      # VLM cannot confirm these: rule-only, listed as unconfirmed
-                v = dict(verdict="yes", confidence=float(d.get("score") or 0.0), reason="rule-only (sanity scope, VLM not run)",
-                         evidence_paths=[], sheet_path="", model="")
-            if not v:
-                continue
-            m = meta[sid]
-            rec = dict(alert_id=ck, scenario_id=sid, scenario_name=m["name"], category=m["category"], env=m["env"],
-                       status=m["status"], video_id=name, video_path=byname[name]["path"],
-                       start=round(d["start_ts"], 2), end=round(d["end_ts"], 2),
-                       confidence=float(v.get("confidence", 0)), vlm_reason=v.get("reason", ""),
-                       vlm_model=v.get("model", ""), **alert_fields(d), evidence_paths=v.get("evidence_paths", []),
-                       sheet_path=v.get("sheet_path", ""), sources="rule+vlm", rule_reason=d.get("reason", ""),
-                       rule_score=d.get("score"), verdict=v.get("verdict"), tags=byname[name]["tags"],
-                       mapped=sid in byname[name]["mapped"])
-            if v.get("verdict") == "yes" and rec["confidence"] >= MIN_CONF:
-                if m["vlm_scope"] == "verify":
-                    alerts.append(rec)
-                else:
-                    rec.update(sources="rule-only", verdict="unverified")
-                    unconfirmed.append(rec)
-            else:
-                rejected.append(rec)
-    alerts = merge_alerts(alerts)
-    jsave(DB / "alerts.json", alerts)
-    jsave(DB / "audit_rejected.json", rejected)
-    jsave(DB / "unconfirmed.json", unconfirmed)
-    log(f"alerts={len(alerts)} rejected/uncertain={len(rejected)} unconfirmed(sanity)={len(unconfirmed)}")
-    from collections import Counter
-    log("alerts per scenario: " + str(dict(sorted(Counter(a['scenario_id'] for a in alerts).items()))))
-    log("zero-alert scenarios: " + str([s for s in scope if s not in {a['scenario_id'] for a in alerts}]))
+            failures.append(dict(video=name, scenario=0, stage="run_for_video", error=str(e)))
+            jsave(DB / "alert_failures.json", failures)
+            log(f"[{i}/{len(clips)}] FAILED {name}: {e}")
+        peak = max(peak, _rss_gb())
+        gc.collect()
+    log(f"alerts-stage wall {time.time()-T0:.0f}s; peak RSS {peak:.2f}GB; alerts per scenario: {dict(sorted(n_alerts.items()))}")
+    rej = jload(DB / "audit_rejected.json", [])
+    log(f"rejected/uncertain in audit_rejected.json: {len(rej)}")
 
 
 def main():
@@ -282,9 +168,6 @@ def main():
     ap.add_argument("--alerts-only", action="store_true")
     ap.add_argument("--videos", nargs="*", default=None,
                     help="explicit video paths, or a text file (one path per line; optional 'path<TAB>1,2,3' mapped scenarios)")
-    ap.add_argument("--combine", action="store_true",
-                    help="fast mode: ask all scenario questions that share one evidence sheet in ONE VLM call "
-                         "(measured: ~9%% faster, 87%% alert-level agreement with single-question verdicts -> off by default)")
     ap.add_argument("--include-candidates", action="store_true",
                     help="validation runs: also run candidate scenarios (alerts still hidden from the UI until promoted)")
     ap.add_argument("--limit-clips", type=int, default=0)
@@ -316,9 +199,9 @@ def main():
     if not a.alerts_only:
         ingest_stage(clips)
     if not a.ingest_only:
-        from blue_lakehouse.lake import service
+        from vitasense.lake import service
         service.configure(db_path=str(DB), crops_dir=str(CROPS))
-        alerts_stage(clips, combine=a.combine)
+        alerts_stage(clips)
     log("done")
 
 

@@ -26,8 +26,8 @@ Status in `enabled.json`: **candidate**. The rule works end to end but the promo
    in a background job (concurrency 1) and replaces that video's scenario-3 alerts in `demo_lancedb/alerts.json`
    (`ensure_bbox`; `merge_alerts` is applied once the scenario is validated). While scenario 3 is a candidate the alert loader
    hides these alerts (registry gate), so results are shown in the *Known people* dialog and a *Stranger check results* panel in Alerts.
-5. **VLM**: scope `sanity`, i.e. no VLM decision. A VLM cannot know who is enrolled; looking at the same crop adds no identity
-   evidence and would only add a false-negative path. The identity resolver is the verifier.
+5. **Verifier**: the alert verifier (`scenarios/verifier.py`) treats scenario 3 as specialist-only: the CLIP image-text check is skipped because it cannot know who is enrolled; looking at the same crop adds no identity
+   evidence and would only add a false-negative path. The identity resolver is the verifier. (There is no VLM in the pipeline any more.)
 
 ## Models and licences
 
@@ -38,14 +38,14 @@ Status in `enabled.json`: **candidate**. The rule works end to end but the promo
 | Body descriptor | HSV histograms (no model) | n/a | weak; pluggable |
 
 Both run through OpenCV (`cv2.FaceDetectorYN`, `cv2.FaceRecognizerSF`), CPU, ~40 MB; downloaded to `models/` on first use
-(`detectors.faces.ensure_models()`). The engine is pluggable (`BLUE_FACE_MODEL`): an **InsightFace** adapter (buffalo_s/sc via
+(`detectors.faces.ensure_models()`). The engine is pluggable (`VITASENSE_FACE_MODEL`): an **InsightFace** adapter (buffalo_s/sc via
 onnxruntime) exists but is not installed and is not default, because **InsightFace pretrained weights are non-commercial,
 research-only**. Not tested here: facenet-pytorch (MIT code, VGGFace2 weights with their own data terms), EdgeFace, AdaFace.
 A stronger ArcFace-class model with a clean licence is the most valuable next step (see limits).
 
 ## Privacy
 
-Galleries are biometric data. They live only under `.vitasense/galleries/` (git-ignored; override with `BLUE_GALLERY_DIR`),
+Galleries are biometric data. They live only under `.vitasense/galleries/` (git-ignored; override with `VITASENSE_GALLERY_DIR`),
 together with stranger-check evidence crops (`_runs/`) and candidate crops (`_cands/`). Nothing is uploaded. Deleting a person or
 gallery in the UI removes every file. `models/*.onnx` is not git-ignored (add it if you do not want to commit weights).
 

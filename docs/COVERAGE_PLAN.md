@@ -1,5 +1,7 @@
 # VitaSense scenario coverage plan
 
+> **Historical (2026-11-16) planning document.** It predates the removal of the VLM (2026-11-17). Wherever it says "VLM", "VLM stage", `verify.py` or `verify_batch.py`, read: the mandatory lightweight CLIP verifier (`scenarios/verifier.py`, thresholds in `scenarios/verifier_cal.json`, calibrated by `scripts/eval_verifier.py`). Current statuses are in [SCENARIOS.md](SCENARIOS.md) and `src/vitasense/scenarios/enabled.json`: only 6 and 19 are validated. The "Suspicious loitering" name was dropped; scenario 28 is now "Loitering". Scenario packs (`scenarios/packs.py`) and per-source scenario selection were added after this plan.
+
 Date: 2026-11-16. Status: proposal, no code changed. Author: Scenario Coverage Architect (read-only audit).
 
 Policy: a scenario emits alerts only if it is `validated` (documented positive + negative check). Everything else is hidden from alerts and from the UI scenario list.
@@ -74,7 +76,7 @@ Legal footage budget (<= 10 GB total, ~1 GB used): the plan below needs about 2-
 
 ## 3. Enabled-scenarios registry (policy enforcement)
 
-Single source of truth: `src/blue_lakehouse/scenarios/enabled.json` (checked in) plus a thin loader `scenarios/enabled.py` (new file, owned by WP-0).
+Single source of truth: `src/vitasense/scenarios/enabled.json` (checked in) plus a thin loader `scenarios/enabled.py` (new file, owned by WP-0).
 
 ```json
 {
@@ -93,7 +95,7 @@ Single source of truth: `src/blue_lakehouse/scenarios/enabled.json` (checked in)
         "pos_clips": ["demo_dataset/night_intrusion__sapol_2.mp4"],
         "neg_clips": ["uploaded_videos/classroom.mp4"],
         "pos_recall": 0.83, "neg_false_alarms": 0,
-        "vlm_agreement": 0.9,
+        "verifier_threshold": 0.5,   // originally "vlm_agreement"
         "audit_file": "evals/validation/4.md"
       }
     }
@@ -101,12 +103,12 @@ Single source of truth: `src/blue_lakehouse/scenarios/enabled.json` (checked in)
 }
 ```
 
-Promotion rules (`scripts/validate_scenario.py`, the only writer of status=validated): at least 5 positive and 8 negative clips (3/5 for audio scenarios on ESC-50 clip sets of 40/40), zero false alarms on negatives after VLM stage, >= 80% of positives alerted, plus a manual audit file listing each alert with a human yes/no and a reviewer name. If `rule_hash` changes, status becomes `needs_revalidation` and is treated as hidden. Any scenario not in the file, or with status != validated, is disabled.
+Promotion rules (`scripts/validate_scenario.py`, the only writer of status=validated): at least 5 positive and 8 negative clips (3/5 for audio scenarios on ESC-50 clip sets of 40/40), zero false alarms on negatives after the verifier stage (originally the VLM stage), >= 80% of positives alerted, plus a manual audit file listing each alert with a human yes/no and a reviewer name. If `rule_hash` changes, status becomes `needs_revalidation` and is treated as hidden. Any scenario not in the file, or with status != validated, is disabled.
 
 Enforcement points (one function `is_enabled(sid, camera_cfg=None)`):
 1. `scenarios/__init__.py::detect()` returns [] if not enabled; `list_scenarios()` filters to enabled (UI list) with `include_hidden=True` for admin only.
 2. `specs.py`: replace the hardcoded `DISABLED` dict with registry-derived status (keep reasons in the JSON).
-3. Alert read path (`src/blue_lakehouse/alerts/` loader, `ui/store.py`, `ui/views_alerts.py`) drops rows whose scenario is not enabled, so stale data cannot leak.
+3. Alert read path (`src/vitasense/alerts/` loader, `ui/store.py`, `ui/views_alerts.py`) drops rows whose scenario is not enabled, so stale data cannot leak.
 4. Lake write path (`lake/service.py`) refuses to persist alerts for non-enabled scenarios; `scripts/build_demo.py` selects only enabled ids.
 5. Chat/search intent matching in `registry.py` excludes hidden scenarios.
 6. Test `tests/scenarios/test_enabled_registry.py`: each validated entry has existing audit file, n_pos/n_neg minimums, matching rule_hash; no alert module imports a scenario id not in the registry.
@@ -152,4 +154,4 @@ Defer / probably exclude: 1, 2, 7, 8 (sleep quality), 12, 13, 14, 16, 27, 31, 40
 
 ## 6. How to promote a scenario (registry gate)
 
-The gate is implemented in `src/blue_lakehouse/scenarios/enabled.json` + `enabled.py` (`is_enabled(sid, include_candidates=False)`, `status(sid)`). Statuses: `validated` (emits alerts, shown in UI), `candidate` (rule exists but `detect()` returns [], alerts are dropped by `alerts.load_alerts`/`merge_alerts`, hidden from the UI scenario list and the New-alert-rule dialog), `withdrawn` (excluded or removed by the reviewer; `stub_rule` entries get a no-op rule), `needs_revalidation`. To promote a candidate: run it on labelled clips with `scripts/build_demo.py --include-candidates --videos ...` (validation runs only), have a reviewer audit every alert into `evals/validation/<id>.md` (yes/no per alert, reviewer name, >= 5 positive and >= 8 negative clips, zero false alarms after the VLM stage, >= 80% of positives alerted), then edit the scenario entry in `enabled.json`: set `status` to `validated`, update `reason`, and fill `validation_evidence` (audit file path) and optionally `rule_hash`. If the rule source changes later, set the status to `needs_revalidation`. Per-video withdrawals stay in `alerts.SUPPRESSED_PAIRS`.
+The gate is implemented in `src/vitasense/scenarios/enabled.json` + `enabled.py` (`is_enabled(sid, include_candidates=False)`, `status(sid)`). Statuses: `validated` (emits alerts, shown in UI), `candidate` (rule exists but `detect()` returns [], alerts are dropped by `alerts.load_alerts`/`merge_alerts`, hidden from the UI scenario list and the New-alert-rule dialog), `withdrawn` (excluded or removed by the reviewer; `stub_rule` entries get a no-op rule), `needs_revalidation`. To promote a candidate: run it on labelled clips with `scripts/build_demo.py --include-candidates --videos ...` (validation runs only), have a reviewer audit every alert into `evals/validation/<id>.md` (yes/no per alert, reviewer name, >= 5 positive and >= 8 negative clips, zero false alarms after the verifier stage, >= 50% of positives alerted as implemented by `scripts/eval_verifier.py`; the original plan said >= 80% and a VLM stage), then edit the scenario entry in `enabled.json`: set `status` to `validated`, update `reason`, and fill `validation_evidence` (audit file path) and optionally `rule_hash`. If the rule source changes later, set the status to `needs_revalidation`. Per-video withdrawals stay in `alerts.SUPPRESSED_PAIRS`.

@@ -1,7 +1,7 @@
 import urllib.request
 from urllib.error import HTTPError
 
-from blue_lakehouse.ui import media_server as ms
+from vitasense.ui import media_server as ms
 
 
 def _get(url, rng=None, method="GET"):

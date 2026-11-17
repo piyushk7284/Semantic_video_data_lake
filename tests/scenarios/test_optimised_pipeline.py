@@ -1,11 +1,9 @@
-"""Shared single-decode pass, observation cache, shared-sheet batching of VLM questions (no models/GPU)."""
-import json
-
+"""Shared single-decode pass, observation cache, pass subsets (no models/GPU)."""
 import cv2
 import numpy as np
 
-from blue_lakehouse.scenarios import Candidate, observations as O, verify_batch as VB
-from blue_lakehouse.scenarios.observations import Det
+from vitasense.scenarios import Candidate, observations as O
+from vitasense.scenarios.observations import Det
 
 
 def _video(tmp_path, n=80, fps=10):
@@ -63,63 +61,16 @@ def test_candidate_coerces_stringified_numbers():
     assert c.box == [0.1, 0.2, 0.3, 1.0] and c.start_ts == 1.5 and c.evidence_ts == [1.0, 2.0]
 
 
-def C(sid, ev=(1.0, 2.0, 3.0), box=None, vid="a.mp4"):
-    return Candidate(scenario_id=sid, video_path=vid, start_ts=ev[0], end_ts=ev[-1], evidence_ts=list(ev), box=box, reason="r")
-
-
-def test_plan_skips_sanity_groups_shared_sheets_and_isolates_pet():
-    items = [("k1", C(4)), ("k2", C(26)), ("k3", C(26, ev=(5, 6, 7))), ("k4", C(34)), ("k5", C(17)), ("k6", C(17))]
-    groups, skipped = VB.plan(items)
-    assert [k for k, _ in skipped] == ["k4"]                       # 34 is sanity scope
-    sizes = sorted(len(g) for g in groups)
-    assert sizes == [1, 1, 1, 2]                                    # {4,26} share; k3 alone; pet calls never combine
-    assert all(len({c.scenario_id for _, c in g}) == len(g) for g in groups)
-
-
-class FakeClient:
-    def __init__(self, answers):
-        self.answers, self.calls = answers, 0
-
-    def ask(self, paths, prompt, max_tokens=100):
-        self.calls += 1
-        return self.answers(prompt)
-
-
-def test_parse_combined_tolerates_truncation():
-    raw = '[{"id": 4, "verdict": "yes", "confidence": 0.9, "reason": "open"}, {"id": 26, "verdict": "no", "confi'
-    assert VB.parse_combined(raw, [4, 26]) == {4: ("yes", 0.9, "open")}
-
-
-def test_verify_group_combined_and_fallback(tmp_path, monkeypatch):
-    V = VB.V
-    monkeypatch.setattr(V, "make_contact_sheet", lambda c, d=None, crop=True: ("sheet.jpg", ["f.jpg"]))
-    g = [("k1", C(4)), ("k2", C(26))]
-    full = json.dumps([{"id": 4, "verdict": "yes", "confidence": 0.8, "reason": "a"},
-                       {"id": 26, "verdict": "no", "confidence": 0.7, "reason": "b"}])
-    cl = FakeClient(lambda p: full)
-    r = VB.verify_group(g, cl)
-    assert cl.calls == 1 and r["k1"].verdict == "yes" and r["k2"].verdict == "no"
-    # missing answer for 26 -> one extra single-question call, which parses the reference JSON format
-    part = json.dumps([{"id": 4, "verdict": "yes", "confidence": 0.8, "reason": "a"}])
-    cl2 = FakeClient(lambda p: part if "independent tasks" in p else '{"verdict": "no", "confidence": 0.9, "reason": "x"}')
-    r2 = VB.verify_group(g, cl2)
-    assert cl2.calls == 2 and r2["k2"].verdict == "no" and r2["k2"].confidence == 0.9
-    cl3 = FakeClient(lambda p: '{"verdict": "no", "confidence": 0.9, "reason": "x"}')
-    VB.verify_group(g, cl3, combine=False)
-    assert cl3.calls == 2
-
-
-def test_contact_sheet_reused_via_sidecar(tmp_path):
+def test_prepare_observations_pass_subset_and_full_cache_reuse(tmp_path, monkeypatch):
+    from vitasense import scenarios as S
     p = _video(tmp_path)
-    c = Candidate(scenario_id=4, video_path=p, start_ts=1.0, end_ts=4.0, evidence_ts=[1.0, 2.0, 3.0])
-    V = VB.V
-    s1, f1 = V.make_contact_sheet(c, str(tmp_path / "ev"), True)
-    assert s1 and len(f1) == 3
-    import os
-    m = os.path.getmtime(s1)
-    s2, f2 = V.make_contact_sheet(c, str(tmp_path / "ev"), True)
-    assert (s2, f2) == (s1, f1) and os.path.getmtime(s1) == m      # second call did not re-decode / rewrite
-
-
-def test_prefetch_never_raises():
-    VB.prefetch([("k", C(4, vid="/nonexistent.mp4"))], None, True)
+    monkeypatch.setattr(O, "_Infer", _FakeInfer)
+    seen = []
+    real = O.run_shared_pass
+    monkeypatch.setattr(O, "run_shared_pass", lambda obs, passes, *a, **k: (seen.append(list(passes)), real(obs, passes, *a, **k))[1])
+    cache = str(tmp_path / "c")
+    obs = S.prepare_observations(p, {}, cache_dir=cache, passes={"coco", "gallery"})      # no audio -> no helper process
+    assert seen == [["coco"]] and "coco" in obs.done and "fire" not in obs.done
+    t = {}
+    S.prepare_observations(p, {}, cache_dir=cache, passes={"coco"}, timings=t)            # subset cache hit
+    assert t["cached"] and len(seen) == 1

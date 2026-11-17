@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from blue_lakehouse.scenarios import enabled, rules_site as R
-from blue_lakehouse.scenarios.observations import Det, VideoObs
-from blue_lakehouse.scenarios.specs import SPECS
+from vitasense.scenarios import enabled, rules_site as R
+from vitasense.scenarios.observations import Det, VideoObs
+from vitasense.scenarios.specs import SPECS
 
 
 def obs_with(dets, dur=60.0, size=(1000, 500), gray=None):

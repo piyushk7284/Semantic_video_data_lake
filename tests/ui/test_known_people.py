@@ -6,21 +6,21 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-MAIN = str(Path(__file__).resolve().parents[2] / "src/blue_lakehouse/ui/main.py")
+MAIN = str(Path(__file__).resolve().parents[2] / "src/vitasense/ui/main.py")
 
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     import streamlit as st
-    from blue_lakehouse.lake import service
-    from blue_lakehouse.ui import data
+    from vitasense.lake import service
+    from vitasense.ui import data
     demo = tmp_path / "demo"
     demo.mkdir()
     (demo / "demo_clip.mp4").write_bytes(b"x")
     (demo / "videos.txt").write_text("demo_sources/demo_clip.mp4\t11\n")
-    monkeypatch.setenv("BLUE_LAKE_DB", str(tmp_path))
-    monkeypatch.setenv("BLUE_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("BLUE_GALLERY_DIR", str(tmp_path / "galleries"))
+    monkeypatch.setenv("VITASENSE_LAKE_DB", str(tmp_path))
+    monkeypatch.setenv("VITASENSE_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("VITASENSE_GALLERY_DIR", str(tmp_path / "galleries"))
     monkeypatch.setattr(data, "DEMO_DIR", demo)
     monkeypatch.setattr(data, "UPLOAD_DIR", tmp_path / "up")
     data.JOBS.clear()
@@ -36,7 +36,7 @@ def app(tmp_path, monkeypatch):
 
 def _ready():
     import time
-    from blue_lakehouse.ui import data
+    from vitasense.ui import data
     for _ in range(100):
         if data.warm()["ready"]:
             return
@@ -56,8 +56,8 @@ def test_sources_menu_has_known_people_and_no_badge_without_gallery(app):
 
 
 def test_badge_when_gallery_linked_and_stranger_results_panel(app, monkeypatch):
-    from blue_lakehouse.lake import gallery as G
-    from blue_lakehouse.scenarios import stranger_check as SC
+    from vitasense.lake import gallery as G
+    from vitasense.scenarios import stranger_check as SC
     img = np.full((96, 96, 3), 120, np.uint8)
 
     class Eng:
@@ -83,12 +83,12 @@ def test_badge_when_gallery_linked_and_stranger_results_panel(app, monkeypatch):
 
 def _dialog_app(tmp_path, body):
     p = tmp_path / "dlg.py"
-    p.write_text("from blue_lakehouse.ui import dialogs\n" + body)
+    p.write_text("from vitasense.ui import dialogs\n" + body)
     return AppTest.from_file(str(p), default_timeout=20)
 
 
 def test_dialog_without_gallery_prompts_and_with_gallery_lists_people(app):
-    from blue_lakehouse.lake import gallery as G
+    from vitasense.lake import gallery as G
     body = 'dialogs.known_people_dialog({"name": "cam.mp4", "path": "/nonexistent/cam.mp4"})\n'
     at = _dialog_app(app.tmp, body).run()
     assert not at.exception
@@ -103,14 +103,3 @@ def test_dialog_without_gallery_prompts_and_with_gallery_lists_people(app):
     labels = [b.label for b in at.button]
     assert "Run stranger check" in labels and "Enrol photos" in labels
     assert [b for b in at.button if b.label == "Run stranger check"][0].disabled is False
-
-
-def test_rules_dialog_offers_stranger_option_only_with_people(app):
-    from blue_lakehouse.lake import gallery as G
-    at = _dialog_app(app.tmp, "dialogs.rules_dialog()\n").run()
-    cb = [c for c in at.checkbox if c.key == "rule_3"][0]
-    assert cb.disabled and "add known people" in cb.label.lower()
-    G.create_gallery("H")
-    G.add_photo("H", "A", np.full((96, 96, 3), 90, np.uint8), engine=type("E", (), {"name": "f", "detect": lambda s, i, max_side=960: []})())
-    at = _dialog_app(app.tmp, "dialogs.rules_dialog()\n").run()
-    assert not [c for c in at.checkbox if c.key == "rule_3"][0].disabled

@@ -1,0 +1,224 @@
+{
+ "version": 1,
+ "scenarios": {
+  "1": {
+   "status": "withdrawn",
+   "reason": "excluded per COVERAGE_PLAN: face unlock is an actuation, not an alert (class X)"
+  },
+  "2": {
+   "status": "withdrawn",
+   "reason": "excluded per COVERAGE_PLAN: badge+face+gesture not resolvable at CCTV range (class X)"
+  },
+  "3": {
+   "status": "candidate",
+   "reason": "candidate: enrolment-based stranger rule (scenarios/rules_stranger.py, gallery of known people) implemented but NOT validated: SFace on CCTV-resolution faces resolves few tracks; promotion bar (>=5 positive and >=8 negative cases, 0 false alarms, manual audit file) not met, see docs/KNOWN_PEOPLE.md",
+   "validation_evidence": "evals/stranger_eval.json (own-footage calibration; insufficient for promotion)",
+   "rule_hash": null
+  },
+  "4": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "5": {
+   "status": "candidate",
+   "reason": "candidate: 0/3 positives; parcel is not a COCO class, needs an open-vocabulary detector (evals/validation/5.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "6": {
+   "status": "validated",
+   "reason": "validated without VLM: CLIP verifier + rule, 25 pos / 36 neg clips, 0 false alarms, recall 64% (calibrated on the same clips, optimistic); see evals/validation/6.md",
+   "validation_evidence": "evals/validation/6.md",
+   "rule_hash": null
+  },
+  "7": {
+   "status": "withdrawn",
+   "reason": "excluded per COVERAGE_PLAN: 'heart attack' is not observable; fold person-down into 10 (class X)"
+  },
+  "8": {
+   "status": "withdrawn",
+   "reason": "excluded per COVERAGE_PLAN: sleep quality is not observable in CCTV (class X)"
+  },
+  "9": {
+   "status": "candidate",
+   "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "10": {
+   "status": "candidate",
+   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (25 pos/36 neg clips, 0 false alarm(s), recall 0.08); see evals/validation/10.md",
+   "validation_evidence": "evals/validation/10.md",
+   "rule_hash": null
+  },
+  "11": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (9 pos/22 neg clips, 1 false alarm(s), recall 0.444); see evals/validation/11.md",
+   "validation_evidence": "evals/validation/11.md",
+   "rule_hash": null
+  },
+  "12": {
+   "status": "withdrawn",
+   "reason": "excluded per COVERAGE_PLAN: not observable in CCTV (class X)"
+  },
+  "13": {
+   "status": "candidate",
+   "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "14": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "15": {
+   "status": "withdrawn",
+   "reason": "withdrawn by reviewer: overheating is not observable in CCTV (duplicates of fire alerts)",
+   "stub_rule": true
+  },
+  "16": {
+   "status": "candidate",
+   "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "17": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "18": {
+   "status": "withdrawn",
+   "reason": "withdrawn by reviewer: elderly night wandering not reliably detectable",
+   "stub_rule": true
+  },
+  "19": {
+   "status": "validated",
+   "reason": "validated without VLM: CLIP verifier + rule, 6 pos / 31 neg clips, 0 false alarms, recall 83% (calibrated on the same clips, optimistic); see evals/validation/19.md",
+   "validation_evidence": "evals/validation/19.md",
+   "rule_hash": null
+  },
+  "20": {
+   "status": "withdrawn",
+   "reason": "withdrawn by reviewer: occupancy alerts were mislabelling intruders",
+   "stub_rule": true
+  },
+  "26": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "27": {
+   "status": "candidate",
+   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (1 pos/22 neg clips, 0 false alarm(s), recall 0.0); see evals/validation/27.md",
+   "validation_evidence": "evals/validation/27.md",
+   "rule_hash": null
+  },
+  "28": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (3 pos/26 neg clips, 0 false alarm(s), recall 0.0); see evals/validation/28.md",
+   "validation_evidence": "evals/validation/28.md",
+   "rule_hash": null
+  },
+  "29": {
+   "status": "candidate",
+   "reason": "candidate: no valid positive footage (on-disk abandoned clips are moving-camera, CAVIAR is COCO-blind); 1 FP on checkout counter (evals/validation/29.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "31": {
+   "status": "candidate",
+   "reason": "candidate/hidden: no footage with readable plates; gated on vehicle width >= 400 px (evals/validation/31.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "32": {
+   "status": "candidate",
+   "reason": "candidate/unavailable: requires per-camera homography/px_per_meter calibration; only synthetic logic tests (evals/validation/32.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "33": {
+   "status": "candidate",
+   "reason": "candidate/unavailable: requires lane_direction/lanes config; only synthetic reversed-playback logic test (evals/validation/33.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "34": {
+   "status": "candidate",
+   "reason": "candidate: 3 independent fixed-camera positive sites (<5); slot mode and parked-vs-waiting untested (evals/validation/34.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "35": {
+   "status": "candidate",
+   "reason": "candidate: 4 independent positive sites (<5) and vehicle sub-type is not verified; vans/pickups often labelled truck (evals/validation/35.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "36": {
+   "status": "withdrawn",
+   "reason": "withdrawn by reviewer: gunshot not confirmed (flash/fire region only, audio unverified)",
+   "stub_rule": true
+  },
+  "37": {
+   "status": "candidate",
+   "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "38": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (12 pos/31 neg clips, 3 false alarm(s), recall 0.25); see evals/validation/38.md",
+   "validation_evidence": "evals/validation/38.md",
+   "rule_hash": null
+  },
+  "39": {
+   "status": "candidate",
+   "reason": "candidate: 2/9 positives fire, dense crowds under-counted by the detector, no density calibration (evals/validation/39.md)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "40": {
+   "status": "candidate",
+   "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "41": {
+   "status": "candidate",
+   "reason": "candidate: no real footage with a person lacking PPE where PPE is mandatory; ppe_yolov8n hallucinates helmets (store aisle) and misses them; see evals/validation/41.md",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "42": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "43": {
+   "status": "candidate",
+   "reason": "candidate: forklift detector works, but no clip with a person demonstrably at risk (0 clean positives); see evals/validation/43.md",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "44": {
+   "status": "withdrawn",
+   "reason": "withdrawn: fatigue not observable in CCTV (proxy)",
+   "stub_rule": true
+  },
+  "45": {
+   "status": "needs_revalidation",
+   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (9 pos/22 neg clips, 1 false alarm(s), recall 0.444); see evals/validation/45.md",
+   "validation_evidence": "evals/validation/45.md",
+   "rule_hash": null
+  }
+ }
+}

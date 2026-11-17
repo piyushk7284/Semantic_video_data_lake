@@ -4,14 +4,14 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ["BLUE_WEB_NO_APP"] = "1"
-from blue_lakehouse.web.fake_backend import FakeBackend  # noqa: E402
-from blue_lakehouse.web.server import create_app  # noqa: E402
+os.environ["VITASENSE_WEB_NO_APP"] = "1"
+from vitasense.web.fake_backend import FakeBackend  # noqa: E402
+from vitasense.web.server import create_app  # noqa: E402
 
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
-    os.environ["BLUE_WEB_UPLOADS"] = str(tmp_path_factory.mktemp("up"))
+    os.environ["VITASENSE_WEB_UPLOADS"] = str(tmp_path_factory.mktemp("up"))
     with TestClient(create_app(FakeBackend())) as c:
         yield c
 
@@ -30,14 +30,13 @@ def test_videos_scenarios(client):
     assert sc and "category" in sc[0]
 
 
-def test_search_event_verify(client):
+def test_search_event(client):
     r = client.post("/api/search", json={"query": "", "limit": 5}).json()
     assert 0 < len(r["results"]) <= 5
     e = r["results"][0]
     assert e["bbox_timeline"] and "event_id" in e
     assert client.get(f"/api/events/{e['event_id']}").json()["event_id"] == e["event_id"]
-    v = client.post(f"/api/events/{e['event_id']}/verify").json()
-    assert {"verdict", "reason", "confidence"} <= set(v)
+    assert client.post(f"/api/events/{e['event_id']}/verify").status_code in (404, 405)  # VLM verify endpoint removed
     assert client.get("/api/events/nope-9").status_code == 404
 
 
@@ -108,8 +107,8 @@ def test_evidence_path_outside_root_rejected(tmp_path):
 
 
 def test_real_backend_tolerates_missing_alerts(monkeypatch, tmp_path):
-    from blue_lakehouse.web import backend
-    monkeypatch.setenv("BLUE_LAKE_DB", str(tmp_path))
+    from vitasense.web import backend
+    monkeypatch.setenv("VITASENSE_LAKE_DB", str(tmp_path))
     assert backend.load_alerts_safe() == []
     (tmp_path / "alerts.json").write_text("")
     assert backend.load_alerts_safe() == []

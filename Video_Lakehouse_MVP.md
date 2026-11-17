@@ -1,4 +1,4 @@
-> **Historical document.** This is the original MVP design and agent build specification. It is kept for reference and is no longer kept in sync with the code (for example, the detector is now YOLO11s on MPS and the VLM is Qwen3-VL-4B). For current documentation see [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SCENARIOS.md](docs/SCENARIOS.md) and [docs/OPERATIONS.md](docs/OPERATIONS.md).
+> **Historical document.** This is the original MVP design and agent build specification. It is kept for reference and is no longer kept in sync with the code (for example, the detector is now YOLO11s on MPS, the embedding model is OpenCLIP ViT-B-32 rather than MobileCLIP, and the VLM stage described below, Qwen2.5-VL/MLX, has been removed entirely and replaced by a lightweight CLIP verifier). The package is now `vitasense` and the env vars are `VITASENSE_*`; class names such as `BlueVLMVerifierM1` below no longer exist. For current documentation see [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SCENARIOS.md](docs/SCENARIOS.md) and [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 # AGENT BUILD SPECIFICATION: VitaSense Semantic Video Data Lake MVP (Apple M1 8GB Edition)
 
@@ -257,7 +257,7 @@ from pathlib import Path
 from ultralytics import YOLO
 
 class SemanticVideoDataLake:
-    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops"):
+    def __init__(self, db_path="./vitasense_lancedb", crops_dir="./lake_crops"):
         self.crops_dir = Path(crops_dir)
         self.crops_dir.mkdir(parents=True, exist_ok=True)
 

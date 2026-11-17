@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-MAIN = str(Path(__file__).resolve().parents[2] / "src/blue_lakehouse/ui/main.py")
+MAIN = str(Path(__file__).resolve().parents[2] / "src/vitasense/ui/main.py")
 
 
 def _ev(i, score):
@@ -18,12 +18,12 @@ def _ev(i, score):
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     import streamlit as st
-    from blue_lakehouse.lake import service
-    from blue_lakehouse.ui import data
-    alerts = [{"alert_id": "x1", "scenario_id": 11, "scenario_name": "Fire", "category": "Safety", "env": "site",
+    from vitasense.lake import service
+    from vitasense.ui import data
+    alerts = [{"alert_id": "x1", "scenario_id": 19, "scenario_name": "Fire", "category": "Safety", "env": "site",
                "status": "proxy", "video_id": "demo_clip.mp4", "video_path": "a.mp4", "start": 1, "end": 3, "confidence": 0.9,
                "vlm_reason": "flames visible", "vlm_model": "m", "bbox": [0.1, 0.1, 0.5, 0.5], "evidence_paths": [], "sheet_path": ""},
-              {"alert_id": "x2", "scenario_id": 4, "scenario_name": "Fall", "category": "Safety", "env": "site",
+              {"alert_id": "x2", "scenario_id": 6, "scenario_name": "Fall", "category": "Safety", "env": "site",
                "status": "implemented", "video_id": "missing.mp4", "video_path": "a.mp4", "start": 5, "end": 6, "confidence": 0.3,
                "vlm_reason": "", "vlm_model": "m", "bbox": None, "evidence_paths": [], "sheet_path": ""}]
     (tmp_path / "alerts.json").write_text(json.dumps(alerts))
@@ -32,8 +32,8 @@ def app(tmp_path, monkeypatch):
     (demo / "demo_clip.mp4").write_bytes(b"not a real video")
     (demo / "videos.txt").write_text("demo_sources/demo_clip.mp4\t11,14\ndemo_sources/missing.mp4\t11\n")
     (demo / "sources.json").write_text(json.dumps({"sources": [{"file": "demo_clip.mp4", "title": "Nice Clip Title"}]}))
-    monkeypatch.setenv("BLUE_LAKE_DB", str(tmp_path))
-    monkeypatch.setenv("BLUE_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("VITASENSE_LAKE_DB", str(tmp_path))
+    monkeypatch.setenv("VITASENSE_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(data, "DEMO_DIR", demo)
     monkeypatch.setattr(data, "UPLOAD_DIR", up)
     data.JOBS.clear()
@@ -42,7 +42,7 @@ def app(tmp_path, monkeypatch):
                                                           "n_events": 3, "classes": ["person"], "thumb_path": ""},
                                                          {"video_id": "demo_clip.mp4", "video_path": str(demo / "demo_clip.mp4"),
                                                           "duration": 5.0, "n_events": 2, "classes": [], "thumb_path": ""}])
-    monkeypatch.setattr(service, "search", lambda q, video_id=None, min_rel=0, limit=12, verify=False:
+    monkeypatch.setattr(service, "search", lambda q, video_id=None, min_rel=0, limit=12:
                         calls.append(q) or [_ev(1, 90.0), _ev(2, 40.0)])
     st.cache_resource.clear()
     st.cache_data.clear()
@@ -64,7 +64,7 @@ def test_home_renders(app):
     assert any("Connect new source" in b.label for b in at.button)
 
 
-def test_alerts_filter_and_rules(app):
+def test_alerts_filter_and_source_scenarios(app):
     at = app.run()
     at.session_state["view"] = "Alerts"
     at.run()
@@ -73,14 +73,15 @@ def test_alerts_filter_and_rules(app):
     at.slider(key="conf_alerts").set_value(20).run()  # the Filters slider
     assert "Fall" in _text(at)
     (app.tmp / "state").mkdir(exist_ok=True)
-    (app.tmp / "state" / "rules.json").write_text(json.dumps({"enabled": [4]}))  # only scenario 4 monitored
+    (app.tmp / "state" / "sources.json").write_text(json.dumps(  # per-source selection: only scenario 6 monitored
+        {"demo_clip.mp4": {"pack": "Custom", "scenarios": [6]}, "missing.mp4": {"pack": "Custom", "scenarios": [6]}}))
     at.run()
     t = _text(at)
     assert "Fall" in t and "Fire" not in t
 
 
 def test_sources_curated_only(app):
-    from blue_lakehouse.ui import data
+    from vitasense.ui import data
     data.UPLOAD_DIR.mkdir(exist_ok=True)
     (data.UPLOAD_DIR / "mine.mp4").write_bytes(b"x")
     at = app.run()
@@ -99,13 +100,14 @@ def test_sources_curated_only(app):
 
 
 def test_chat_one_search_slider_and_investigation(app):
-    from blue_lakehouse.ui import store
+    from vitasense.ui import store
     at = app.run()
     at.session_state["pending"] = "person walking"
     at.session_state["view"] = "Chat"
     at.run()
     assert not at.exception and at.calls.count("person walking") == 1
-    cards = lambda: sum(b.label == "Verify with VLM" for b in at.button)
+    cards = lambda: sum("CLIP relevance" in m.value for m in at.markdown)
+    assert not any("VLM" in b.label for b in at.button)
     assert cards() == 1  # only the 90% result at default 50
     at.slider(key="conf_chat").set_value(10).run()
     assert cards() == 2 and at.calls.count("person walking") == 1  # slider re-filters without searching
@@ -118,11 +120,12 @@ def test_chat_one_search_slider_and_investigation(app):
 
 
 def test_ingest_queue_and_duplicates(app, monkeypatch):
-    from blue_lakehouse.lake import service
-    from blue_lakehouse.ui import data
+    from vitasense.lake import service
+    from vitasense.ui import data
     app.run()
+    monkeypatch.setattr(service, "indexed_stages", lambda p: {"primary": False, "secondary": set()}, raising=False)
     gate, started = threading.Event(), []
-    monkeypatch.setattr(service, "ingest", lambda p, progress_cb=None: (started.append(p), gate.wait(5), None)[2])
+    monkeypatch.setattr(service, "ingest_primary", raising=False, value=lambda p, progress_cb=None: (started.append(p), gate.wait(5), None)[2])
     monkeypatch.setattr(data, "_SEM", threading.Semaphore(1))
     for n in ("one.mp4", "two.mp4"):
         (data.UPLOAD_DIR).mkdir(exist_ok=True)
@@ -139,3 +142,70 @@ def test_ingest_queue_and_duplicates(app, monkeypatch):
         name, size = "one.mp4", 3
         def getbuffer(self): return b"abc"
     assert Path(data.save_upload(UF())).name == "one_1.mp4"
+
+
+def test_store_sources_roundtrip(app):
+    from vitasense.ui import store
+    assert store.get_source("a.mp4") is None and store.load_sources() == {}
+    store.save_source("a.mp4", "parking", [3, 1, 3])
+    assert store.get_source("a.mp4")["scenarios"] == [1, 3] and store.get_source("a.mp4")["pack"] == "parking"
+
+
+def test_autostart_primary_silent(app, monkeypatch):
+    from vitasense.lake import service
+    from vitasense.ui import data
+    app.run()
+    data.UPLOAD_DIR.mkdir(exist_ok=True)
+    (data.UPLOAD_DIR / "new.mp4").write_bytes(b"x")
+    (data.UPLOAD_DIR / "done.mp4").write_bytes(b"x")
+    started = []
+    monkeypatch.setattr(service, "indexed_stages", lambda p: {"primary": Path(p).name == "done.mp4", "secondary": set()}, raising=False)
+    monkeypatch.setattr(service, "ingest_primary", lambda p, progress_cb=None: started.append(Path(p).name), raising=False)
+    monkeypatch.setitem(data._AUTO, "done", False)
+    assert data.autostart_primary() == 1
+    time.sleep(0.3)
+    assert started == ["new.mp4"] and data.autostart_primary() == 0  # once only
+
+
+def test_secondary_job_and_scenarios_dialog(app, monkeypatch):
+    import sys
+    import types
+    import vitasense
+    from vitasense.lake import service
+    from vitasense.ui import data, store
+    calls = []
+    packs = types.ModuleType("vitasense.scenarios.packs")
+    packs.PACKS = {"parking": [4, 11], "office": [4]}
+    packs.scenarios_for_pack = lambda n: packs.PACKS[n]
+    packs.detectors_for = lambda ids: {"fire"} if 11 in ids else set()
+    S = types.ModuleType("vitasense.scenarios")  # stub: the real package is being refactored concurrently
+    S.packs = packs
+    monkeypatch.setitem(sys.modules, "vitasense.scenarios", S)
+    monkeypatch.setitem(sys.modules, "vitasense.scenarios.packs", packs)
+    monkeypatch.setattr(vitasense, "scenarios", S, raising=False)
+    monkeypatch.setattr(service, "ingest_secondary", lambda p, scenarios=None, enabled_detectors=None, progress_cb=None:
+                        calls.append(("sec", scenarios, enabled_detectors)) or progress_cb({"done_sec": 5, "total_sec": 10}),
+                        raising=False)
+    monkeypatch.setattr(S, "run_for_video", lambda p, ids, progress_cb=None: calls.append(("run", ids)) or [], raising=False)
+    monkeypatch.setattr(data, "validated_scenarios", lambda: [{"id": 4, "name": "Fall", "category": "Safety", "status": "implemented"},
+                                                              {"id": 11, "name": "Suspicious loitering", "category": "Site", "status": "implemented"}])
+    app.run()
+    assert data.packs() == packs.PACKS and data.label("Suspicious loitering") == "Loitering"
+    page = ("import streamlit as st\nfrom vitasense.ui import dialogs\n"
+            "dialogs.scenarios_dialog({'name': 'demo_clip.mp4', 'title': 'T', 'path': 'x/demo_clip.mp4', 'status': 'indexed'})\n")
+    f = app.tmp / "dlg.py"
+    f.write_text(page)
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(f), default_timeout=20).run()
+    assert not at.exception
+    labels = [c.label for c in at.checkbox]
+    assert labels == ["Fall", "Loitering"]
+    at.selectbox(key="sc_pack_demo_clip.mp4").select("parking").run()
+    assert all(c.value for c in at.checkbox)
+    at.selectbox(key="sc_pack_demo_clip.mp4").select("office").run()
+    assert [c.value for c in at.checkbox] == [True, False]
+    [b for b in at.button if b.label == "Save and analyse"][0].click().run()
+    time.sleep(0.5)
+    assert store.get_source("demo_clip.mp4")["scenarios"] == [4]
+    assert calls == [("sec", [4], set()), ("run", [4])]
+    assert data.scan_job("demo_clip.mp4")["status"] == "done"

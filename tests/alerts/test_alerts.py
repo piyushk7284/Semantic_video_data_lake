@@ -1,6 +1,6 @@
 import json
 
-from blue_lakehouse.alerts import load_alerts, merge_alerts, summarize
+from vitasense.alerts import load_alerts, merge_alerts, summarize
 
 
 def A(sid, s, e, c=0.9, vid="v.mp4"):
@@ -10,8 +10,8 @@ def A(sid, s, e, c=0.9, vid="v.mp4"):
 
 
 def test_load_and_summarize(tmp_path, monkeypatch):
-    (tmp_path / "alerts.json").write_text(json.dumps([A(19, 0, 2), A(19, 10, 12), A(4, 1, 2)]))
-    monkeypatch.setenv("BLUE_LAKE_DB", str(tmp_path))
+    (tmp_path / "alerts.json").write_text(json.dumps([A(19, 0, 2), A(19, 10, 12), A(6, 1, 2)]))
+    monkeypatch.setenv("VITASENSE_LAKE_DB", str(tmp_path))
     al = load_alerts()
     assert len(al) == 3
     s = summarize()
@@ -25,14 +25,14 @@ def test_missing_and_corrupt(tmp_path):
 
 
 def test_merge_within_3s():
-    m = merge_alerts([A(19, 0, 2, 0.7), A(19, 4, 6, 0.95), A(19, 20, 22), A(11, 0, 1)])
+    m = merge_alerts([A(19, 0, 2, 0.7), A(19, 4, 6, 0.95), A(19, 20, 22), A(6, 0, 1)])
     assert len(m) == 3
     first = [a for a in m if a["scenario_id"] == 19 and a["start"] == 0][0]
     assert first["end"] == 6 and first["confidence"] == 0.95 and len(first["evidence_paths"]) == 2
 
 
 def test_null_bbox_never_ships(tmp_path):
-    (tmp_path / "alerts.json").write_text(json.dumps([A(19, 0, 2), dict(A(11, 0, 1), bbox=[.1, .1, .5, .5])]))
+    (tmp_path / "alerts.json").write_text(json.dumps([A(19, 0, 2), dict(A(6, 0, 1), bbox=[.1, .1, .5, .5])]))
     al = load_alerts(str(tmp_path))
     assert al[0]["bbox"] == [0.0, 0.0, 1.0, 1.0] and al[0]["bbox_source"] == "fallback_full_frame"
     assert al[1]["bbox_source"] == "rule"
@@ -46,7 +46,7 @@ def test_suppressed_scenario_44_dropped(tmp_path):
 
 def _obs():
     import numpy as np
-    from blue_lakehouse.scenarios.observations import Det, VideoObs
+    from vitasense.scenarios.observations import Det, VideoObs
     o = VideoObs(video_path="x.mp4", duration=10)
     o.times = [float(t) / 2 for t in range(20)]
     o.dets["coco"] = [Det(t, "person", .9, (.1 * k, .2, .1 * k + .1, .6), tid=k) for t in o.times if 2 <= t <= 4 for k in (1, 2)]
@@ -59,7 +59,7 @@ def _obs():
 
 
 def test_derive_box_sources():
-    from blue_lakehouse.alerts.boxes import derive_box
+    from vitasense.alerts.boxes import derive_box
     o = _obs()
     r = derive_box(o, 20, 2.0, 4.0)
     assert r["bbox_source"] == "detector" and len(r["bbox_timeline"]) >= 2 * 5
@@ -74,7 +74,7 @@ def test_derive_box_sources():
 
 
 def test_scenario_44_disabled():
-    from blue_lakehouse.scenarios import list_scenarios
-    from blue_lakehouse.scenarios.specs import SPECS
+    from vitasense.scenarios import list_scenarios
+    from vitasense.scenarios.specs import SPECS
     assert [s for s in list_scenarios() if s["id"] == 44][0]["status"] == "disabled"
     assert SPECS[44].rule(None, {}, 44) == []

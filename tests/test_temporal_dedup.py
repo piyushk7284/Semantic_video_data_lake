@@ -9,7 +9,7 @@ Comprehensive verification for temporal deduplication and window merging in data
 6. bbox_timeline structure and gap preservation
 """
 
-from blue_lakehouse.lake.data_lake import merge_and_deduplicate_temporal_windows
+from vitasense.lake.data_lake import merge_and_deduplicate_temporal_windows
 
 def test_subset_merging():
     print("[+] Test 1: Subset Window Merging")

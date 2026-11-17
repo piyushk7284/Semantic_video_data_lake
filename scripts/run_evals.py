@@ -15,8 +15,8 @@ import argparse
 import sys
 import time
 from pathlib import Path
-from blue_lakehouse.evals.metric_tracker import MetricTracker
-from blue_lakehouse.evals.eval_engine import run_benchmark
+from vitasense.evals.metric_tracker import MetricTracker
+from vitasense.evals.eval_engine import run_benchmark
 
 
 def print_scoreboard(summary: dict, run_id: str, git_commit: str = ""):
@@ -135,8 +135,8 @@ def main():
         pct = (cur / total) * 100
         print(f"[{cur:2d}/{total:2d} | {pct:4.1f}%] {msg}")
 
-    from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
-    lake = SemanticVideoDataLake(db_path="./blue_lancedb")
+    from vitasense.lake.data_lake import SemanticVideoDataLake
+    lake = SemanticVideoDataLake(db_path="./vitasense_lancedb")
 
     res = run_benchmark(
         lake=lake,

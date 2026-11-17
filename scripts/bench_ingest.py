@@ -58,7 +58,7 @@ def main():
     ap.add_argument("--limit", type=int, default=5)
     a = ap.parse_args()
 
-    from blue_lakehouse.lake import service
+    from vitasense.lake import service
     tmp = tempfile.mkdtemp(prefix="bench_ingest_") if not a.db else a.db
     service.configure(db_path=os.path.join(tmp, "lancedb"), crops_dir=os.path.join(tmp, "crops"))
     t0 = time.perf_counter()

@@ -21,9 +21,9 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("YOLO_CONFIG_DIR", "/tmp/ultralytics_cfg")
 
-from blue_lakehouse.detectors.gunshot_detector import AudioVisualGunshotDetector
-from blue_lakehouse.detectors.intrusion_detector import NightModeIntrusionDetector
-from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
+from vitasense.detectors.gunshot_detector import AudioVisualGunshotDetector
+from vitasense.detectors.intrusion_detector import NightModeIntrusionDetector
+from vitasense.lake.data_lake import SemanticVideoDataLake
 
 
 def create_synthetic_edge_cases():

@@ -3,11 +3,11 @@
 
 One model process at a time: stage `rules` builds (or loads) a hi-res COCO+gray observation per clip
 (`evals/site_obs_cache`), runs the rules, writes evals/site_results.json. Stage `sheets` draws contact sheets with the
-boxes for every candidate (visual check). Stage `vlm` verifies candidates with the VLM (own process, after `rules`).
+boxes for every candidate (visual check). Stage `verify` runs the CLIP verifier on candidates (own process, after `rules`).
 
     PYTHONPATH=src .venv/bin/python scripts/eval_site_scenarios.py --stage rules [--only 34,35] [--clips substr]
     PYTHONPATH=src .venv/bin/python scripts/eval_site_scenarios.py --stage sheets
-    PYTHONPATH=src .venv/bin/python scripts/eval_site_scenarios.py --stage vlm [--only 34]
+    PYTHONPATH=src .venv/bin/python scripts/eval_site_scenarios.py --stage verify [--only 34]
 
 Roles: pos = scenario present (by eye), neg = absent, logic = SYNTHETIC logic test (reversed / 2x playback), never evidence of accuracy.
 """
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import cv2  # noqa: E402
 
-from blue_lakehouse.scenarios import rules_site as R  # noqa: E402
+from vitasense.scenarios import rules_site as R  # noqa: E402
 
 SC = "demo_sources_candidates/site"
 CAV = f"{SC}/caviar"
@@ -138,10 +138,10 @@ def speed_calibration(obs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", default="rules", choices=["rules", "sheets", "vlm"])
+    ap.add_argument("--stage", default="rules", choices=["rules", "sheets", "verify"])
     ap.add_argument("--only", default="")
     ap.add_argument("--clips", default="")
-    ap.add_argument("--vlm-top", type=int, default=2)
+    ap.add_argument("--verify-top", type=int, default=2)
     a = ap.parse_args()
     only = {int(x) for x in a.only.split(",") if x} or set(CLIPS)
     cache = ROOT / "evals" / "site_obs_cache"
@@ -183,7 +183,7 @@ def main():
                     results.setdefault(str(sid), {})[clip] = row
                     print(f"[{sid:>2}] {c[1]:7} {Path(clip).name[:44]:44} n={row['n']} obs={t_obs:5.1f}s rss={rss_mb():.0f}MB {(row.get('unavailable') or '')[:60]}", flush=True)
             json.dump(results, open(out_path, "w"), indent=1, default=str)
-            from blue_lakehouse.scenarios import observations as O
+            from vitasense.scenarios import observations as O
             O.free_models()
         return
     if a.stage == "sheets":
@@ -209,11 +209,9 @@ def main():
                         cv2.imwrite(str(ev / f"s{sid}_{Path(clip).stem}_{i}.jpg"), np.hstack(tiles))
         print("sheets ->", ev)
         return
-    # vlm stage
-    from blue_lakehouse import scenarios as S
-    from blue_lakehouse.scenarios.schema import Candidate
-    client = S.AgentQueryVLMClient()
-    client._v().load_model()
+    # verify stage
+    from vitasense import scenarios as S
+    from vitasense.scenarios.schema import Candidate
     for sid, rows in results.items():
         if int(sid) not in only or int(sid) in (31, 32, 33):
             continue
@@ -221,13 +219,13 @@ def main():
             if a.clips and a.clips not in clip:
                 continue
             vs = []
-            for i, c in enumerate(row["cands"][: a.vlm_top]):
+            for i, c in enumerate(row["cands"][: a.verify_top]):
                 cand = Candidate(scenario_id=int(sid), video_path=str(ROOT / clip), start_ts=c["start"], end_ts=c["end"], score=c["score"], reason=c["reason"],
                                  evidence_ts=[c["start"], (c["start"] + c["end"]) / 2, c["end"]], box=c["box"], track_ids=[], meta=c["meta"])
-                v = S.verify(cand, client, {"evidence_dir": str(ROOT / "evals" / "site_evidence")})
+                v = S.verify(cand, str(ROOT / "evals" / "site_evidence"))
                 vs.append(dict(verdict=v.verdict, conf=v.confidence, reason=v.reason))
                 print(f"[{sid}] {Path(clip).name[:40]} cand{i}: {v.verdict} {v.confidence:.2f} {v.reason[:70]}", flush=True)
-            row["vlm"] = vs
+            row["verifier"] = vs
         json.dump(results, open(out_path, "w"), indent=1, default=str)
 
 

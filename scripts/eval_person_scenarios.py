@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """Evaluate person-safety rules (6 fall, 10 collapse, 41 PPE, 43 forklift risk) on labelled clips.
 
-Stages (run ONE at a time; each loads at most one YOLO model, VLM stage loads only the VLM):
+Stages (run ONE at a time; each loads at most one YOLO model, verify stage loads only CLIP):
   obs     build cached detector observations for every clip (coco / pose / ppe / forklift), timing each pass
   rules   run the rules on cached observations, print per-clip candidate counts + precision/recall vs labels
   sheets  write contact sheets of every candidate into evals/validation/sheets/<id>/ (for visual review)
-  vlm     verify a few candidates per clip with the VLM (Qwen3-VL-4B, short prompt, scale 0.75)
+  verify  run the CLIP verifier on a few candidates per clip
 
     PYTHONPATH=src .venv/bin/python scripts/eval_person_scenarios.py obs --ids 6,10
     PYTHONPATH=src .venv/bin/python scripts/eval_person_scenarios.py rules --ids 6,10,41,43
@@ -22,8 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from blue_lakehouse.scenarios import observations as O  # noqa: E402
-from blue_lakehouse.scenarios import rules_person as RP  # noqa: E402,F401  (registers the 'forklift' pass)
+from vitasense.scenarios import observations as O  # noqa: E402
+from vitasense.scenarios import rules_person as RP  # noqa: E402,F401  (registers the 'forklift' pass)
 
 VAL = ROOT / "evals" / "validation"
 CACHE = VAL / "_cache"
@@ -129,46 +129,45 @@ def stage_rules(ids, save=True):
             (VAL / f"person_rules_{sid}.json").write_text(json.dumps(rows, indent=1, default=str))
 
 
+def _cand(cd):
+    from vitasense.scenarios.schema import Candidate
+    return Candidate(**{kk: cd[kk] for kk in ("scenario_id", "video_path", "start_ts", "end_ts", "score", "reason", "evidence_ts", "box", "track_ids", "meta")})
+
+
 def stage_sheets(ids, per_clip=2):
-    import importlib
-    V = importlib.import_module("blue_lakehouse.scenarios.verify")
-    from blue_lakehouse.scenarios.schema import Candidate
+    """Save the verifier evidence crops of every candidate into evals/validation/sheets/<id>/ (visual review)."""
+    from vitasense.scenarios import verifier as VF
     for sid in ids:
         f = VAL / f"person_rules_{sid}.json"
         if not f.exists():
             continue
         out = VAL / "sheets" / str(sid)
-        out.mkdir(parents=True, exist_ok=True)
         for r in json.loads(f.read_text()):
             for k, cd in enumerate(r["cands"][:per_clip]):
-                c = Candidate(**{kk: cd[kk] for kk in ("scenario_id", "video_path", "start_ts", "end_ts", "score", "reason", "evidence_ts", "box", "track_ids", "meta")})
-                sheet, _ = V.make_contact_sheet(c, str(out))
-                print(r["role"], r["clip"], k, sheet)
+                print(r["role"], r["clip"], k, VF.extract_evidence(_cand(cd), str(out)))
 
 
-def stage_vlm(ids, per_clip=1):
-    import importlib
-    V = importlib.import_module("blue_lakehouse.scenarios.verify")
-    from blue_lakehouse.scenarios.schema import Candidate
-    cli = V.AgentQueryVLMClient()
+def stage_verify(ids, per_clip=1):
+    from vitasense.scenarios import verifier as VF
     out = []
+    cache = VF.EmbCache(str(VAL / "_cache"))
     for sid in ids:
         f = VAL / f"person_rules_{sid}.json"
         for r in json.loads(f.read_text()):
             for k, cd in enumerate(r["cands"][:per_clip]):
-                c = Candidate(**{kk: cd[kk] for kk in ("scenario_id", "video_path", "start_ts", "end_ts", "score", "reason", "evidence_ts", "box", "track_ids", "meta")})
                 t0 = time.time()
-                v = V.verify(c, cli, out_dir=str(VAL / "sheets" / str(sid)))
-                out.append(dict(sid=sid, clip=r["clip"], role=r["role"], cand=k, verdict=v.verdict, conf=v.confidence,
-                                reason=v.reason, sheet=v.sheet_path, s=round(time.time() - t0, 1)))
+                v = VF.verify_candidate(_cand(cd), str(VAL / "sheets" / str(sid)), cache)
+                out.append(dict(sid=sid, clip=r["clip"], role=r["role"], cand=k, verdict=v.verdict, score=v.confidence,
+                                method=v.method, reason=v.reason, s=round(time.time() - t0, 2)))
                 print(out[-1], flush=True)
-        (VAL / f"person_vlm_{sid}.json").write_text(json.dumps([o for o in out if o["sid"] == sid], indent=1))
+        (VAL / f"person_verifier_{sid}.json").write_text(json.dumps([o for o in out if o["sid"] == sid], indent=1))
+    cache.flush()
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["obs", "rules", "sheets", "vlm"])
+    ap.add_argument("stage", choices=["obs", "rules", "sheets", "verify"])
     ap.add_argument("--ids", default="6,10,41,43")
     a = ap.parse_args()
     ids = [int(x) for x in a.ids.split(",")]
-    {"obs": stage_obs, "rules": stage_rules, "sheets": stage_sheets, "vlm": stage_vlm}[a.stage](ids)
+    {"obs": stage_obs, "rules": stage_rules, "sheets": stage_sheets, "verify": stage_verify}[a.stage](ids)

@@ -55,16 +55,6 @@ def main():
         print(f"  ❌ Error downloading ViT-B-32: {e}")
         sys.exit(1)
 
-    # 3. Layer 3 MLX 4-bit VLM Verification
-    print("\n[3/3] Checking Layer 3 MLX VLM (mlx-community/Qwen3-VL-4B-Instruct-4bit)...")
-    try:
-        import mlx_vlm
-        print(f"  ✓ mlx-vlm package is installed (v{mlx_vlm.__version__}).")
-        print("  ℹ Active VLM: 'mlx-community/Qwen3-VL-4B-Instruct-4bit' (~3.0GB, Latest Qwen3 Vision)")
-        print("    Loaded on-demand when 'Run Local Qwen3-VL Verifier' is enabled in Streamlit.")
-    except ImportError:
-        print("  ⚠️ mlx-vlm not found in environment. Install via: pip install mlx-vlm")
-
     print("\n" + "=" * 60)
     print("✅ All primary models ready! Run the Command Center:")
     print("   streamlit run app.py")

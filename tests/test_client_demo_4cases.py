@@ -17,8 +17,8 @@ import sys
 import json
 import subprocess
 from pathlib import Path
-from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
-from blue_lakehouse.scenarios.registry import SCENARIO_ENGINE
+from vitasense.lake.data_lake import SemanticVideoDataLake
+from vitasense.scenarios.registry import SCENARIO_ENGINE
 
 def get_video_info(path):
     cmd = [
@@ -58,7 +58,7 @@ def main():
 
     # 2. Pipeline Initialization & Fast Ingestion
     print("\n--- 2. Initializing Video Lakehouse & Ingestion ---", flush=True)
-    lake = SemanticVideoDataLake(db_path="./blue_lancedb", crops_dir="./lake_crops")
+    lake = SemanticVideoDataLake(db_path="./vitasense_lancedb", crops_dir="./lake_crops")
 
     fast_detectors = {
         "objects": True,

@@ -2,7 +2,21 @@
 
 Plain-language record of changes, newest first. Dates come from git history and file/document dates; items marked "(reported)" were described to the documentation owner without a commit or artefact in the repo, so the exact day may differ. Nothing below was committed by the documentation pass itself.
 
-## 2026-11-17
+## 2026-11-17 (VitaSense local-first overhaul)
+
+* **VLM removed entirely.** Qwen3-VL-4B and MLX (`mlx`, `mlx-vlm`) are gone from the pipeline, UI (the "Verify with VLM" button, automatic VLM check and settings; replaced by a CLIP relevance badge), service (`search(verify=...)`, `verify_event`), scripts (`bench_vlm.py` deleted) and `requirements.txt`. The VLM cost ~4 s per call and ~3.9 GB peak memory on the 8 GB M1.
+* **New mandatory lightweight verifier** (`scenarios/verifier.py`, thresholds in `scenarios/verifier_cal.json`): temporal persistence, saved evidence crops, specialist-detector agreement, zero-shot OpenCLIP margin of positive against hard-negative prompts, optional few-shot probe. Alerts and `audit_rejected.json` rows carry `verifier_score`, `verifier_threshold`, `verifier_method`, `verifier_reason`. Calibrated with `scripts/eval_verifier.py` (calibration and evaluation on the same clips, so results are optimistic).
+* **Re-gate.** All previously validated scenarios were re-validated without the VLM. Validated now: **6 fall** (16/25 positives alerted, 0/36 negatives, recall 64%) and **19 night intrusion** (5/6 positives, 0/31 negatives). Everything else is `needs_revalidation`, `candidate` or `withdrawn` (see `enabled.json`). The 21 older alerts in the demo lake are hidden until re-validated.
+* **Scenarios.** One scenario named "Loitering" (28; the "Suspicious loitering" name and wording were removed). Weapon (27) stays a hidden candidate until real footage exists; a `weapon_mode: flag_any` option was added. New scenario packs in `scenarios/packs.py`: indoor_residential, outdoor, parking, industrial, office.
+* **Per-source scenarios and staged ingest.** Sources > Scenarios selects a pack and scenarios per source (saved in `.vitasense/sources.json`). Upload starts only the primary ingest silently (`service.ingest_primary`); **Save and analyse** runs `ingest_secondary` (only needed specialists) and `scenarios.run_for_video`. `service.indexed_stages` reports completed stages.
+* **LanceDB tuning.** `event_id` column with BTREE and other scalar indices, explicit Arrow schema, dedupe on `write_records`, batched writes (`VITASENSE_WRITE_CHUNKS`), `optimize` at the end of each video, narrow column scans, ingest state file `_ingest_state.json`, `nprobes`/`refine_factor` on vector search. `scripts/bench_lake.py` (run 2; machine loaded, timings noisy): `get_event_row` p50 13.8 -> 4.2 ms, `list_videos` 23.6 -> 3.6 ms, ANN query p50 12.4 -> 7.6 ms, fragments 104 -> 1 after optimize, 0 duplicates on re-ingest.
+* **Model benchmark round 2** ([MODEL_SELECTION.md](MODEL_SELECTION.md) section 7): ViT-B-32 openai kept (best mean verifier AUC, 4-5x faster than SigLIP B/16 and MobileCLIP-S1/S2 on MPS); yolo11s kept over yolo11n, yolo26n and yolo26s.
+* **Rename.** Package `blue_lakehouse` -> `vitasense` (`src/vitasense`), env vars `BLUE_*` -> `VITASENSE_*` (old names still read by a shim in `src/vitasense/__init__.py`; `LAKE_SPECIALIST_FPS`, `LAKE_GATE_*`, `LAKE_SPEC_THREADS` keep their names).
+* **Docs updated** to match (README, ARCHITECTURE, OPERATIONS, SCENARIOS, COVERAGE_PLAN marked historical, MODEL_SELECTION, KNOWN_PEOPLE, scenario deep dives).
+
+Entries below this one that mention the VLM, Qwen3-VL or `BLUE_*` are historical and describe the project as it was on that date.
+
+## 2026-11-17 (earlier, before the overhaul)
 
 * **Documentation rewrite.** README is now the front door (quick start, UI tour, pipeline, current models, rates, env vars, limitations). New: [ARCHITECTURE.md](ARCHITECTURE.md), [SCENARIOS.md](SCENARIOS.md), [OPERATIONS.md](OPERATIONS.md), this changelog. `Video_Lakehouse_MVP.md` is marked as the original design.
 * **Site and traffic scenarios** (34 parking occupancy, 35 vehicle type, 39 crowd density, 29 abandoned object, 5 package delivery, 32 speeding, 33 wrong-way, 31 ANPR, 28 loitering): rules rewritten with boxes and timelines, validated against 17 fresh fixed-camera clips. No scenario met the promotion bar; all stay candidates and 28 moved to `needs_revalidation` because the old "validated" basis was invalid ([scenarios/site_traffic.md](scenarios/site_traffic.md)).

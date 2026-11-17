@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from blue_lakehouse.detectors import audio_events as ae  # noqa: E402
+from vitasense.detectors import audio_events as ae  # noqa: E402
 
 SR = 16000
 CONF = ["door_wood_knock", "clapping", "footsteps", "dog", "mouse_click", "can_opening", "keyboard_typing", "laughing"]

@@ -2,11 +2,11 @@
 """Honest scenario evaluation on whatever footage exists in the repo.
 
 Phase 1: run each scenario's candidate rule on mapped clips (pos = clip plausibly contains it,
-         neg = benign control). Phase 2: free detector models, load the VLM, verify top candidates.
-There is NO ground-truth labelling: results are "did the rule fire / what did the VLM say", not
+         neg = benign control). Phase 2: free detector models, run the CLIP verifier on the top candidates.
+There is NO ground-truth labelling: results are "did the rule fire / what did the verifier say", not
 precision/recall. Scenarios without mapped footage are reported as "no test footage".
 
-    PYTHONPATH=src .venv/bin/python scripts/eval_scenarios.py [--no-vlm] [--max-seconds 90] [--only 6,11]
+    PYTHONPATH=src .venv/bin/python scripts/eval_scenarios.py [--no-verify] [--max-seconds 90] [--only 6,11]
 """
 import argparse, gc, json, sys, time, traceback
 from pathlib import Path
@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from blue_lakehouse import scenarios as S  # noqa: E402
-from blue_lakehouse.scenarios import observations as O  # noqa: E402
+from vitasense import scenarios as S  # noqa: E402
+from vitasense.scenarios import observations as O  # noqa: E402
 
 SV, HQ, DEMO, TD = "sample_videos", "demo_videos_hq", "sample_videos_demo", "test_dataset"
 # scenario id -> [(relative clip path, role, caveat)]
@@ -92,11 +92,10 @@ def short(c):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--no-vlm", action="store_true")
+    ap.add_argument("--no-verify", action="store_true")
     ap.add_argument("--max-seconds", type=float, default=90)
     ap.add_argument("--only", default="")
     ap.add_argument("--verify-top", type=int, default=2)
-    ap.add_argument("--vlm-model", default=None)
     a = ap.parse_args()
     add_demo_dataset()
     only = {int(x) for x in a.only.split(",") if x}
@@ -125,23 +124,19 @@ def main():
         print(f"[{sid:>2}] {role:3} {Path(clip).name[:48]:48} cands={row['n_candidates']} {row.get('error','')}", flush=True)
         rows.append(row); cands_by_row.append(cs)
 
-    if not a.no_vlm:
+    if not a.no_verify:
         O.free_models(); gc.collect()
-        try:
-            client = S.AgentQueryVLMClient(model_id=a.vlm_model)
-            client._v().load_model()
-            vname = client._v().model_id
-        except Exception as e:
-            client, vname = None, f"unavailable ({e})"
-        print("VLM:", vname, flush=True)
+        from vitasense.scenarios import verifier as VF
+        vname = "%s/%s" % VF.model_name()
+        print("verifier:", vname, flush=True)
         for row, cs in zip(rows, cands_by_row):
-            row["vlm_model"] = vname
-            if client is None or not cs:
+            row["verifier_model"] = vname
+            if not cs:
                 continue
             row["verifications"] = []
             for c in cs[: a.verify_top]:
                 t0 = time.time()
-                v = S.verify(c, client, cfg)
+                v = S.verify(c, cfg["evidence_dir"])
                 d = v.to_dict(); d["sec"] = round(time.time() - t0, 1); d["candidate_start"] = c.start_ts
                 row["verifications"].append(d)
                 print(f"   verify s{row['scenario_id']} {Path(row['clip']).name[:30]} t={c.start_ts}: {v.verdict} {v.confidence:.2f} {v.reason[:70]}", flush=True)
@@ -149,16 +144,16 @@ def main():
     no_footage = [dict(scenario_id=s, name=listing[s]["name"], status=listing[s]["status"], result="no test footage")
                   for s in sorted(listing) if s not in POS and (not only or s in only)]
     out = dict(generated=time.strftime("%Y-%m-%d %H:%M"), max_seconds=a.max_seconds, rows=rows, no_test_footage=no_footage,
-               caveat="No ground-truth labels. 'pos' = clip plausibly contains the scenario (not frame-annotated); results are rule-fire / VLM-verdict counts, not precision/recall.")
+               caveat="No ground-truth labels. 'pos' = clip plausibly contains the scenario (not frame-annotated); results are rule-fire / verifier-verdict counts, not precision/recall.")
     (ROOT / "evals").mkdir(exist_ok=True)
     json.dump(out, open(ROOT / "evals" / "scenario_report.json", "w"), indent=1, default=str)
     write_md(out)
 
 
 def write_md(out):
-    L = ["# Scenario detection + VLM verification report", "", f"Generated {out['generated']} (first {out['max_seconds']:.0f}s of each clip).", "",
+    L = ["# Scenario detection + verifier report", "", f"Generated {out['generated']} (first {out['max_seconds']:.0f}s of each clip).", "",
          f"> {out['caveat']}", "",
-         "| # | Scenario | Status | Clip | Role | Cands | Top candidate | VLM verdicts | Evidence |", "|--|--|--|--|--|--|--|--|--|"]
+         "| # | Scenario | Status | Clip | Role | Cands | Top candidate | Verifier verdicts | Evidence |", "|--|--|--|--|--|--|--|--|--|"]
     for r in out["rows"]:
         top = r["candidates"][0] if r.get("candidates") else None
         topt = f"{top['start']}-{top['end']}s s={top['score']}: {top['reason'][:60]}" if top else ("ERROR " + r["error"][:60] if r.get("error") else "-")
@@ -169,8 +164,8 @@ def write_md(out):
     pos = [r for r in out["rows"] if r["role"] == "pos"]; neg = [r for r in out["rows"] if r["role"] == "neg"]
     fired = sum(1 for r in pos if r["n_candidates"]); fneg = sum(1 for r in neg if r["n_candidates"])
     yes = lambda rs: sum(1 for r in rs if any(v["verdict"] == "yes" for v in r.get("verifications", [])))
-    L += ["", "## Summary", f"- Positive-mapped runs: {len(pos)}; rule produced >=1 candidate on {fired}; VLM said yes on a candidate in {yes(pos)}.",
-          f"- Benign-control runs: {len(neg)}; rule produced candidates on {fneg} (false-alarm candidates); VLM said yes on {yes(neg)}.",
+    L += ["", "## Summary", f"- Positive-mapped runs: {len(pos)}; rule produced >=1 candidate on {fired}; verifier said yes on a candidate in {yes(pos)}.",
+          f"- Benign-control runs: {len(neg)}; rule produced candidates on {fneg} (false-alarm candidates); verifier said yes on {yes(neg)}.",
           "- Evidence sheets: evals/scenario_evidence/ (contact sheets and frames).", "", "## No test footage"]
     L += [f"- {n['scenario_id']} {n['name']} [{n['status']}]" for n in out["no_test_footage"]]
     (ROOT / "evals" / "scenario_report.md").write_text("\n".join(L) + "\n")

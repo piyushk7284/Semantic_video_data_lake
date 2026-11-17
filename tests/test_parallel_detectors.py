@@ -27,7 +27,7 @@ import numpy as np
 # Ensure root directory is on PYTHONPATH
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from blue_lakehouse.lake.data_lake import SemanticVideoDataLake
+from vitasense.lake.data_lake import SemanticVideoDataLake
 
 
 def run_benchmark():
@@ -35,7 +35,7 @@ def run_benchmark():
     print("🚀 VITASENSE — PARALLEL DETECTORS & MULTI-MODEL BENCHMARK")
     print("═" * 78)
 
-    db_path = "./blue_lancedb"
+    db_path = "./vitasense_lancedb"
     crops_dir = "./lake_crops"
     lake = SemanticVideoDataLake(db_path=db_path, crops_dir=crops_dir)
 

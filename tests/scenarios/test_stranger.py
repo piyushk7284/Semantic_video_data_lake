@@ -6,10 +6,10 @@ import cv2
 import numpy as np
 import pytest
 
-from blue_lakehouse.detectors import faces as F
-from blue_lakehouse.lake import gallery as G
-from blue_lakehouse.scenarios import enabled, observations as O, rules_stranger as R
-from blue_lakehouse.scenarios import SPECS, detect, stranger_check
+from vitasense.detectors import faces as F
+from vitasense.lake import gallery as G
+from vitasense.scenarios import enabled, observations as O, rules_stranger as R
+from vitasense.scenarios import SPECS, detect, stranger_check
 
 P = dict(R.DEFAULTS)
 
@@ -73,7 +73,7 @@ def colour(bgr, n=96):
 
 @pytest.fixture
 def gdir(tmp_path, monkeypatch):
-    monkeypatch.setenv("BLUE_GALLERY_DIR", str(tmp_path / "galleries"))
+    monkeypatch.setenv("VITASENSE_GALLERY_DIR", str(tmp_path / "galleries"))
     return tmp_path / "galleries"
 
 
@@ -151,7 +151,7 @@ def test_rule_flags_only_the_stranger(gdir, tmp_path, monkeypatch):
 def test_registry_gate_and_spec():
     assert enabled.status(3) == "candidate" and not enabled.is_enabled(3)
     assert detect(3, "/nonexistent.mp4", None, {"gallery": "x"}) == []        # gated before any model runs
-    assert SPECS[3].scope == "sanity" and "gallery" in SPECS[3].needs
+    assert "gallery" in SPECS[3].needs
     assert SPECS[3].rule.__name__ == "rule_stranger"
 
 
@@ -177,7 +177,7 @@ def test_run_check_writes_alerts_and_audit(gdir, tmp_path, monkeypatch):
     new = [a for a in al if a["scenario_id"] == 3][0]
     assert new["video_id"] == "v.mp4" and new["bbox"] and new["bbox_source"] == "detector" and new["identity"]["label"] == "stranger"
     # hidden from the feed while scenario 3 is a candidate
-    from blue_lakehouse.alerts import load_alerts
+    from vitasense.alerts import load_alerts
     assert all(a["scenario_id"] != 3 for a in load_alerts(str(db)))
     with pytest.raises(ValueError):
         stranger_check.run_check("v.mp4", "v.mp4", "Nope", str(db), str(tmp_path))

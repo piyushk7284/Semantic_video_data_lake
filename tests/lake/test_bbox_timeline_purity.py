@@ -1,5 +1,5 @@
-from blue_lakehouse.lake.data_lake import merge_and_deduplicate_temporal_windows as merge
-from blue_lakehouse.lake.service import row_to_event
+from vitasense.lake.data_lake import merge_and_deduplicate_temporal_windows as merge
+from vitasense.lake.service import row_to_event
 
 
 def _tl(box, tid, t0, t1, step=0.5, label=None):
@@ -60,7 +60,7 @@ def test_row_to_event_adds_track_label_and_placeholder():
 
 
 def test_explicit_query_classes():
-    from blue_lakehouse.lake.data_lake import explicit_query_classes as q
+    from vitasense.lake.data_lake import explicit_query_classes as q
     assert q("person") == {"person"}
     assert q("the cars") == {"car", "truck", "bus", "motorcycle"}
     assert q("dog") == {"dog"}
@@ -69,10 +69,9 @@ def test_explicit_query_classes():
 
 
 def test_implausible_specialist():
-    from blue_lakehouse.lake.data_lake import is_implausible_specialist as f
+    from vitasense.lake.data_lake import is_implausible_specialist as f
     assert f({"class_name": "weapon", "bbox": [0.42, 0.67, 0.99, 0.97]})
     assert f({"class_name": "weapon", "bbox": [0.0, 0.0, 0.9, 0.9]})
     assert not f({"class_name": "weapon", "bbox": [0.5, 0.57, 0.61, 0.65]})
-    assert not f({"class_name": "weapon", "bbox": [0.42, 0.67, 0.99, 0.97], "vlm_verified": True})
     assert not f({"class_name": "fire", "bbox": [0.0, 0.0, 0.9, 0.9]})
     assert not f({"class_name": "person", "bbox": [0.0, 0.0, 0.9, 0.9]})

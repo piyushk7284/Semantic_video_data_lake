@@ -28,16 +28,16 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from blue_lakehouse.detectors import faces as F          # noqa: E402
-from blue_lakehouse.scenarios import observations as O   # noqa: E402
-from blue_lakehouse.scenarios import rules_stranger as R  # noqa: E402
+from vitasense.detectors import faces as F          # noqa: E402
+from vitasense.scenarios import observations as O   # noqa: E402
+from vitasense.scenarios import rules_stranger as R  # noqa: E402
 
 
 def load_obs(video: Path, cache_dir: Path):
     cp = O.obs_cache_path(cache_dir, str(video), 2.0)
     obs = O.load_obs(cp, str(video)) if cp.exists() else None
     if obs is None:                                      # cheap path: COCO tracker pass only
-        from blue_lakehouse.scenarios import get_observations
+        from vitasense.scenarios import get_observations
         obs = get_observations(str(video), ["coco"], {"sample_fps": 2.0})
     return obs
 

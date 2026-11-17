@@ -1,0 +1,81 @@
+{
+ "version": 1,
+ "model": "ViT-B-32/openai",
+ "scenarios": {
+  "6": {
+   "mode": "zeroshot",
+   "threshold": 0.5,
+   "n_pos": 25,
+   "n_neg": 36,
+   "max_neg_score": 0.0,
+   "recall_at_threshold": 0.64,
+   "calibrated": "2026-11-17"
+  },
+  "10": {
+   "mode": "zeroshot",
+   "threshold": 0.5,
+   "n_pos": 25,
+   "n_neg": 36,
+   "max_neg_score": 0.0,
+   "recall_at_threshold": 0.08,
+   "calibrated": "2026-11-17"
+  },
+  "11": {
+   "mode": "zeroshot",
+   "threshold": 0.995,
+   "n_pos": 9,
+   "n_neg": 22,
+   "max_neg_score": 0.997,
+   "recall_at_threshold": 0.444,
+   "calibrated": "2026-11-17"
+  },
+  "45": {
+   "mode": "zeroshot",
+   "threshold": 0.995,
+   "n_pos": 9,
+   "n_neg": 22,
+   "max_neg_score": 0.997,
+   "recall_at_threshold": 0.444,
+   "calibrated": "2026-11-17"
+  },
+  "38": {
+   "mode": "zeroshot",
+   "threshold": 0.995,
+   "n_pos": 12,
+   "n_neg": 31,
+   "max_neg_score": 1.0,
+   "recall_at_threshold": 0.25,
+   "calibrated": "2026-11-17"
+  },
+  "27": {
+   "min_hits": 3,
+   "min_duration": 1.0,
+   "specialist_min": 0.5,
+   "mode": "zeroshot",
+   "threshold": 0.774,
+   "n_pos": 1,
+   "n_neg": 22,
+   "max_neg_score": 0.764,
+   "recall_at_threshold": 0.0,
+   "calibrated": "2026-11-17"
+  },
+  "28": {
+   "mode": "zeroshot",
+   "threshold": 0.545,
+   "n_pos": 3,
+   "n_neg": 26,
+   "max_neg_score": 0.535,
+   "recall_at_threshold": 0.0,
+   "calibrated": "2026-11-17"
+  },
+  "19": {
+   "mode": "zeroshot",
+   "threshold": 0.939,
+   "n_pos": 6,
+   "n_neg": 31,
+   "max_neg_score": 0.929,
+   "recall_at_threshold": 0.833,
+   "calibrated": "2026-11-17"
+  }
+ }
+}

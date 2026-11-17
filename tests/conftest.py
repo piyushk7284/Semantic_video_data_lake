@@ -1,4 +1,4 @@
-"""Make `blue_lakehouse` importable without installation (PYTHONPATH=src fallback)."""
+"""Make `vitasense` importable without installation (PYTHONPATH=src fallback)."""
 import sys
 from pathlib import Path
 

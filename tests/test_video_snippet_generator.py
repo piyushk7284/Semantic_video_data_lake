@@ -12,7 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from blue_lakehouse.lake.video_snippet_generator import (
+from vitasense.lake.video_snippet_generator import (
     generate_bounded_video_clip,
     generate_bounded_frame,
     draw_surveillance_box,

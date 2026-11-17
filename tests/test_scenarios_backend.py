@@ -9,8 +9,8 @@ Unit and integration verification for the 4 demonstration scenarios:
 
 import sys
 import torch
-from blue_lakehouse.scenarios.registry import SCENARIO_ENGINE, SCENARIOS
-from blue_lakehouse.lake.data_lake import parse_attribute_query, SemanticVideoDataLake, is_night_video
+from vitasense.scenarios.registry import SCENARIO_ENGINE, SCENARIOS
+from vitasense.lake.data_lake import parse_attribute_query, SemanticVideoDataLake, is_night_video
 
 def test_scenario_definitions():
     print("\n[+] Checking Scenario Registry Definitions...")
@@ -86,7 +86,7 @@ def test_parse_attribute_query():
 
 def test_compute_class_alignment():
     print("\n[+] Checking compute_class_alignment() Alignment Scores...")
-    lake = SemanticVideoDataLake(db_path="./blue_lancedb_test", crops_dir="./lake_crops_test")
+    lake = SemanticVideoDataLake(db_path="./vitasense_lancedb_test", crops_dir="./lake_crops_test")
     dummy_q = torch.zeros((1, 512), dtype=torch.float32)
 
     # Pet / animal checks: dog and cat must score 1.0

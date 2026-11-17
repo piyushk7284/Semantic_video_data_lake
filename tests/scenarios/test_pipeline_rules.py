@@ -1,11 +1,12 @@
-"""Rule + verification tests on synthetic observations and a fake VLM (no models, no GPU)."""
+"""Rule + verifier tests on synthetic observations (CLIP stubbed: no models, no GPU)."""
 import cv2
 import numpy as np
 import pytest
 
-from blue_lakehouse.scenarios import (SCENARIOS, Candidate, detect, list_scenarios, parse_verdict, verify)
-from blue_lakehouse.scenarios.observations import Det, VideoObs
-from blue_lakehouse.scenarios.specs import SPECS
+from vitasense.scenarios import (SCENARIOS, Candidate, detect, list_scenarios, verify)
+from vitasense.scenarios import verifier as VF
+from vitasense.scenarios.observations import Det, VideoObs
+from vitasense.scenarios.specs import SPECS
 
 
 def D(t, cls, cx, cy, w=0.1, h=0.3, tid=1, conf=0.9):
@@ -30,7 +31,7 @@ def test_registry_entries_have_status_and_needs():
     assert len(list_scenarios()) == 50
     for s in list_scenarios():
         assert s["status"] in ("implemented", "proxy", "unsupported", "disabled") and s["note"]
-        assert set(s["needs"]) <= {"tracks", "audio", "ocr", "pose", "vlm_only", "roi_config", "gallery"}
+        assert set(s["needs"]) <= {"tracks", "audio", "ocr", "pose", "no_detector", "roi_config", "gallery"}
     assert SCENARIOS[6]["status"] == "implemented"          # additive registry fields
     assert SCENARIOS[12]["status"] == "proxy"
 
@@ -132,80 +133,117 @@ def test_fire_rule_and_ppe_context_gate():
     assert run(41, o)[0].meta["missing"] == ["vest"]   # vests are evidently mandatory; nobody wears one
 
 
-def test_weapon_requires_repeat_or_high_conf():
-    w = [D(1, "weapon", 0.5, 0.5, conf=0.55)]
-    assert run(27, mkobs(w, "weapon")) == []
-    assert len(run(27, mkobs(w + [D(1.5, "weapon", 0.5, 0.5, conf=0.6)], "weapon"))) == 1
-
-
 def test_proximity_forklift_proxy():
     p = [D(i * 0.5, "person", 0.7, 0.5, 0.05, 0.2, tid=1) for i in range(8)]
     v = [D(i * 0.5, "truck", 0.4 + 0.03 * i, 0.5, 0.2, 0.2, tid=2) for i in range(8)]   # COCO truck proxy, moving towards person
     assert run(43, mkobs(p + v))
 
 
-def test_vlm_only_gas_leak_needs_person():
-    o = mkobs([])
-    assert run(12, o) == []
+def test_no_detector_scenarios_never_produce_candidates():
     o2 = mkobs([D(1, "person", .5, .5), D(5, "person", .5, .5), D(9, "person", .5, .5)])
-    assert run(12, o2)[0].meta["vlm_only"]
+    for sid in (12, 24, 46, 47, 49, 50):
+        assert run(sid, o2) == []
 
 
-# ───────── verification with fake VLM ─────────
+def test_weapon_rule_persistence_and_flag_any_mode():
+    w = lambda t, c=0.6: Det(t=t, cls="weapon", conf=c, box=(.4, .4, .5, .5), tid=-1)
+    o = mkobs([w(1.0), w(1.5), w(2.0)], "weapon")
+    c = run(27, o)
+    assert len(c) == 1 and c[0].meta["hits"] == 3 and c[0].meta["span"] >= 1.0
+    assert run(27, mkobs([w(1.0), w(1.5)], "weapon")) == []                      # < 3 hits
+    assert run(27, mkobs([w(1.0), w(1.2), w(1.4)], "weapon")) == []              # < 1 s
+    assert run(27, mkobs([w(1.0, 0.45)] * 1, "weapon")) == []                    # conf < 0.5
+    assert len(run(27, mkobs([w(1.0)], "weapon"), {"weapon_mode": "flag_any"})) == 1
 
-class FakeVLM:
-    def __init__(self, reply):
-        self.reply, self.calls = reply, []
 
-    def ask(self, image_paths, prompt, max_tokens=100):
-        self.calls.append((image_paths, prompt))
-        return self.reply
-
+# ───────── lightweight verifier (CLIP stubbed) ─────────
 
 @pytest.fixture
 def clip(tmp_path):
     p = str(tmp_path / "c.mp4")
     w = cv2.VideoWriter(p, cv2.VideoWriter_fourcc(*"mp4v"), 10, (320, 240))
     for i in range(60):
-        f = np.full((240, 320, 3), i * 4 % 255, np.uint8)
-        w.write(f)
+        w.write(np.full((240, 320, 3), i * 4 % 255, np.uint8))
     w.release()
     return p
 
 
-def test_verify_json_and_contact_sheet(clip, tmp_path):
+@pytest.fixture
+def fake_clip(monkeypatch):
+    """Stub the CLIP calls: texts are one-hot on their index, every image embeds onto `target` ('pos' or 'neg' prompts)."""
+    state = {"target": "pos"}
+
+    def texts(ts):
+        return np.eye(len(ts), 16, dtype=np.float32)
+
+    def images(paths):
+        pr = VF.PROMPTS[state["sid"]]
+        v = np.zeros(16, np.float32)
+        v[0 if state["target"] == "pos" else len(pr["pos"])] = 1.0
+        return np.tile(v, (len(paths), 1))
+
+    monkeypatch.setattr(VF, "embed_texts", texts)
+    monkeypatch.setattr(VF, "_embed_images", images)
+    monkeypatch.setattr(VF, "load_cal", lambda reload=False: {})
+    return state
+
+
+def test_verifier_evidence_and_zero_shot_margin(clip, tmp_path, fake_clip):
+    fake_clip["sid"] = 6
     c = Candidate(6, clip, 1.0, 4.0, evidence_ts=[1.0, 2.5, 4.0], box=[0.2, 0.2, 0.6, 0.8], reason="test")
-    vlm = FakeVLM('Sure: {"verdict": "yes", "confidence": 0.8, "reason": "person on floor"}')
-    v = verify(c, vlm, {"evidence_dir": str(tmp_path)})
-    assert (v.verdict, v.confidence) == ("yes", 0.8) and len(v.evidence_paths) == 3
-    img = cv2.imread(v.sheet_path)
-    assert img.shape[0] == 240 and img.shape[1] == 960           # memory-safe sheet
-    assert len(vlm.calls) == 1 and len(vlm.calls[0][0]) == 1 and "fallen" in vlm.calls[0][1]
+    v = verify(c, str(tmp_path / "ev"))
+    assert v.verdict == "yes" and v.method == "zeroshot" and v.confidence > 0.99 and len(v.evidence_paths) == 3
+    assert all(cv2.imread(p) is not None for p in v.evidence_paths) and "margin" in v.reason
+    fake_clip["target"] = "neg"
+    v2 = verify(c, str(tmp_path / "ev2"))
+    assert v2.verdict == "no" and v2.confidence < 0.01 and "<" in v2.reason
 
 
-@pytest.mark.parametrize("raw,exp", [
-    ('{"verdict":"no","confidence":0.9,"reason":"x"}', "no"),
-    ('{"verdict":"maybe"}', "uncertain"),
-    ("Yes, there is a fire", "yes"),
-    ("[NO MATCH]: nothing", "no"),
-    ("", "uncertain"),
-    ("blah", "uncertain"),
-])
-def test_parse_verdict(raw, exp):
-    assert parse_verdict(raw)[0] == exp
+def test_verifier_persistence_and_specialist_gates(clip, tmp_path, fake_clip, monkeypatch):
+    fake_clip["sid"] = 27
+    monkeypatch.setattr(VF, "load_cal", lambda reload=False: {27: dict(threshold=0.5, min_hits=3, min_duration=1.0, specialist_min=0.5)})
+    mk = lambda **m: Candidate(27, clip, 1.0, 3.0, evidence_ts=[1.0, 2.0], box=[.2, .2, .6, .8], score=m.pop("score", 0.8), meta=m)
+    assert verify(mk(hits=2), str(tmp_path)).method == "persistence"
+    assert verify(mk(hits=3, score=0.4), str(tmp_path)).method == "specialist"
+    assert verify(mk(hits=3), str(tmp_path)).verdict == "yes"
 
 
-def test_verify_survives_vlm_failure(clip, tmp_path):
-    class Boom:
-        def ask(self, *a, **k): raise RuntimeError("oom")
-    c = Candidate(11, clip, 1.0, 2.0, evidence_ts=[1.0])
-    v = verify(c, Boom(), {"evidence_dir": str(tmp_path)})
-    assert v.verdict == "uncertain" and "oom" in v.reason
+def test_verifier_failure_is_never_an_alert(tmp_path, fake_clip):
+    fake_clip["sid"] = 11
+    c = Candidate(11, "/nonexistent.mp4", 1.0, 2.0, evidence_ts=[1.0])
+    v = verify(c, str(tmp_path))
+    assert v.verdict == "uncertain" and v.method == "no_evidence"
 
 
-def test_sanity_scope_is_marked(clip, tmp_path):
-    c = Candidate(32, clip, 1.0, 2.0, evidence_ts=[1.0])
-    assert verify(c, FakeVLM('{"verdict":"yes","confidence":1,"reason":"car"}'), {"evidence_dir": str(tmp_path)}).scope == "sanity"
+def test_verifier_no_prompts_means_no_alert(tmp_path, fake_clip):
+    v = verify(Candidate(20, "x.mp4", 1.0, 2.0), str(tmp_path))
+    assert v.verdict == "no" and v.method == "no_verifier"
+
+
+def test_verifier_probe_overrides_zero_shot(clip, tmp_path, fake_clip, monkeypatch):
+    fake_clip["sid"] = 6
+    monkeypatch.setattr(VF, "load_cal", lambda reload=False: {6: dict(threshold=0.5, mode="probe")})
+    monkeypatch.setattr(VF, "probe_score", lambda sid, e: 0.2)
+    c = Candidate(6, clip, 1.0, 4.0, evidence_ts=[1.0, 2.0], box=[.2, .2, .6, .8])
+    v = verify(c, str(tmp_path))
+    assert v.method == "probe" and v.verdict == "no" and abs(v.confidence - 0.2) < 1e-3
+
+
+def test_model_name_env(monkeypatch):
+    monkeypatch.delenv("VITASENSE_CLIP_MODEL", raising=False)
+    monkeypatch.delenv("VERIFIER_MODEL", raising=False)
+    assert VF.model_name()[0] == "ViT-B-32"
+    monkeypatch.setenv("VERIFIER_MODEL", "ViT-B-16")
+    assert VF.model_name()[0] == "ViT-B-16"
+    monkeypatch.setenv("VITASENSE_CLIP_MODEL", "x")
+    assert VF.model_name()[0] == "x"
+
+
+def test_prompts_have_hard_negatives_and_cal_file_is_valid():
+    for sid, pr in VF.PROMPTS.items():
+        assert pr["pos"] and len(pr["neg"]) >= 2, sid
+    for sid, e in VF.load_cal(True).items():
+        assert 0.0 < e["threshold"] <= 1.0, sid
 
 
 def test_detect_public_api_with_injected_obs():
@@ -254,22 +292,3 @@ def test_pet_prolonged_stillness_needs_flat_posture():
 def test_pet_normal_walk_not_flagged():
     walk = [D(i * 0.5, "dog", 0.1 + 0.01 * i, 0.5, 0.1, 0.1, tid=1) for i in range(30)]
     assert run(17, mkobs(walk), NOFB) == []
-
-
-def test_parse_pet_category_overrides_verdict():
-    assert parse_verdict('{"description":"d","category":"aggression","verdict":"no","confidence":0.7,"reason":"r"}')[0] == "yes"
-    assert parse_verdict('{"description":"d","category":"play_rest","verdict":"yes","confidence":0.7,"reason":"r"}')[0] == "no"
-    assert parse_verdict('{"description":"d","category":"injury_distress"')[0] == "yes"     # truncated JSON
-
-
-def test_pet_focus_pass_and_grid_sheet(clip, tmp_path):
-    class Seq:
-        def __init__(self): self.n = 0; self.imgs = []
-        def ask(self, imgs, prompt, max_tokens=100):
-            self.n += 1; self.imgs.append(imgs)
-            return '{"description":"d","category":"play_rest","verdict":"no","confidence":0.9,"reason":"r"}' if self.n == 1 else "Yes. a dog holds a small animal"
-    c = Candidate(17, clip, 1.0, 5.0, evidence_ts=[1.0, 2.0, 3.0, 4.0], box=[.2, .2, .6, .8], meta={"frames_plus_crop": True, "boxes_t": {"2.00": [.3, .3, .5, .5]}})
-    vlm = Seq()
-    v = verify(c, vlm, {"evidence_dir": str(tmp_path)})
-    assert vlm.n == 2 and v.verdict == "yes" and v.confidence <= 0.6 and v.scope == "verify"
-    assert cv2.imread(v.sheet_path).shape[:2] == (600, 800)

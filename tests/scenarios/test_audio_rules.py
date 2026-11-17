@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from blue_lakehouse.detectors import audio_events as ae
-from blue_lakehouse.scenarios import enabled, rules_audio
-from blue_lakehouse.scenarios.specs import SPECS
+from vitasense.detectors import audio_events as ae
+from vitasense.scenarios import enabled, rules_audio
+from vitasense.scenarios.specs import SPECS
 
 
 class Obs:

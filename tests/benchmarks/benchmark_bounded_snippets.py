@@ -12,7 +12,7 @@ import cv2
 import psutil
 from pathlib import Path
 
-from blue_lakehouse.ui.ui_components import (
+from vitasense.ui.ui_components import (
     create_bounded_video_snippet,
     batch_pregenerate_bounded_snippets,
     SNIPPETS_DIR,
