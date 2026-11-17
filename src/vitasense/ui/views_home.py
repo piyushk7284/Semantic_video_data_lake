@@ -13,6 +13,7 @@ def filters_popover(key: str) -> None:
     c = actions.cfg()
     with st.popover(":material/tune: Filters"):
         c["min_conf"] = st.slider("Minimum confidence (%)", 0, 100, int(c["min_conf"]), 1, key=f"conf_{key}")
+        c["min_dur"] = st.slider("Minimum clip length (s)", 0.0, 5.0, float(c.get("min_dur", 1.0)), 0.5, key=f"dur_{key}")
         c["env"] = st.segmented_control("Environment", ["Any", "Indoor", "Outdoor"], default=c["env"],
                                         key=f"env_{key}") or "Any"
         cats = sorted({s["category"] for s in data.scenarios()})

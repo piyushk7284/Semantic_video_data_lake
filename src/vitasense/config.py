@@ -83,3 +83,32 @@ def resolve_weights(name: Optional[str] = None) -> str:
 def resolve_yolo_weights() -> str:
     """Path of the primary detector weights (config default, overridable by env)."""
     return resolve_weights(yolo_weights_name())
+
+
+# ---- ingest fragmentation controls (lake/stitch.py); all overridable by env -------------------
+def _env_f(name: str, default: float) -> float:
+    try:
+        return float(env(name, str(default)))
+    except (TypeError, ValueError):
+        return float(default)
+
+
+STITCH_ENABLED = str(env("VITASENSE_STITCH", "1")).lower() not in ("0", "false", "no", "off")
+MIN_HITS = int(_env_f("VITASENSE_MIN_HITS", 3))                 # min detections of a track to be kept ...
+MIN_DUR_SEC = _env_f("VITASENSE_MIN_DUR", 0.6)                  # ... and min span, unless exempt
+MIN_CONF_EXEMPT = _env_f("VITASENSE_MIN_CONF_EXEMPT", 0.6)      # detector conf that exempts a short track
+RELINK_MAX_GAP_SEC = _env_f("VITASENSE_RELINK_GAP", 1.0)        # same-class tracklet re-linking window
+RELINK_MIN_COS = _env_f("VITASENSE_RELINK_COS", 0.90)           # embedding cosine for ids that differ
+SPEC_GROUP_GAP_SEC = _env_f("VITASENSE_SPEC_GAP", 2.0)          # specialist detections within this gap = one event
+SPEC_OPEN_MULT = _env_f("VITASENSE_SPEC_OPEN_MULT", 1.5)        # hysteresis: open at floor*mult ...
+SPEC_KEEP_RATIO = _env_f("VITASENSE_SPEC_KEEP_RATIO", 0.7)      # ... keep an open event above ratio*open
+
+
+# ---- label quality (lake/labels.py) ------------------------------------------------------------
+LABEL_SMALL_AREA = _env_f("VITASENSE_LABEL_SMALL_AREA", 0.0015)     # normalised box area counted as "small"
+LABEL_SMALL_CONF = _env_f("VITASENSE_LABEL_SMALL_CONF", 0.4)        # small boxes need this detector conf ...
+LABEL_SMALL_HITS = int(_env_f("VITASENSE_LABEL_SMALL_HITS", 3))     # ... and this many hits (ingest-time)
+LABEL_SMALL_MIN_DUR = _env_f("VITASENSE_LABEL_SMALL_MIN_DUR", 0.5)  # read-time proxy: tiny boxes shorter than this hide
+LABEL_RELABEL_MIN_PX = int(_env_f("VITASENSE_LABEL_RELABEL_MIN_PX", 48))   # CLIP relabel only if crop short side >= this
+LABEL_RELABEL_PAD = _env_f("VITASENSE_LABEL_RELABEL_PAD", 0.15)     # crop padding per side for relabelling
+LABEL_RELABEL_MARGIN = _env_f("VITASENSE_LABEL_RELABEL_MARGIN", 0.03)  # doubled vs background and runner-up

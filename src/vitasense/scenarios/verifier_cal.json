@@ -22,21 +22,39 @@
   },
   "11": {
    "mode": "zeroshot",
-   "threshold": 0.995,
-   "n_pos": 9,
-   "n_neg": 22,
-   "max_neg_score": 0.997,
-   "recall_at_threshold": 0.444,
-   "calibrated": "2026-11-17"
+   "threshold": 0.7164,
+   "min": {
+    "duration": 11.9
+   },
+   "n_pos": 12,
+   "n_neg": 85,
+   "fit_split": "dev",
+   "calibrated": "2026-11-17",
+   "test_recall": 0.5882352941176471,
+   "test_fa_videos": 0,
+   "temporal": true,
+   "max": {
+    "cue_red_ratio": 0.5
+   },
+   "note": "threshold + duration fitted on DEV by scripts/eval_fit.py; cue_red_ratio<=0.5 (brake-light / red-lamp rejection, detectors/fire_cues) added by design; shot_dur and agree_hits (second detector) were evaluated and cost recall on dev, so they are available but off"
   },
   "45": {
    "mode": "zeroshot",
-   "threshold": 0.995,
-   "n_pos": 9,
-   "n_neg": 22,
-   "max_neg_score": 0.997,
-   "recall_at_threshold": 0.444,
-   "calibrated": "2026-11-17"
+   "threshold": 0.7164,
+   "min": {
+    "duration": 11.9
+   },
+   "n_pos": 12,
+   "n_neg": 85,
+   "fit_split": "dev",
+   "calibrated": "2026-11-17",
+   "test_recall": 0.5882352941176471,
+   "test_fa_videos": 0,
+   "temporal": true,
+   "max": {
+    "cue_red_ratio": 0.5
+   },
+   "note": "copied from 11 (same detector and rule); not separately validated on construction-site footage"
   },
   "38": {
    "mode": "zeroshot",
@@ -57,7 +75,9 @@
    "n_neg": 22,
    "max_neg_score": 0.764,
    "recall_at_threshold": 0.0,
-   "calibrated": "2026-11-17"
+   "calibrated": "2026-11-17",
+   "flag_threshold": 0.8,
+   "flag_threshold_note": "flag tier only: lowest CLIP score with 0 false-alarm negative videos on DEV (0.8018, evals/results/flags_weapon.md); not a validation"
   },
   "28": {
    "mode": "zeroshot",

@@ -36,6 +36,15 @@ def is_enabled(scenario_id, include_candidates: bool = False) -> bool:
     return st == "validated" or (include_candidates and st in ("candidate", "needs_revalidation"))
 
 
+def is_flag_tier(scenario_id) -> bool:
+    """True for scenarios that may emit low-confidence FLAGS (never validated alerts) although not validated:
+    enabled.json entry carries "flag_tier": true (weapon 27). Flags are stored separately (flags.json) and labelled."""
+    try:
+        return bool(load().get(int(scenario_id), {}).get("flag_tier")) and status(scenario_id) != "withdrawn"
+    except (TypeError, ValueError):
+        return False
+
+
 def reason(scenario_id) -> str:
     e = load().get(int(scenario_id), {})
     return e.get("reason") or ("not in enabled registry" if not e else "")

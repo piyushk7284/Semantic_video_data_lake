@@ -21,7 +21,7 @@ def _menu(s: dict) -> None:
     up = s["origin"] == "upload"
     with st.popover(":material/more_horiz:", use_container_width=True):
         if st.button("Use in chat", key=f"m_use_{s['name']}", use_container_width=True, disabled=s["status"] == "unavailable"):
-            actions.attach([s["name"]])
+            actions.use_in_chat([s["name"]])
             actions.go("Chat")
             st.rerun()
         if st.button("Open", key=f"m_open_{s['name']}", use_container_width=True, disabled=s["status"] == "unavailable"):
@@ -73,7 +73,7 @@ def _card(s: dict, multi: bool, selected: set) -> None:
             selected.discard(s["name"])
     elif s["status"] in ("indexed", "ingesting"):
         if a.button("Use in chat", key=f"use_{s['name']}", use_container_width=True):
-            actions.attach([s["name"]])
+            actions.use_in_chat([s["name"]])
             actions.go("Chat")
             st.rerun()
     elif s["status"] == "not_indexed" and s["origin"] == "upload":
@@ -106,7 +106,7 @@ def render() -> None:
     if ui["multi"]:
         sel = ui["sel"]
         if st.button(f"Use selected in chat ({len(sel)})", disabled=not sel, key="use_sel"):
-            actions.attach(sorted(sel))
+            actions.use_in_chat(sorted(sel))
             actions.go("Chat")
             st.rerun()
     st.fragment(_grid, run_every=2 if data.busy_jobs() else None)(ui)

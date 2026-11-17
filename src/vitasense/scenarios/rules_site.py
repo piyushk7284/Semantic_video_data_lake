@@ -88,6 +88,9 @@ def _merge_fragments(tracks: dict, max_gap=3.0, max_dist=0.10) -> dict:
 def camera_is_static(obs, max_shift_px=2.5, frac=0.25) -> tuple[bool | None, float | None]:
     """Global-shift test on cached 320px gray frames (phase correlation, frames ~5 s apart). None = cannot tell."""
     g, gt = getattr(obs, "gray", None), getattr(obs, "gray_t", None)
+    pre = (getattr(obs, "extras", None) or {}).get("camera_static")
+    if not g and pre is not None:          # precomputed at extraction time (frames dropped to keep the obs cache small)
+        return tuple(pre)
     if not g or len(g) < 6:
         return None, None
     step = max(1, int(round(5.0 / max(_dt(obs), 0.1))))

@@ -58,3 +58,24 @@ def detectors_for(scenario_ids) -> set:
     for sid in scenario_ids or []:
         out |= _LAKE_EXTRA.get(int(sid), set())
     return out
+
+
+# ---- label allow-lists (lake/labels.py): which stored class labels are plausible for a pack at search/alert time.
+# Storage is unchanged; 'all' keeps everything. Specialist classes (fire, smoke, weapon, moving_object) always pass;
+# PPE classes (gloves, helmet, vest, safety_shoe, mask) pass only where listed.
+_PEOPLE_VEH = {"person", "car", "truck", "bus", "motorcycle", "bicycle"}
+_CARRY = {"backpack", "handbag", "suitcase"}
+_INDOOR = {"chair", "couch", "bed", "dining table", "tv", "laptop", "cell phone", "remote", "book", "bottle", "cup",
+           "bowl", "potted plant", "refrigerator", "oven", "microwave", "sink", "clock", "vase", "keyboard", "mouse"}
+_PETS = {"dog", "cat", "bird"}
+LABELS: dict[str, set] = {
+    "all": set(),
+    "indoor_residential": _PEOPLE_VEH | _CARRY | _INDOOR | _PETS | {"knife", "scissors", "umbrella", "toothbrush", "hair drier"},
+    "outdoor": _PEOPLE_VEH | _CARRY | _PETS | {"traffic light", "stop sign", "fire hydrant", "bench", "umbrella",
+                                               "cell phone", "bottle", "kite", "skateboard", "horse", "cow", "sheep"},
+    "parking": _PEOPLE_VEH | _CARRY | _PETS | {"traffic light", "stop sign", "parking meter", "fire hydrant", "bench",
+                                               "cell phone", "umbrella"},
+    "industrial": _PEOPLE_VEH | _CARRY | {"chair", "bench", "bottle", "cell phone", "laptop", "knife", "scissors", "cup",
+                                          "gloves", "helmet", "vest", "safety_shoe", "mask", "goggles", "forklift"},
+    "office": _PEOPLE_VEH | _CARRY | _INDOOR | {"umbrella", "scissors", "knife", "bench"},
+}

@@ -1,0 +1,141 @@
+{
+ "scenario": "weapon",
+ "scenario_id": 27,
+ "fitted_threshold_dev": 0.7329,
+ "splits": {
+  "dev": {
+   "current_verdict": {
+    "n_pos": 3,
+    "n_neg": 5,
+    "n_videos": 8,
+    "thr": null,
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.0,
+    "hours": 0.0703811111111111
+   },
+   "at_dev_fitted_thr": {
+    "n_pos": 3,
+    "n_neg": 5,
+    "n_videos": 8,
+    "thr": 0.7329,
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.0,
+    "hours": 0.0703811111111111
+   },
+   "verifier_scores": {
+    "pos": {
+     "n": 3,
+     "min": 0.0,
+     "p50": 0.0,
+     "max": 0.5958,
+     "per_video_best": [
+      0.0,
+      0.596,
+      0.0
+     ]
+    },
+    "neg": {
+     "n": 5,
+     "min": 0.0,
+     "p50": 0.0,
+     "max": 0.7319,
+     "per_video_best": [
+      0.0,
+      0.0,
+      0.732,
+      0.505,
+      0.0
+     ]
+    }
+   }
+  },
+  "test": {
+   "current_verdict": {
+    "n_pos": 1,
+    "n_neg": 9,
+    "n_videos": 10,
+    "thr": null,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.0,
+    "hours": 0.13643666666666668
+   },
+   "at_dev_fitted_thr": {
+    "n_pos": 1,
+    "n_neg": 9,
+    "n_videos": 10,
+    "thr": 0.7329,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.0,
+    "hours": 0.13643666666666668
+   },
+   "verifier_scores": {
+    "pos": {
+     "n": 1,
+     "min": 0.0,
+     "p50": 0.0,
+     "max": 0.0,
+     "per_video_best": [
+      0.0
+     ]
+    },
+    "neg": {
+     "n": 9,
+     "min": 0.0,
+     "p50": 0.1869,
+     "max": 0.5753,
+     "per_video_best": [
+      0.0,
+      0.45,
+      0.0,
+      0.575,
+      0.187,
+      0.505,
+      0.0,
+      0.45,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "promotion_verdict": {
+  "promote": false,
+  "reasons": [
+   "n_pos 1 < 5",
+   "recall 0.00 < 0.5"
+  ]
+ },
+ "promotion_basis": "test split, dev-fitted threshold"
+}

@@ -25,6 +25,7 @@ class SearchReq(BaseModel):
     video_id: str | None = None
     min_rel: float = 0.0
     limit: int = 50
+    min_dur: float = 1.0
 
 
 class IngestReq(BaseModel):
@@ -106,7 +107,7 @@ def create_app(backend=None) -> FastAPI:
     @app.post("/api/search")
     async def search(req: SearchReq):
         t = time.perf_counter()
-        res = await run_in_threadpool(B().search, req.query, req.video_id, req.min_rel, req.limit)
+        res = await run_in_threadpool(B().search, req.query, req.video_id, req.min_rel, req.limit, req.min_dur)
         return {"results": res, "took_ms": round((time.perf_counter() - t) * 1000, 1)}
 
     @app.get("/api/events/{event_id}")

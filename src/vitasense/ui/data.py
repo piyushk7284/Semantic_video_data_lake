@@ -65,9 +65,9 @@ def videos() -> list:
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def search_cached(query: str, video_id: str | None, ver: int) -> list:
+def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1.0) -> list:
     """ONE service.search per (query, video, table version); min_rel=0 so the slider filters client-side."""
-    return svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT)
+    return svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT, min_dur=min_dur)
 
 
 @st.cache_data(show_spinner=False, ttl=5)

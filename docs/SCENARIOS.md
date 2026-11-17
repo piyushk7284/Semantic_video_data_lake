@@ -50,22 +50,24 @@ Scenario passes: coco = YOLO11n tracks, pose, fire, weapon, ppe, forklift. The v
 
 | ID | Name | Cue | Footage / evidence | Known limits |
 |---|---|---|---|---|
-| 6 | Fall detection | Pose torso angle + box aspect: upright to lying within 4 s, peak drop >= 0.25 body-heights/s, still >= 2 s ([person_safety.md](scenarios/person_safety.md)) | Verifier threshold 0.5: 16/25 staged-fall positives alerted, 0/36 negative clips ([evals/validation/6.md](../evals/validation/6.md)); no fall clip is in the demo list, so no demo alert | **Recall 64%**; staged data (GMDCSA24, 4 actors); misses seated/head-on/too-fast falls; real elderly falls untested; calibrated on the same clips |
-| 19 | Night intrusion | Person track in low-light frames | Threshold 0.939: 5/6 positives alerted (rule alone 6/6), 0/31 negatives (rule alone 11/31) ([19.md](../evals/validation/19.md)) | Only 6 positive clips; needs more night negatives (animals, headlights); no ROI; calibrated on the same clips |
+| 6 | Fall detection | Multi-cue rule v2 (`scenarios/rules_fall.py`): yolov8n-pose + COCO persons at 6 fps; fall velocity (body-heights/s) + upright->lying transition (torso angle, aspect, box-height collapse) + lying persistence and stillness; bed/sofa slow lie-down, scene cuts and tracker identity swaps suppressed; then the mandatory CLIP verifier ([person_safety.md](scenarios/person_safety.md)) | Held-out dev/test (UR Fall, CAUCAFall, GMDCSA24, OmniFall, demo clips, plus normal negatives): rule alone recall 0.48 dev / 0.40 test with 11 / 7 false-alarm negative videos; with the dev-fitted verifier recall 0.30 / 0.25, test 2 false-alarm videos ([evals/validation/6.md](../evals/validation/6.md)). **Bar not met, hidden (`needs_revalidation`)** | Recall 25% on test at the verifier operating point; ~13-21% of normal videos still trigger the rule alone; staged/synthetic data, real elderly falls untested; the earlier "recall 64%" was calibrated and scored on the same 61 clips |
+| 19 | Night intrusion | Person track in low-light frames | Threshold 0.939: 5/6 positives alerted (rule alone 6/6), 0/31 negatives (rule alone 11/31) ([19.md](../evals/validation/19.md)) | Only 6 positive clips; needs more night negatives (animals, headlights); no ROI; calibrated on the same clips. **Re-measured 2026-11-17 on a larger held-out set** (flags section below): with the new track rule and the CLIP verifier at its calibrated threshold, test night-demo clips 6 pos / 40 normal negatives: 0 false-alarm videos, video-level hit 5/6, but event-level recall (IoU >= 0.3, whole-clip labels) only 0.125, and all 14 test positives incl. derived UCF burglary 0.33. Status unchanged here; the lead should decide whether the event-level number demotes it |
 
 ### Needs revalidation (9): hidden
 
 | ID | Name | State |
 |---|---|---|
 | 4 | Door/window open | Formerly validated with the VLM; not enough labelled footage to re-validate |
-| 11 | Smoke/fire ("kitchen") | Bar not met with the verifier: 9 pos / 22 neg clips, 1 false-alarm clip, recall 0.444 ([11.md](../evals/validation/11.md)). Footage was a locker room, not a kitchen |
+| 11 | Smoke/fire ("kitchen") | Round 2 (held-out, 2026-11-17): pipeline = fire detector + persistence >= 11.9 s + red-lamp (brake light) gate + CLIP 0.716; test 16 pos / 90 neg videos, 0 false-alarm videos, event recall 0.59 (meets the numeric bar) but only on coarse whole-clip positives: fine-labelled UCF Arson test 0/5 events. **Withheld from promotion.** The old rule alone false-alarms on 47 of 101 negative videos (hard cuts, lamps) and on car lights in the road demo clip; the cue redesign (cut-aware persistence, 2-detector agreement) is 0/101 ([11.md](../evals/validation/11.md), [fire_cues_fit.md](../evals/results/fire_cues_fit.md)) |
 | 14 | Short-circuit / sparking | Formerly validated with the VLM; not enough labelled footage; cannot tell sparks from lights, welding or camera artefacts |
 | 17 | Pet activity (distress) | Formerly validated with the VLM on n = 1 positive; not enough footage |
-| 26 | Perimeter intrusion | Formerly validated with the VLM; not enough footage; without ROI any person counts (flagged `default_roi`) |
-| 28 | Loitering | Bar not met: 3 pos / 26 neg clips, 0 false alarms, recall 0.0 ([28.md](../evals/validation/28.md)). Rule tightened: real tracker ids (no relinking), upright person (h:w >= 1.55, no chair/laptop overlap), extent 0.06-0.25 of frame, path >= 0.05, >= 30 s, optional dwell and exclusion zones. The single "Loitering" scenario replaces the former "Suspicious loitering" name. No genuine loitering clip on disk; needs >= 5 real loitering clips |
-| 38 | Firework/explosion | Bar not met: 12 pos / 31 neg clips, 3 false-alarm clips, recall 0.25 ([38.md](../evals/validation/38.md)) |
+| 26 | Perimeter intrusion | Formerly validated with the VLM; not enough footage. **Rule changed**: now a virtual fence that REQUIRES a configured `roi` or `line`; with no zone it returns nothing (the old 'any person counts' fallback fired in 36/40 normal test videos at rule level). Cannot be evaluated: no open footage has zone annotations |
+| 28 | Loitering | **Re-measured 2026-11-17 (MOT-derived positives, 40 normal negatives per split): old rule recall 0 at 3 false-alarm videos; a body-height dwell variant (`flags.rule_dwell`) raised rule-level false-alarm videos to 17-21/40 and was NOT adopted.** Earlier: bar not met: 3 pos / 26 neg clips, 0 false alarms, recall 0.0 ([28.md](../evals/validation/28.md)). Rule tightened: real tracker ids (no relinking), upright person (h:w >= 1.55, no chair/laptop overlap), extent 0.06-0.25 of frame, path >= 0.05, >= 30 s, optional dwell and exclusion zones. The single "Loitering" scenario replaces the former "Suspicious loitering" name. No genuine loitering clip on disk; needs >= 5 real loitering clips |
+| 38 | Firework/explosion | Round 2: not met. Pipeline test recall 0.07 with 1 false-alarm video; cue redesign recall 0.01 at 0 FA; flash alone 0.25 recall with 32/101 false-alarm videos (movie cuts, flashes). No open CCTV explosion set ([38.md](../evals/validation/38.md)) |
 | 42 | Unsafe worker | Formerly validated with the VLM; not enough footage; needs a danger ROI to be meaningful |
-| 45 | Smoke/fire ("construction site") | Same fire detector and numbers as 11 ([45.md](../evals/validation/45.md)); "construction" is a context claim |
+| 45 | Smoke/fire ("construction site") | Same detector, rule and calibration as 11 (copied); not evaluated on construction footage ([45.md](../evals/validation/45.md)) |
+
+Fire/smoke design (11, 45; code `detectors/fire_cues.py`, `scenarios/verifier.py`): specialist hit -> candidate; cheap temporal cues before CLIP: hits must persist >= 11.9 s (hysteresis), brake lights / red lamps rejected (`cue_red_ratio` > 0.5), optional same-shot length (`shot_dur`, hard cuts reset persistence) and second-detector agreement (`agree_hits`, fire_smoke_yolov8n) as verifier features, then CLIP. Known gaps: smoke vs fog is not separated by colour (only motion); fire-looking TV/monitor content and fireplaces are not suppressed; ingest-time hazard tags in `lake/data_lake.py` do not use these cues yet (see docs/EVALS.md, fire section).
 
 ### Candidates (18): rule exists, no alerts
 
@@ -79,8 +81,9 @@ The verifier column was dropped: every candidate would go through the verifier c
 | 10 | Sudden collapse | Same pose rule as 6, strict (<= 2 s, >= 0.5 bh/s, down >= 4 s, no recovery in 3 s); shares `event_group` with 6 | No footage of a person staying down >= 4 s (staged clips end 1-3 s after the fall); with the verifier 2/25 positives alert, 0/36 negatives, recall 0.08 ([10.md](../evals/validation/10.md)) |
 | 13 | Stove left on | COCO oven/microwave + flame, or nobody present for 30 s | Not validated; burner state not observed |
 | 16 | Child near balcony/window | Person in window ROI, height < 60% of frame, no taller person nearby | Not validated; needs staged footage |
-| 27 | Weapon (knife/gun) | `weapon_yolov8_cctv.pt`, conf >= 0.5 in >= 3 samples over >= 1 s, then the CLIP verifier (weapon vs phone/tool prompts) must agree. `weapon_mode='flag_any'` (config, off by default) flags any single confirmed hit at conf >= 0.6 | **Hidden until real weapon footage exists.** Only 1 positive clip on disk (UCF Shooting002, low-res): 0/1 alerted, 0/22 negatives, bar not met ([27.md](../evals/validation/27.md)). Weak on small/occluded items |
-| 29 | Abandoned object | Bag class static and unattended >= 20 s, fixed camera only | No valid positive footage (candidate clips are moving-camera or fisheye); 1 false alarm on a checkout counter ([29.md](../evals/validation/29.md)) |
+| 27 | Weapon (knife/gun) | **FLAG tier only, never an alert.** Specialist `weapon_yolov8_cctv.pt` hits grouped into temporal votes (one vote per sample time, 3 s window) with hand-zone context (box inside the padded person box, <= 35% of its area, not at head height) -> `possible` (low confidence) / `probable`; then the CLIP weapon-vs-phone/tool check at a separate flag threshold 0.80 (fit on dev). Written to `flags.json` with an explicit label, not `alerts.json`. Legacy `weapon_mode='strict'/'flag_any'` kept | **Flagged-not-validated.** Detector has no usable signal on the 185-video set (see flags section): test event recall 0.02 and 3/45 false-alarm negative videos after the CLIP gate. Demo clips end to end: 1/3 weapon clips flagged, 0/9 nonweapon clips flagged |
+| 29 | Abandoned object | COCO bag class static and unattended >= 20 s, fixed camera only (default). Opt-in `abandoned_mode='static'`: class-agnostic dual-rate background static-object detector (`detectors/static_object.py`) + owner-leaves logic | COCO rule sees 0 bags in 6/6 left-item clips (recall 0, 0 false alarms). Static detector: best dev-fit setting dev recall 1/4 at 0 false-alarm videos, test 0/2 with 2/40 false-alarm videos; not validated ([flags_abandoned_object.md](../evals/results/flags_abandoned_object.md)) |
+| 30 | Fight / physical altercation | Motion burst (frame-difference energy vs the clip baseline) while >= 2 people are in close contact, boosted by pose interaction (hip-relative limb speed, limbs entering the other person's box); `scenarios/rules_fight.py`, pure cues in `lake/fight.py`; CLIP only as second stage. The ingest-time `fight_alert` tag now needs `FightGate` (sustained contact + motion energy) before the CLIP pair-crop check | Held-out XD-Violence/UCF fighting vs normal: rule alone recall 0.27 dev / 0.17 test (vs 0.20 / 0.10 for the old proxy) with 9 / 8 of 60 negative videos false-alarming (old proxy 22 / 15); with the verifier test recall 0.09 at 0 false-alarm videos ([evals/validation/30.md](../evals/validation/30.md)). **Bar not met, candidate** | Movie/YouTube fights, not CCTV; the motion cue also fires on camera shake and partly reflects dataset bias; pose cues alone have video-level AUC ~0.6; the lake FightGate threshold is uncalibrated |
 | 31 | ANPR | Apple Vision OCR on large vehicle crops (width >= 400 px) | No legible plates anywhere (vehicles 246-700 px wide); hidden ([31.md](../evals/validation/31.md)) |
 | 32 | Speeding | Calibrated homography or px/m only | Unavailable without calibration; only synthetic logic tests; estimator does not scale linearly ([32.md](../evals/validation/32.md)) |
 | 33 | Wrong-way | Configured lane direction only | Unavailable without config; only synthetic reversed-playback test ([33.md](../evals/validation/33.md)) |
@@ -91,6 +94,23 @@ The verifier column was dropped: every candidate would go through the verifier c
 | 40 | Protest / rally | >= 12 persons for >= 3 s | Not validated; intent is semantic |
 | 41 | PPE compliance | Per-track helmet/vest presence ratio; item must be evidently mandatory | No real positive; `ppe_yolov8n` hallucinates helmets in a store and misses real ones; no "missing" classes ([41.md](../evals/validation/41.md)) |
 | 43 | Forklift risk | Specialist forklift detector, moving forklift, person inside a forklift-length-scaled danger zone | Detector works (28 clips) but no clean positive; the former VLM said yes on a likely false candidate ([43.md](../evals/validation/43.md)) |
+
+### Security flags: weapon, intrusion, dwell, abandoned (design, research, evidence)
+
+Status 2026-11-17. Nothing here is promoted; weapon is a labelled flag tier. Numbers: `evals/results/flags_*.md` (harness `scripts/eval_flags.py`, `scripts/eval_flags_report.py`, `scripts/eval_flags_demo.py`; details in [EVALS.md](EVALS.md) section 3.9).
+
+Literature basis (web research; the sources found are summaries, treat parameters as starting points):
+* Weapons: tiny objects (guns, knives) in CCTV are the hard case; published pipelines use person detection first and then search inside each person's box, add temporal information (TYolov5) or pose, and still report confusable objects (phones, torches, staplers, remotes) as the main false-positive source. Trained weights are often available only on request. Hence: person/hand-zone context, per-time voting, a separate verifier, and a flag (not an alert) tier.
+* Abandoned object (PETS2006 / i-LIDS AVSS): rule is an item stationary and its owner farther than a distance (3 m in the PETS2006 description) for a time (30 s), found with a slow-decay background model and owner association by the nearest person when the item appears. Hence the dual-background static detector + owner-leaves logic.
+* Intrusion / dwell: zone (virtual fence) logic needs a defined polygon or line; dwell is track-based with time thresholds. Hence 26 refuses to run without a zone; 19 is a time-of-day (low-light) track rule.
+
+What changed in code (`scenarios/flags.py`, `detectors/static_object.py`):
+* 27: `weapon_flags` (votes, hand zone, tiers), person context from COCO plus the weapon model's own `person` class, verdict `flag`, `flags.json`, `enabled.json` `flag_tier: true`, verifier `flag_threshold`. `detect(..., include_flags=True)` is how flags run; plain `detect(27)` stays gated.
+* 26 / 19: `rule_intrusion` (track >= 3 s, >= 3 hits, mean conf >= 0.4, height >= 0.12; 26 zone-required; entry must start outside and stay inside >= 1 s).
+* 28: unchanged default (`rule_loiter`); `flags.rule_dwell` (body-height extent, night factor) is available but measured worse.
+* 29: unchanged default; `abandoned_mode='static'` opt-in.
+
+Honest limits: the weapon specialist does not separate weapon from non-weapon videos (positive demo clips reach conf 0.72-0.80, negative demo clips 0.39-0.79); the CLIP check is the only discriminator and misses 2 of 3 real-CCTV demo weapon clips. The nonweapon retail clip scores 0.786 against the 0.80 flag threshold (small margin). UCF/XD 'shooting' positives are event labels on movie/news footage, not 'weapon visible', so their recall is a derived-label number. 8 GB / speed: all rules run on cached 2 fps observations; the static detector costs ~0.1 s per second of 320 px video on CPU.
 
 ### Withdrawn (21)
 
@@ -106,7 +126,7 @@ The verifier column was dropped: every candidate would go through the verifier c
 | 20 | Smart occupancy | **User-withdrawn**: occupancy alerts mislabelled intruders (density is scenario 39 instead) |
 | 36 | Gunshot (audio-visual) | **User-withdrawn**: not confirmed (flash/fire region only, audio unverified); revisit only with a trained audio model |
 | 44 | Worker fatigue | **User-withdrawn**: fatigue not observable in CCTV (proxy) |
-| 21-25, 30, 46-50 | Desk occupancy, meeting room, co-working count, posture, lab PPE, crowd aggression, garbage, flood, wild animal, streetlight, weather | Dropped by the user (`SKIP` in `build_demo.py`); not in `enabled.json`, so withdrawn by default |
+| 21-25, 46-50 | Desk occupancy, meeting room, co-working count, posture, lab PPE, garbage, flood, wild animal, streetlight, weather | Dropped by the user (`SKIP` in `build_demo.py`); not in `enabled.json`, so withdrawn by default |
 
 Scenarios 15, 18, 20, 36, 44 are `stub_rule`: their rule is replaced by a no-op.
 
@@ -124,6 +144,17 @@ These only matter once the scenarios are re-validated; today the scenarios are h
 ## Stranger redesign (scenario 3)
 
 The old rule ("any new person after an empty scene") produced alerts that really meant "unfamiliar person at night", so it was withdrawn and replaced by an **enrolment-based** rule: a person is a stranger only if they match nobody in the gallery linked to the source. Without a gallery the rule emits nothing. Recognition uses face detection and embedding (YuNet + SFace) on the 12 largest frames of each track, a weak body-appearance tier (supporting only), and a decision of `known` (cosine >= 0.40), `stranger` (>= 2 quality faces all < 0.10), or `unresolved` (never alerts). The verifier does not judge identity (specialist-only). It remains a candidate because CCTV faces are too small: 80% of tests end unresolved at the default thresholds and 2 of 60 strangers were flagged (0 false alarms on 11 known tests). Results are shown in the Known people dialog and in the Alerts "Stranger check results" panel, not in the alert feed. Details and the promotion bar: [KNOWN_PEOPLE.md](KNOWN_PEOPLE.md).
+
+## Road accident / vehicle collision flag (event tag `vehicle_collision`)
+
+Not a registry scenario with its own id: the lake tags tracklets of a flagged vehicle pair `vehicle_collision` (search boost for "accident" queries, heuristic `contact_interaction`). Logic in `src/vitasense/lake/collision.py`, following Ijjina et al. (1911.10037: overlap triggers, a speed/trajectory anomaly after the overlap confirms), trajectory-conflict ideas (approach and closing speed as a TTC proxy) and the AI City track-4 stalled-vehicle cue.
+
+1. Candidate: two tracks (vehicle-vehicle overlap >= 0.08 of the smaller box; vehicle-person >= 0.10) in contact for >= 2 sampled frames; tiny boxes (< 0.15% of the frame) and edge-clipped boxes are ignored.
+2. They must have been approaching (centre distance shrinking >= 0.3 box widths in the 1.2 s before contact) and one must have been moving (>= 0.5 widths/s): parked cars, a person beside a car and perspective overlaps stop here. Coherent scene-wide motion (camera pan: >= 80% of >= 4 tracks) is subtracted.
+3. Confirmation = post-contact anomaly: abrupt deceleration (a lone cue must remove >= 60% of speed, otherwise queueing at traffic lights flags), heading change >= 45 deg, stalled vehicle, or the track vanishing right after contact. Score threshold 0.65 (fit on dev).
+4. The old rule (bare overlap + movement) is available with `VITASENSE_COLLISION_LEGACY=1`.
+
+Measured (road_accident eval, test, event IoU >= 0.3): precision 0.09 to 0.43, recall 0.16 to 0.02, false alarms 169 to 2.7 per hour. High precision, low recall; limits in EVALS.md 3.10. The optional CLIP crop veto is a hook only, not enabled.
 
 ## Doc/code notes
 

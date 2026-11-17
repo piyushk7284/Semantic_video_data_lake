@@ -58,8 +58,9 @@ def posture(d: Det) -> str | None:
     """'lying' | 'upright' | None. A clearly horizontal box (w/h >= 1.2) is lying even when the pose torso angle is
     only 45 deg (a person lying on their side/front is often keypoint-noisy); otherwise defer to candidates.posture."""
     r = d.w / max(d.h, 1e-6)
-    if d.box[0] <= 0.01 or d.box[2] >= 0.99 or d.box[3] >= 0.99:
-        return None   # clipped by the frame edge (person entering/leaving): aspect/pose are meaningless
+    if d.box[0] <= 0.01 or d.box[2] >= 0.99 or d.box[1] <= 0.01:
+        return None   # clipped by the left/right/top frame edge (person entering/leaving): aspect/pose are meaningless.
+        # The BOTTOM edge is allowed: a person lying or standing close to the camera has their feet/body cut by it and is still readable.
     if r >= 1.2:
         return "lying"
     if r >= 0.7 and d.kpts is None:
@@ -142,7 +143,7 @@ def rule_fall(obs, cfg, sid):
                 after.append(nxt)             # detection gap while down, still down when re-detected
             span = after[-1][0].t - d.t
             truncated = (span < min_lying - 0.5 and obs.duration - after[-1][0].t <= 1.0
-                         and span >= cfg.get("min_lying_truncated", 3.0 if strict else 1.0))
+                         and span >= cfg.get("min_lying_truncated", 3.0 if strict else 0.0))
             if (span < min_lying - 0.5 and not truncated) or drop < min_drop:
                 continue
             if sum(ss != "upright" for _, ss in after) / len(after) < 0.8:
@@ -153,12 +154,18 @@ def rule_fall(obs, cfg, sid):
             recovered = next((x for x, ss in st[i:] if ss == "upright" and x.t - d.t > min_lying), None)
             if strict and recovered is not None and recovered.t - d.t <= min_lying + 3.0:
                 continue                       # got up again: a fall, not a collapse
-            seg = [x for x, _ in st if up.t <= x.t <= after[-1][0].t]
+            # event start = when the box top began to descend (not the last 'upright' sample, which can be late: the
+            # transition passes through unreadable postures), so the candidate window covers the fall itself
+            win_tr = [x for x, _ in st if d.t - win <= x.t <= d.t]
+            top0 = min(x.box[1] for x in win_tr) if win_tr else up.box[1]
+            t_on = next((x.t for x in reversed(win_tr) if x.box[1] <= top0 + 0.1 * max(up.h, 1e-3)), up.t)
+            t_on = min(t_on, up.t)
+            seg = [x for x, _ in st if t_on <= x.t <= after[-1][0].t]
             kind = "collapse" if sid == 10 else "fall"
-            c = C._mk(sid, obs, up.t, after[-1][0].t, 0.55 + min(0.3, drop / 4),
+            c = C._mk(sid, obs, t_on, after[-1][0].t, 0.55 + min(0.3, drop / 4),
                       f"{kind}: upright->lying in {d.t - up.t:.1f}s (drop {drop:.2f} body-heights/s), "
                       f"then down and still for {span:.1f}s" + (" (clip ends while down)" if truncated else ""),
-                      ev=[up.t, d.t, after[-1][0].t], box=C._union_box(seg, 0.03), tids=[tid],
+                      ev=sorted({round(d.t, 2), round((d.t + after[-1][0].t) / 2, 2), round(after[-1][0].t, 2)}), box=C._union_box(seg, 0.03), tids=[tid],
                       posture_source="pose" if d.kpts else "bbox", drop_bh_per_s=round(drop, 2), down_s=round(span, 1),
                       recovered=bool(recovered), truncated_by_clip_end=truncated, event_group=f"person_down@{round(d.t)}")
             out.append(_stamp(c, [(x.t, x, "person") for x in seg], dt))

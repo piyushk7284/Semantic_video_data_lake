@@ -3,6 +3,14 @@ import json
 from vitasense.alerts import load_alerts, merge_alerts, summarize
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _six_enabled(enable_6_19):
+    pass
+
+
 def A(sid, s, e, c=0.9, vid="v.mp4"):
     return dict(alert_id=f"{sid}-{s}", scenario_id=sid, scenario_name=f"n{sid}", category="c", status="implemented",
                 video_id=vid, start=s, end=e, confidence=c, vlm_reason="r", bbox=None,

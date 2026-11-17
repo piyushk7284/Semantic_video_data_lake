@@ -4,6 +4,8 @@ Plain-language record of changes, newest first. Dates come from git history and 
 
 ## 2026-11-17 (VitaSense local-first overhaul)
 
+* **Eval report added**: [EVALS.md](EVALS.md) documents every eval run so far (datasets, methods, reproduce commands, results, limitations, gaps). Headline: no scenario meets the promotion bar on held-out data (fall recall 0.00 to 0.28 on the larger sets), lake label wrong rate 48% on 200 audited crops, search headline P@1 0.150.
+
 * **VLM removed entirely.** Qwen3-VL-4B and MLX (`mlx`, `mlx-vlm`) are gone from the pipeline, UI (the "Verify with VLM" button, automatic VLM check and settings; replaced by a CLIP relevance badge), service (`search(verify=...)`, `verify_event`), scripts (`bench_vlm.py` deleted) and `requirements.txt`. The VLM cost ~4 s per call and ~3.9 GB peak memory on the 8 GB M1.
 * **New mandatory lightweight verifier** (`scenarios/verifier.py`, thresholds in `scenarios/verifier_cal.json`): temporal persistence, saved evidence crops, specialist-detector agreement, zero-shot OpenCLIP margin of positive against hard-negative prompts, optional few-shot probe. Alerts and `audit_rejected.json` rows carry `verifier_score`, `verifier_threshold`, `verifier_method`, `verifier_reason`. Calibrated with `scripts/eval_verifier.py` (calibration and evaluation on the same clips, so results are optimistic).
 * **Re-gate.** All previously validated scenarios were re-validated without the VLM. Validated now: **6 fall** (16/25 positives alerted, 0/36 negatives, recall 64%) and **19 night intrusion** (5/6 positives, 0/31 negatives). Everything else is `needs_revalidation`, `candidate` or `withdrawn` (see `enabled.json`). The 21 older alerts in the demo lake are hidden until re-validated.

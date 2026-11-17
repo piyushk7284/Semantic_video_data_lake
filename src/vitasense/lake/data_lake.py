@@ -21,6 +21,11 @@ from ultralytics import YOLO
 
 from vitasense.lake.ids import make_event_id, make_video_id
 from vitasense import config as _cfg
+from vitasense.lake import labels as _labels
+from vitasense.lake import stitch as _stitch
+from vitasense.detectors import motion_gate as _mg
+from vitasense.lake import collision as _coll
+from vitasense.lake import fight as _fight
 import json
 import collections
 import copy
@@ -566,7 +571,20 @@ def normalize_timeline(ev: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
-def _merge_cluster_events(cluster: list[dict[str, Any]]) -> dict[str, Any]:
+_HYSTERESIS = 0.7   # members below this fraction of the best score never extend an event
+_UNION_GAP = 4.0    # max gap (s) bridged between cluster members
+
+
+_CLASS_FAMILIES = {"car": "vehicle", "truck": "vehicle", "bus": "vehicle", "motorcycle": "vehicle", "bicycle": "bike",
+                   "fire": "fire_smoke", "smoke": "fire_smoke"}
+
+
+def _class_family(name: str) -> str:
+    n = str(name or "").strip().lower()
+    return _CLASS_FAMILIES.get(n, n)
+
+
+def _merge_cluster_events(cluster: list[dict[str, Any]], max_gap: float = _UNION_GAP) -> dict[str, Any]:
     """Merges a list of overlapping or proximate constituent events into a single unified event."""
     if not cluster:
         return {}
@@ -684,15 +702,30 @@ def _merge_cluster_events(cluster: list[dict[str, Any]]) -> dict[str, Any]:
         deduped_timeline.append(entry)
 
     merged_ev["bbox_timeline"] = deduped_timeline
-    # Window follows the matched object's own track so the visible span has a box on it.
-    own = [x for x in cluster if int(x.get("track_id", 0) or 0) == p_tid
-           and (x.get("class_name") or x.get("label", "")) == p_cls]
-    if own:
-        o_s = min(_get_se(x)[0] for x in own)
-        o_e = max(_get_se(x)[1] for x in own)
-        merged_ev["start_ts"] = round(o_s, 2)
-        merged_ev["end_ts"] = round(o_e, 2)
-        merged_ev["duration_sec"] = round(max(0.0, o_e - o_s), 2)
+    # Window = UNION span of the (hysteresis-admitted) cluster members, not just the best track.
+    # Score hysteresis: members open/extend the event only while their score >= HYST * best score;
+    # they must also chain to the primary with gaps <= max_gap.
+    best_sc = float(primary.get("relevance_score", 0.0) or 0.0)
+    admitted = [x for x in cluster if x is primary
+                or float(x.get("relevance_score", 0.0) or 0.0) >= _HYSTERESIS * best_sc]
+    admitted.sort(key=lambda x: _get_se(x))
+    chain = [x for x in admitted if x is primary]
+    lo, hi = _get_se(primary)
+    changed = True
+    rest = [x for x in admitted if x is not primary]
+    while changed and rest:
+        changed = False
+        for x in list(rest):
+            xs, xe = _get_se(x)
+            if xs <= hi + max_gap and xe >= lo - max_gap:
+                lo, hi = min(lo, xs), max(hi, xe)
+                chain.append(x)
+                rest.remove(x)
+                changed = True
+    u_s, u_e = lo, hi
+    merged_ev["start_ts"] = round(u_s, 2)
+    merged_ev["end_ts"] = round(u_e, 2)
+    merged_ev["duration_sec"] = round(max(0.0, u_e - u_s), 2)
     merged_ev["num_merged_events"] = sum(int(x.get("num_merged_events", 1)) for x in cluster)
 
     # Consolidate alerts and flags across cluster
@@ -740,7 +773,7 @@ def merge_and_deduplicate_temporal_windows(
     video_groups: dict[str, list[dict[str, Any]]] = {}
     for r in results:
         vp = str(r.get("video_path", ""))
-        v_key = (Path(vp).name.lower() if vp else "default") + "||" + str(r.get("class_name") or r.get("label") or "")
+        v_key = (Path(vp).name.lower() if vp else "default") + "||" + _class_family(r.get("class_name") or r.get("label") or "")
         video_groups.setdefault(v_key, []).append(r)
 
     merged_all: list[dict[str, Any]] = []
@@ -786,7 +819,7 @@ def merge_and_deduplicate_temporal_windows(
             clusters.append(current_cluster)
 
         # Build initial merged event list from primary clusters
-        merged_video_events = [_merge_cluster_events(c) for c in clusters if c]
+        merged_video_events = [_merge_cluster_events(c, max_gap_sec) for c in clusters if c]
 
         # 4. Secondary Iterative Deduplication & Coalescence Pass
         # Exhaustively merges any remaining pairs that overlap, are subsets, are within max_gap_sec, or have near-identical start
@@ -814,7 +847,7 @@ def merge_and_deduplicate_temporal_windows(
 
                     if overlap or subset or close_gap or near_start:
                         # Merge ev_a and ev_b into a single unified event
-                        merged_video_events[i] = _merge_cluster_events([ev_a, ev_b])
+                        merged_video_events[i] = _merge_cluster_events([ev_a, ev_b], max_gap_sec)
                         merged_video_events.pop(j)
                         changed = True
                         break
@@ -1782,8 +1815,10 @@ class SemanticVideoDataLake:
                 return 0.95
             if base_class in ["driver", "distraction"] and class_name in ["person", "car", "cell phone", "truck", "bus", "moving_object"]:
                 return 0.95
-            if base_class in ["phone", "cell phone", "cellphone", "smartphone"] and class_name in ["cell phone", "person", "car"]:
-                return 0.95
+            if base_class in ["phone", "cell phone", "cellphone", "smartphone"]:
+                # data-driven: share of this class's rows that have a cell phone nearby, only for pack classes
+                return _labels.cooccurrence_alignment("cell phone", class_name, _labels.lake_cooccurrence(self),
+                                                      _labels.pack_classes())
 
             # Target class vector alignment using mean-centered OpenCLIP embeddings
             cls_idx = self.canonical_concepts.index(class_name) if class_name in self.canonical_concepts else -1
@@ -2103,6 +2138,7 @@ class SemanticVideoDataLake:
         video_id: str = None,
         resolve_missing_bbox: bool = False,
         on_demand_detectors: bool = False,
+        label_pack: str = None,
         **_removed,
     ) -> list[dict]:
         """Retrieval + CLIP rerank only (no video decoding / YOLO / VLM). Each result carries
@@ -2113,19 +2149,20 @@ class SemanticVideoDataLake:
         vid_key = video_id or (make_video_id(video_path) if video_path else None)
         key = (str(query).strip().lower(), vid_key, float(min_relevance), int(limit), float(min_dur),
                bool(resolve_missing_bbox), bool(on_demand_detectors), self.accuracy_mode,
+               _labels.normalise_pack(label_pack), _cfg.env("VITASENSE_LABEL_FILTER", "1"),
                self._open().version)
         if key in self._search_cache:
             self._search_cache.move_to_end(key)
             return copy.deepcopy(self._search_cache[key])
         res = self._search_lake_impl(query, limit, min_dur, video_path, min_relevance,
-                                     vid_key, resolve_missing_bbox, on_demand_detectors)
+                                     vid_key, resolve_missing_bbox, on_demand_detectors, label_pack)
         self._search_cache[key] = copy.deepcopy(res)
         while len(self._search_cache) > self._search_cache_max:
             self._search_cache.popitem(last=False)
         return res
 
     def _search_lake_impl(self, query, limit, min_dur, video_path, min_relevance,
-                          vid_key, resolve_missing_bbox, on_demand_detectors) -> list[dict]:
+                          vid_key, resolve_missing_bbox, on_demand_detectors, label_pack=None) -> list[dict]:
 
         norm = normalize_natural_query(query)
         clean_query = norm["clean_query"]
@@ -2161,8 +2198,6 @@ class SemanticVideoDataLake:
                 pass
 
         filters = []
-        if min_dur > 0:
-            filters.append(f"duration_sec >= {min_dur}")
         if vid_key:
             filters.append(f"video_id = '{self._quote(vid_key)}'")
 
@@ -2602,6 +2637,7 @@ class SemanticVideoDataLake:
 
         # Filter strictly by minimum relevance percentage (e.g. >= 50%)
         filtered = [r for r in results if r["relevance_score"] >= min_relevance]
+        filtered = _labels.filter_visible(self, filtered, pack=label_pack, stats=self.last_drop_stats)  # hide implausible labels (storage unchanged)
         filtered.sort(
             key=lambda x: (
                 x["relevance_score"],
@@ -2631,7 +2667,13 @@ class SemanticVideoDataLake:
             self._row_postprocess(r)
 
         # Apply robust temporal deduplication and merging across proximity windows
-        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=5.0)[:limit]
+        merged = merge_and_deduplicate_temporal_windows(filtered, max_gap_sec=_UNION_GAP)
+        if min_dur > 0 and merged:
+            # Applied to the merged event span (not raw tracklets that would merge anyway). Merged events are
+            # sorted best-first; the top hit is always kept so a brief but best match (e.g. an explosion
+            # flash) is never dropped.
+            merged = merged[:1] + [m for m in merged[1:] if float(m.get("duration_sec", 0.0) or 0.0) >= min_dur]
+        merged = merged[:limit]
 
         return merged
 
@@ -2785,7 +2827,10 @@ class SemanticVideoDataLake:
         """Tracklets -> LanceDB rows: writes evidence crops (thread pool) while CLIP embeds them in batches,
         seeds the per-crop feature cache/sidecars from the same pass."""
         records, pil_crops, class_names, track_meta, write_jobs = [], [], [], [], []
+        floor_on = _cfg.env("VITASENSE_LABEL_FLOOR", "1") != "0"
         for tid, t in tracklets.items():
+            if floor_on and not self._keep_tracklet(t):
+                continue
             final_cls = self._resolve_tracklet_class(t)
             crop_bgr = t["best_crop"]
             ch, cw = crop_bgr.shape[:2]
@@ -2943,6 +2988,15 @@ class SemanticVideoDataLake:
             "intrusion": bool(enabled_detectors.get("intrusion", True)),
         }
         active_detectors_list = [k for k, v in enabled_detectors.items() if v]
+        # motion gate (detectors/motion_gate.py): skip the object detector on static frames; skipped frames carry the
+        # previous boxes forward (timeline/hits keep counting, no new crops). Specialist-due frames always run.
+        gate = _mg.MotionGate() if (_mg.enabled() and enabled_detectors.get("objects")) else None
+        spec_on = any(enabled_detectors.get(n) for n in ("hazard", "weapon", "pose", "ppe"))
+        carry_state = {"last": [], "skipped": 0}
+        fight_cache: dict = {}
+        fight_gate = _fight.FightGate(energy_thr=float(_cfg.env("VITASENSE_FIGHT_ENERGY", 6.0))) if str(_cfg.env("VITASENSE_FIGHT_GATE", "1")) != "0" else None
+        coll_state: dict = {}  # (t1,t2) -> {n consecutive overlapping frames, start centres}
+        fight_every = float(_cfg.env("VITASENSE_FIGHT_EVERY", 1.0))
 
         tracklets = {}
         spatial_active_tracks = {}
@@ -2972,11 +3026,13 @@ class SemanticVideoDataLake:
                     logger.warning(f"{name} detection error: {e}")
                     return []
 
-        def _infer(frames, tss, sidx):
+        def _infer(frames, tss, sidx, skipped=()):
+            if not frames:
+                return {"frames": [], "ts": [], "objects": [], "spec": {}, "sel": {}, "skipped": list(skipped)}
             hz = [i for i, s in enumerate(sidx) if s % hazard_subsample_step == 0]
             if not hz:
                 hz = [0]
-            out = {"frames": frames, "ts": tss, "objects": [], "spec": {}, "sel": {}}
+            out = {"frames": frames, "ts": tss, "objects": [], "spec": {}, "sel": {}, "skipped": list(skipped)}
             if enabled_detectors.get("objects", False) and getattr(self, "detector", None) is not None:
                 with prof.t("yolo_track"):
                     try:
@@ -3037,12 +3093,31 @@ class SemanticVideoDataLake:
             fut_res = pb["spec"]
             sel = pb["sel"]
             active_by_ts = {}
+            pend_skip = sorted(pb.get("skipped") or ())
+
+            def _carry(upto):
+                while pend_skip and (upto is None or pend_skip[0] < upto):
+                    sts = pend_skip.pop(0)
+                    carry_state["skipped"] += 1
+                    for ctid, ccls, cbox in carry_state["last"]:
+                        tr = tracklets.get(ctid)
+                        if tr is None:
+                            continue
+                        tr["end_ts"] = sts
+                        tr["class_votes"][ccls] = tr["class_votes"].get(ccls, 0) + 1
+                        tr["last_box"] = tuple(cbox)
+                        if not tr["timeline"] or sts > tr["timeline"][-1][0]:
+                            tr["timeline"].append((sts, tuple(int(v) for v in cbox)))
+                        if ctid in spatial_active_tracks:
+                            spatial_active_tracks[ctid]["last_ts"] = sts
 
             for res, ts, frm in zip(results, batch_timestamps, batch_frames):
+                _carry(ts)
                 active_in_frame = []
                 if res.boxes is not None and len(res.boxes) > 0:
                     boxes = res.boxes.xyxy.cpu().numpy().astype(int)
                     clss = res.boxes.cls.cpu().numpy().astype(int)
+                    confs_o = res.boxes.conf.cpu().numpy() if res.boxes.conf is not None else None
                     track_ids = res.boxes.id.cpu().numpy().astype(int) if res.boxes.id is not None else None
 
                     for idx, (box, cls_id) in enumerate(zip(boxes, clss)):
@@ -3086,10 +3161,12 @@ class SemanticVideoDataLake:
                         }
                         active_in_frame.append((tid, cls_name, box))
                         self._update_tracklet(
-                            tracklets, tid, camera_id, cls_name, ts, frm, tuple(box), video_path
+                            tracklets, tid, camera_id, cls_name, ts, frm, tuple(box), video_path,
+                            conf=(float(confs_o[idx]) if confs_o is not None and idx < len(confs_o) else None),
                         )
 
                 active_by_ts[ts] = active_in_frame
+                carry_state["last"] = active_in_frame
 
                 # Collision & Incident Interaction Detection
                 for i in range(len(active_in_frame)):
@@ -3124,8 +3201,23 @@ class SemanticVideoDataLake:
 
                             # Vehicle collision requires substantial bounding box overlap or high-proximity collision kinematics
                             if (is_veh1 and is_veh2 and overlap_ratio > 0.08) or (is_veh1 and is_p2 and overlap_ratio > 0.06) or (is_veh2 and is_p1 and overlap_ratio > 0.06):
-                                tracklets[t1]["event_tag"] = "vehicle_collision"
-                                tracklets[t2]["event_tag"] = "vehicle_collision"
+                                # A collision needs SUSTAINED overlap (>=4 sampled frames) AND a moving vehicle: a person
+                                # walking up to a parked car, or two parked cars overlapping in perspective, is not one.
+                                pk2 = (min(t1, t2), max(t1, t2))
+                                st_ = coll_state.setdefault(pk2, {"n": 0, "last": ts, "c1": (cx1, cy1), "c2": (cx2, cy2)})
+                                if ts - st_["last"] >= 1.5:
+                                    st_.update(n=0, c1=(cx1, cy1), c2=(cx2, cy2))
+                                st_["n"] += 1
+                                st_["last"] = ts
+                                w1, w2 = max(1.0, b1[2] - b1[0]), max(1.0, b2[2] - b2[0])
+                                m1 = np.hypot(cx1 - st_["c1"][0], cy1 - st_["c1"][1]) / w1
+                                m2 = np.hypot(cx2 - st_["c2"][0], cy2 - st_["c2"][1]) / w2
+                                moving = (is_veh1 and m1 > 0.5) or (is_veh2 and m2 > 0.5)
+                                # new rule (lake/collision.py, run after the frame loop) needs post-contact kinematics;
+                                # the old overlap+moved rule only runs with VITASENSE_COLLISION_LEGACY=1
+                                if st_["n"] >= 4 and moving and _cfg.env("VITASENSE_COLLISION_LEGACY", "0") == "1":
+                                    tracklets[t1]["event_tag"] = "vehicle_collision"
+                                    tracklets[t2]["event_tag"] = "vehicle_collision"
                             elif is_p1 and is_p2:
                                 # Multi-person interaction check: verify physical altercation only when substantial overlap
                                 is_fight = False
@@ -3135,8 +3227,24 @@ class SemanticVideoDataLake:
                                     ux2 = min(frm.shape[1], int(max(b1[2], b2[2])))
                                     uy2 = min(frm.shape[0], int(max(b1[3], b2[3])))
                                     if ux2 > ux1 and uy2 > uy1:
-                                        u_crop = frm[uy1:uy2, ux1:ux2]
-                                        is_fight, _, _ = self.verify_fight_crop(u_crop)
+                                        # throttle: re-run the CLIP fight check per person pair at most every
+                                        # VITASENSE_FIGHT_EVERY s of video time (was every sampled frame)
+                                        pk = (min(t1, t2), max(t1, t2))
+                                        prev = fight_cache.get(pk)
+                                        # motion-energy gate (lake/fight.py): a pair that is not in sustained close contact with
+                                        # motion inside its crop never reaches the (weak) CLIP pair-crop check
+                                        gate_ok = True
+                                        if fight_gate is not None:
+                                            fight_gate.update(pk, ts, cv2.cvtColor(cv2.resize(frm[uy1:uy2, ux1:ux2], (48, 48)), cv2.COLOR_BGR2GRAY))
+                                            gate_ok = fight_gate.ready(pk, ts)
+                                        if not gate_ok:
+                                            is_fight = False
+                                        elif prev is not None and ts - prev[0] < fight_every:
+                                            is_fight = prev[1]
+                                        else:
+                                            u_crop = frm[uy1:uy2, ux1:ux2]
+                                            is_fight, _, _ = self.verify_fight_crop(u_crop)
+                                            fight_cache[pk] = (ts, is_fight)
 
                                 if is_fight:
                                     tracklets[t1]["event_tag"] = "fight_alert"
@@ -3146,6 +3254,8 @@ class SemanticVideoDataLake:
                                         tracklets[t1]["event_tag"] = "person_interaction"
                                     if tracklets[t2].get("event_tag") not in ["fight_alert", "vehicle_collision"]:
                                         tracklets[t2]["event_tag"] = "person_interaction"
+
+            _carry(None)
 
             # 2. Specialized Fire, Smoke & Explosion Hazard Detection
             h_results = []
@@ -3185,13 +3295,17 @@ class SemanticVideoDataLake:
                                     best_match_iou = v_iou
                                     matched_tid = tid
 
+                        _hconf = float(b.conf[0])
+                        if not _stitch.hysteresis_ok(0.18, _hconf, matched_tid is not None):
+                            continue  # weak detection that cannot open (or continue) an event
                         if matched_tid is None:
                             matched_tid = next_hazard_id
                             next_hazard_id += 1
 
                         hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
                         self._update_tracklet(
-                            tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path
+                            tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path,
+                            conf=_hconf,
                         )
                         tracklets[matched_tid]["event_tag"] = "hazard"
 
@@ -3454,7 +3568,7 @@ class SemanticVideoDataLake:
         def _reader():
             fi = frame_idx
             sc = 0
-            bf, bt, bs = [], [], []
+            bf, bt, bs, bk = [], [], [], []
             try:
                 while fi < end_frame and not stop_evt.is_set():
                     if fi % step != 0:
@@ -3465,17 +3579,27 @@ class SemanticVideoDataLake:
                     ret, frame = cap.read()
                     if not ret:
                         break
+                    ts_f = round(fi / video_fps, 2)
+                    if gate is not None and not gate.update(frame, ts_f, force=spec_on and sc % hazard_subsample_step == 0):
+                        bk.append(ts_f)
+                        sc += 1
+                        fi += 1
+                        if len(bk) >= batch_size * 4:   # long static stretch: flush the carry-only batch
+                            if not _put(q_in, ([], [], [], bk)):
+                                return
+                            bk = []
+                        continue
                     bf.append(frame)
-                    bt.append(round(fi / video_fps, 2))
+                    bt.append(ts_f)
                     bs.append(sc)
                     sc += 1
                     fi += 1
                     if len(bf) >= batch_size:
-                        if not _put(q_in, (bf, bt, bs)):
+                        if not _put(q_in, (bf, bt, bs, bk)):
                             return
-                        bf, bt, bs = [], [], []
-                if bf:
-                    _put(q_in, (bf, bt, bs))
+                        bf, bt, bs, bk = [], [], [], []
+                if bf or bk:
+                    _put(q_in, (bf, bt, bs, bk))
             finally:
                 read_state["frame_idx"] = fi
                 read_state["sampled"] = sc
@@ -3522,6 +3646,13 @@ class SemanticVideoDataLake:
             cap.release()
         frame_idx = read_state["frame_idx"]
         sampled_count = read_state["sampled"]
+
+        # ── 5b. Collision flag: overlap trigger + post-contact speed/heading anomaly (lake/collision.py) ──
+        if _cfg.env("VITASENSE_COLLISION_LEGACY", "0") != "1":
+            try:
+                _coll.apply_to_tracklets(tracklets)
+            except Exception as e:
+                logger.warning(f"Collision analysis error: {e}")
 
         # ── 6. Audio-Visual Gunshot & Night Intrusion Post-Processing ────────
         stream_mode = post_futures is not None
@@ -3592,6 +3723,8 @@ class SemanticVideoDataLake:
             "video_path": video_path,
             "parallel_execution": True,
             "active_detectors": active_detectors_list,
+            "gate_skipped": carry_state["skipped"],
+            "gate_skip_rate": round(carry_state["skipped"] / max(1, sampled_frames), 3),
         }
         return len(records), stats
 
@@ -3705,6 +3838,7 @@ class SemanticVideoDataLake:
                 self._set_stage(vid, primary_done_sec=current_t)
                 self._videos_memo = None
             if is_last:  # before yield: consumers may stop iterating at the last chunk
+                self.stitch_video(video_path)  # chunk-edge continuation, re-link, min-evidence (stitch.py)
                 self._set_stage(vid, primary=True, primary_done_sec=current_t, add_secondary=sorted(ran))
                 try:
                     self.finalize_ingest(optimize=True)
@@ -3807,13 +3941,15 @@ class SemanticVideoDataLake:
         stats = {"new_rows": 0, "tagged_rows": 0}
         win_end = window_sec
 
-        def orphan_track(name, xyxy, ts, iou_thr):
+        def orphan_track(name, xyxy, ts, iou_thr, conf=None):
             best, bt = 0.0, None
             for tid, trk in act_tracks[name].items():
                 if ts - trk["last_ts"] <= 3.0:
                     v = self._box_iou(xyxy, trk["last_box"])
                     if v > iou_thr and v > best:
                         best, bt = v, tid
+            if conf is not None and not _stitch.hysteresis_ok(confs[name], conf, bt is not None):
+                return None  # hysteresis: weak detection can neither open nor continue an event
             if bt is None:
                 bt = next_id[name]
                 next_id[name] += 1
@@ -3900,8 +4036,10 @@ class SemanticVideoDataLake:
                         conf = float(b.conf[0])
                         if name == "hazard":
                             cn = "smoke" if "smoke" in raw else "fire"
-                            tid = orphan_track("hazard", xyxy, ts, 0.10)
-                            self._update_tracklet(tracklets, tid, camera_id, cn, ts, frm, tuple(xyxy), video_path)
+                            tid = orphan_track("hazard", xyxy, ts, 0.10, conf)
+                            if tid is None:
+                                continue
+                            self._update_tracklet(tracklets, tid, camera_id, cn, ts, frm, tuple(xyxy), video_path, conf=conf)
                             tracklets[tid]["event_tag"] = "hazard"
                         elif name == "weapon":
                             if not ("weapon" in raw or cid == 1):
@@ -3910,8 +4048,10 @@ class SemanticVideoDataLake:
                             if bk is not None:
                                 upd(bk, threat_tag="weapon")
                             else:
-                                tid = orphan_track("weapon", xyxy, ts, 0.10)
-                                self._update_tracklet(tracklets, tid, camera_id, "weapon", ts, frm, tuple(xyxy), video_path)
+                                tid = orphan_track("weapon", xyxy, ts, 0.10, conf)
+                                if tid is None:
+                                    continue
+                                self._update_tracklet(tracklets, tid, camera_id, "weapon", ts, frm, tuple(xyxy), video_path, conf=conf)
                                 tracklets[tid]["threat_tag"] = "weapon"
                                 tracklets[tid]["threat_conf"] = max(tracklets[tid].get("threat_conf", 0.0), round(conf, 2))
                         elif name == "ppe":
@@ -3919,8 +4059,10 @@ class SemanticVideoDataLake:
                             if bk is not None:
                                 upd(bk, ppe_tag=raw)
                             else:
-                                tid = orphan_track("ppe", xyxy, ts, 0.10)
-                                self._update_tracklet(tracklets, tid, camera_id, raw, ts, frm, tuple(xyxy), video_path)
+                                tid = orphan_track("ppe", xyxy, ts, 0.10, conf)
+                                if tid is None:
+                                    continue
+                                self._update_tracklet(tracklets, tid, camera_id, raw, ts, frm, tuple(xyxy), video_path, conf=conf)
                                 t = tracklets[tid]
                                 t["ppe_tag"] = ", ".join(sorted(set(filter(None, (t.get("ppe_tag", "") + ", " + raw).split(", ")))))
                                 t["ppe_verified"] = True
@@ -3962,9 +4104,38 @@ class SemanticVideoDataLake:
         finally:
             cap.release()
         stats["tagged_rows"] = self._apply_row_updates(vid, pending)
+        stats["stitch"] = self.stitch_video(video_path)
         self._set_stage(vid, add_secondary=names)
         self.finalize_ingest(optimize=True)
         return {"ran": names, **stats}
+
+    def stitch_video(self, video_path: str = None, video_id: str = None, **kw) -> dict:
+        """End-of-video fragmentation pass over the stored rows of one video (idempotent): merges chunk-edge /
+        gap fragments of the same object, groups specialist detections into events, drops rows with too little
+        evidence. Merged rows keep the earliest member's (track_id, start_ts) so event_ids never duplicate."""
+        if not _cfg.STITCH_ENABLED or not self.table_exists():
+            return {"skipped": True}
+        flt = self._video_filter(video_id=video_id, video_path=video_path)
+        try:
+            tbl = self._open()
+            old = tbl.search().where(flt).limit(10_000_000).to_arrow().to_pylist()
+            if not old:
+                return {"rows_in": 0}
+            new, st = _stitch.stitch_rows(old, **kw)
+            delete, changed = _stitch.diff_rows(old, new)
+            with self._ingest_lock:
+                for i in range(0, len(delete), 400):
+                    inlist = ", ".join("'" + self._quote(x) + "'" for x in delete[i:i + 400])
+                    tbl.delete(f"event_id IN ({inlist})")
+            if changed:
+                self.write_records(changed, upsert=True)
+            self._search_cache.clear()
+            self._videos_memo = None
+            logger.info(f"stitch {video_id or video_path}: {st}")
+            return st
+        except Exception as e:
+            logger.warning(f"stitch_video failed: {e}")
+            return {"error": str(e)}
 
     def _apply_row_updates(self, vid: str, pending: dict) -> int:
         """Apply {(track_id,start_ts): {col: val}} tag updates to stored rows, grouped by identical values
@@ -4167,6 +4338,21 @@ class SemanticVideoDataLake:
                 "summary": f"Intrusion detection unavailable: {exc}",
             }
 
+    @staticmethod
+    def _keep_tracklet(t: dict) -> bool:
+        """Small-box floor (labels.keep_detection): tiny boxes need detector conf + hits. Tracks without a detector
+        conf (pose/PPE-derived, max_conf 0) and specialist classes are exempt."""
+        try:
+            conf = float(t.get("max_conf", 0.0) or 0.0)
+            if conf <= 0.0:
+                return True
+            w, h = t.get("frame_size", (1, 1))
+            ar = float(t.get("max_area", 0)) / max(1.0, float(w) * float(h))
+            votes = t.get("class_votes") or {t.get("class_name", "object"): 1}
+            return _labels.keep_detection(max(votes, key=votes.get), conf, ar, hits=len(t.get("timeline") or ()))
+        except Exception:
+            return True
+
     def _resolve_tracklet_class(self, t: dict) -> str:
         """Resolves the most accurate class name using temporal voting and CLIP anomaly verification."""
         class_votes = t.get("class_votes", {t.get("class_name", "object"): 1})
@@ -4176,68 +4362,34 @@ class SemanticVideoDataLake:
         if dominant_cls in ["fire", "smoke"]:
             return dominant_cls
 
-        # Check if the object is physically too large to be a handheld item (e.g. car misclassified as cell phone)
+        # Relabel gate (lake/labels.py): CLIP only overrides the YOLO label on a >=48 px box, and only when the new
+        # class beats the YOLO class, the runner-up and the background prompts by twice the margin.
         w, h = t.get("frame_size", (768, 432))
-        frame_area = max(1, w * h)
-        area_ratio = t.get("max_area", 0) / frame_area
-
-        if dominant_cls in self.HANDHELD_CLASSES and area_ratio > 0.03:
-            try:
-                pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
-                with torch.no_grad():
-                    img_t = self.preprocess(pil_crop).unsqueeze(0)
-                    feat = self.clip_model.encode_image(img_t)
-                    feat /= feat.norm(dim=-1, keepdim=True)
-                    sims = (feat @ self.class_embeddings.T)[0]
-                    best_idx = int(torch.argmax(sims).item())
-                    visual_cls = self.target_classes[best_idx]
-                    if visual_cls not in self.HANDHELD_CLASSES:
-                        return visual_cls
-            except Exception:
-                pass
-
-        # Check if crop depicts fire, flames, smoke, or chemical burning (which COCO mislabels as vase/fire hydrant/cup/moving_object)
+        area_ratio = t.get("max_area", 0) / max(1, w * h)
         FIRE_FALSE_CLASSES = {"vase", "fire hydrant", "cup", "bowl", "potted plant", "moving_object", "toilet", "traffic light"}
-        if dominant_cls in FIRE_FALSE_CLASSES:
-            try:
-                pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
-                with torch.no_grad():
-                    img_t = self.preprocess(pil_crop).unsqueeze(0)
-                    feat = self.clip_model.encode_image(img_t)
-                    feat /= feat.norm(dim=-1, keepdim=True)
-
-                    fire_idx = self.target_classes.index("fire") if "fire" in self.target_classes else -1
-                    smoke_idx = self.target_classes.index("smoke") if "smoke" in self.target_classes else -1
-
-                    sims = (feat @ self.class_embeddings.T)[0]
-                    fire_sim = float(sims[fire_idx].item()) if fire_idx >= 0 else 0.0
-                    smoke_sim = float(sims[smoke_idx].item()) if smoke_idx >= 0 else 0.0
-
-                    best_hazard_sim = max(fire_sim, smoke_sim)
-                    # If visual similarity to fire/smoke is strong
-                    if best_hazard_sim >= 0.22:
-                        return "fire" if fire_sim >= smoke_sim else "smoke"
-            except Exception:
-                pass
-
-        # Check if crop is on a road / street and was misclassified by COCO as indoor furniture
         ROAD_FALSE_CLASSES = {"suitcase", "bench", "chair", "bed", "couch", "toilet", "umbrella"}
-        if dominant_cls in ROAD_FALSE_CLASSES:
-            try:
-                pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
-                with torch.no_grad():
-                    img_t = self.preprocess(pil_crop).unsqueeze(0)
-                    feat = self.clip_model.encode_image(img_t)
-                    feat /= feat.norm(dim=-1, keepdim=True)
-                    sims = (feat @ self.class_embeddings.T)[0]
-                    best_idx = int(torch.argmax(sims).item())
-                    visual_cls = self.target_classes[best_idx]
-                    if visual_cls in ["car", "motorcycle", "bicycle", "truck", "person"]:
-                        return visual_cls
-            except Exception:
-                pass
-
-        return dominant_cls
+        allowed = None
+        if dominant_cls in self.HANDHELD_CLASSES and area_ratio > 0.03:
+            allowed = {c for c in self.target_classes if c not in self.HANDHELD_CLASSES and c != "moving_object"}
+        elif dominant_cls in FIRE_FALSE_CLASSES:
+            allowed = {"fire", "smoke"}
+        elif dominant_cls in ROAD_FALSE_CLASSES:
+            allowed = {"car", "motorcycle", "bicycle", "truck", "person"}
+        if allowed is None:
+            return dominant_cls
+        try:
+            bx = t.get("best_box") or t.get("last_box")
+            bwh = (int(bx[2] - bx[0]), int(bx[3] - bx[1])) if bx is not None else (0, 0)
+            if min(bwh) < _cfg.LABEL_RELABEL_MIN_PX:
+                return dominant_cls
+            pil_crop = Image.fromarray(cv2.cvtColor(t["best_crop"], cv2.COLOR_BGR2RGB))
+            with torch.no_grad():
+                feat = self.clip_model.encode_image(self.preprocess(pil_crop).unsqueeze(0))
+                feat /= feat.norm(dim=-1, keepdim=True)
+            return _labels.relabel_decision(dominant_cls, _labels._lake_scorer(self), feat[0].detach().cpu().float().numpy(),
+                                            bwh, allowed=allowed)
+        except Exception:
+            return dominant_cls
 
     @staticmethod
     def _make_scene_thumb(frame, width: int = 320):
@@ -4268,6 +4420,8 @@ class SemanticVideoDataLake:
             end = nxt if (nxt is not None and nxt - ts <= 1.5) else ts + 0.4
             entries.append({"start_ts": round(float(ts), 2), "end_ts": round(float(end), 2), "bbox": nb(b),
                             "track_id": _tid})
+        if entries and float(t.get("max_conf", 0.0) or 0.0) > 0:
+            entries[0]["max_conf"] = round(float(t["max_conf"]), 2)
         thumb_path = ""
         st = t.get("scene_thumb")
         if st is not None:
@@ -4285,7 +4439,7 @@ class SemanticVideoDataLake:
             "thumb_path": thumb_path,
         }
 
-    def _update_tracklet(self, tracklets, tid, camera_id, cls_name, ts, frame, xyxy, video_path):
+    def _update_tracklet(self, tracklets, tid, camera_id, cls_name, ts, frame, xyxy, video_path, conf=None):
         x1, y1, x2, y2 = xyxy
         h, w, _ = frame.shape
         # Expand evidence crop margin to 35% (minimum 20px) to capture situational and incident context
@@ -4324,6 +4478,7 @@ class SemanticVideoDataLake:
                 "gunshot_conf": 0.0,
                 "intrusion_tag": "",
                 "intrusion_score": 0.0,
+                "max_conf": 0.0,
             }
         else:
             tracklets[tid]["end_ts"] = ts
@@ -4337,4 +4492,6 @@ class SemanticVideoDataLake:
                 tracklets[tid]["best_crop"] = crop.copy()
                 tracklets[tid]["best_box"] = xyxy
                 tracklets[tid]["scene_thumb"] = self._make_scene_thumb(frame)
+        if conf is not None:
+            tracklets[tid]["max_conf"] = max(float(tracklets[tid].get("max_conf", 0.0)), float(conf))
 

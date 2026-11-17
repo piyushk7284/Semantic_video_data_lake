@@ -147,6 +147,8 @@ Measured in this project on an M1 8 GB (figures supplied from the project's benc
 
 ## Known limitations and honesty notes
 
+Full evaluation report (datasets, results, what fails): [docs/EVALS.md](docs/EVALS.md).
+
 * **Detection quality is mostly not measured with labels.** Alerts are rule candidates confirmed by a lightweight CLIP verifier. "Validated" means the promotion bar (>= 5 positive and >= 8 negative clips, 0 false-alarm clips, recall >= 50%) was met on the footage available here. Thresholds were calibrated and evaluated on the same clips, so the numbers are optimistic. After the VLM was removed all scenarios were re-gated: only fall (6, 16/25 positives, 0/36 negative alerts) and night intrusion (19, 5/6 positives, 0/31 negatives) are validated; every other scenario is `needs_revalidation`, `candidate` or `withdrawn` and emits nothing. The 21 older alerts in the demo lake are hidden until their scenarios are re-validated.
 * **Proxy scenarios.** Several scenarios are indirect cues (for example scenario 11 "kitchen" fire is matched on a locker-room fire; scenario 45 "construction site" likewise). The alert name can claim more than the footage shows.
 * **Fall detection**: with the verifier, 16 of 25 staged positives alert (recall 64%), 0 of 36 negative clips alerted, staged data only (GMDCSA24, four actors). Real elderly falls are untested.
@@ -202,6 +204,7 @@ Git-ignored (see `.gitignore`): video files, `.venv/`, `weights/`, `models/`, `*
 | [docs/SCENARIOS.md](docs/SCENARIOS.md) | Every scenario id, status, cue, validation footage, limitations; promotion policy |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Adding sources, rebuilding alerts, audit workflow, tests, benchmarks, privacy |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Dated changes |
+| [docs/EVALS.md](docs/EVALS.md) | Every eval done: datasets, methods and reproduce commands, results, honest reading, gaps |
 | [docs/COVERAGE_PLAN.md](docs/COVERAGE_PLAN.md) | Scenario feasibility audit, footage plan, promotion process (section 6) |
 | [docs/MODEL_SELECTION.md](docs/MODEL_SELECTION.md) | Model research (vendor numbers, not run locally) |
 | [docs/KNOWN_PEOPLE.md](docs/KNOWN_PEOPLE.md) | Enrolment-based stranger rule, thresholds, evaluation, privacy |

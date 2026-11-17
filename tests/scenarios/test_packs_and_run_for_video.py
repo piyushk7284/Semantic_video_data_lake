@@ -19,7 +19,7 @@ def test_packs_only_reference_real_scenarios_and_name_loitering():
 
 
 def test_passes_and_detectors():
-    assert packs.passes_for([27]) == {"weapon"}
+    assert packs.passes_for([27]) == {"weapon", "coco"}   # tiered weapon flags need person boxes (hand zone)
     assert packs.passes_for([43]) == {"coco", "forklift"}
     assert packs.passes_for([3]) == {"coco", "gallery"}
     assert packs.passes_for([9]) == {"audio"}
@@ -38,7 +38,7 @@ def stub(monkeypatch, tmp_path):
     monkeypatch.setattr(S._enabled, "is_enabled", lambda sid, inc=False: True)
     monkeypatch.setattr(A._enabled, "is_enabled", lambda sid, inc=False: True)     # alerts loads its own copy of enabled.py
     calls = {}
-    monkeypatch.setattr(S, "prepare_observations", lambda path, cfg=None, cache_dir=None, passes=None, **k: calls.setdefault("passes", set(passes)))
+    monkeypatch.setattr(S, "prepare_observations", lambda path, cfg=None, cache_dir=None, passes=None, **k: calls.setdefault("passes", set()).update(passes))   # one call per sample_fps group: union
     mk = lambda sid, t: Candidate(sid, "/v/a.mp4", t, t + 4, score=0.8, evidence_ts=[t], box=[.1, .1, .5, .5], reason="r")
     monkeypatch.setattr(S, "detect", lambda sid, *a, **k: [mk(sid, 1.0)] if sid != 6 else [mk(sid, 1.0), mk(sid, 30.0)])
 

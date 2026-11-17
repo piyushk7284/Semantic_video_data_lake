@@ -28,8 +28,8 @@
    "rule_hash": null
   },
   "6": {
-   "status": "validated",
-   "reason": "validated without VLM: CLIP verifier + rule, 25 pos / 36 neg clips, 0 false alarms, recall 64% (calibrated on the same clips, optimistic); see evals/validation/6.md",
+   "status": "needs_revalidation",
+   "reason": "needs_revalidation: multi-cue rule v2 + dev-fitted CLIP verifier on held-out dev/test (60 pos / 52-55 neg per split): test recall 0.25 with 2 false-alarm videos, below the bar (recall >= 0.5, 0 false alarms); rule alone recall 0.40 with 7 false-alarm videos; see evals/validation/6.md",
    "validation_evidence": "evals/validation/6.md",
    "rule_hash": null
   },
@@ -55,7 +55,7 @@
   },
   "11": {
    "status": "needs_revalidation",
-   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (9 pos/22 neg clips, 1 false alarm(s), recall 0.444); see evals/validation/11.md",
+   "reason": "needs_revalidation (withheld on purpose): pipeline fit (persistence >= 11.9 s + red-lamp gate + CLIP 0.716, dev-fit) meets the numeric bar on the larger held-out set (test 16 pos / 90 neg videos, 0 false-alarm videos, event recall 0.59) but ONLY on coarse whole-clip positives: non-coarse UCF Arson test 0/4 videos (dev 1/5), negatives are movie/UCF normals with 5 CCTV hard negatives, and the real locker-room demo fire scores below the CLIP threshold (0.44-0.57). See evals/validation/11.md",
    "validation_evidence": "evals/validation/11.md",
    "rule_hash": null
   },
@@ -116,9 +116,10 @@
   },
   "27": {
    "status": "candidate",
-   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (1 pos/22 neg clips, 0 false alarm(s), recall 0.0); see evals/validation/27.md",
+   "reason": "flag-only: tiered 'possible/probable weapon' FLAG (temporal voting + hand-zone context + CLIP check) is emitted, never a validated alert; promotion bar not met, see docs/SCENARIOS.md and evals/results/flags_weapon.md",
    "validation_evidence": "evals/validation/27.md",
-   "rule_hash": null
+   "rule_hash": null,
+   "flag_tier": true
   },
   "28": {
    "status": "needs_revalidation",
@@ -130,6 +131,12 @@
    "status": "candidate",
    "reason": "candidate: no valid positive footage (on-disk abandoned clips are moving-camera, CAVIAR is COCO-blind); 1 FP on checkout counter (evals/validation/29.md)",
    "validation_evidence": null,
+   "rule_hash": null
+  },
+  "30": {
+   "status": "candidate",
+   "reason": "candidate: pose-interaction + motion-burst fight rule (rules_fight.py, lake/fight.py) on held-out XD-Violence/UCF fighting vs normal: rule alone test recall 0.17 with 8/60 false-alarm videos; with the verifier recall 0.09 at 0 false-alarm videos; bar not met (evals/validation/30.md)",
+   "validation_evidence": "evals/validation/30.md",
    "rule_hash": null
   },
   "31": {
@@ -175,7 +182,7 @@
   },
   "38": {
    "status": "needs_revalidation",
-   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (12 pos/31 neg clips, 3 false alarm(s), recall 0.25); see evals/validation/38.md",
+   "reason": "needs_revalidation: flash/explosion cues do not meet the bar on the larger sets (pipeline fit test 37 pos / 28 neg: recall 0.07, 1 false-alarm video; cue-only redesign recall 0.01 at 0 FA, flash-only 0.25 recall at 32/101 false-alarm videos); see evals/validation/38.md",
    "validation_evidence": "evals/validation/38.md",
    "rule_hash": null
   },
@@ -216,7 +223,7 @@
   },
   "45": {
    "status": "needs_revalidation",
-   "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (9 pos/22 neg clips, 1 false alarm(s), recall 0.444); see evals/validation/45.md",
+   "reason": "needs_revalidation: same detector/rule/calibration as 11 (copied); no construction-site footage evaluated; see evals/validation/45.md",
    "validation_evidence": "evals/validation/45.md",
    "rule_hash": null
   }

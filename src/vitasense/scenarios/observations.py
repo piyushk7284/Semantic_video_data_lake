@@ -240,7 +240,7 @@ MODEL_SPECS = {
     "fire": dict(weights="firedetect-11s.pt", track=False, conf=0.30),
     "weapon": dict(weights="weapon_yolov8_cctv.pt", track=False, conf=0.35),
     "ppe": dict(weights="ppe_yolov8n.pt", track=False, conf=0.30),
-    "pose": dict(weights="yolov8n-pose.pt", track=True, conf=0.30),
+    "pose": dict(weights="yolov8n-pose.pt", track=True, conf=0.15),
 }
 ALL_PASSES = tuple(MODEL_SPECS)
 

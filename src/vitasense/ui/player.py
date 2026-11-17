@@ -35,8 +35,8 @@ const TL=(P.timeline||[]).filter(s=>s&&s.bbox&&s.bbox.length>=4);
 function boxesAt(t){
   if(!TL.length)return P.bbox?[P.bbox]:[];
   const a=TL.filter(s=>t>=s.start_ts-0.1&&t<=s.end_ts+0.1).map(s=>s.bbox);
-  if(a.length)return a;  // in the padded context before/after the event: hold the nearest box (<=0.6s away)
-  let best=null,bd=0.6;for(const s of TL){const d=t<s.start_ts?s.start_ts-t:t-s.end_ts;if(d<bd){bd=d;best=s;}}
+  if(a.length)return a;  // in the padded context before/after the event: hold the nearest box (<=4.5s away)
+  let best=null,bd=4.5;for(const s of TL){const d=t<s.start_ts?s.start_ts-t:t-s.end_ts;if(d<bd){bd=d;best=s;}}
   return best?[best.bbox]:[];}
 function rect(){const W=cv.clientWidth,H=cv.clientHeight,vw=v&&v.videoWidth,vh=v&&v.videoHeight;
   if(!vw)return{x:0,y:0,w:W,h:H};const r=Math.min(W/vw,H/vh);return{x:(W-vw*r)/2,y:(H-vh*r)/2,w:vw*r,h:vh*r};}

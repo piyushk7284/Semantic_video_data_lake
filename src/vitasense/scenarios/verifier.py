@@ -48,8 +48,9 @@ _P = "a photo of "
 PROMPTS: dict[int, dict] = {
     4: dict(pos=["an open door", "an open window", "a door that is ajar"], neg=["a closed door", "a closed window", "a plain wall", "a person standing"]),
     5: dict(pos=["a parcel box left at a front door", "a delivery package on the ground"], neg=["an empty doorstep", "a person walking", "a plain floor"]),
-    6: dict(pos=["a person lying on the floor after a fall", "a person collapsed on the ground", "a person lying motionless on the floor"],
-            neg=["a person standing", "a person walking", "a person sitting on a chair", "a person bending over", "an empty room"]),
+    6: dict(pos=["a person lying on the floor after a fall", "a person who has fallen down and is lying on the ground", "a person collapsed on the floor"],
+            neg=["a person lying on a bed", "a person lying on a sofa", "a person sleeping in bed", "a person standing", "a person walking",
+                 "a person sitting on a chair", "a person bending over or crouching", "an empty room"]),
     11: dict(pos=["a fire with visible flames", "thick smoke rising from a fire", "a burning room"],
              neg=["a normal room with bright lights", "a kitchen with steam", "a bright lamp", "an empty room", "a sunset sky"]),
     13: dict(pos=["a stove burner with open flame under a pot", "a cooking pot boiling on a gas stove"], neg=["a clean kitchen counter", "a switched-off stove", "a person cooking"]),
@@ -277,12 +278,12 @@ def evidence_times(c: Candidate, k: int = TOP_K) -> list[float]:
     return ts
 
 
-def extract_evidence(c: Candidate, out_dir: str, k: int = TOP_K) -> list[str]:
+def extract_evidence(c: Candidate, out_dir: str, k: int = TOP_K, pad: float = CROP_PAD) -> list[str]:
     """Save up to k (cropped) evidence frames as jpg and return their paths. Existing files are reused."""
     import cv2
     from .observations import grab_frame
     os.makedirs(out_dir, exist_ok=True)
-    stem = f"{Path(c.video_path).stem}_s{c.scenario_id}_{int(c.start_ts * 100)}"
+    stem = f"{Path(c.video_path).stem}_s{c.scenario_id}_{int(c.start_ts * 100)}" + ("" if pad == CROP_PAD else f"_p{int(pad * 100)}")
     crop = c.scenario_id not in FULL_FRAME and c.box is not None and (c.box[2] - c.box[0]) * (c.box[3] - c.box[1]) < 0.6
     paths = []
     for i, t in enumerate(evidence_times(c, k)):
@@ -294,13 +295,104 @@ def extract_evidence(c: Candidate, out_dir: str, k: int = TOP_K) -> list[str]:
             if crop:
                 H, W = fr.shape[:2]
                 x1, y1, x2, y2 = c.box
-                pw, ph = (x2 - x1) * CROP_PAD, (y2 - y1) * CROP_PAD
+                pw, ph = (x2 - x1) * pad, (y2 - y1) * pad
                 fr = fr[int(max(0, y1 - ph) * H): int(min(1, y2 + ph) * H), int(max(0, x1 - pw) * W): int(min(1, x2 + pw) * W)]
                 if fr.size == 0:
                     continue
             cv2.imwrite(p, fr)
         paths.append(p)
     return paths
+
+
+# ───────────────────────── temporal / colour features (fire, explosion) ─────────────────────────
+TEMPORAL = frozenset({11, 13, 15, 38, 45})        # scenarios whose candidates get the flame colour/flicker check
+
+
+def _raw() -> bool:
+    """VITASENSE_VERIFIER_RAW=1: record every feature of every candidate and never early-exit (calibration runs: the
+    persistence / specialist / gate / threshold decisions are then simulated offline by scripts/eval_fit.py)."""
+    return os.environ.get("VITASENSE_VERIFIER_RAW") == "1"
+
+
+def temporal_features(c: Candidate, n: int = 8, max_span: float = 30.0) -> dict:
+    """Cheap flame-vs-lamp cues from <= n frames across the candidate window (no model): hue/saturation masks inside
+    the candidate box (whole frame when it has none).
+      fire_frac   share of pixels that are bright orange/yellow (hue 5-35, sat >= 100, val >= 170); flames, not red lamps
+      red_frac    share of bright saturated pure-red pixels (brake / tail lights, red signs)
+      red_ratio   red / (red + fire): ~1 for red lamps
+      flicker     mean frame-to-frame change of the fire mask (flames change shape; lamps are static)
+      motion      mean abs grey change between consecutive crops (0-255)
+      fire_motion / smoke_motion / cue_flicker / cue_red_ratio   consecutive 4 fps samples (detectors/fire_cues.window_features);
+                  fire_motion ~ 0 and cue_red_ratio ~ 1 for brake lights, static lamps and sunsets
+    """
+    import cv2
+    from .observations import grab_frame
+    a, b = float(c.start_ts), min(float(c.end_ts), float(c.start_ts) + max_span)
+    ts = [float(t) for t in np.linspace(a, b, n)] if b - a > 0.5 else [(a + b) / 2]
+    fires, reds, grays, masks = [], [], [], []
+    for t in ts:
+        fr = grab_frame(c.video_path, t, 480)
+        if fr is None:
+            continue
+        if c.box is not None and (c.box[2] - c.box[0]) * (c.box[3] - c.box[1]) < 0.6:
+            H, W = fr.shape[:2]
+            x1, y1, x2, y2 = c.box
+            pw, ph = (x2 - x1) * 0.3, (y2 - y1) * 0.3
+            cr = fr[int(max(0, y1 - ph) * H): int(min(1, y2 + ph) * H), int(max(0, x1 - pw) * W): int(min(1, x2 + pw) * W)]
+            fr = cr if cr.size else fr
+        fr = cv2.resize(fr, (96, 96), interpolation=cv2.INTER_AREA)
+        hsv = cv2.cvtColor(fr, cv2.COLOR_BGR2HSV)
+        h, sat, v = (hsv[..., i].astype(np.int16) for i in range(3))
+        fire = (h >= 5) & (h <= 35) & (sat >= 100) & (v >= 170)
+        red = ((h <= 4) | (h >= 170)) & (sat >= 120) & (v >= 150)
+        fires.append(float(fire.mean())); reds.append(float(red.mean())); masks.append(fire)
+        grays.append(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY).astype(np.int16))
+    if not fires:
+        return {}
+    fl = [float((m ^ m2).mean() / max((m | m2).mean(), 1e-3)) for m, m2 in zip(masks, masks[1:])]
+    mo = [float(np.abs(g - g2).mean()) for g, g2 in zip(grays, grays[1:])]
+    ff, rf = float(np.mean(fires)), float(np.mean(reds))
+    try:        # consecutive-sample cues (flame-coloured AND moving, smoke motion, lamp suppression): detectors/fire_cues.py
+        from ..detectors.fire_cues import window_features
+        extra = window_features(c.video_path, a, b)
+    except Exception:
+        extra = {}
+    return dict(**extra, fire_frac=round(ff, 4), red_frac=round(rf, 4), red_ratio=round(rf / max(rf + ff, 1e-4), 3),
+                flicker=round(float(np.mean(fl)), 3) if fl else 0.0, motion=round(float(np.mean(mo)), 2) if mo else 0.0, n_frames=len(fires))
+
+
+FIRE_CONFIRM = frozenset({11, 13, 15, 45})        # fire / smoke candidates: same-shot persistence, lamp ratio, 2nd detector
+
+
+def _second_fire_conf(video: str, t: float) -> float:
+    """Independent second opinion: fire_smoke_yolov8n (D-Fire trained, 6 MB) on one frame; max fire/smoke confidence."""
+    from .observations import _yolo, grab_frame
+    fr = grab_frame(video, t, 640)
+    if fr is None:
+        return 0.0
+    r = _yolo("fire_smoke_yolov8n.pt").predict(fr, conf=0.25, verbose=False, imgsz=640)[0]
+    return float(r.boxes.conf.max()) if len(r.boxes) else 0.0
+
+
+def _fire_confirm(c: Candidate, second: bool = False) -> dict:
+    try:
+        from ..detectors.fire_cues import confirm_features
+        return confirm_features(c.video_path, float(c.start_ts), float(c.end_ts), second=_second_fire_conf if second else None)
+    except Exception:
+        return {}
+
+
+def apply_gates(cal: dict, sc: dict) -> str | None:
+    """Generic feature gates from the calibration: cal['min'] / cal['max'] = {feature: bound} checked against the verifier's
+    feature dict (rule facts such as drop_bh_per_s / hits / peak_area and the temporal features above).
+    Returns the rejection reason, or None when every gate passes. A feature that is absent never rejects."""
+    for k, lo in (cal.get("min") or {}).items():
+        if k in sc and sc[k] < lo:
+            return f"gate {k} {sc[k]:.3g} < {lo}"
+    for k, hi in (cal.get("max") or {}).items():
+        if k in sc and sc[k] > hi:
+            return f"gate {k} {sc[k]:.3g} > {hi}"
+    return None
 
 
 # ───────────────────────── scoring ─────────────────────────
@@ -329,22 +421,29 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
     sid = int(c.scenario_id)
     cal = _cal(sid)
     thr = float(cal.get("threshold", DEFAULT_THRESHOLD))
+    flag = bool(c.meta.get("flag_only"))           # low-confidence FLAG tier (weapon): own, looser CLIP threshold; verdict 'flag' not 'yes'
+    if flag:
+        thr = float(cal.get("flag_threshold", 0.25))
     sc: dict = dict(rule_score=round(float(c.score), 3), duration=round(c.end_ts - c.start_ts, 2))
+    raw = _raw()
+    for k_, v_ in c.meta.items():                    # numeric rule facts (drop speed, hits, peak area ...) for offline calibration
+        if isinstance(v_, (int, float, np.number)) and not isinstance(v_, (bool, np.bool_)) and k_ not in sc:
+            sc[k_] = round(float(v_), 4)
 
     def done(verdict, conf, reason, method, paths=(), thr_=thr):
         return Verification(sid, verdict, round(float(conf), 4), reason, list(paths), "", method, float(thr_), sc)
 
     # 1. persistence
-    min_d, min_h = float(cal.get("min_duration", 0.0)), int(cal.get("min_hits", 0))
+    min_d, min_h = (0.0, 0) if flag else (float(cal.get("min_duration", 0.0)), int(cal.get("min_hits", 0)))
     hits = int(c.meta.get("hits", 0) or 0)
     sc["hits"] = hits
-    if sc["duration"] < min_d:
+    if sc["duration"] < min_d and not raw:
         return done("no", 0.0, f"persistence: {sc['duration']:.1f}s < {min_d:.1f}s", "persistence")
-    if min_h and hits < min_h:
+    if min_h and hits < min_h and not raw:
         return done("no", 0.0, f"persistence: {hits} hits < {min_h}", "persistence")
     # 3. specialist agreement (rule confidence comes from the specialist detector / audio tagger)
-    smin = float(cal.get("specialist_min", 0.0))
-    if smin and float(c.score) < smin:
+    smin = 0.0 if flag else float(cal.get("specialist_min", 0.0))
+    if smin and float(c.score) < smin and not raw:
         return done("no", float(c.score), f"specialist conf {c.score:.2f} < {smin:.2f}", "specialist")
     if sid in SPECIALIST_ONLY or cal.get("mode") == "specialist":
         ok = float(c.score) >= thr
@@ -353,7 +452,14 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
         return done("no", 0.0, "no verifier prompts defined for this scenario (never alerts)", "no_verifier")
     # 2. evidence + 4/5. image-text score / probe
     try:
-        paths = emb_paths or extract_evidence(c, evidence_dir, int(cal.get("top_k", TOP_K)))
+        if sid in TEMPORAL and (raw or cal.get("temporal")):
+            sc.update(temporal_features(c))
+            if sid in FIRE_CONFIRM:
+                sc.update(_fire_confirm(c, bool(cal.get("second_opinion"))))
+        why_gate = None if raw else apply_gates(cal, sc)
+        if why_gate:
+            return done("no", 0.0, why_gate, "gate")
+        paths = emb_paths or extract_evidence(c, evidence_dir, int(cal.get("top_k", TOP_K)), float(cal.get("crop_pad", CROP_PAD)))
         if not paths:
             return done("uncertain", 0.0, "no evidence frames could be read", "no_evidence")
         cache = cache or EmbCache(None)
@@ -367,6 +473,8 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
                 score, method = float(np.mean(ps)), "probe"
                 sc["probe"] = round(score, 4)
         ok = score >= thr
+        if flag and ok:
+            return done("flag", score, f"{c.meta.get('flag_label', 'low-confidence flag')}; clip {score:.2f} >= flag threshold {thr:.2f}", method, paths)
         why = f"{method} margin {score:.2f} {'>=' if ok else '<'} {thr:.2f}" + (f" ('{best}')" if ok and method == "zeroshot" else "")
         return done("yes" if ok else "no", score, why, method, paths)
     except Exception as e:      # model/IO failure: never let it become an alert

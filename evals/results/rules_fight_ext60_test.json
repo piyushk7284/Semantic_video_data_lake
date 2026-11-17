@@ -1,0 +1,59 @@
+{
+ "test": {
+  "n_pos": 28,
+  "n_neg": 60,
+  "n_videos": 88,
+  "thr": null,
+  "tp": 7,
+  "fp": 24,
+  "fn": 35,
+  "precision": 0.22580645161290322,
+  "recall": 0.16666666666666666,
+  "f1": 0.1917808219178082,
+  "fa_videos": 8,
+  "fp_events_in_neg": 11,
+  "fa_per_hour": 27.32370046393365,
+  "video_recall": 0.25,
+  "hours": 0.8783583333333338,
+  "ci95": {
+   "precision": [
+    0.083,
+    0.4
+   ],
+   "recall": [
+    0.058,
+    0.308
+   ],
+   "fa_video_rate": [
+    0.053,
+    0.224
+   ]
+  },
+  "by_source": {
+   "UCF-Crime": {
+    "pos": 2,
+    "pos_hit": 0,
+    "neg": 27,
+    "neg_fa": 1
+   },
+   "XD-Violence": {
+    "pos": 26,
+    "pos_hit": 7,
+    "neg": 22,
+    "neg_fa": 7
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 10,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ }
+}

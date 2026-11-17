@@ -7,7 +7,7 @@ import streamlit as st
 
 from . import data, store
 
-DEFAULTS = {"min_conf": 50, "env": "Any", "cats": []}
+DEFAULTS = {"min_dur": 1.0, "min_conf": 50, "env": "Any", "cats": []}
 
 
 def cfg() -> dict:
@@ -43,6 +43,14 @@ def attach(names) -> None:
             cur.append(n)
 
 
+def use_in_chat(names) -> None:
+    """Make `names` THE current chat source(s): replace the attached list and start a fresh thread."""
+    new_thread()
+    attached().clear()
+    st.session_state.pop("viewing", None)
+    attach(list(names))
+
+
 def register_upload(files) -> list:
     """Save -> register -> attach to chat -> start ingestion immediately (background)."""
     names = []
@@ -50,6 +58,12 @@ def register_upload(files) -> list:
         p = data.save_upload(uf)
         data.start_ingest(p)
         names.append(Path(p).name)
+    # a new upload becomes THE current video: replace (not append to) the attached list and start a fresh thread,
+    # so older videos and their results no longer render in the chat
+    if names:
+        new_thread()
+        attached().clear()
+        st.session_state.pop("viewing", None)
     attach(names)
     return names
 

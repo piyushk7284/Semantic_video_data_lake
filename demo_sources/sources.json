@@ -280,6 +280,147 @@
     }
    ],
    "notes": "User-approved. Wikimedia Commons, public domain. Outdoor yard, night glare, graphic content."
+  },
+  {
+   "id": "src11",
+   "file": "weapon_nashville_church_hall_rifle.mp4",
+   "title": "Nashville 2023 CCTV, 'Church' hallway cam: gunman with rifle enters",
+   "duration_s": 15,
+   "resolution": "1280x720",
+   "source_url": "https://commons.wikimedia.org/wiki/File:2023_Nashville_School_Shooting_CCTV_Footage.webm",
+   "licence": "Public domain (Metropolitan Nashville Police Department release, via Wikimedia Commons)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person in red mask carrying a long gun (rifle) enters hallway at ~8-12 s of clip; fixed ceiling cam with OSD timestamp",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Cut t=100-115 s from a multi-camera compilation; single fixed camera in this segment; audio stripped. Distressing real event."
+  },
+  {
+   "id": "src12",
+   "file": "weapon_nashville_lobby_rifle.mp4",
+   "title": "Nashville 2023 CCTV, 'First' lobby cam: gunman with rifle",
+   "duration_s": 20,
+   "resolution": "1280x720",
+   "source_url": "https://commons.wikimedia.org/wiki/File:2023_Nashville_School_Shooting_CCTV_Footage.webm",
+   "licence": "Public domain (Metropolitan Nashville Police Department release, via Wikimedia Commons)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "gunman in red mask raising/holding rifle in lobby in first ~3 s, then walks off; fixed cam with OSD",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Cut t=115-135 s of the same compilation; audio stripped."
+  },
+  {
+   "id": "src13",
+   "file": "weapon_store_counter_handgun_robbery.mp4",
+   "title": "Convenience store armed robbery (handgun), fixed overhead cam",
+   "duration_s": 79,
+   "resolution": "600x360 (native; below 480p vertical)",
+   "source_url": "https://archive.org/details/hctvfl-Sureveillance_-_Armed_Robber_Cuffs_Cashier_Steals_1_000",
+   "licence": "Not stated (Internet Archive, Hollywood Community Television; police-released surveillance footage) - verify before redistribution",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "armed robber with handgun forcing clerk to the floor in first ~5 s, then ransacking till; fixed overhead CCTV with timestamp",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Native 600x360 is below the 720p bar; faces partly blurred by uploader."
+  },
+  {
+   "id": "neg01",
+   "file": "nonweapon_workers_tools_1.mp4",
+   "title": "Weapon-scenario NEGATIVE: workers tools 1",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/unsafe_worker__mendeley_1.mp4",
+   "licence": "CC BY 4.0 (Mendeley/Voxel51)",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg02",
+   "file": "nonweapon_workers_tools_3.mp4",
+   "title": "Weapon-scenario NEGATIVE: workers tools 3",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/unsafe_worker__mendeley_3.mp4",
+   "licence": "CC BY 4.0 (Mendeley/Voxel51)",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg03",
+   "file": "nonweapon_package_delivery_1.mp4",
+   "title": "Weapon-scenario NEGATIVE: package delivery 1",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/package_delivery__yt_1.mp4",
+   "licence": "see demo_dataset/manifest.json",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg04",
+   "file": "nonweapon_package_delivery_2.mp4",
+   "title": "Weapon-scenario NEGATIVE: package delivery 2",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/package_delivery__yt_2.mp4",
+   "licence": "see demo_dataset/manifest.json",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg05",
+   "file": "nonweapon_retail_occupancy.mp4",
+   "title": "Weapon-scenario NEGATIVE: retail occupancy",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/occupancy_retail__wikimedia_1.mp4 (first 60 s)",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg06",
+   "file": "nonweapon_parking_lot.mp4",
+   "title": "Weapon-scenario NEGATIVE: parking lot",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/parking_lot__yt_1.mp4 (first 60 s)",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg07",
+   "file": "nonweapon_night_intrusion_sapol_1.mp4",
+   "title": "Weapon-scenario NEGATIVE: night intrusion sapol 1",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/night_intrusion__sapol_1.mp4",
+   "licence": "CC BY (YouTube CC flag)",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg08",
+   "file": "nonweapon_stranger_near_vehicle.mp4",
+   "title": "Weapon-scenario NEGATIVE: stranger near vehicle",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/stranger_near_vehicle__ring_1.mp4",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg09",
+   "file": "nonweapon_indoor_fall_staged.mp4",
+   "title": "Weapon-scenario NEGATIVE: indoor fall staged",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/fall_staged__gmdcsa24_1.mp4",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
   }
  ],
  "total_size_mb": 683.7,

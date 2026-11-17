@@ -36,7 +36,7 @@ SPECS: dict[int, Spec] = {
     3: S(C.rule_new_person, ["coco"], _T + ("gallery",), "implemented", "Enrolment-based: a person track matching no enrolled known person (face tier + weak body tier) is a stranger; needs a gallery linked to the source, emits nothing without one. Verified by the identity resolver (enrolment), not by the image verifier."),
     4: S(C.rule_door, ["coco"], ("roi_config",), "implemented", "Frame-diff of the door/window ROI vs baseline while no person overlaps; whole-frame fallback is noisy."),
     5: S(C.rule_package, ["coco"], _T, "proxy", "Only COCO bags (backpack/handbag/suitcase) count as packages; no box class."),
-    6: S(C.rule_fall, ["pose"], _T + ("pose",), "implemented", "Pose/bbox upright->lying within 2.5s then stays lying >=2s."),
+    6: S(C.rule_fall, ["pose"], _T + ("pose",), "implemented", "Multi-cue v2 (rules_fall.py): yolov8n-pose + COCO persons at 6 fps; fall velocity + upright->lying transition (torso angle, aspect, box-height collapse) + lying persistence + bed/sofa and scene-cut suppression; then the CLIP verifier.", sample_fps=6.0),
     7: S(C.rule_fall, ["pose"], _T + ("pose",), "proxy", "Heart-attack/distress is not directly visible: reuses abrupt-collapse rule."),
     8: S(C.rule_sleep, ["pose"], _T + ("pose",), "implemented", "Lying and nearly motionless >=20s. Restlessness/apnea are NOT measured."),
     9: S(C.rule_audio, [], ("audio",), "proxy", "Audio-track tagger (EfficientAT/AudioSet 'Baby cry'); audio-only evidence, verified by the audio tagger's own probability."),
@@ -87,8 +87,16 @@ from .rules_audio import rule_audio as _rule_audio   # trained audio tagger (cry
 SPECS[9].rule = SPECS[37].rule = _rule_audio
 
 from . import rules_person as _rp   # person-safety rules (fall 6, collapse 10, PPE 41, forklift 43); 42 stays in candidates
-SPECS[6].rule = SPECS[10].rule = _rp.rule_fall
+from . import rules_fall as _rf   # fall (6): multi-cue v2 (velocity + posture change + lying persistence + furniture suppression)
+SPECS[10].rule = _rp.rule_fall
+SPECS[6].rule = _rf.rule_fall_v2
 SPECS[6].passes = SPECS[10].passes = ("coco", "pose")           # fall rule fuses pose + COCO persons
+from . import rules_fight as _rfi   # fight (30): pose-interaction + limb motion energy (lake/fight.py); CLIP only as the 2nd-stage verifier
+SPECS[30].rule = _rfi.rule_fight
+SPECS[30].passes = ("coco", "pose")
+SPECS[30].status = "implemented"
+SPECS[30].defaults = {**SPECS[30].defaults, "sample_fps": 6.0}
+SPECS[30].note = "Two+ people in close contact with fast articulated limb motion and limbs entering the other person's box, sustained >= ~1.5 s (yolov8n-pose, 6 fps); the CLIP verifier is only the second stage. Crowd/low-res footage is weak."
 SPECS[41].rule = _rp.rule_ppe
 SPECS[43].rule = _rp.rule_forklift
 SPECS[43].passes = ("coco", "forklift")                          # 'forklift' pass is registered by rules_person, not in ALL_PASSES
@@ -104,7 +112,24 @@ SPECS[32].note = "Calibrated only: needs px_per_meter(_rows) + speed_limit_kmh i
 SPECS[33].note = "Calibrated only: needs lane_direction/lanes in config; flow inference removed."
 SPECS[31].note = "Only when plates are >= ~100px (vehicle >= 400px wide): otherwise UNAVAILABLE. Apple Vision OCR on the lower vehicle crop."
 SPECS[28].note = "Upright person stays >=30s within a 0.25-frame extent; seated / at-workstation people, frozen boxes and (optional) excluded zones are filtered; optional dwell zones."
-SPECS[29].note = "COCO bag static and unattended (no person within radius, none overlapping) >=20s on a FIXED camera (moving-camera footage is refused)."
+from . import flags as _flags   # weapon flag tiers (27) + body-height dwell rule (28)
+SPECS[27].passes = ("weapon", "coco")        # tiered flags need person boxes for the hand-zone context
+SPECS[27].note = ("FLAG tier only (never a validated alert): specialist weights/weapon_yolov8_cctv.pt hits, temporal voting inside 3 s and "
+                  "hand-zone context -> 'possible'/'probable' weapon flag, then a CLIP weapon-vs-phone/tool check at a looser flag threshold. "
+                  "weapon_mode='strict'/'flag_any' keep the legacy rules.")
+SPECS[19].rule = SPECS[26].rule = _flags.rule_intrusion
+SPECS[19].note = "Person TRACK (>=3 s, >=3 hits, mean conf>=0.4, height>=0.12) in a low-light scene (time-of-day rule), or zone entry/line crossing when configured; then the CLIP verifier."
+SPECS[26].note = "Virtual fence: REQUIRES a configured roi polygon or line (no zone = nothing to violate = no candidates); a track must start outside and stay inside >=1 s (or cross the line); then the CLIP verifier."
+SPECS[26].needs = ("tracks", "roi_config")
+SPECS[29].note = "COCO bag static and unattended (no person within radius, none overlapping) >=20s on a FIXED camera (moving-camera footage is refused). Experimental opt-in: config abandoned_mode='static' uses the class-agnostic dual-background static-object detector (not validated: dev recall 1/4, test 0/2)."
+_rule29_coco = SPECS[29].rule
+
+
+def _rule29(obs, cfg, sid):
+    return _flags.rule_abandoned_static(obs, cfg, sid) if cfg.get("abandoned_mode") == "static" else _rule29_coco(obs, cfg, sid)
+
+
+SPECS[29].rule = _rule29
 SPECS[35].note = "COCO classes only (car/truck/bus/motorcycle/bicycle); per-type event windows and counts; EV/sub-type not observable."
 SPECS[39].note = "Crowd DENSITY (persons per m2 with roi_area_m2, else per frame-area) over a threshold for >=4s; not the withdrawn 'occupancy' (20)."
 SPECS[5].note = "Person visit then a COCO bag-class object or a residual blob remains >=6s on a fixed camera; parcel class is not recognised."

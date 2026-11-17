@@ -1,0 +1,136 @@
+{
+ "dev": {
+  "n_pos": 40,
+  "n_neg": 40,
+  "n_videos": 80,
+  "thr": null,
+  "tp": 10,
+  "fp": 12,
+  "fn": 30,
+  "precision": 0.45454545454545453,
+  "recall": 0.25,
+  "f1": 0.3225806451612903,
+  "fa_videos": 7,
+  "fp_events_in_neg": 7,
+  "fa_per_hour": 33.87746395814251,
+  "video_recall": 0.25,
+  "hours": 0.35421777777777774,
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 10,
+    "pos_hit": 2,
+    "neg": 6,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 2,
+    "pos_hit": 0,
+    "neg": 2,
+    "neg_fa": 1
+   },
+   "GMDCSA24": {
+    "pos": 10,
+    "pos_hit": 3,
+    "neg": 6,
+    "neg_fa": 0
+   },
+   "OmniFall OF-": {
+    "pos": 9,
+    "pos_hit": 0,
+    "neg": 6,
+    "neg_fa": 1
+   },
+   "UR Fall": {
+    "pos": 9,
+    "pos_hit": 5,
+    "neg": 5,
+    "neg_fa": 3
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 1
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 1
+   }
+  }
+ },
+ "test": {
+  "n_pos": 40,
+  "n_neg": 40,
+  "n_videos": 80,
+  "thr": null,
+  "tp": 14,
+  "fp": 7,
+  "fn": 26,
+  "precision": 0.6666666666666666,
+  "recall": 0.35,
+  "f1": 0.4590163934426229,
+  "fa_videos": 3,
+  "fp_events_in_neg": 3,
+  "fa_per_hour": 16.19006623792973,
+  "video_recall": 0.35,
+  "hours": 0.4323638888888888,
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 10,
+    "pos_hit": 3,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 3,
+    "neg": 5,
+    "neg_fa": 1
+   },
+   "GMDCSA24": {
+    "pos": 9,
+    "pos_hit": 5,
+    "neg": 5,
+    "neg_fa": 1
+   },
+   "OmniFall OF-": {
+    "pos": 9,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 1
+   },
+   "UR Fall": {
+    "pos": 9,
+    "pos_hit": 3,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   }
+  }
+ }
+}

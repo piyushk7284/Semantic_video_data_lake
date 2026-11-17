@@ -122,7 +122,7 @@ function draw() {
 }
 function loop() {
   draw();
-  if (vid && state.event && vid.currentTime >= state.event.end - 0.03 && !vid.paused) vid.pause();
+  if (vid && state.event && vid.currentTime >= (state.event.play_end ?? state.event.end) - 0.03 && !vid.paused) vid.pause();
   raf = vid && !vid.paused ? requestAnimationFrame(loop) : 0;
 }
 function startLoop() { if (!raf) raf = requestAnimationFrame(loop); }
@@ -159,9 +159,10 @@ function showEvent(e) {
   $('#stage video')?.remove();
   vid = document.createElement('video');
   vid.controls = true; vid.muted = true; vid.playsInline = true; vid.preload = 'metadata';
-  vid.src = `/media/video/${encodeURIComponent(e.video_id)}#t=${e.start},${e.end}`;
-  vid.addEventListener('loadedmetadata', () => { if (vid.currentTime < e.start - 0.1 || vid.currentTime > e.end) vid.currentTime = e.start; draw(); });
-  vid.addEventListener('play', () => { if (vid.currentTime >= e.end - 0.05) vid.currentTime = e.start; startLoop(); });
+  const ps = e.play_start ?? e.start, pe = e.play_end ?? e.end;
+  vid.src = `/media/video/${encodeURIComponent(e.video_id)}#t=${ps},${pe}`;
+  vid.addEventListener('loadedmetadata', () => { if (vid.currentTime < ps - 0.1 || vid.currentTime > pe) vid.currentTime = ps; draw(); });
+  vid.addEventListener('play', () => { if (vid.currentTime >= pe - 0.05) vid.currentTime = ps; startLoop(); });
   for (const ev of ['seeked', 'timeupdate', 'pause']) vid.addEventListener(ev, draw);
   $('#stage').prepend(vid);
   renderVerdict(e.verification);
@@ -182,7 +183,7 @@ function renderVerdict(v) {
   el.hidden = false;
   el.innerHTML = `<span class="badge ${ok ? 'ok' : 'bad'}">${esc(v.verdict)}</span> <span class="badge">confidence ${(+v.confidence || 0).toFixed(2)}</span><p style="margin:8px 0 0">${esc(v.reason)}</p>`;
 }
-$('#replayBtn').onclick = () => { if (vid) { vid.currentTime = state.event.start; vid.play(); } };
+$('#replayBtn').onclick = () => { if (vid) { vid.currentTime = state.event.play_start ?? state.event.start; vid.play(); } };
 $('#tl').onclick = (ev) => {
   const m = ev.target.closest('i[data-e]'); if (!m) return;
   if (state.event?.alert) { const k = state.shown.findIndex((a) => a.alert_id === m.dataset.e); if (k >= 0) openAlert(k); return; }

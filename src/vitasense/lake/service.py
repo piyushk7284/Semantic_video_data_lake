@@ -54,6 +54,7 @@ import json
 import logging
 import os
 import threading
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -162,10 +163,50 @@ def row_to_event(r: dict) -> dict:
     return _jsonable(ev)
 
 
-def search(query: str, video_id: Optional[str] = None, min_rel: float = 50.0, limit: int = 12) -> list:
+DISPLAY_PAD = 1.25      # seconds of context on each side of a clip
+DISPLAY_MIN_LEN = 3.0   # shortest clip we show
+SEARCH_MIN_DUR = 1.0    # default minimum merged event length for search (alerts use 0)
+
+
+def display_window(start: float, end: float, video_dur: Optional[float] = None,
+                   pad: float = DISPLAY_PAD, min_len: float = DISPLAY_MIN_LEN) -> tuple:
+    """(start, end) to PLAY for an event: padded each side, at least `min_len` long, clamped to [0, video_dur].
+    Short events are centred; when a bound is hit the window slides to keep the length."""
+    s, e = float(start), max(float(end), float(start))
+    s, e = s - pad, e + pad
+    if e - s < min_len:
+        mid = (s + e) / 2.0
+        s, e = mid - min_len / 2.0, mid + min_len / 2.0
+    if s < 0:
+        e, s = e - s, 0.0
+    if video_dur and video_dur > 0:
+        if e > video_dur:
+            s, e = max(0.0, s - (e - video_dur)), float(video_dur)
+    return round(s, 2), round(e, 2)
+
+
+@lru_cache(maxsize=256)
+def _video_dur(path: str) -> float:
+    try:
+        return _duration(path) if path and os.path.isfile(path) else 0.0
+    except Exception:
+        return 0.0
+
+
+def search(query: str, video_id: Optional[str] = None, min_rel: float = 50.0, limit: int = 12,
+           min_dur: float = SEARCH_MIN_DUR, label_pack: Optional[str] = None) -> list:
+    """Search events. `min_dur` drops merged events shorter than that many seconds (alerts pass 0).
+    `label_pack` (per-source pack id; default env VITASENSE_LABEL_PACK) selects the label allow-list.
+    Each event also carries play_start/play_end: the padded, min-length, clamped display window."""
     lake = get_lake()
-    rows = lake.search_lake(query=query, limit=limit, video_id=video_id, min_relevance=min_rel)
-    return [row_to_event(r) for r in rows]
+    rows = lake.search_lake(query=query, limit=limit, video_id=video_id, min_relevance=min_rel, min_dur=min_dur,
+                            label_pack=label_pack)
+    out = []
+    for r in rows:
+        ev = row_to_event(r)
+        ev["play_start"], ev["play_end"] = display_window(ev["start"], ev["end"], _video_dur(ev["video_path"]))
+        out.append(ev)
+    return out
 
 
 def list_videos() -> list:

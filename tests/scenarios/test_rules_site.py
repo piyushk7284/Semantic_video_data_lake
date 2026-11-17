@@ -190,8 +190,9 @@ def test_loiter_frozen_box_and_workstation_and_zones():
 
 
 def test_specs_hooked_and_registry_gate():
-    for sid in (34, 35, 39, 29, 5, 32, 33, 31, 28):
+    for sid in (34, 35, 39, 5, 32, 33, 31, 28):
         assert SPECS[sid].rule.__wrapped__ is R.RULES[sid]
+    assert SPECS[29].rule.__wrapped__.__name__ == "_rule29"       # wrapper: COCO rule by default, static detector opt-in
     for sid in (34, 35, 39, 29, 5, 32, 33, 31):
         assert enabled.status(sid) in ("candidate", "validated")
 

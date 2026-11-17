@@ -16,7 +16,7 @@ def _ev(i, score):
 
 
 @pytest.fixture
-def app(tmp_path, monkeypatch):
+def app(tmp_path, monkeypatch, enable_6_19):
     import streamlit as st
     from vitasense.lake import service
     from vitasense.ui import data
@@ -42,7 +42,7 @@ def app(tmp_path, monkeypatch):
                                                           "n_events": 3, "classes": ["person"], "thumb_path": ""},
                                                          {"video_id": "demo_clip.mp4", "video_path": str(demo / "demo_clip.mp4"),
                                                           "duration": 5.0, "n_events": 2, "classes": [], "thumb_path": ""}])
-    monkeypatch.setattr(service, "search", lambda q, video_id=None, min_rel=0, limit=12:
+    monkeypatch.setattr(service, "search", lambda q, video_id=None, min_rel=0, limit=12, min_dur=1.0:
                         calls.append(q) or [_ev(1, 90.0), _ev(2, 40.0)])
     st.cache_resource.clear()
     st.cache_data.clear()
@@ -209,3 +209,25 @@ def test_secondary_job_and_scenarios_dialog(app, monkeypatch):
     assert store.get_source("demo_clip.mp4")["scenarios"] == [4]
     assert calls == [("sec", [4], set()), ("run", [4])]
     assert data.scan_job("demo_clip.mp4")["status"] == "done"
+
+
+def test_register_upload_replaces_attached_and_resets_chat(monkeypatch):
+    import streamlit as st
+    from vitasense.ui import actions, data
+    monkeypatch.setattr(st, "session_state", {"sel_list": ["old.mp4"], "msgs": [{"role": "user"}], "inv_id": "i1", "viewing": "old.mp4"})
+    monkeypatch.setattr(data, "save_upload", lambda uf: f"/up/{uf}")
+    monkeypatch.setattr(data, "start_ingest", lambda p: True)
+    assert actions.register_upload(["new.mp4"]) == ["new.mp4"]
+    ss = st.session_state
+    assert ss["sel_list"] == ["new.mp4"]                       # replaced, not appended
+    assert "msgs" not in ss and "inv_id" not in ss and "viewing" not in ss   # fresh thread
+
+
+def test_use_in_chat_resets_thread_and_attaches_only_given(monkeypatch):
+    import streamlit as st
+    from vitasense.ui import actions
+    monkeypatch.setattr(st, "session_state", {"sel_list": ["old.mp4"], "msgs": [{"role": "user"}], "inv_id": "i1", "viewing": "old.mp4"})
+    actions.use_in_chat(["existing.mp4"])
+    ss = st.session_state
+    assert ss["sel_list"] == ["existing.mp4"]
+    assert "msgs" not in ss and "inv_id" not in ss and "viewing" not in ss

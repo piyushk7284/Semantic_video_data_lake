@@ -1,0 +1,95 @@
+{
+ "nonweapon_indoor_fall_staged.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "nonweapon_night_intrusion_sapol_1.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "nonweapon_package_delivery_1.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "nonweapon_package_delivery_2.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": [
+   0.313
+  ]
+ },
+ "nonweapon_parking_lot.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "nonweapon_retail_occupancy.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": [
+   0.209,
+   0.466,
+   0.786,
+   0.778
+  ]
+ },
+ "nonweapon_stranger_near_vehicle.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "nonweapon_workers_tools_1.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "nonweapon_workers_tools_3.mp4": {
+  "expect": "none",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": []
+ },
+ "weapon_nashville_church_hall_rifle.mp4": {
+  "expect": "flag",
+  "alerts": 0,
+  "flags": [
+   {
+    "t": [
+     9.0,
+     9.0
+    ],
+    "tier": "possible",
+    "clip": 0.968,
+    "label": "POSSIBLE WEAPON (low confidence, unverified flag)"
+   }
+  ],
+  "rejected_scores": []
+ },
+ "weapon_nashville_lobby_rifle.mp4": {
+  "expect": "flag",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": [
+   0.449
+  ]
+ },
+ "weapon_store_counter_handgun_robbery.mp4": {
+  "expect": "flag",
+  "alerts": 0,
+  "flags": [],
+  "rejected_scores": [
+   0.277
+  ]
+ }
+}

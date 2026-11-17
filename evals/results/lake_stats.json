@@ -1,0 +1,569 @@
+{
+ "db": "demo_lancedb",
+ "rows": 2874,
+ "overall": {
+  "n": 2874,
+  "p10": 0.0,
+  "p25": 0.2,
+  "p50": 2.6,
+  "p75": 15.755,
+  "p90": 19.8,
+  "share_lt_short": 0.4561586638830898,
+  "share_zero": 0.220946416144746,
+  "short": 2.0
+ },
+ "per_class": [
+  {
+   "cls": "car",
+   "n": 975,
+   "median_s": 3.8,
+   "share_lt_2s": 0.38461538461538464,
+   "share_zero": 0.08205128205128205,
+   "n_small_box": 336,
+   "small_share": 0.3446153846153846,
+   "small_median_s": 1.5
+  },
+  {
+   "cls": "person",
+   "n": 537,
+   "median_s": 1.8,
+   "share_lt_2s": 0.5176908752327747,
+   "share_zero": 0.3258845437616387,
+   "n_small_box": 114,
+   "small_share": 0.2122905027932961,
+   "small_median_s": 1.8
+  },
+  {
+   "cls": "truck",
+   "n": 173,
+   "median_s": 2.4,
+   "share_lt_2s": 0.42196531791907516,
+   "share_zero": 0.10404624277456648,
+   "n_small_box": 28,
+   "small_share": 0.16184971098265896,
+   "small_median_s": 16.6
+  },
+  {
+   "cls": "fire",
+   "n": 151,
+   "median_s": 0.0,
+   "share_lt_2s": 0.7483443708609272,
+   "share_zero": 0.6754966887417219,
+   "n_small_box": 115,
+   "small_share": 0.7615894039735099,
+   "small_median_s": 0.0
+  },
+  {
+   "cls": "chair",
+   "n": 149,
+   "median_s": 19.8,
+   "share_lt_2s": 0.14093959731543623,
+   "share_zero": 0.026845637583892617,
+   "n_small_box": 31,
+   "small_share": 0.2080536912751678,
+   "small_median_s": 19.8
+  },
+  {
+   "cls": "smoke",
+   "n": 143,
+   "median_s": 1.8,
+   "share_lt_2s": 0.5314685314685315,
+   "share_zero": 0.3706293706293706,
+   "n_small_box": 11,
+   "small_share": 0.07692307692307693,
+   "small_median_s": 14.8
+  },
+  {
+   "cls": "weapon",
+   "n": 138,
+   "median_s": 0.0,
+   "share_lt_2s": 0.7898550724637681,
+   "share_zero": 0.6594202898550725,
+   "n_small_box": 60,
+   "small_share": 0.43478260869565216,
+   "small_median_s": 0.0
+  },
+  {
+   "cls": "gloves",
+   "n": 74,
+   "median_s": 0.8999999999999999,
+   "share_lt_2s": 0.6621621621621622,
+   "share_zero": 0.36486486486486486,
+   "n_small_box": 23,
+   "small_share": 0.3108108108108108,
+   "small_median_s": 0.6
+  },
+  {
+   "cls": "suitcase",
+   "n": 56,
+   "median_s": 8.4,
+   "share_lt_2s": 0.35714285714285715,
+   "share_zero": 0.08928571428571429,
+   "n_small_box": 25,
+   "small_share": 0.44642857142857145,
+   "small_median_s": 18.4
+  },
+  {
+   "cls": "tv",
+   "n": 54,
+   "median_s": 4.300000000000001,
+   "share_lt_2s": 0.3888888888888889,
+   "share_zero": 0.16666666666666666,
+   "n_small_box": 24,
+   "small_share": 0.4444444444444444,
+   "small_median_s": 5.0
+  },
+  {
+   "cls": "dog",
+   "n": 53,
+   "median_s": 1.8,
+   "share_lt_2s": 0.5471698113207547,
+   "share_zero": 0.11320754716981132,
+   "n_small_box": 1,
+   "small_share": 0.018867924528301886,
+   "small_median_s": 0.2
+  },
+  {
+   "cls": "traffic light",
+   "n": 49,
+   "median_s": 10.8,
+   "share_lt_2s": 0.10204081632653061,
+   "share_zero": 0.02040816326530612,
+   "n_small_box": 27,
+   "small_share": 0.5510204081632653,
+   "small_median_s": 16.2
+  },
+  {
+   "cls": "motorcycle",
+   "n": 35,
+   "median_s": 1.2,
+   "share_lt_2s": 0.5142857142857142,
+   "share_zero": 0.14285714285714285,
+   "n_small_box": 3,
+   "small_share": 0.08571428571428572,
+   "small_median_s": 1.2
+  },
+  {
+   "cls": "cell phone",
+   "n": 32,
+   "median_s": 1.0,
+   "share_lt_2s": 0.75,
+   "share_zero": 0.1875,
+   "n_small_box": 24,
+   "small_share": 0.75,
+   "small_median_s": 0.7
+  },
+  {
+   "cls": "laptop",
+   "n": 32,
+   "median_s": 19.8,
+   "share_lt_2s": 0.1875,
+   "share_zero": 0.03125,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "couch",
+   "n": 24,
+   "median_s": 19.8,
+   "share_lt_2s": 0.20833333333333334,
+   "share_zero": 0.0,
+   "n_small_box": 4,
+   "small_share": 0.16666666666666666,
+   "small_median_s": 0.6
+  },
+  {
+   "cls": "bowl",
+   "n": 19,
+   "median_s": 8.0,
+   "share_lt_2s": 0.15789473684210525,
+   "share_zero": 0.05263157894736842,
+   "n_small_box": 18,
+   "small_share": 0.9473684210526315,
+   "small_median_s": 8.3
+  },
+  {
+   "cls": "handbag",
+   "n": 19,
+   "median_s": 11.6,
+   "share_lt_2s": 0.3157894736842105,
+   "share_zero": 0.05263157894736842,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "helmet",
+   "n": 19,
+   "median_s": 0.0,
+   "share_lt_2s": 0.9473684210526315,
+   "share_zero": 0.8421052631578947,
+   "n_small_box": 10,
+   "small_share": 0.5263157894736842,
+   "small_median_s": 0.0
+  },
+  {
+   "cls": "bench",
+   "n": 14,
+   "median_s": 7.1,
+   "share_lt_2s": 0.21428571428571427,
+   "share_zero": 0.07142857142857142,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "bicycle",
+   "n": 11,
+   "median_s": 19.8,
+   "share_lt_2s": 0.2727272727272727,
+   "share_zero": 0.09090909090909091,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "airplane",
+   "n": 10,
+   "median_s": 5.999999999999999,
+   "share_lt_2s": 0.5,
+   "share_zero": 0.2,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "refrigerator",
+   "n": 10,
+   "median_s": 12.31,
+   "share_lt_2s": 0.3,
+   "share_zero": 0.2,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "backpack",
+   "n": 9,
+   "median_s": 6.2,
+   "share_lt_2s": 0.3333333333333333,
+   "share_zero": 0.1111111111111111,
+   "n_small_box": 1,
+   "small_share": 0.1111111111111111,
+   "small_median_s": 0.2
+  },
+  {
+   "cls": "bottle",
+   "n": 9,
+   "median_s": 1.0,
+   "share_lt_2s": 0.5555555555555556,
+   "share_zero": 0.0,
+   "n_small_box": 4,
+   "small_share": 0.4444444444444444,
+   "small_median_s": 0.8
+  },
+  {
+   "cls": "potted plant",
+   "n": 8,
+   "median_s": 14.8,
+   "share_lt_2s": 0.125,
+   "share_zero": 0.125,
+   "n_small_box": 1,
+   "small_share": 0.125,
+   "small_median_s": 0.0
+  },
+  {
+   "cls": "toothbrush",
+   "n": 8,
+   "median_s": 4.005,
+   "share_lt_2s": 0.5,
+   "share_zero": 0.5,
+   "n_small_box": 8,
+   "small_share": 1.0,
+   "small_median_s": 4.005
+  },
+  {
+   "cls": "safety_shoe",
+   "n": 7,
+   "median_s": 0.0,
+   "share_lt_2s": 0.8571428571428571,
+   "share_zero": 0.8571428571428571,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "cup",
+   "n": 6,
+   "median_s": 1.2999999999999998,
+   "share_lt_2s": 0.5,
+   "share_zero": 0.16666666666666666,
+   "n_small_box": 6,
+   "small_share": 1.0,
+   "small_median_s": 1.2999999999999998
+  },
+  {
+   "cls": "dining table",
+   "n": 6,
+   "median_s": 6.1,
+   "share_lt_2s": 0.0,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "vest",
+   "n": 6,
+   "median_s": 0.0,
+   "share_lt_2s": 1.0,
+   "share_zero": 1.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "tie",
+   "n": 5,
+   "median_s": 1.0,
+   "share_lt_2s": 0.6,
+   "share_zero": 0.2,
+   "n_small_box": 1,
+   "small_share": 0.2,
+   "small_median_s": 3.0
+  },
+  {
+   "cls": "book",
+   "n": 4,
+   "median_s": 4.999999999999999,
+   "share_lt_2s": 0.5,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "microwave",
+   "n": 4,
+   "median_s": 14.600000000000001,
+   "share_lt_2s": 0.0,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "sink",
+   "n": 4,
+   "median_s": 18.42,
+   "share_lt_2s": 0.25,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "toilet",
+   "n": 4,
+   "median_s": 12.32,
+   "share_lt_2s": 0.25,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "bird",
+   "n": 3,
+   "median_s": 0.0,
+   "share_lt_2s": 1.0,
+   "share_zero": 1.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "bus",
+   "n": 2,
+   "median_s": 0.8,
+   "share_lt_2s": 1.0,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "clock",
+   "n": 2,
+   "median_s": 0.2,
+   "share_lt_2s": 1.0,
+   "share_zero": 0.5,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "hair drier",
+   "n": 2,
+   "median_s": 2.1,
+   "share_lt_2s": 0.5,
+   "share_zero": 0.5,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "mask",
+   "n": 2,
+   "median_s": 0.0,
+   "share_lt_2s": 1.0,
+   "share_zero": 1.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "stop sign",
+   "n": 2,
+   "median_s": 5.109999999999999,
+   "share_lt_2s": 0.0,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "bed",
+   "n": 1,
+   "median_s": 4.8,
+   "share_lt_2s": 0.0,
+   "share_zero": 0.0,
+   "n_small_box": 1,
+   "small_share": 1.0,
+   "small_median_s": 4.8
+  },
+  {
+   "cls": "cat",
+   "n": 1,
+   "median_s": 0.0,
+   "share_lt_2s": 1.0,
+   "share_zero": 1.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  },
+  {
+   "cls": "remote",
+   "n": 1,
+   "median_s": 0.6,
+   "share_lt_2s": 1.0,
+   "share_zero": 0.0,
+   "n_small_box": 1,
+   "small_share": 1.0,
+   "small_median_s": 0.6
+  },
+  {
+   "cls": "skis",
+   "n": 1,
+   "median_s": 0.2,
+   "share_lt_2s": 1.0,
+   "share_zero": 0.0,
+   "n_small_box": 0,
+   "small_share": 0.0,
+   "small_median_s": null
+  }
+ ],
+ "per_track_id_range": [
+  {
+   "range": "0-10",
+   "n": 393,
+   "median_s": 19.8,
+   "share_lt_2s": 0.058524173027989825,
+   "share_zero": 0.017811704834605598
+  },
+  {
+   "range": "10-100",
+   "n": 412,
+   "median_s": 16.4,
+   "share_lt_2s": 0.17718446601941748,
+   "share_zero": 0.055825242718446605
+  },
+  {
+   "range": "100-1000",
+   "n": 806,
+   "median_s": 2.2,
+   "share_lt_2s": 0.45905707196029777,
+   "share_zero": 0.10173697270471464
+  },
+  {
+   "range": "1000-20000",
+   "n": 541,
+   "median_s": 1.4,
+   "share_lt_2s": 0.55637707948244,
+   "share_zero": 0.1367837338262477
+  },
+  {
+   "range": "20000-1000000000",
+   "n": 722,
+   "median_s": 0.0,
+   "share_lt_2s": 0.7534626038781164,
+   "share_zero": 0.6218836565096952
+  }
+ ],
+ "small_box_area_thr": 0.005,
+ "small_box_class_histogram": {
+  "car": 336,
+  "fire": 115,
+  "person": 114,
+  "weapon": 60,
+  "chair": 31,
+  "truck": 28,
+  "traffic light": 27,
+  "suitcase": 25,
+  "tv": 24,
+  "cell phone": 24,
+  "gloves": 23,
+  "bowl": 18,
+  "smoke": 11,
+  "helmet": 10,
+  "toothbrush": 8,
+  "cup": 6,
+  "couch": 4,
+  "bottle": 4,
+  "motorcycle": 3,
+  "potted plant": 1
+ },
+ "class_histogram": {
+  "car": 975,
+  "person": 537,
+  "truck": 173,
+  "fire": 151,
+  "chair": 149,
+  "smoke": 143,
+  "weapon": 138,
+  "gloves": 74,
+  "suitcase": 56,
+  "tv": 54,
+  "dog": 53,
+  "traffic light": 49,
+  "motorcycle": 35,
+  "laptop": 32,
+  "cell phone": 32,
+  "couch": 24,
+  "helmet": 19,
+  "bowl": 19,
+  "handbag": 19,
+  "bench": 14,
+  "bicycle": 11,
+  "refrigerator": 10,
+  "airplane": 10,
+  "backpack": 9,
+  "bottle": 9,
+  "toothbrush": 8,
+  "potted plant": 8,
+  "safety_shoe": 7,
+  "cup": 6,
+  "vest": 6
+ }
+}

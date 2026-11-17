@@ -148,11 +148,12 @@ def test_no_detector_scenarios_never_produce_candidates():
 def test_weapon_rule_persistence_and_flag_any_mode():
     w = lambda t, c=0.6: Det(t=t, cls="weapon", conf=c, box=(.4, .4, .5, .5), tid=-1)
     o = mkobs([w(1.0), w(1.5), w(2.0)], "weapon")
-    c = run(27, o)
+    S = {"weapon_mode": "strict"}              # legacy rules; the default is now the tiered flag (tests/scenarios/test_flags.py)
+    c = run(27, o, S)
     assert len(c) == 1 and c[0].meta["hits"] == 3 and c[0].meta["span"] >= 1.0
-    assert run(27, mkobs([w(1.0), w(1.5)], "weapon")) == []                      # < 3 hits
-    assert run(27, mkobs([w(1.0), w(1.2), w(1.4)], "weapon")) == []              # < 1 s
-    assert run(27, mkobs([w(1.0, 0.45)] * 1, "weapon")) == []                    # conf < 0.5
+    assert run(27, mkobs([w(1.0), w(1.5)], "weapon"), S) == []                      # < 3 hits
+    assert run(27, mkobs([w(1.0), w(1.2), w(1.4)], "weapon"), S) == []              # < 1 s
+    assert run(27, mkobs([w(1.0, 0.45)] * 1, "weapon"), S) == []                    # conf < 0.5
     assert len(run(27, mkobs([w(1.0)], "weapon"), {"weapon_mode": "flag_any"})) == 1
 
 

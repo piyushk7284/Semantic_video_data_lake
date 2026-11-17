@@ -12,6 +12,7 @@ def render() -> None:
     with mid:
         st.markdown('<div class="bl-h">Settings</div>', unsafe_allow_html=True)
         c["min_conf"] = st.slider("Default confidence (%)", 0, 100, int(c["min_conf"]), 1, key="set_conf")
+        c["min_dur"] = st.slider("Minimum clip length in search (s)", 0.0, 5.0, float(c.get("min_dur", 1.0)), 0.5, key="set_mindur")
         st.caption("Accuracy mode: not available in this build (the lake service exposes no accuracy parameter).")
         if st.button("Save defaults", type="primary", key="set_save"):
             actions.save_cfg()

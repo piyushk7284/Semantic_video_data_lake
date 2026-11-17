@@ -803,11 +803,28 @@ def rule_ppe(obs, cfg, sid):
     return out
 
 
+def _rule_weapon_tiered(obs, cfg, sid):
+    """Default: confidence-tiered 'possible/probable weapon' FLAGS (scenarios/flags.py): temporal voting + hand-zone context.
+    Candidates are flag_only; the verifier turns them into verdict 'flag' (never a validated alert)."""
+    from . import flags as F
+    # person context: COCO persons, plus the specialist weapon model's own 'person' class (it sees dark/low-res people COCO misses)
+    persons = [d for d in obs.dets.get("coco", []) if d.cls == "person"] + [d for d in obs.dets.get("weapon", []) if d.cls.lower() == "person"]
+    out = []
+    for f in F.weapon_flags(obs.dets.get("weapon", []), persons, {k: v for k, v in cfg.items() if k in F.DEFAULTS}):
+        sc = {"probable": 0.7, "possible": 0.4}[f["tier"]] + 0.2 * f["max_conf"]
+        out.append(_mk(sid, obs, f["start"], f["end"], sc, f"{F.WEAPON_FLAG_LABEL[f['tier']]}: {f['why']}", box=f["box"],
+                       detector="weapon", detector_conf=f["max_conf"], mode="tiered", tier=f["tier"], flag_only=True,
+                       flag_label=F.WEAPON_FLAG_LABEL[f["tier"]], hits=f["votes"], ctx_votes=f["ctx_votes"]))
+    return out
+
+
 def rule_weapon(obs, cfg, sid):
     """Specialist weapon detector (weights/weapon_yolov8_cctv.pt) with temporal persistence.
     strict (default): conf >= weapon_conf (0.5), >= weapon_min_hits (3) distinct sample times spanning >= weapon_min_span (1.0 s).
     weapon_mode='flag_any': any single confirmed hit (conf >= weapon_any_conf, default 0.6) is flagged (more recall, less precision).
     The CLIP verifier (verifier.py) then has to agree before an alert is emitted."""
+    if cfg.get("weapon_mode", "tiered") == "tiered":
+        return _rule_weapon_tiered(obs, cfg, sid)
     flag_any = cfg.get("weapon_mode", "strict") == "flag_any"
     conf = cfg.get("weapon_any_conf", 0.6) if flag_any else cfg.get("weapon_conf", 0.5)
     hits = sorted([d for d in obs.dets.get("weapon", []) if d.cls.lower() == "weapon" and d.conf >= conf], key=lambda d: d.t)

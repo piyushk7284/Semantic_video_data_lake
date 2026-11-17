@@ -45,9 +45,15 @@ def test_collapse_needs_long_stay_and_no_recovery():
 
 
 def test_frame_edge_clipped_box_is_not_lying():
+    # left / right / top clipped boxes: aspect/pose are meaningless -> unreadable
+    for box in [(0.0, 0.5, 0.5, 0.7), (0.5, 0.5, 1.0, 0.7), (0.25, 0.0, 0.75, 0.2)]:
+        d = D(0, "person", 0.5, 0.9, 0.5, 0.2)
+        d.box = box
+        assert RP.posture(d) is None
+    # bottom-touching (person lying/standing close to the camera): still readable
     d = D(0, "person", 0.5, 0.9, 0.5, 0.2)
     d.box = (0.25, 0.8, 0.75, 1.0)
-    assert RP.posture(d) is None
+    assert RP.posture(d) == "lying"
 
 
 def ppe_scene(person_helmet):

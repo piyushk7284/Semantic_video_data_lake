@@ -9,8 +9,8 @@ from vitasense.scenarios import detect, enabled, list_scenarios
 JSON = Path(enabled._PATH)
 CANDIDATES = [3, 5, 9, 10, 13, 16, 27, 29, 31, 32, 33, 34, 35, 37, 39, 40, 41, 43]
 WITHDRAWN = [1, 2, 7, 8, 12, 15, 18, 20, 36, 44]
-VALIDATED = [6, 19]
-NEEDS_REVALIDATION = [4, 11, 14, 17, 26, 28, 38, 42, 45]   # VLM removed: re-gated with the CLIP verifier, bar not met / no footage
+VALIDATED = [19]
+NEEDS_REVALIDATION = [4, 6, 11, 14, 17, 26, 28, 38, 42, 45]   # VLM removed: re-gated with the CLIP verifier, bar not met / no footage
 
 
 def A(sid, s=0, vid="v.mp4"):

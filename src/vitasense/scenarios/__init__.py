@@ -123,7 +123,7 @@ def prepare_observations(video_path: str, config: dict | None = None, cache_dir:
 
 
 def detect(scenario_id: int, video_path: str, tracklets=None, config: dict | None = None,
-           include_candidates: bool = False) -> list[Candidate]:
+           include_candidates: bool = False, include_flags: bool = False) -> list[Candidate]:
     """Stage 1. Cheap candidate generation for one scenario. `tracklets` (lake rows) are only used to
     restrict sampling windows when config['use_tracklet_windows'] is true; trajectories are recomputed
     because lake tracklets keep start/end/last_box only.
@@ -135,7 +135,7 @@ def detect(scenario_id: int, video_path: str, tracklets=None, config: dict | Non
     sp = SPECS.get(int(scenario_id))
     if sp is None:
         raise KeyError(f"unknown scenario {scenario_id}")
-    if not _enabled.is_enabled(scenario_id, include_candidates):   # registry gate: candidates only for validation runs
+    if not (_enabled.is_enabled(scenario_id, include_candidates) or (include_flags and _enabled.is_flag_tier(scenario_id))):   # registry gate (flag-tier ids emit labelled flags only, opt-in)
         return []
     cfg = {**sp.defaults, **(config or {})}
     obs = get_observations(video_path, sp.passes, cfg, tracklets)
@@ -216,30 +216,37 @@ def run_for_video(video_path: str, scenario_ids, progress_cb=None, db_dir: str |
     name = Path(video_path).name
     cb = progress_cb or (lambda *a, **k: None)
     ids = [int(i) for i in dict.fromkeys(scenario_ids or [])]
-    ids = [i for i in ids if i in SPECS and _enabled.is_enabled(i, include_candidates) and SPECS[i].status in ("implemented", "proxy")]
+    ids = [i for i in ids if i in SPECS and (_enabled.is_enabled(i, include_candidates) or _enabled.is_flag_tier(i)) and SPECS[i].status in ("implemented", "proxy")]
     db = Path(db_dir or os.environ.get("VITASENSE_LAKE_DB") or "demo_lancedb")
     evid = db / "alerts_evidence"
     if not ids:
         cb("done", 1.0, "no enabled scenarios selected")
         if write:
-            _merge_store(db, name, [], [])
+            _merge_store(db, name, [], [], [])
         return []
     cb("observe", 0.0, f"preparing observations ({', '.join(sorted(passes_for(ids)))})")
     from . import observations as O
-    prepare_observations(video_path, config or {}, cache_dir=str(db / "obs_cache"), passes=passes_for(ids))
     cands: dict = {}
-    for n, sid in enumerate(ids):
-        cb("detect", 0.25 + 0.35 * n / len(ids), f"scenario {sid}")
-        try:
-            cands[sid] = detect(sid, video_path, None, config or {}, include_candidates=include_candidates)[:TOP_K_CANDIDATES]
-        except Exception as e:
-            cb("detect", 0.25 + 0.35 * n / len(ids), f"scenario {sid} failed: {e}")
-            cands[sid] = []
+    by_fps: dict = {}        # scenarios sample at their own rate (fall needs ~6 fps: the whole fall lasts < 1 s); one decode per rate
+    for sid in ids:
+        by_fps.setdefault(float((config or {}).get("sample_fps") or SPECS[sid].defaults.get("sample_fps", 2.0)), []).append(sid)
+    n = 0
+    for fps, group in by_fps.items():
+        gcfg = {**(config or {}), "sample_fps": fps}
+        prepare_observations(video_path, gcfg, cache_dir=str(db / "obs_cache"), passes=passes_for(group))
+        for sid in group:
+            cb("detect", 0.25 + 0.35 * n / len(ids), f"scenario {sid}")
+            n += 1
+            try:
+                cands[sid] = detect(sid, video_path, None, gcfg, include_candidates=include_candidates, include_flags=True)[:TOP_K_CANDIDATES]
+            except Exception as e:
+                cb("detect", 0.25 + 0.35 * n / len(ids), f"scenario {sid} failed: {e}")
+                cands[sid] = []
     O.free_models()
     gc.collect()
     evid.mkdir(parents=True, exist_ok=True)
     cache = _verifier.EmbCache(str(db / "verifier_cache"))
-    alerts, rejected = [], []
+    alerts, rejected, flags = [], [], []
     todo = [(sid, c) for sid, cs in cands.items() for c in cs]
     for n, (sid, c) in enumerate(todo):
         cb("verify", 0.6 + 0.4 * n / max(1, len(todo)), f"verifying scenario {sid} [{c.start_ts:.0f}s-{c.end_ts:.0f}s]")
@@ -253,20 +260,22 @@ def run_for_video(video_path: str, scenario_ids, progress_cb=None, db_dir: str |
                    verifier_scores=v.scores, **alert_fields(d), evidence_paths=v.evidence_paths, sheet_path="",
                    sources="rule+verifier", rule_reason=d.get("reason", ""), rule_score=d.get("score"), verdict=v.verdict,
                    tags=list(tags or []), mapped=True)
-        (alerts if v.verdict == "yes" else rejected).append(rec)
+        rec["flag_tier"] = c.meta.get("tier") if v.verdict == "flag" else None
+        rec["label"] = c.meta.get("flag_label")
+        (alerts if v.verdict == "yes" else flags if v.verdict == "flag" else rejected).append(rec)
     cache.flush()
     _verifier.unload()
     alerts = merge_alerts(alerts)
     if write:
-        _merge_store(db, name, alerts, rejected)
-    cb("done", 1.0, f"{len(alerts)} alerts, {len(rejected)} rejected")
+        _merge_store(db, name, alerts, rejected, flags)
+    cb("done", 1.0, f"{len(alerts)} alerts, {len(flags)} flags, {len(rejected)} rejected")
     return alerts
 
 
-def _merge_store(db, name: str, alerts: list[dict], rejected: list[dict]) -> None:
+def _merge_store(db, name: str, alerts: list[dict], rejected: list[dict], flags: list[dict] | None = None) -> None:
     """Replace this video's entries in alerts.json / audit_rejected.json (atomic; other videos untouched)."""
     db.mkdir(parents=True, exist_ok=True)
-    for fn, new in (("alerts.json", alerts), ("audit_rejected.json", rejected)):
+    for fn, new in (("alerts.json", alerts), ("audit_rejected.json", rejected), ("flags.json", flags or [])):
         p = db / fn
         keep = [a for a in _read_list(p) if str(a.get("video_id")) != name]
         _write_atomic(p, keep + new)

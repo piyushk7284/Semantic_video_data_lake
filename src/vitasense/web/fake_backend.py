@@ -100,7 +100,7 @@ class FakeBackend(AlertsMixin):
             self._events[eid] = e
         return evs
 
-    def search(self, query, video_id=None, min_rel=0.0, limit=50):
+    def search(self, query, video_id=None, min_rel=0.0, limit=50, min_dur=1.0):
         time.sleep(0.02)
         toks = [t for t in (query or "").lower().split() if len(t) > 2]
         res = []

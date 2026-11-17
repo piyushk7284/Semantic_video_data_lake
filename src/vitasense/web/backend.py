@@ -162,8 +162,8 @@ class RealBackend(AlertsMixin):
                 return a["video_path"]
         return v and v.get("path")
 
-    def search(self, query, video_id=None, min_rel=0.0, limit=50):
-        res = self.svc.search(query, video_id=video_id, min_rel=min_rel, limit=limit)
+    def search(self, query, video_id=None, min_rel=0.0, limit=50, min_dur=1.0):
+        res = self.svc.search(query, video_id=video_id, min_rel=min_rel, limit=limit, min_dur=min_dur)
         for e in res:
             self._events[e["event_id"]] = e
         return res

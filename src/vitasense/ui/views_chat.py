@@ -52,16 +52,23 @@ def _filtered(results: list, c: dict) -> list:
     return out
 
 
+def _vdur(video_id: str):
+    return next((float(v.get("duration") or 0) for v in data.videos() if v.get("video_id") == video_id), None)
+
+
 def _clip(ev: dict, jump: bool) -> None:
-    s, e = float(ev["start"]), float(ev["end"])
-    player.render(ms.url_for(ev["video_path"]), max(s - 0.3, 0), e + 0.3, timeline=ev.get("bbox_timeline") or [],
+    s, e = ev.get("play_start"), ev.get("play_end")
+    if s is None or e is None:
+        s, e = data.svc().display_window(ev["start"], ev["end"], _vdur(ev["video_id"]))
+    player.render(ms.url_for(ev["video_path"]), s, e, timeline=ev.get("bbox_timeline") or [],
                   bbox=ev.get("bbox"), poster=ms.url_for(ev.get("thumb_path") or ev.get("crop_path")),
                   label=ev.get("class_name", ""), box_label=ev.get("class_name", ""), height=270, vid=ev["video_id"],
                   jump=jump)
 
 
 def _search(query: str, scope: list) -> list:
-    res = data.search_cached(query, scope[0] if len(scope) == 1 else None, data.table_version())
+    res = data.search_cached(query, scope[0] if len(scope) == 1 else None, data.table_version(),
+                             float(actions.cfg().get("min_dur", 1.0)))
     return [r for r in res if r["video_id"] in scope] if len(scope) > 1 else res
 
 
@@ -136,6 +143,7 @@ def render() -> None:
     if prompt:
         if prompt.files:
             actions.register_upload(prompt.files)
+            msgs = _msgs()  # register_upload started a fresh thread; don't keep rendering the old list
         query = (prompt.text or "").strip() or query
     top = st.columns([6, 1.3, 1.3])
     title = top[0].empty()
