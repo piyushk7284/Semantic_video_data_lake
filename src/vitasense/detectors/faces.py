@@ -134,13 +134,46 @@ class _InsightAdapter(FaceEngine):  # pragma: no cover - optional, not installed
         return e / (np.linalg.norm(e) + 1e-9)
 
 
+class _ArcFaceEngine(FaceEngine):
+    """YuNet detector + InsightFace `w600k_r50` (ArcFace, ResNet-50, WebFace600K) 512-d embedding through onnxruntime.
+    Much stronger than SFace (same-person cosines ~0.4-0.8, different people ~-0.1-0.2). Weights: models/w600k_r50.onnx
+    (from the InsightFace buffalo_l pack; research licence, fine for this non-commercial project)."""
+    name, dim, default_match = "arcface", 512, 0.35
+    _TEMPLATE = np.array([[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366], [41.5493, 92.3655], [70.7299, 92.2041]], np.float32)
+
+    def __init__(self, det_score: float = 0.6, nms: float = 0.3):
+        import onnxruntime as ort
+        p = MODELS / "w600k_r50.onnx"
+        if not p.exists():
+            raise RuntimeError(f"{p} missing: download buffalo_l.zip from the InsightFace v0.7 release and copy w600k_r50.onnx there")
+        ensure_models()
+        self._det = cv2.FaceDetectorYN.create(str(MODELS / YUNET), "", (320, 320), det_score, nms, 200)
+        self._sess = ort.InferenceSession(str(p), providers=["CPUExecutionProvider"])
+        self._in = self._sess.get_inputs()[0].name
+
+    def embed(self, img: np.ndarray, f: Face) -> np.ndarray:
+        # YuNet landmarks are (image-left eye, image-right eye, nose, image-left mouth, image-right mouth) = the ArcFace template order
+        M, _ = cv2.estimateAffinePartial2D(np.asarray(f.lm, np.float32), self._TEMPLATE, method=cv2.LMEDS)
+        if M is None:
+            M = cv2.getAffineTransform(np.asarray(f.lm[:3], np.float32), self._TEMPLATE[:3])
+        al = cv2.warpAffine(img, M, (112, 112), borderValue=0)
+        blob = (cv2.cvtColor(al, cv2.COLOR_BGR2RGB).astype(np.float32) - 127.5) / 127.5
+        e = self._sess.run(None, {self._in: blob.transpose(2, 0, 1)[None]})[0].reshape(-1).astype(np.float32)
+        return e / (np.linalg.norm(e) + 1e-9)
+
+
 _ENGINE: dict = {}
 
 
+def default_kind() -> str:
+    """VITASENSE_FACE_MODEL, else arcface when its weights are present, else sface."""
+    return os.environ.get("VITASENSE_FACE_MODEL") or ("arcface" if (MODELS / "w600k_r50.onnx").exists() else "sface")
+
+
 def get_engine(kind: str | None = None) -> FaceEngine:
-    kind = kind or os.environ.get("VITASENSE_FACE_MODEL", "sface")
+    kind = kind or default_kind()
     if kind not in _ENGINE:
-        _ENGINE[kind] = _InsightAdapter() if kind == "insightface" else FaceEngine()
+        _ENGINE[kind] = (_InsightAdapter() if kind == "insightface" else _ArcFaceEngine() if kind == "arcface" else FaceEngine())
     return _ENGINE[kind]
 
 

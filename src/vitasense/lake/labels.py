@@ -45,6 +45,14 @@ def _allow_lists() -> dict:
         return {}
 
 
+def _strict_packs() -> set:
+    try:
+        from vitasense.scenarios.packs import STRICT_PACKS
+        return STRICT_PACKS
+    except Exception:
+        return set()
+
+
 def normalise_pack(pack: Optional[str]) -> str:
     p = str(pack or _cfg.env("VITASENSE_LABEL_PACK", "all") or "all").strip().lower()
     return p if p in _allow_lists() else "all"
@@ -62,6 +70,8 @@ def label_allowed(cls: str, pack: Optional[str] = None) -> bool:
     c = str(cls or "").lower()
     if c in allow:
         return True
+    if p in _strict_packs():
+        return False
     if c in PPE_CLASSES:
         return False                       # PPE only where the pack lists it
     return c in SPECIALIST_CLASSES

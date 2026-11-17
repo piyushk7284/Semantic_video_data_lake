@@ -42,7 +42,7 @@ def app(tmp_path, monkeypatch, enable_6_19):
                                                           "n_events": 3, "classes": ["person"], "thumb_path": ""},
                                                          {"video_id": "demo_clip.mp4", "video_path": str(demo / "demo_clip.mp4"),
                                                           "duration": 5.0, "n_events": 2, "classes": [], "thumb_path": ""}])
-    monkeypatch.setattr(service, "search", lambda q, video_id=None, min_rel=0, limit=12, min_dur=1.0:
+    monkeypatch.setattr(service, "search", lambda q, video_id=None, min_rel=0, limit=12, min_dur=1.0, label_pack=None:
                         calls.append(q) or [_ev(1, 90.0), _ev(2, 40.0)])
     st.cache_resource.clear()
     st.cache_data.clear()

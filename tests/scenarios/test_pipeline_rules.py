@@ -28,7 +28,7 @@ def run(sid, obs, cfg=None):
 
 
 def test_registry_entries_have_status_and_needs():
-    assert len(list_scenarios()) == 50
+    assert len(list_scenarios()) == 52
     for s in list_scenarios():
         assert s["status"] in ("implemented", "proxy", "unsupported", "disabled") and s["note"]
         assert set(s["needs"]) <= {"tracks", "audio", "ocr", "pose", "no_detector", "roi_config", "gallery"}
@@ -45,7 +45,10 @@ def fall_track(abrupt=True, recover=False):
     return dets
 
 
-def test_fall_and_collapse_detected_and_standing_person_not():
+def test_fall_and_collapse_detected_and_standing_person_not(monkeypatch):
+    # these synthetic 2 fps box-only tracks exercise the hand-set v2 rule; scenario 6's default is the learned 6 fps model (test_rules_fall_ml.py)
+    from vitasense.scenarios.rules_fall import rule_fall_v2
+    monkeypatch.setattr(SPECS[6], "rule", rule_fall_v2)
     o = mkobs(fall_track())
     assert len(run(6, o)) == 1 and len(run(10, o)) == 1
     standing = mkobs([D(i * 0.5, "person", 0.5, 0.5, 0.1, 0.35) for i in range(30)])
@@ -247,7 +250,9 @@ def test_prompts_have_hard_negatives_and_cal_file_is_valid():
         assert 0.0 < e["threshold"] <= 1.0, sid
 
 
-def test_detect_public_api_with_injected_obs():
+def test_detect_public_api_with_injected_obs(monkeypatch):
+    from vitasense.scenarios.rules_fall import rule_fall_v2
+    monkeypatch.setattr(SPECS[6], "rule", rule_fall_v2)
     o = mkobs(fall_track(), "pose")
     o.dets["coco"] = []; o.done.add("coco")      # fall rule fuses pose + coco persons
     c = detect(6, "x.mp4", [], {"obs": o}, include_candidates=True)

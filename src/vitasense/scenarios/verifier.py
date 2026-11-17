@@ -34,7 +34,7 @@ DEFAULT_THRESHOLD = 0.5
 TOP_K = 3                     # evidence frames per candidate
 CROP_PAD = 0.4
 FULL_FRAME = frozenset({11, 12, 13, 14, 15, 38, 45, 36, 34, 35, 39, 40, 30, 4, 20, 21, 22, 23})   # whole-scene cues: no crop
-SPECIALIST_ONLY = frozenset({3, 9, 37})            # identity resolver / audio tagger own the evidence (no visual cue to check)
+SPECIALIST_ONLY = frozenset({3, 9, 37, 52})            # identity resolver / audio tagger own the evidence (no visual cue to check)
 
 
 def model_name() -> tuple[str, str]:
@@ -70,6 +70,8 @@ PROMPTS: dict[int, dict] = {
     28: dict(pos=["a person loitering in the same spot", "a person standing still waiting around outdoors"],
              neg=["a person walking", "a person sitting at a desk working", "people queueing in a line", "a person running", "an empty street"]),
     29: dict(pos=["an unattended bag left on the floor", "an abandoned backpack with nobody nearby"], neg=["a person carrying a bag", "an empty floor", "a person sitting with luggage"]),
+    51: dict(pos=["a person holding a phone to their ear", "a person talking on a mobile phone", "a person looking down at a phone in their hand", "a person texting on a smartphone"],
+             neg=["a person driving with both hands on the steering wheel", "a person drinking from a bottle", "a person scratching their head", "a person looking at the road", "a person adjusting the car radio", "a person with a hand on their face"]),
     30: dict(pos=["people fighting", "a person attacking another person", "a street brawl"], neg=["people walking", "people talking", "people standing in a group", "an empty street"]),
     31: dict(pos=["a close-up of a vehicle license plate"], neg=["a distant car", "a road", "an empty street"]),
     32: dict(pos=["a car driving fast on a road"], neg=["an empty road", "a parked car"]),
@@ -208,6 +210,15 @@ def _embed_images(paths: list[str]) -> np.ndarray:
         ims.append(m["pre"](Image.open(p).convert("RGB")))
     with torch.no_grad():
         e = m["model"].encode_image(torch.stack(ims).to(m["dev"]))
+        return torch.nn.functional.normalize(e.float(), dim=-1).cpu().numpy()
+
+
+def embed_pil(images: list) -> np.ndarray:
+    """Embed in-memory PIL images (rules that score crops themselves, e.g. rules_driver)."""
+    m = _load()
+    import torch
+    with torch.no_grad():
+        e = m["model"].encode_image(torch.stack([m["pre"](im.convert("RGB")) for im in images]).to(m["dev"]))
         return torch.nn.functional.normalize(e.float(), dim=-1).cpu().numpy()
 
 

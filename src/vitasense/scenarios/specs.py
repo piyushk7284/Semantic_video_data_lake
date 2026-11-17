@@ -36,7 +36,7 @@ SPECS: dict[int, Spec] = {
     3: S(C.rule_new_person, ["coco"], _T + ("gallery",), "implemented", "Enrolment-based: a person track matching no enrolled known person (face tier + weak body tier) is a stranger; needs a gallery linked to the source, emits nothing without one. Verified by the identity resolver (enrolment), not by the image verifier."),
     4: S(C.rule_door, ["coco"], ("roi_config",), "implemented", "Frame-diff of the door/window ROI vs baseline while no person overlaps; whole-frame fallback is noisy."),
     5: S(C.rule_package, ["coco"], _T, "proxy", "Only COCO bags (backpack/handbag/suitcase) count as packages; no box class."),
-    6: S(C.rule_fall, ["pose"], _T + ("pose",), "implemented", "Multi-cue v2 (rules_fall.py): yolov8n-pose + COCO persons at 6 fps; fall velocity + upright->lying transition (torso angle, aspect, box-height collapse) + lying persistence + bed/sofa and scene-cut suppression; then the CLIP verifier.", sample_fps=6.0),
+    6: S(C.rule_fall, ["pose"], _T + ("pose",), "implemented", "v3 (rules_fall_ml.py): learned pose-sequence classifier (gradient-boosted trees on 0.5 s windows of body-height-normalised skeleton/box dynamics, fit on the dev split) + hysteresis decoding at 6 fps over yolov8n-pose + COCO persons; the model score is the verdict (CLIP stage 2 did not help on dev). Unvalidated candidate: held-out test P 0.81 / R 0.64 but 18/237 false-alarm videos.", sample_fps=6.0),
     7: S(C.rule_fall, ["pose"], _T + ("pose",), "proxy", "Heart-attack/distress is not directly visible: reuses abrupt-collapse rule."),
     8: S(C.rule_sleep, ["pose"], _T + ("pose",), "implemented", "Lying and nearly motionless >=20s. Restlessness/apnea are NOT measured."),
     9: S(C.rule_audio, [], ("audio",), "proxy", "Audio-track tagger (EfficientAT/AudioSet 'Baby cry'); audio-only evidence, verified by the audio tagger's own probability."),
@@ -81,15 +81,20 @@ SPECS: dict[int, Spec] = {
     48: S(C.rule_animal, ["coco"], _T, "implemented", "COCO animal classes visible >=2s."),
     49: S(C.rule_no_detector, [], ("no_detector",), "proxy", "No detector; outage cannot be compared with a 'before' baseline."),
     50: S(C.rule_no_detector, [], ("no_detector",), "proxy", "No detector: never alerts."),
+    52: S(C.rule_no_detector, ["coco"], _T + ("gallery",), "implemented", "Enrolment-based: a person track whose quality faces match an enrolled person (cos >= t_match, ArcFace 0.35) is reported as that person; needs a gallery linked to the source. The identity resolver is the verifier (same as scenario 3)."),
+    51: S(C.rule_no_detector, ["coco"], _T, "implemented", "Dashcam/in-cabin: driver (largest person not clipped by the frame edge, or driver_roi); per-second CLIP phone-use score of the upper body, runs >=2 s (rules_driver.py), then the CLIP verifier on the same crops. Only people are candidates, never vehicles seen through the windscreen.", sample_fps=5.0),
 }
 
 from .rules_audio import rule_audio as _rule_audio   # trained audio tagger (cry 9, glass 37)
 SPECS[9].rule = SPECS[37].rule = _rule_audio
 
 from . import rules_person as _rp   # person-safety rules (fall 6, collapse 10, PPE 41, forklift 43); 42 stays in candidates
-from . import rules_fall as _rf   # fall (6): multi-cue v2 (velocity + posture change + lying persistence + furniture suppression)
+from . import rules_driver as _rd   # driver phone use (51): dashcam / in-cabin
+from . import rules_fall_ml as _rfm   # fall (6) v3: learned pose-sequence classifier (fall_model.json), the default rule
+from . import rules_fall as _rf   # fall (6) v2 (kept as the hand-set baseline and for scenario 10): multi-cue (velocity + posture change + lying persistence + furniture suppression)
 SPECS[10].rule = _rp.rule_fall
-SPECS[6].rule = _rf.rule_fall_v2
+SPECS[6].rule = _rfm.rule_fall_ml      # v3; `_rf.rule_fall_v2` stays importable for A/B evals (scripts/eval_fall_ml.py)
+SPECS[51].rule = _rd.rule_driver_phone
 SPECS[6].passes = SPECS[10].passes = ("coco", "pose")           # fall rule fuses pose + COCO persons
 from . import rules_fight as _rfi   # fight (30): pose-interaction + limb motion energy (lake/fight.py); CLIP only as the 2nd-stage verifier
 SPECS[30].rule = _rfi.rule_fight
@@ -104,6 +109,8 @@ SPECS[43].note = "Specialist forklift detector (weights/forklift_yolov8n.pt) + p
 
 from .rules_stranger import rule_stranger as _rule_stranger   # enrolment-based stranger detection (scenario 3)
 SPECS[3].rule = _rule_stranger
+from .rules_stranger import rule_known_person as _rule_known_person   # scenario 52: enrolled person recognised
+SPECS[52].rule = _rule_known_person
 
 from . import rules_site as _rs   # site/traffic rules (ids 34, 35, 39, 29, 5, 32, 33, 31, 28); calibrated 32/33, fixed-camera 29/5
 for _sid, _fn in _rs.RULES.items():

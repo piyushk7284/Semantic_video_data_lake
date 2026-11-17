@@ -444,6 +444,48 @@ Honest limits: positives are mostly coarse whole-clip labels (Bilkent) and 9 low
 
 Needed outside this task (`lake/data_lake.py` ingest, not edited): the lake's `fire`/`smoke` tracklet labels (fire 90% wrong, 7 of 9 wrong labels were brake lights) come from single detector hits. Suggested change: before writing a `fire`/`smoke` tracklet, require hysteresis of >= 10 s of hits inside one shot (reset on `fire_cues.shot_ids` hard cuts) and drop it when `fire_cues.window_features(video, t0, t1)["cue_red_ratio"] > 0.5`; optionally require the second detector (`verifier._second_fire_conf`). Reproduce: `scripts/heavy.sh .venv/bin/python scripts/eval_fire.py extract`, then `scripts/eval_fire.py fit`, `scripts/eval_fire.py demo`, `scripts/eval_fire_demo.py --ids 11 38`.
 
+### 3.12 Fall v3: learned pose-sequence classifier (`rules_fall_ml.py`, `scripts/eval_fall_ml.py`)
+
+**Method.** State-of-the-art lightweight fall detection is skeleton-sequence classification (keypoint sequences into a temporal
+model: ST-GCN / LSTM / 1D-CNN / boosted trees on engineered dynamics). Within the M1-8 GB, no-VLM constraints we use the cached
+yolov8n-pose + COCO person tracks (6 fps, no extra model) and classify every 0.5 s window [t-1 s, t+2 s] of every person track with
+a ~48 KB gradient-boosted-tree model (`scenarios/fall_model.json`, numpy inference, no sklearn at runtime). 35 scale-free features
+(box height / aspect / torso angle / head-to-hip height at window start vs end, downward speed and acceleration of the box top and
+centre, post-impact stillness, lying fraction, still-down 1.5-4 s later, bed/sofa overlap, scene-cut flag, clipped-box fraction,
+upright history), decoded into events with hysteresis (open at p >= hi, keep while >= 0.7 hi, merge <= 1 s, pad). **Clip-position
+features** (time since track start / to track end, clip-end flag) were tried: dev OOF P 0.84 / R 0.69 with them vs P 0.82 / R 0.63
+without; they let the model learn dataset trimming conventions, so the shipped model is trained **without** them.
+**Training / protocol.** Fit on the DEV split only (all of `fall.jsonl` dev + the cached normal-footage negatives: 480 videos, 19.5k
+windows, 1.2k positive windows; window positive = centre within the labelled fall interval +-0.25 s). Threshold `hi` and decode `pad`
+chosen by grouped (by video) 5-fold out-of-fold F0.5 on dev; TEST never used for a choice. Event-level (IoU >= 0.3), 95% bootstrap
+CIs over videos. Reproduce: `scripts/eval_fall_ml.py extract|train|eval|verify|verify_report` (extract needs `scripts/heavy.sh`).
+
+Held-out TEST (199 positive / 237 negative videos: CAUCAFall, GMDCSA24, OmniFall OF-Syn, UR Fall, demo clips; negatives also UCF-Crime
+Normal, XD-Violence, CUHK Avenue that already had cached observations; videos <= 150 s). The two ML rows are the SAME model at two
+operating points:
+
+| impl | TP / FP / FN | precision | recall | false-alarm videos | FA / hour |
+|---|---|---|---|---|---|
+| rule_fall_v2 (hand-set, previous default) | 78 / 37 / 122 | 0.678 (0.58-0.78) | 0.390 (0.32-0.46) | 26 / 237 | 22.9 |
+| ML, box features only (no keypoints) | 108 / 27 / 92 | 0.800 | 0.540 | 18 / 237 | 16.7 |
+| **ML precise (hi 0.8, shipped, dev-chosen)** | 128 / 30 / 72 | **0.810 (0.75-0.87)** | **0.640 (0.58-0.71)** | **18 / 237 (7.6%)** | 18.6 |
+| ML sensitive (hi 0.5, demo point; informational) | 145 / 79 / 55 | 0.647 | 0.725 | 43 / 237 | 49.0 |
+
+By source (precise, positives hit / negative FA videos): GMDCSA24 27/31, 3/41; OmniFall OF-Syn 79/119, 12/70; UR Fall 11/29, 0/17;
+CAUCAFall 8/17, 0/32; UCF-Crime Normal 0/33 FA; XD-Violence 3/28 FA; CUHK Avenue 0/11 FA (v2: UCF 5/33, XD 7/28, CAUCAFall 3/32).
+Pose keypoints add ~10 points of recall (0.54 -> 0.64) at the same false-alarm count. Operating curve on test (informational):
+hi 0.9 -> P 0.86 / R 0.45 / 7 FA videos; hi 0.95 -> P 0.89 / R 0.20 / 2 FA videos; 0 FA videos only at R ~0.03.
+**CLIP verifier as stage 2** (scenario-6 prompts, threshold fit on dev candidates): no threshold beat "no verifier" on dev F0.5, so the
+shipped scenario-6 verifier is the model score itself (`verifier_cal.json`: specialist mode, threshold = model `hi`).
+**Promotion: NOT met.** Bar = 0 false-alarm videos with recall >= 0.5; the model has 18 false-alarm videos at R 0.64 (hard negatives:
+sit-down / kneel / pick-up / lie-down clips, mostly OmniFall synthetic). Scenario 6 stays `needs_revalidation`; it is surfaced for the
+demo only as a labelled candidate (`scenarios/fall_events.py`, source pack `fall_care`) at the sensitive operating point.
+Demo clip (`eval_data/fall_demo`, 75 s, five GMDCSA24 ADL clips + four falls, all TEST-split videos of one subject): sensitive point
+finds 4/4 falls and 1 false alarm (a bend-to-the-floor); the precise point finds 1/4.
+**Limits.** The split is video-level, not subject-level (the same people appear in dev and test), so test recall is optimistic for
+unseen people; OmniFall OF-Syn is synthetic; ground-truth intervals are coarse (UR Fall clips are 2 s cut-outs); no real elderly
+falls or occluded/ceiling-camera footage; CAUCAFall recall is only 8/17.
+
 ## 4. What the numbers say
 
 ### 4.1 Promotion bar status per scenario

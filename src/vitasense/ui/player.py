@@ -35,8 +35,8 @@ const TL=(P.timeline||[]).filter(s=>s&&s.bbox&&s.bbox.length>=4);
 function boxesAt(t){
   if(!TL.length)return P.bbox?[P.bbox]:[];
   const a=TL.filter(s=>t>=s.start_ts-0.1&&t<=s.end_ts+0.1).map(s=>s.bbox);
-  if(a.length)return a;  // in the padded context before/after the event: hold the nearest box (<=4.5s away)
-  let best=null,bd=4.5;for(const s of TL){const d=t<s.start_ts?s.start_ts-t:t-s.end_ts;if(d<bd){bd=d;best=s;}}
+  if(a.length)return a;  // in the padded context before/after the event: hold the nearest box (always: a result clip never plays without a box)
+  let best=null,bd=1e9;for(const s of TL){const d=t<s.start_ts?s.start_ts-t:t-s.end_ts;if(d<bd){bd=d;best=s;}}
   return best?[best.bbox]:[];}
 function rect(){const W=cv.clientWidth,H=cv.clientHeight,vw=v&&v.videoWidth,vh=v&&v.videoHeight;
   if(!vw)return{x:0,y:0,w:W,h:H};const r=Math.min(W/vw,H/vh);return{x:(W-vw*r)/2,y:(H-vh*r)/2,w:vw*r,h:vh*r};}
@@ -50,13 +50,14 @@ function draw(){
     ctx.shadowBlur=0;ctx.fillStyle='rgba(16,185,129,.12)';ctx.fillRect(x,y,bw,bh);
     if(P.box_label){ctx.font='600 12px sans-serif';const tw=ctx.measureText(P.box_label).width+10,ty=Math.max(y-18,0);
       ctx.fillStyle='#10b981';ctx.fillRect(x,ty,tw,18);ctx.fillStyle='#04120c';ctx.fillText(P.box_label,x+5,ty+13);}}}
+function pauseOthers(){try{for(const f of window.parent.document.querySelectorAll('iframe')){try{const o=f.contentWindow.__video;if(o&&o!==v&&!o.paused)o.pause();}catch(e){}}}catch(e){}}
 function start(){
   if(v)return;document.getElementById('play').style.display='none';
   v=document.createElement('video');v.preload='metadata';v.controls=true;v.playsInline=true;v.muted=!!P.muted;
   v.src=P.src;w.insertBefore(v,cv);
   v.addEventListener('loadedmetadata',()=>{v.currentTime=P.full?0:P.start;pst.style.display='none';draw();if(P.autoplay)v.play().catch(()=>{});});
   v.addEventListener('timeupdate',()=>{if(!P.full&&v.currentTime>=P.end&&!v.paused){v.pause();v.currentTime=P.end;}});
-  v.addEventListener('play',()=>{if(!P.full&&v.currentTime>=P.end-0.05)v.currentTime=P.start;rv();});
+  v.addEventListener('play',()=>{if(!P.full&&v.currentTime>=P.end-0.05)v.currentTime=P.start;pauseOthers();rv();});
   v.addEventListener('seeked',draw);v.addEventListener('pause',draw);
   function rv(){if('requestVideoFrameCallback' in v){const f=()=>{draw();if(!v.paused)v.requestVideoFrameCallback(f);};v.requestVideoFrameCallback(f);}else requestAnimationFrame(function a(){draw();if(!v.paused)requestAnimationFrame(a);});}
   window.__video=v;}

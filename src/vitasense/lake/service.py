@@ -204,9 +204,43 @@ def search(query: str, video_id: Optional[str] = None, min_rel: float = 50.0, li
     out = []
     for r in rows:
         ev = row_to_event(r)
+        if drop_scenario_ghost(ev):
+            continue
         ev["play_start"], ev["play_end"] = display_window(ev["start"], ev["end"], _video_dur(ev["video_path"]))
         out.append(ev)
     return out
+
+
+PERSON_SCENARIOS = {19}   # night intrusion: the subject is a moving person; other classes / static false boxes are not results
+
+
+def _box_iou(a, b) -> float:
+    iw = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    ih = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = iw * ih
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / u if u > 0 else 0.0
+
+
+def static_ghost(ev: dict, max_dur: float = 8.0, min_iou: float = 0.7) -> bool:
+    """A short event whose person box never moves (every pair of boxes overlaps IoU >= min_iou) is a detector ghost
+    (bush, post, shadow), not an intruder. Real people move or last longer than max_dur."""
+    if float(ev.get("end", 0)) - float(ev.get("start", 0)) > max_dur:
+        return False
+    boxes = [t["bbox"] for t in (ev.get("bbox_timeline") or []) if t.get("bbox") and len(t["bbox"]) >= 4]
+    if len(boxes) < 2:
+        return False
+    return all(_box_iou(a, b) >= min_iou for i, a in enumerate(boxes) for b in boxes[i + 1:])
+
+
+def drop_scenario_ghost(ev: dict) -> bool:
+    """True when a scenario-matched event must not be shown (see PERSON_SCENARIOS)."""
+    try:
+        if int(ev.get("scenario_id") or 0) not in PERSON_SCENARIOS:
+            return False
+    except (TypeError, ValueError):
+        return False
+    return str(ev.get("class_name", "")).lower() != "person" or static_ghost(ev)
 
 
 def list_videos() -> list:

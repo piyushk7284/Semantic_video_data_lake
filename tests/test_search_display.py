@@ -67,3 +67,18 @@ def test_min_dur_filters_merged_but_keeps_top(monkeypatch):
     assert [e["start"] for e in res] == [1.0, 60.0]
     assert all(e["play_end"] - e["play_start"] >= 3.0 for e in res)
     assert len(service.search("x", min_dur=0.0)) == 3
+
+
+def test_night_intrusion_drops_static_ghost_and_non_person():
+    from vitasense.lake import service
+    box = lambda dy=0.0: [0.4, 0.4 + dy, 0.56, 0.72 + dy]
+    still = {"scenario_id": 19, "class_name": "person", "start": 91.5, "end": 94.5,
+             "bbox_timeline": [{"bbox": box()}, {"bbox": box(0.02)}, {"bbox": box()}]}
+    walking = {"scenario_id": 19, "class_name": "person", "start": 3.4, "end": 23.0,
+               "bbox_timeline": [{"bbox": [0.1 + 0.05 * i, 0.3, 0.2 + 0.05 * i, 0.7]} for i in range(12)]}
+    short_walk = {**walking, "start": 3.0, "end": 6.0, "bbox_timeline": walking["bbox_timeline"][:3]}
+    assert service.drop_scenario_ghost(still)
+    assert not service.drop_scenario_ghost(walking)
+    assert not service.drop_scenario_ghost(short_walk)
+    assert service.drop_scenario_ghost({**walking, "class_name": "smoke"})
+    assert not service.drop_scenario_ghost({**still, "scenario_id": 6})     # only the night-intrusion scenario is filtered

@@ -29,8 +29,8 @@
   },
   "6": {
    "status": "needs_revalidation",
-   "reason": "needs_revalidation: multi-cue rule v2 + dev-fitted CLIP verifier on held-out dev/test (60 pos / 52-55 neg per split): test recall 0.25 with 2 false-alarm videos, below the bar (recall >= 0.5, 0 false alarms); rule alone recall 0.40 with 7 false-alarm videos; see evals/validation/6.md",
-   "validation_evidence": "evals/validation/6.md",
+   "reason": "needs_revalidation: learned pose-sequence model (rules_fall_ml.py, trained on dev only) on the held-out test split of evals/datasets/fall.jsonl (199 pos / 237 neg videos, 4 sources): precision 0.81, recall 0.64, but 18/237 false-alarm videos (7.6%); bar is 0 false-alarm videos with recall >= 0.5 (at 0 false-alarm videos recall is ~0.03); see evals/validation/6.md and docs/EVALS.md",
+   "validation_evidence": "evals/results/fall_ml.md",
    "rule_hash": null
   },
   "7": {
@@ -225,6 +225,18 @@
    "status": "needs_revalidation",
    "reason": "needs_revalidation: same detector/rule/calibration as 11 (copied); no construction-site footage evaluated; see evals/validation/45.md",
    "validation_evidence": "evals/validation/45.md",
+   "rule_hash": null
+  },
+  "51": {
+   "status": "candidate",
+   "reason": "candidate: dashcam/in-cabin driver phone rule (rules_driver.py: hand-to-head or phone box on the driver for >=1.5 s, then CLIP verifier) built; only one labelled positive clip (driver-phone-anomaly.mp4), below the promotion bar (>=5 positives, >=8 negatives)",
+   "validation_evidence": null,
+   "rule_hash": null
+  },
+  "52": {
+   "status": "candidate",
+   "reason": "candidate: enrolled-person recognition (rules_stranger.rule_known_person, ArcFace, same resolver as scenario 3); verified on one public demo case (docs/KNOWN_PEOPLE.md), not enough labelled data to promote",
+   "validation_evidence": null,
    "rule_hash": null
   }
  }

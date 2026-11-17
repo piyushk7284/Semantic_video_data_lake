@@ -65,9 +65,104 @@ def videos() -> list:
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
-def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1.0) -> list:
-    """ONE service.search per (query, video, table version); min_rel=0 so the slider filters client-side."""
-    return svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT, min_dur=min_dur)
+def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1.0, label_pack: str | None = None) -> list:
+    """ONE service.search per (query, video, table version); min_rel=0 so the slider filters client-side.
+    `label_pack` = the source's configured pack (e.g. dashcam: only people and phones are searchable)."""
+    if video_id:
+        try:
+            from vitasense.scenarios import face_events
+            v = next((x for x in videos() if x.get("video_id") == video_id), {})
+            fe = face_events.events(video_id, v.get("video_path", ""), query) if v.get("video_path") else None
+        except Exception:
+            fe = None
+        if fe is not None:
+            for e in fe:
+                e["play_start"], e["play_end"] = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
+            return fe
+    if label_pack == "fall_care" and video_id:
+        from vitasense.scenarios import fall_events
+        if fall_events.is_fall_query(query):
+            fe = _fall_results(video_id)
+            if fe is not None:
+                return fe
+    if label_pack == "dashcam" and video_id and _is_driver_phone_query(query):
+        ev = _driver_phone_results(video_id)
+        if ev is not None:
+            return ev
+    return svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT, min_dur=min_dur, label_pack=label_pack)
+
+
+def frame_poster(video_path: str, t: float) -> str:
+    """Cached JPEG of the frame at time t, so a result's thumbnail is the footage that plays (not a crop from elsewhere)."""
+    try:
+        import cv2
+        td = store.state_dir() / "thumbs"
+        td.mkdir(parents=True, exist_ok=True)
+        tp = td / f"{Path(video_path).stem[:50]}_{int(float(t) * 10)}.jpg"
+        if not tp.exists():
+            cap = cv2.VideoCapture(video_path)
+            cap.set(cv2.CAP_PROP_POS_MSEC, float(t) * 1000.0)
+            ok, fr = cap.read()
+            cap.release()
+            if not ok:
+                return ""
+            h, w = fr.shape[:2]
+            cv2.imwrite(str(tp), cv2.resize(fr, (640, int(640 * h / w))), [cv2.IMWRITE_JPEG_QUALITY, 80])
+        return str(tp)
+    except Exception:
+        return ""
+
+
+def _is_driver_phone_query(query: str) -> bool:
+    q = query.lower()
+    return any(w in q for w in ("phone", "texting", "distract", "mobile")) and any(w in q for w in ("driver", "driving", "phone", "texting"))
+
+
+def _fall_results(video_id: str):
+    """Fall windows (scenarios/fall_events.py; unvalidated candidate scenario 6) shaped like search results; None if not computed."""
+    from vitasense.scenarios import fall_events
+    evs = fall_events.events(video_id)
+    if evs is None:
+        return None
+    v = next((x for x in videos() if x.get("video_id") == video_id), {})
+    out = []
+    for i, e in enumerate(evs):
+        ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
+        out.append({"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": "person falling", "start": e["start"],
+                    "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"], "bbox": e["bbox"],
+                    "bbox_timeline": e["bbox_timeline"], "badges": ["Fall (unvalidated candidate)"], "thumb_path": "",
+                    "crop_path": "", "event_id": f"fall6_{i}", "scenario_id": 6})
+    return sorted(out, key=lambda r: r["start"])
+
+
+def _driver_phone_results(video_id: str):
+    """Verified driver-phone windows (scenarios/driver_events.py) shaped like search results; None if not computed."""
+    from vitasense.scenarios import driver_events
+    evs = driver_events.events(video_id)
+    if evs is None:
+        return None
+    v = next((x for x in videos() if x.get("video_id") == video_id), {})
+    out = []
+    for i, e in enumerate(evs):
+        ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
+        out.append({"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": "driver on phone",
+                    "start": e["start"], "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"],
+                    "bbox": e["bbox"], "bbox_timeline": e["bbox_timeline"], "badges": ["Driver phone use"],
+                    "thumb_path": "", "crop_path": "", "event_id": f"driver51_{i}", "scenario_id": 51})
+    return sorted(out, key=lambda r: -r["score"])
+
+
+def driver_events_ver() -> int:
+    try:
+        from vitasense.scenarios import driver_events, fall_events
+        return int((driver_events.version() + fall_events.version()) * 1000) % 10**9
+    except Exception:
+        return 0
+
+
+def source_pack(video_id: str | None) -> str | None:
+    rec = store.get_source(video_id) if video_id else None
+    return (rec or {}).get("pack") or None
 
 
 @st.cache_data(show_spinner=False, ttl=5)
@@ -161,9 +256,9 @@ def sources(probe: bool = True) -> list:
     lake = {v["video_id"]: v for v in videos()}
     hidden = set(store.load("settings", {}).get("hidden", []))
     with_alerts = {a.get("video_id") for a in alerts()}
-    # Curated sources are shown only if they have at least one verified alert (once alerts exist).
+    # Curated sources are shown if they have a verified alert or are already indexed in the lake.
     reg: dict = {c["name"]: {**c, "origin": "curated"} for c in curated()
-                 if not with_alerts or c["name"] in with_alerts}
+                 if not with_alerts or c["name"] in with_alerts or c["name"] in lake}
     if UPLOAD_DIR.is_dir():
         for p in sorted(UPLOAD_DIR.iterdir()):
             if p.suffix.lower().lstrip(".") in VIDEO_EXT and p.name not in reg:
@@ -334,6 +429,12 @@ def start_secondary(path: str, scenario_ids) -> bool:
                 dets = packs.detectors_for(ids)
                 svc().ingest_secondary(path, scenarios=ids, enabled_detectors=dets, progress_cb=_scan_cb(job, 0.0, 0.6))
                 S.run_for_video(path, ids, progress_cb=_scan_cb(job, 0.6, 1.0))
+                if 51 in ids:
+                    from vitasense.scenarios import driver_events
+                    driver_events.compute(path)
+                if 6 in ids:
+                    from vitasense.scenarios import fall_events
+                    fall_events.compute(path)
                 job["frac"], job["status"] = 1.0, "done"
                 _alerts.clear()
             except Exception as e:

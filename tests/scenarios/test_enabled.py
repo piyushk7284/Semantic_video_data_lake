@@ -23,7 +23,7 @@ def test_json_schema_sanity():
     d = json.loads(JSON.read_text())
     assert d["version"] == 1
     for k, e in d["scenarios"].items():
-        assert 1 <= int(k) <= 50
+        assert 1 <= int(k) <= 52
         assert e["status"] in enabled.STATUSES
         assert e.get("reason")
     assert enabled.enabled_ids() == VALIDATED

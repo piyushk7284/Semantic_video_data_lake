@@ -51,6 +51,16 @@ DEFAULTS = dict(
 )
 
 
+# Per-engine decision thresholds (cosine scales differ): SFace calibrated in docs/KNOWN_PEOPLE.md; ArcFace (w600k_r50) set
+# from the demo case (known 0.50 median vs strangers <= 0.19) and the labelled low-res clips, see docs/KNOWN_PEOPLE.md.
+ENGINE_OVERRIDES = {"arcface": dict(t_match=0.35, t_reject=0.20, t_same=0.10)}
+
+
+def defaults() -> dict:
+    from vitasense.detectors import faces as F
+    return {**DEFAULTS, **ENGINE_OVERRIDES.get(F.default_kind(), {})}
+
+
 @dataclass
 class Rec:
     """Evidence from one examined frame of one track."""
@@ -93,7 +103,7 @@ def is_good(r: Rec, P: dict) -> bool:
 
 def decide(recs: list[Rec], P: dict, has_body_gallery: bool = False, n_obs: int = 0) -> Decision:
     """Pure decision function (unit-tested with synthetic evidence)."""
-    P = {**DEFAULTS, **(P or {})}
+    P = {**defaults(), **(P or {})}
     good = [r for r in recs if r.good and r.sims]
     d = Decision("unresolved", n_good=len(good), n_frames=len(recs))
     bodies = [max(r.body_sims.values()) for r in recs if r.body_sims]
@@ -140,7 +150,7 @@ def split_segments(recs: list[Rec], P: dict) -> list[list[Rec]]:
     """Split a track at tracker identity switches: consecutive quality faces whose embeddings disagree
     (cos < t_same with the running segment centroid) start a new segment (>=2 quality faces, else merged back).
     A switch between a known person and a stranger would otherwise let the track match 'known' and hide the stranger."""
-    P = {**DEFAULTS, **(P or {})}
+    P = {**defaults(), **(P or {})}
     good = sorted([r for r in recs if r.good and r.emb is not None], key=lambda r: r.t)
     if len(good) < 2 * 2:
         return [recs]
@@ -281,7 +291,7 @@ def _save(img, d: Path, name: str):
 def evaluate_tracks(obs, cfg: dict, engine=None, frames=None):
     """-> (gallery, [(tid, track, recs, Decision)]); shared by the rule and the eval script."""
     from vitasense.lake import gallery as G
-    P = {**DEFAULTS, **{k: cfg[k] for k in DEFAULTS if k in cfg}}
+    P = {**defaults(), **{k: cfg[k] for k in DEFAULTS if k in cfg}}
     gal = G.Gallery(cfg["gallery"]) if cfg.get("gallery") else None
     if not gal:
         return gal, []
@@ -301,10 +311,10 @@ def evaluate_tracks(obs, cfg: dict, engine=None, frames=None):
     return gal, rows
 
 
-def rule_stranger(obs, cfg, sid):
+def _emit(obs, cfg, sid, want):
     """One Candidate per stranger track (first appearance). No gallery / empty gallery -> []. Unresolved -> not emitted
     (cfg['report'] list, if given, receives every track decision for the audit/'unidentified' list)."""
-    P = {**DEFAULTS, **{k: cfg[k] for k in DEFAULTS if k in cfg}}
+    P = {**defaults(), **{k: cfg[k] for k in DEFAULTS if k in cfg}}
     gal, rows = evaluate_tracks(obs, cfg)
     if not gal:
         return []
@@ -314,9 +324,10 @@ def rule_stranger(obs, cfg, sid):
     for tid, tr, recs, dec in rows:
         if isinstance(cfg.get("report"), list):
             cfg["report"].append({"track_id": tid, "start": tr[0].t, "end": tr[-1].t, **asdict(dec)})
-        alert = dec.label == "stranger" or (dec.label == "stranger_unverified" and P["alert_unverified"])
+        alert = want(dec, P)
         if not alert:
             continue
+        known = dec.label.startswith("known")
         faced = [r for r in recs if r.good] or [r for r in recs if r.face]
         best = max(faced, key=lambda r: r.face_px) if faced else max(recs, key=lambda r: (r.box[2] - r.box[0]) * (r.box[3] - r.box[1]), default=None)
         ev, face_box, box = [], None, [float(x) for x in max(tr, key=lambda d: d.w * d.h).box]
@@ -328,11 +339,20 @@ def rule_stranger(obs, cfg, sid):
             if best.person_crop is not None and best.person_crop.size:
                 ev.append(_save(best.person_crop, base, f"{key}_t{tid}_person.jpg"))
         tl = [{"start_ts": round(d.t, 2), "end_ts": round(d.t + 0.5, 2), "bbox": [round(float(x), 4) for x in d.box],
-               "label": "stranger" if dec.label == "stranger" else "stranger (unverified face)", "track_id": int(tid)} for d in tr]
-        label = "stranger" if dec.label == "stranger" else "stranger (unverified face)"
+               "label": (dec.person or "known person") if known else ("stranger" if dec.label == "stranger" else "stranger (unverified face)"), "track_id": int(tid)} for d in tr]
+        label = (f"known person {dec.person}" if known else "stranger" if dec.label == "stranger" else "stranger (unverified face)")
         out.append(_mk(sid, obs, tr[0].t, tr[-1].t, dec.score, f"{label}: {dec.why}",
                        ev=[best.t] if best is not None else None, box=[float(x) for x in box], tids=[tid],
                        gallery=cfg["gallery"], identity=asdict(dec), face_box=face_box, evidence_crops=ev,
                        bbox_timeline=tl, bbox_source="detector", rule_verified=True,
                        frames=[r.public() for r in recs][:12]))
     return out
+
+
+def rule_stranger(obs, cfg, sid):
+    return _emit(obs, cfg, sid, lambda dec, P: dec.label == "stranger" or (dec.label == "stranger_unverified" and P["alert_unverified"]))
+
+
+def rule_known_person(obs, cfg, sid):
+    """Scenario 52: one Candidate per track whose face matches an enrolled person (face tier only; body-only matches are not reported)."""
+    return _emit(obs, cfg, sid, lambda dec, P: dec.label == "known")

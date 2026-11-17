@@ -46,7 +46,7 @@ def _filtered(results: list, c: dict) -> list:
         if r["score"] < c["min_conf"]:
             continue
         m = meta.get(r.get("scenario_id"))
-        if m and ((c["env"] != "Any" and m["env"].lower() != c["env"].lower()) or (c["cats"] and m["category"] not in c["cats"])):
+        if m and ((c["env"] != "Any" and m["env"].lower() not in ("both", c["env"].lower())) or (c["cats"] and m["category"] not in c["cats"])):
             continue
         out.append(r)
     return out
@@ -60,15 +60,17 @@ def _clip(ev: dict, jump: bool) -> None:
     s, e = ev.get("play_start"), ev.get("play_end")
     if s is None or e is None:
         s, e = data.svc().display_window(ev["start"], ev["end"], _vdur(ev["video_id"]))
+    poster = data.frame_poster(ev["video_path"], (s + e) / 2.0) or ev.get("thumb_path") or ev.get("crop_path")
     player.render(ms.url_for(ev["video_path"]), s, e, timeline=ev.get("bbox_timeline") or [],
-                  bbox=ev.get("bbox"), poster=ms.url_for(ev.get("thumb_path") or ev.get("crop_path")),
+                  bbox=ev.get("bbox"), poster=ms.url_for(poster),
                   label=ev.get("class_name", ""), box_label=ev.get("class_name", ""), height=270, vid=ev["video_id"],
                   jump=jump)
 
 
 def _search(query: str, scope: list) -> list:
-    res = data.search_cached(query, scope[0] if len(scope) == 1 else None, data.table_version(),
-                             float(actions.cfg().get("min_dur", 1.0)))
+    one = scope[0] if len(scope) == 1 else None
+    res = data.search_cached(query, one, data.table_version() + data.driver_events_ver(),
+                             float(actions.cfg().get("min_dur", 1.0)), data.source_pack(one))
     return [r for r in res if r["video_id"] in scope] if len(scope) > 1 else res
 
 
@@ -95,7 +97,7 @@ def results_block(mi: int) -> None:
         msg = ("No matches yet; checking again as indexing continues." if busy and not m["results"]
                else "Nothing above the confidence threshold. Lower it in Filters.")
         st.markdown(f'<div class="bl-empty">{msg}</div>', unsafe_allow_html=True)
-    jump = bool(actions.attached())
+    jump = False  # one video at a time: results play their own clip, never the full source
     for row in range(0, min(n, len(hits)), 2):
         cols = st.columns(2)
         for col, ev in zip(cols, hits[row:min(row + 2, n)]):
@@ -117,6 +119,10 @@ def source_cards() -> None:
     srcs = {s["name"]: s for s in data.sources(probe=False)}
     sel = [s for s in sel if s in srcs]
     if not sel:
+        return
+    if any(m["role"] == "assistant" for m in _msgs()) and not st.toggle(
+            "Show full source video", value=False, key="show_src",
+            help="Hidden once you have results, so only the result clip you play is on screen."):
         return
     cur = sel[0] if len(sel) == 1 else st.pills("Viewing", sel, default=sel[0], label_visibility="collapsed", key="viewing") or sel[0]
     s = srcs[cur]

@@ -108,3 +108,21 @@ combinations built from only 5 + 2 identities.
 (id 3), UI in `ui/dialogs.py` (Known people dialog, stranger option in *New alert rule*), `ui/views_sources.py` (menu action + badge),
 `ui/views_alerts.py` (identity scores, results panel), `ui/data.py` / `ui/actions.py`; tests `tests/scenarios/test_stranger.py`,
 `tests/ui/test_known_people.py`; eval `scripts/eval_stranger.py`.
+
+## ArcFace engine and the public demo case (added)
+
+`detectors/faces.py` now has an `arcface` engine: YuNet detection + InsightFace `w600k_r50` (ResNet-50, WebFace600K, 512-d) through
+onnxruntime (`models/w600k_r50.onnx`, git-ignored; from the InsightFace v0.7 `buffalo_l.zip`). It is the default when the weights
+are present (`VITASENSE_FACE_MODEL=sface|arcface|insightface` overrides). Cosine scales differ, so `rules_stranger.ENGINE_OVERRIDES`
+holds per-engine thresholds: arcface `t_match 0.35`, `t_reject 0.20`, `t_same 0.10` (sface keeps 0.40 / 0.10 / 0.05).
+Licence is not a constraint for this project.
+
+Demo case (`eval_data/face_demo/`, git-ignored; sources: Wikimedia Commons, CC BY 3.0 video / CC BY-SA 4.0 photo):
+* enrolment photo: a portrait of Hannah Cloke (own upload, different place, clothes and year than the video);
+* video `face_demo_interview.mp4` (140 s, 1280x720): 120 s of the Royal Society interview (the enrolled guest and an unenrolled host)
+  followed by 20 s of a different person (Michael Kende interview).
+Result with the real pipeline (`stranger_check.run_check`): guest tracks 40-72 s and 76-120 s **known** (cos 0.54 / 0.52); host
+0-40 s and 72-76 s **stranger** (best cos 0.18 / 0.10); the other person **stranger** (best cos 0.00); the wide shot at 32-40 s
+(small faces) stays **unresolved** (never alerts). Face cosine vs the photo, guest / host / other: 0.50 / 0.14 / -0.01 median
+(SFace: 0.44 / 0.16 / 0.08). The host's best cosine (0.18) is close to `t_reject` 0.20, so the margin is thin; one case, not a
+calibration set.

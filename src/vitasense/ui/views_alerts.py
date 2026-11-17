@@ -82,7 +82,7 @@ def visible_alerts() -> list:
         if en is not None and sid not in en:
             continue
         m = meta.get(sid, {})
-        if cfg["env"] != "Any" and m.get("env") and m["env"].lower() != cfg["env"].lower():
+        if cfg["env"] != "Any" and m.get("env") and m["env"].lower() not in ("both", cfg["env"].lower()):
             continue
         if cfg["cats"] and (m.get("category") or a.get("category")) not in cfg["cats"]:
             continue

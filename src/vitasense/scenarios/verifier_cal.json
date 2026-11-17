@@ -3,13 +3,10 @@
  "model": "ViT-B-32/openai",
  "scenarios": {
   "6": {
-   "mode": "zeroshot",
-   "threshold": 0.5,
-   "n_pos": 25,
-   "n_neg": 36,
-   "max_neg_score": 0.0,
-   "recall_at_threshold": 0.64,
-   "calibrated": "2026-11-17"
+   "mode": "specialist",
+   "threshold": 0.8,
+   "note": "the learned fall classifier (rules_fall_ml.py) is its own verifier: score = peak window probability >= the dev-fit threshold; a CLIP stage 2 (scenario-6 prompts) lowered dev F0.5, see evals/results/fall_ml_verifier.md",
+   "calibrated": "2026-11-18"
   },
   "10": {
    "mode": "zeroshot",
@@ -95,6 +92,17 @@
    "n_neg": 31,
    "max_neg_score": 0.929,
    "recall_at_threshold": 0.833,
+   "calibrated": "2026-11-17"
+  },
+  "51": {
+   "mode": "specialist",
+   "threshold": 0.25,
+   "min_duration": 2.0,
+   "min_hits": 2,
+   "n_pos": 3,
+   "n_neg": 0,
+   "fit_split": "none (single clip, in-sample)",
+   "note": "the rule is itself a calibrated per-second CLIP score (rules_driver.py); re-scoring pooled evidence crops diluted true events (2/3 lost), so the rule's mean CLIP mass is the verdict. One labelled clip only, not validated",
    "calibrated": "2026-11-17"
   }
  }

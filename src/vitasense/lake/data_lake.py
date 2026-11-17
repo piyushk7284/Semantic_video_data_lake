@@ -573,6 +573,7 @@ def normalize_timeline(ev: dict[str, Any]) -> list[dict[str, Any]]:
 
 _HYSTERESIS = 0.7   # members below this fraction of the best score never extend an event
 _UNION_GAP = 4.0    # max gap (s) bridged between cluster members
+_MAX_SPAN = 20.0    # max length (s) of one merged search event; long continuous activity becomes several clips
 
 
 _CLASS_FAMILIES = {"car": "vehicle", "truck": "vehicle", "bus": "vehicle", "motorcycle": "vehicle", "bicycle": "bike",
@@ -669,11 +670,14 @@ def _merge_cluster_events(cluster: list[dict[str, Any]], max_gap: float = _UNION
     # primary; rows of other tracks / classes in the window must never be drawn).
     p_tid = int(primary.get("track_id", 0) or 0)
     p_cls = primary.get("class_name") or primary.get("label", "")
+    p_fam = _class_family(p_cls)
     timeline: list[dict[str, Any]] = []
     for x in cluster:
-        if int(x.get("track_id", 0) or 0) != p_tid:
+        # every object that matches the query about as well as the best one (same class family, score
+        # hysteresis) gets its box, so a long clip is never left without one; weaker matches never leak in
+        if _class_family(x.get("class_name") or x.get("label", "")) != p_fam:
             continue
-        if (x.get("class_name") or x.get("label", "")) != p_cls:
+        if x is not primary and float(x.get("relevance_score", 0.0) or 0.0) < _HYSTERESIS * float(primary.get("relevance_score", 0.0) or 0.0):
             continue
         if x.get("bbox_timeline") and isinstance(x["bbox_timeline"], list):
             timeline.extend(normalize_timeline(x))
@@ -682,7 +686,7 @@ def _merge_cluster_events(cluster: list[dict[str, Any]], max_gap: float = _UNION
             xb = _sanitize_bbox(x.get("bbox") or x.get("box") or x.get("last_box")) or primary_bbox
             timeline.append({
                 "start_ts": round(xs, 2), "end_ts": round(xe, 2), "bbox": xb,
-                "label": p_cls, "track_id": p_tid,
+                "label": x.get("class_name") or p_cls, "track_id": int(x.get("track_id", 0) or 0),
                 "match_pct": round(float(x.get("relevance_score", 0.0) or 0.0), 1),
                 **({"placeholder": True} if _is_placeholder_bbox(xb) else {}),
             })
@@ -744,6 +748,29 @@ def _merge_cluster_events(cluster: list[dict[str, Any]], max_gap: float = _UNION
     return merged_ev
 
 
+def _trim_long_event(ev: dict[str, Any], max_span: float = _MAX_SPAN) -> dict[str, Any]:
+    """A single long track (e.g. a parked car seen for minutes) is shown as one <= max_span clip centred on
+    the moment its box is largest (best view); the box timeline is clipped to that window."""
+    s, e = float(ev.get("start_ts", 0.0) or 0.0), float(ev.get("end_ts", 0.0) or 0.0)
+    if e - s <= max_span:
+        return ev
+    tl = [t for t in (ev.get("bbox_timeline") or []) if t.get("bbox") and len(t["bbox"]) >= 4]
+    if tl:
+        best = max(tl, key=lambda t: (t["bbox"][2] - t["bbox"][0]) * (t["bbox"][3] - t["bbox"][1]))
+        mid = (float(best["start_ts"]) + float(best["end_ts"])) / 2.0
+    else:
+        mid = (s + e) / 2.0
+    lo = min(max(s, mid - max_span / 2.0), e - max_span)
+    hi = lo + max_span
+    out = dict(ev)
+    out["start_ts"], out["end_ts"], out["duration_sec"] = round(lo, 2), round(hi, 2), round(hi - lo, 2)
+    out["bbox_timeline"] = [t for t in (ev.get("bbox_timeline") or [])
+                            if float(t["end_ts"]) >= lo and float(t["start_ts"]) <= hi]
+    if tl:
+        out["bbox"] = list(best["bbox"])
+    return out
+
+
 def merge_and_deduplicate_temporal_windows(
     results: list[dict[str, Any]],
     max_gap_sec: float = 5.0,
@@ -796,24 +823,25 @@ def merge_and_deduplicate_temporal_windows(
         clusters: list[list[dict[str, Any]]] = []
         current_cluster: list[dict[str, Any]] = []
         cluster_end: float = -1.0
+        cluster_start: float = 0.0
 
         for ev in sorted_events:
             s, e = _get_start_end(ev)
             if not current_cluster:
                 current_cluster = [ev]
-                cluster_end = e
+                cluster_start, cluster_end = s, e
             else:
                 gap = s - cluster_end
-                # If event overlaps with cluster (s <= cluster_end) OR gap <= max_gap_sec:
-                # THEY MUST MERGE! Never reject because of duration!
-                if gap <= max_gap_sec:
+                # Merge when overlapping/close, unless that would make one clip longer than _MAX_SPAN
+                # (a busy scene would otherwise become a single multi-minute "event").
+                if gap <= max_gap_sec and max(e, cluster_end) - cluster_start <= _MAX_SPAN:
                     current_cluster.append(ev)
                     if e > cluster_end:
                         cluster_end = e
                 else:
                     clusters.append(current_cluster)
                     current_cluster = [ev]
-                    cluster_end = e
+                    cluster_start, cluster_end = s, e
 
         if current_cluster:
             clusters.append(current_cluster)
@@ -845,7 +873,8 @@ def merge_and_deduplicate_temporal_windows(
                     # Condition D: Near-identical start (|sa - sb| <= 2.5s)
                     near_start = (abs(sa - sb) <= 2.5)
 
-                    if overlap or subset or close_gap or near_start:
+                    span = max(ea, eb) - min(sa, sb)
+                    if subset or ((overlap or close_gap or near_start) and span <= _MAX_SPAN):
                         # Merge ev_a and ev_b into a single unified event
                         merged_video_events[i] = _merge_cluster_events([ev_a, ev_b], max_gap_sec)
                         merged_video_events.pop(j)
@@ -857,7 +886,7 @@ def merge_and_deduplicate_temporal_windows(
                     break
                 i += 1
 
-        merged_all.extend(merged_video_events)
+        merged_all.extend(_trim_long_event(e) for e in merged_video_events)
 
     # Re-sort merged events across all videos by ranking criteria
     merged_all.sort(

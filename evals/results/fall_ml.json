@@ -1,0 +1,570 @@
+{
+ "threshold": 0.8,
+ "ml_dev(in-sample)": {
+  "n_pos": 244,
+  "n_neg": 236,
+  "n_videos": 480,
+  "thr": null,
+  "tp": 177,
+  "fp": 24,
+  "fn": 67,
+  "precision": 0.8805970149253731,
+  "recall": 0.7254098360655737,
+  "f1": 0.7955056179775281,
+  "fa_videos": 10,
+  "fp_events_in_neg": 10,
+  "fa_per_hour": 14.701368248175493,
+  "video_recall": 0.7254098360655737,
+  "hours": 1.6325011111111043,
+  "ci95": {
+   "precision": [
+    0.835,
+    0.924
+   ],
+   "recall": [
+    0.664,
+    0.781
+   ],
+   "fa_video_rate": [
+    0.018,
+    0.069
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 33,
+    "pos_hit": 25,
+    "neg": 18,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 2,
+    "pos_hit": 1,
+    "neg": 2,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 47,
+    "pos_hit": 43,
+    "neg": 41,
+    "neg_fa": 2
+   },
+   "OmniFall OF-": {
+    "pos": 131,
+    "pos_hit": 99,
+    "neg": 80,
+    "neg_fa": 6
+   },
+   "UR Fall": {
+    "pos": 31,
+    "pos_hit": 9,
+    "neg": 23,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 32,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 35,
+    "neg_fa": 2
+   }
+  }
+ },
+ "v2_dev(in-sample)": {
+  "n_pos": 244,
+  "n_neg": 236,
+  "n_videos": 480,
+  "thr": null,
+  "tp": 108,
+  "fp": 52,
+  "fn": 136,
+  "precision": 0.675,
+  "recall": 0.4426229508196721,
+  "f1": 0.5346534653465346,
+  "fa_videos": 36,
+  "fp_events_in_neg": 48,
+  "fa_per_hour": 31.852964537713568,
+  "video_recall": 0.4426229508196721,
+  "hours": 1.6325011111111043,
+  "ci95": {
+   "precision": [
+    0.587,
+    0.768
+   ],
+   "recall": [
+    0.377,
+    0.508
+   ],
+   "fa_video_rate": [
+    0.108,
+    0.2
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 33,
+    "pos_hit": 21,
+    "neg": 18,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 2,
+    "pos_hit": 2,
+    "neg": 2,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 47,
+    "pos_hit": 35,
+    "neg": 41,
+    "neg_fa": 4
+   },
+   "OmniFall OF-": {
+    "pos": 131,
+    "pos_hit": 41,
+    "neg": 80,
+    "neg_fa": 4
+   },
+   "UR Fall": {
+    "pos": 31,
+    "pos_hit": 9,
+    "neg": 23,
+    "neg_fa": 6
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 32,
+    "neg_fa": 8
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 35,
+    "neg_fa": 14
+   }
+  }
+ },
+ "ml_test": {
+  "n_pos": 199,
+  "n_neg": 237,
+  "n_videos": 436,
+  "thr": null,
+  "tp": 128,
+  "fp": 30,
+  "fn": 72,
+  "precision": 0.810126582278481,
+  "recall": 0.64,
+  "f1": 0.7150837988826816,
+  "fa_videos": 18,
+  "fp_events_in_neg": 19,
+  "fa_per_hour": 18.60594925227347,
+  "video_recall": 0.6432160804020101,
+  "hours": 1.6123874999999952,
+  "ci95": {
+   "precision": [
+    0.745,
+    0.873
+   ],
+   "recall": [
+    0.575,
+    0.707
+   ],
+   "fa_video_rate": [
+    0.043,
+    0.11
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 17,
+    "pos_hit": 8,
+    "neg": 32,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 3,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 31,
+    "pos_hit": 27,
+    "neg": 41,
+    "neg_fa": 3
+   },
+   "OmniFall OF-": {
+    "pos": 119,
+    "pos_hit": 79,
+    "neg": 70,
+    "neg_fa": 12
+   },
+   "UR Fall": {
+    "pos": 29,
+    "pos_hit": 11,
+    "neg": 17,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 11,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 33,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 28,
+    "neg_fa": 3
+   }
+  }
+ },
+ "v2_test": {
+  "n_pos": 199,
+  "n_neg": 237,
+  "n_videos": 436,
+  "thr": null,
+  "tp": 78,
+  "fp": 37,
+  "fn": 122,
+  "precision": 0.6782608695652174,
+  "recall": 0.39,
+  "f1": 0.4952380952380953,
+  "fa_videos": 26,
+  "fp_events_in_neg": 30,
+  "fa_per_hour": 22.94733741113728,
+  "video_recall": 0.39195979899497485,
+  "hours": 1.6123874999999952,
+  "ci95": {
+   "precision": [
+    0.577,
+    0.777
+   ],
+   "recall": [
+    0.32,
+    0.455
+   ],
+   "fa_video_rate": [
+    0.072,
+    0.149
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 17,
+    "pos_hit": 8,
+    "neg": 32,
+    "neg_fa": 3
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 2,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 31,
+    "pos_hit": 21,
+    "neg": 41,
+    "neg_fa": 2
+   },
+   "OmniFall OF-": {
+    "pos": 119,
+    "pos_hit": 35,
+    "neg": 70,
+    "neg_fa": 9
+   },
+   "UR Fall": {
+    "pos": 29,
+    "pos_hit": 12,
+    "neg": 17,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 11,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 33,
+    "neg_fa": 5
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 28,
+    "neg_fa": 7
+   }
+  }
+ },
+ "ml_test_sensitive (hi 0.5)": {
+  "n_pos": 199,
+  "n_neg": 237,
+  "n_videos": 436,
+  "thr": null,
+  "tp": 145,
+  "fp": 79,
+  "fn": 55,
+  "precision": 0.6473214285714286,
+  "recall": 0.725,
+  "f1": 0.6839622641509434,
+  "fa_videos": 43,
+  "fp_events_in_neg": 49,
+  "fa_per_hour": 48.99566636432014,
+  "video_recall": 0.7286432160804021,
+  "hours": 1.6123874999999952,
+  "ci95": {
+   "precision": [
+    0.578,
+    0.714
+   ],
+   "recall": [
+    0.661,
+    0.784
+   ],
+   "fa_video_rate": [
+    0.137,
+    0.235
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 17,
+    "pos_hit": 11,
+    "neg": 32,
+    "neg_fa": 6
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 3,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 31,
+    "pos_hit": 29,
+    "neg": 41,
+    "neg_fa": 8
+   },
+   "OmniFall OF-": {
+    "pos": 119,
+    "pos_hit": 89,
+    "neg": 70,
+    "neg_fa": 18
+   },
+   "UR Fall": {
+    "pos": 29,
+    "pos_hit": 13,
+    "neg": 17,
+    "neg_fa": 2
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 11,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 33,
+    "neg_fa": 2
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 28,
+    "neg_fa": 7
+   }
+  }
+ },
+ "ml_test_precise (hi 0.8, shipped)": {
+  "n_pos": 199,
+  "n_neg": 237,
+  "n_videos": 436,
+  "thr": null,
+  "tp": 128,
+  "fp": 30,
+  "fn": 72,
+  "precision": 0.810126582278481,
+  "recall": 0.64,
+  "f1": 0.7150837988826816,
+  "fa_videos": 18,
+  "fp_events_in_neg": 19,
+  "fa_per_hour": 18.60594925227347,
+  "video_recall": 0.6432160804020101,
+  "hours": 1.6123874999999952,
+  "ci95": {
+   "precision": [
+    0.745,
+    0.873
+   ],
+   "recall": [
+    0.575,
+    0.707
+   ],
+   "fa_video_rate": [
+    0.043,
+    0.11
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 17,
+    "pos_hit": 8,
+    "neg": 32,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 3,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 31,
+    "pos_hit": 27,
+    "neg": 41,
+    "neg_fa": 3
+   },
+   "OmniFall OF-": {
+    "pos": 119,
+    "pos_hit": 79,
+    "neg": 70,
+    "neg_fa": 12
+   },
+   "UR Fall": {
+    "pos": 29,
+    "pos_hit": 11,
+    "neg": 17,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 11,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 33,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 28,
+    "neg_fa": 3
+   }
+  }
+ },
+ "ml_box_only_test": {
+  "n_pos": 199,
+  "n_neg": 237,
+  "n_videos": 436,
+  "thr": null,
+  "tp": 108,
+  "fp": 27,
+  "fn": 92,
+  "precision": 0.8,
+  "recall": 0.54,
+  "f1": 0.6447761194029851,
+  "fa_videos": 18,
+  "fp_events_in_neg": 21,
+  "fa_per_hour": 16.745354327046122,
+  "video_recall": 0.542713567839196,
+  "hours": 1.6123874999999952,
+  "ci95": {
+   "precision": [
+    0.723,
+    0.871
+   ],
+   "recall": [
+    0.473,
+    0.608
+   ],
+   "fa_video_rate": [
+    0.044,
+    0.108
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 17,
+    "pos_hit": 9,
+    "neg": 32,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 2,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 31,
+    "pos_hit": 24,
+    "neg": 41,
+    "neg_fa": 3
+   },
+   "OmniFall OF-": {
+    "pos": 119,
+    "pos_hit": 63,
+    "neg": 70,
+    "neg_fa": 10
+   },
+   "UR Fall": {
+    "pos": 29,
+    "pos_hit": 10,
+    "neg": 17,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 11,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 33,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 28,
+    "neg_fa": 5
+   }
+  }
+ }
+}

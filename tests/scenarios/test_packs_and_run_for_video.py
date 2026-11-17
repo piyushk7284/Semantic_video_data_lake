@@ -9,7 +9,7 @@ from vitasense.scenarios.schema import Verification
 
 
 def test_packs_only_reference_real_scenarios_and_name_loitering():
-    assert set(packs.PACKS) == {"indoor_residential", "outdoor", "parking", "industrial", "office"}
+    assert set(packs.PACKS) == {"indoor_residential", "outdoor", "parking", "industrial", "office", "dashcam", "fall_care"}
     for name in packs.PACKS:
         ids = packs.scenarios_for_pack(name)
         assert ids and set(ids) <= set(S.SPECS)
