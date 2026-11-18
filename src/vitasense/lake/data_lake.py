@@ -3874,13 +3874,14 @@ class SemanticVideoDataLake:
         xB, yB = min(item[2], c[2]), min(item[3], c[3])
         return max(0, xB - xA) * max(0, yB - yA) / max(1.0, (item[2] - item[0]) * (item[3] - item[1]))
 
-    def _stored_person_index(self, video_path: str) -> list:
-        """Stored person tracklet rows of a video as [{'key':(track_id,start_ts), 'tid', 'start','end', 'tl':[(s,e,box)]}]
+    def _stored_person_index(self, video_path: str, classes=("person",)) -> list:
+        """Stored tracklet rows (default: person) of a video as [{'key':(track_id,start_ts), 'tid', 'start','end', 'tl':[(s,e,box)]}]
         (normalised boxes from bbox_timeline); the primary rows ARE the tracking result, so the specialist pass
-        never re-runs YOLO/ByteTrack."""
+        never re-runs YOLO/ByteTrack. `classes` selects other primary classes (e.g. animals) the same way."""
         tbl = self._open()
+        inlist = ", ".join("'" + self._quote(c) + "'" for c in classes)
         t = self._scan(tbl, ["track_id", "class_name", "start_ts", "end_ts", "bbox_timeline", "bbox", "event_tag", "ppe_tag", "pose_tag", "threat_tag"],
-                       self._video_filter(video_path=video_path) + " AND class_name = 'person'")
+                       self._video_filter(video_path=video_path) + f" AND class_name IN ({inlist})")
         out = []
         for r in t.to_pylist():
             tl = [(float(e["start_ts"]), float(e["end_ts"]), e["bbox"]) for e in self._parse_timeline(r.get("bbox_timeline"))
@@ -3909,6 +3910,38 @@ class SemanticVideoDataLake:
                 act.append((r["key"], "person", [best[0] * w, best[1] * h, best[2] * w, best[3] * h]))
         return act
 
+    def _pose_box_is_person(self, pb, frame, ts: float, animal_index: list, w: int, h: int) -> bool:
+        """Does the PRIMARY detector agree that a pose-only box (a person-only keypoint model found it, no stored person owns it) is a person?
+        The pose model can only ever answer 'person' -- on night CCTV it fires on dogs, plants, bags and dark doors -- so its box is a
+        hypothesis that needs positive evidence from a model that can say 'not a person':
+          1. a stored primary ANIMAL tracklet covering the box at that time -> it is that animal: reject;
+          2. the primary (COCO) detector re-run on the padded crop (higher effective resolution than the full frame) must find a person
+             in the middle of the box that beats any animal (>= LABEL_POSE_PERSON_CONF). No person found -> reject."""
+        for _k, _c, ab in self._active_persons(animal_index, ts, w, h):
+            if self._box_iou(pb, ab) >= 0.3 or self._box_cover(pb, ab) >= 0.6:
+                return False
+        try:
+            x1, y1, x2, y2 = _labels.padded_box(pb[0], pb[1], pb[2], pb[3], w, h)
+            crop = frame[y1:y2, x1:x2]
+            if crop.size == 0 or self.detector is None:
+                return False
+            res = self.detector(crop, verbose=False, conf=0.25, imgsz=320)[0]
+            names = self.detector.names
+            best = {"animal": 0.0, "person": 0.0}
+            cx, cy = (pb[0] + pb[2]) / 2.0 - x1, (pb[1] + pb[3]) / 2.0 - y1
+            for b in (res.boxes if res.boxes is not None else []):
+                bx = b.xyxy[0].cpu().numpy()
+                if not (bx[0] <= cx <= bx[2] and bx[1] <= cy <= bx[3]):
+                    continue                      # must be the object in the middle of the box, not something at its edge
+                c = str(names[int(b.cls[0])])
+                k = "person" if c == "person" else "animal" if c in _labels.ANIMAL_CLASSES else None
+                if k:
+                    best[k] = max(best[k], float(b.conf[0]))
+            return best["person"] >= _labels.POSE_ORPHAN_PERSON_CONF and best["person"] > best["animal"]
+        except Exception as e:
+            logger.warning(f"pose orphan primary check failed: {e}")
+            return False
+
     def ingest_specialists(self, video_path: str, names, camera_id: str = "CAM_01", sample_fps: int = 5,
                            specialist_fps: float = None, batch_size: int = 8, window_sec: float = 60.0,
                            progress_cb=None) -> dict:
@@ -3933,6 +3966,7 @@ class SemanticVideoDataLake:
         step = max(1, int(round(vfps / max(0.1, float(specialist_fps or self.specialist_fps)))))
         vid = make_video_id(video_path)
         index = self._stored_person_index(video_path)
+        animal_index = self._stored_person_index(video_path, tuple(_labels.ANIMAL_CLASSES)) if "pose" in names else []
         confs = {"hazard": 0.18, "weapon": 0.20, "pose": 0.25, "ppe": 0.20}
         act_tracks = {n: {} for n in ("hazard", "weapon", "pose", "ppe")}
         next_id = {"hazard": 50001, "weapon": 60001, "pose": 70001, "ppe": 80001}
@@ -4019,6 +4053,10 @@ class SemanticVideoDataLake:
                                 else:
                                     upd(bk, pose_tag="upright")
                             else:
+                                # A pose box with no stored person is only a hypothesis "person" from a person-only model: it must not
+                                # contradict what the primary detector says about that object (a dog on all fours is a pose "person").
+                                if not self._pose_box_is_person(pb, frm, ts, animal_index, W, H):
+                                    continue
                                 tid = orphan_track("pose", pb, ts, 0.15)
                                 self._update_tracklet(tracklets, tid, camera_id, "person", ts, frm, tuple(int(v) for v in pb), video_path)
                                 t = tracklets[tid]
@@ -4044,31 +4082,22 @@ class SemanticVideoDataLake:
                         elif name == "weapon":
                             if not ("weapon" in raw or cid == 1):
                                 continue
+                            # A weapon is carried: it is an attribute of a person, never an object of its own. No stored person -> no row
+                            # (scenario 27 judges weapons with its own person-anchored detector, scenarios/weapon_hr.py / candidates.py).
                             bk = person_match_cover(xyxy, persons, 0.0, 0.85)
                             if bk is not None:
                                 upd(bk, threat_tag="weapon")
-                            else:
-                                tid = orphan_track("weapon", xyxy, ts, 0.10, conf)
-                                if tid is None:
-                                    continue
-                                self._update_tracklet(tracklets, tid, camera_id, "weapon", ts, frm, tuple(xyxy), video_path, conf=conf)
-                                tracklets[tid]["threat_tag"] = "weapon"
-                                tracklets[tid]["threat_conf"] = max(tracklets[tid].get("threat_conf", 0.0), round(conf, 2))
                         elif name == "ppe":
+                            # Gloves / helmet / vest / shoes are worn: an attribute of a stored person, never an object of its own
+                            # (a PPE model fires on paws, lamps and bags; without a person there is nothing to wear it).
                             bk = person_match_cover(xyxy, persons, 0.15, 0.75)
                             if bk is not None:
                                 upd(bk, ppe_tag=raw)
-                            else:
-                                tid = orphan_track("ppe", xyxy, ts, 0.10, conf)
-                                if tid is None:
-                                    continue
-                                self._update_tracklet(tracklets, tid, camera_id, raw, ts, frm, tuple(xyxy), video_path, conf=conf)
-                                t = tracklets[tid]
-                                t["ppe_tag"] = ", ".join(sorted(set(filter(None, (t.get("ppe_tag", "") + ", " + raw).split(", ")))))
-                                t["ppe_verified"] = True
 
         def flush():
             nonlocal tracklets
+            for tid in [k for k, t in tracklets.items() if 70000 <= k < 80000 and len(t.get("timeline") or ()) < _labels.POSE_ORPHAN_MIN_HITS]:
+                del tracklets[tid]      # pose-only person seen in < 3 samples: no evidence (they bypass the detector-conf floor, _keep_tracklet)
             if tracklets:
                 recs = self._tracklets_to_records(tracklets, video_path, camera_id)
                 if recs:

@@ -23,6 +23,11 @@ CAL_PATH = Path(__file__).with_name("label_cal.json")
 # classes produced by specialist detectors / motion fallback: not subject to the COCO pack allow-list
 SPECIALIST_CLASSES = {"fire", "smoke", "weapon", "gloves", "helmet", "vest", "safety_shoe", "mask", "moving_object",
                       "gun", "knife_weapon", "fall", "goggles", "forklift"}
+# COCO animal classes: mutually exclusive with "person". A person-only model (the pose specialist) can only ever say "person", so
+# a pose box that coincides with an animal found by the primary detector is that animal, not a person.
+ANIMAL_CLASSES = {"bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"}
+POSE_ORPHAN_MIN_HITS = 3             # a pose-only person needs >= 3 detections: single frames are noise (these tracks were exempt from the evidence floor)
+POSE_ORPHAN_PERSON_CONF = 0.30      # primary-detector person confidence needed to accept a pose-only person box (real people score 0.59-0.88 on their crop, clutter scores nothing)
 PPE_CLASSES = {"gloves", "helmet", "vest", "safety_shoe", "mask", "goggles"}
 # COCO classes that need CLIP support to be displayed (small-box / lookalike false positives dominate their labels)
 BACKGROUND_PROMPTS = ["a blurry crop", "background", "an unrelated object"]

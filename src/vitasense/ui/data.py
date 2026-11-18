@@ -135,9 +135,10 @@ def result_clip(video_path: str, s: float, e: float) -> str:
         out = cd / key
         if not out.exists():
             tmp = out.with_suffix(".part.mp4")
-            subprocess.run([ff, "-y", "-v", "error", "-ss", f"{s:.3f}", "-t", f"{max(e - s, 0.5):.3f}", "-i", video_path, "-an",
+            subprocess.run([ff, "-nostdin", "-y", "-v", "error", "-ss", f"{s:.3f}", "-t", f"{max(e - s, 0.5):.3f}", "-i", video_path, "-an",
                             "-vf", "scale='min(960,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
-                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)], check=True, timeout=120)
+                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)], check=True, timeout=120,
+                           stdin=subprocess.DEVNULL)    # never read the terminal: a server started as a background job would freeze on SIGTTIN
             tmp.replace(out)
         return str(out)
     except Exception:
