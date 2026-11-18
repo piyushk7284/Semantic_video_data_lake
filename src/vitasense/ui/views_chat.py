@@ -77,7 +77,7 @@ def _clip(ev: dict, jump: bool) -> None:
     player.render(src, p0, p1, timeline=tl,
                   bbox=ev.get("bbox"), poster=ms.url_for(poster),
                   label=ev.get("class_name", ""), box_label=ev.get("class_name", ""), height=270, vid=ev["video_id"],
-                  jump=jump, poster_t=(p0 + p1) / 2.0)      # the poster is the frame at the middle of the played window
+                  jump=jump, poster_t=(p0 + p1) / 2.0, win=(s, e))      # the poster is the frame at the middle of the played window
 
 
 BUCKETS = (("known", "Known people"), ("stranger", "Strangers"), ("unidentified", "Unidentified"))

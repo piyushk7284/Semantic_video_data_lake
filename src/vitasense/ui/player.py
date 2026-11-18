@@ -31,7 +31,7 @@ if(P.poster)pst.src=P.poster;else pst.style.display='none';
 pst.addEventListener('load',()=>draw());
 const T0=(P.poster_t!=null)?P.poster_t:P.start;   // the clip time the poster frame shows: the boxes drawn on it belong to that time
 document.getElementById('tag').textContent=P.label||'';document.getElementById('tag').style.display=P.label?'':'none';
-if(P.full)document.getElementById('win').style.display='none';else document.getElementById('win').textContent=P.start.toFixed(1)+'s - '+P.end.toFixed(1)+'s';
+if(P.full)document.getElementById('win').style.display='none';else {const W=P.win||[P.start,P.end];document.getElementById('win').textContent=W[0].toFixed(1)+'s - '+W[1].toFixed(1)+'s';}
 // boxes active at time t (every timeline segment covering t; single static bbox as fallback).
 const TL=(P.timeline||[]).filter(s=>s&&s.bbox&&s.bbox.length>=4);
 function boxesAt(t){
@@ -77,13 +77,16 @@ draw();if(P.autoplay||P.eager)start();
 
 def render(src: str, start: float, end: float, timeline=None, bbox=None, poster: str = "",
            label: str = "", box_label: str = "", height: int = 300, autoplay: bool = False,
-           full: bool = False, eager: bool = False, vid: str = "", jump: bool = False, poster_t: float | None = None, poster_boxes: bool = True) -> None:
+           full: bool = False, eager: bool = False, vid: str = "", jump: bool = False, poster_t: float | None = None, poster_boxes: bool = True, win: tuple | None = None) -> None:
     """Embed a lazy clip player. `timeline` = [{start_ts,end_ts,bbox:[x1,y1,x2,y2] normalised}].
     `poster_t` = the player-clock time of the poster frame (default `start`); the poster's boxes are those of that time.
+    `win` = (start, end) shown in the overlay: the position in the SOURCE video. A result plays its own cut file whose clock starts at 0, so without it every
+    same-length result reads "0.0s - 22.5s" and different moments look like duplicates.
     `poster_boxes=False` when the poster is not a frame of the video (an evidence crop): no boxes on it until the video loads."""
     params = dict(src=src, start=float(start), end=float(max(end, start + 0.5)) if not full else 1e9, timeline=timeline or [],
                   bbox=bbox, poster=poster, label=label, box_label=box_label, autoplay=autoplay,
-                  full=full, eager=eager, vid=vid, jump=jump, poster_t=poster_t, poster_boxes=poster_boxes)
+                  full=full, eager=eager, vid=vid, jump=jump, poster_t=poster_t, poster_boxes=poster_boxes,
+                  win=[float(win[0]), float(win[1])] if win else None)
     html = _TPL.replace("__PARAMS__", json.dumps(params).replace("</", "<\\/"))
     if hasattr(st, "iframe"):  # components.v1.html is deprecated
         st.iframe(html, height=height)
