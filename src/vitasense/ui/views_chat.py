@@ -90,7 +90,7 @@ def _card(ev: dict, mi: int, jump: bool) -> None:
         st.markdown(f'<div style="margin:4px 0 2px"><b>{ev["identity_label"]}</b><span class="bl-sub" style="margin-left:6px">'
                     f'{ev["video_id"]} · {ev["start"]:.1f}s–{ev["end"]:.1f}s</span></div>', unsafe_allow_html=True)
         return
-    chips = theme.chip(f"CLIP relevance {ev['score']:.0f}%", "ok") + theme.chip(ev.get("class_name", ""), "brand")
+    chips = theme.chip(f"{ev.get('score_label', 'CLIP relevance')} {ev['score']:.0f}%", "ok") + theme.chip(ev.get("class_name", ""), "brand")
     for b in ev.get("badges", [])[:2]:
         chips += theme.chip(b)
     for o in ev.get("also", [])[:3]:

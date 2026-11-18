@@ -89,6 +89,9 @@ def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1
         vr = _violence_results(video_id, query)
         if vr is not None:
             return vr
+    wr = _weapon_results(video_id, query)
+    if wr:      # weapon alerts (scenario 27) ARE the answer to "gun"/"pistol"/...; the COCO-class lake search cannot find a gun and only adds
+        return wr   # unrelated 'person' rows and false 'weapon' tracks
     if label_pack == "dashcam" and video_id and _is_driver_phone_query(query):
         ev = _driver_phone_results(video_id)
         if ev is not None:
@@ -190,6 +193,31 @@ def _violence_results(video_id: str, query: str):
     return sorted(out, key=lambda r: r["start"])
 
 
+_WEAPON_WORDS = r"\b(guns?|pistols?|handguns?|firearms?|weapons?|rifles?|armed|gunman|shooter|revolvers?)\b"
+
+
+def _weapon_results(video_id: str | None, query: str):
+    """Weapon alerts (scenario 27: fine-tuned gun detector, Unvalidated tier) as search results for gun/pistol/weapon queries.
+    One result per alert window with the per-time gun box; None when the query is not about weapons or nothing is stored."""
+    import re
+    if not re.search(_WEAPON_WORDS, (query or "").lower()):
+        return None
+    vids = {v["video_id"]: v for v in videos()}
+    out = []
+    for a in alerts():
+        if int(a.get("scenario_id") or 0) != 27:
+            continue
+        if video_id and a["video_id"] != video_id:
+            continue
+        v = vids.get(a["video_id"], {})
+        ps, pe = svc().display_window(a["start"], a["end"], float(v.get("duration") or 0) or None)
+        out.append({"video_id": a["video_id"], "video_path": v.get("video_path") or a.get("video_path", ""), "class_name": "gun",
+                    "start": a["start"], "end": a["end"], "play_start": ps, "play_end": pe, "score": float(a.get("confidence") or 0) * 100,
+                    "bbox": a.get("bbox"), "bbox_timeline": a.get("bbox_timeline") or [], "badges": ["Weapon (unvalidated)"], "score_label": "Detector confidence",
+                    "thumb_path": "", "crop_path": "", "event_id": a.get("alert_id", ""), "scenario_id": 27})
+    return sorted(out, key=lambda r: (-r["score"], r["video_id"], r["start"])) or None
+
+
 def _driver_phone_results(video_id: str):
     """Verified driver-phone windows (scenarios/driver_events.py) shaped like search results; None if not computed."""
     from vitasense.scenarios import driver_events
@@ -210,7 +238,12 @@ def _driver_phone_results(video_id: str):
 def driver_events_ver() -> int:
     try:
         from vitasense.scenarios import driver_events, fall_events, violence_events
-        return int((driver_events.version() + fall_events.version() + violence_events.version()) * 1000) % 10**9
+        from vitasense.alerts import db_dir
+        try:
+            am = (db_dir() / "alerts.json").stat().st_mtime      # new weapon alerts must invalidate cached gun searches
+        except OSError:
+            am = 0.0
+        return int((driver_events.version() + fall_events.version() + violence_events.version() + am) * 1000) % 10**9
     except Exception:
         return 0
 
