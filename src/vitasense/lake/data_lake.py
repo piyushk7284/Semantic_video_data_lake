@@ -771,124 +771,92 @@ def _trim_long_event(ev: dict[str, Any], max_span: float = _MAX_SPAN) -> dict[st
     return out
 
 
+_MIN_PIECE = 1.0    # shortest leftover piece (s) of a weaker result kept after a stronger moment claims its overlap
+
+
+def _row_span(ev: dict[str, Any]) -> tuple[float, float]:
+    s = float(ev.get("start_ts", 0.0) or 0.0)
+    dur = float(ev.get("duration_sec", 0.0) or 0.0)
+    e = float(ev.get("end_ts", s + dur) or (s + dur))
+    return s, (e if e >= s else s + max(0.0, dur))
+
+
+def _clip_row(ev: dict[str, Any], lo: float, hi: float) -> dict[str, Any]:
+    """Copy of a result restricted to [lo, hi] (its boxes too)."""
+    out = dict(ev)
+    out["start_ts"], out["end_ts"], out["duration_sec"] = round(lo, 2), round(hi, 2), round(hi - lo, 2)
+    if out.get("bbox_timeline"):
+        out["bbox_timeline"] = [t for t in out["bbox_timeline"] if float(t["end_ts"]) > lo and float(t["start_ts"]) < hi]
+    return out
+
+
+def _moments_of_video(events: list[dict[str, Any]], max_gap: float) -> list[dict[str, Any]]:
+    """Turn the raw results of ONE video into non-overlapping moments, whatever their class.
+
+    Strongest first. The best remaining result seeds a moment; results of comparable relevance (>= _HYSTERESIS x the seed's) that
+    overlap it or lie within `max_gap` chain onto it and widen it. Weaker results that overlap the finished moment are the same
+    stretch of footage seen as another class (dog / weapon / potted plant over the same 20 s): they only contribute their label
+    (`also`), and the part of them lying outside the moment stays in the pool as a result of its own. A moment never grows over
+    another moment, so no two returned windows of a video overlap."""
+    score = lambda x: float(x.get("relevance_score", 0.0) or 0.0)
+    order = lambda x: (-score(x), _row_span(x)[0])
+    pool = sorted(events, key=order)
+    taken: list[tuple[float, float]] = []
+    out: list[dict[str, Any]] = []
+
+    def blocked(lo: float, hi: float) -> bool:
+        return any(min(hi, b) > max(lo, a) for a, b in taken)
+
+    while pool:
+        seed = pool.pop(0)
+        lo, hi = _row_span(seed)
+        members, floor = [seed], _HYSTERESIS * score(seed)
+        grown = True
+        while grown:
+            grown = False
+            for x in list(pool):
+                if score(x) < floor:
+                    continue
+                xs, xe = _row_span(x)
+                if xs <= hi + max_gap and xe >= lo - max_gap and not blocked(min(lo, xs), max(hi, xe)):
+                    members.append(x)
+                    pool.remove(x)
+                    lo, hi = min(lo, xs), max(hi, xe)
+                    grown = True
+        rest = []
+        for x in pool:
+            xs, xe = _row_span(x)
+            if xe > lo and xs < hi:
+                members.append(x)               # same footage, weaker: label only
+                for a, b in ((xs, min(xe, lo)), (max(xs, hi), xe)):
+                    if b - a >= _MIN_PIECE:
+                        rest.append(_clip_row(x, a, b))
+            else:
+                rest.append(x)
+        pool = sorted(rest, key=order)
+        ev = _merge_cluster_events(members, max_gap)
+        ev["also"] = [c for c in dict.fromkeys(str(m.get("class_name") or m.get("label") or "") for m in members)
+                      if c and c != str(seed.get("class_name") or seed.get("label") or "")]
+        taken.append(_row_span(ev))
+        out.append(ev)
+    return out
+
+
 def merge_and_deduplicate_temporal_windows(
     results: list[dict[str, Any]],
     max_gap_sec: float = 5.0,
     **kwargs: Any,
 ) -> list[dict[str, Any]]:
-    """
-    Deduplicates and merges overlapping, subset, or proximate temporal windows for search results.
-
-    Guarantees:
-    - Never returns duplicate windows or overlapping/subset windows for the same video.
-    - If two events overlap (start_b <= end_a) OR have proximity gap <= max_gap_sec (5.0s), they merge.
-    - Two-stage architecture: Primary chronological clustering pass followed by exhaustive secondary
-      iterative deduplication pass on all remaining events per video.
-    """
-    if not results:
-        return []
-
-    def _get_start_end(ev: dict[str, Any]) -> tuple[float, float]:
-        s = float(ev.get("start_ts", 0.0) or 0.0)
-        dur = float(ev.get("duration_sec", 0.0) or 0.0)
-        e = float(ev.get("end_ts", s + dur) or (s + dur))
-        if e < s:
-            e = s + max(0.0, dur)
-        return s, e
-
-    # 1. Group candidate results by canonical video identifier (basename)
-    video_groups: dict[str, list[dict[str, Any]]] = {}
+    """Search results -> moments. Guarantee: no two returned windows of the same video overlap (any class), every moment is at
+    most _MAX_SPAN long (a longer one is shown as one clip centred on its best view), and results of other classes over the same
+    footage are folded into it (`also`). See _moments_of_video."""
+    by_video: dict[str, list[dict[str, Any]]] = {}
     for r in results:
         vp = str(r.get("video_path", ""))
-        v_key = (Path(vp).name.lower() if vp else "default") + "||" + _class_family(r.get("class_name") or r.get("label") or "")
-        video_groups.setdefault(v_key, []).append(r)
-
+        by_video.setdefault(Path(vp).name.lower() if vp else "default", []).append(r)
     merged_all: list[dict[str, Any]] = []
-
-    for vp, events in video_groups.items():
-        if not events:
-            continue
-
-        # 2. Sort events by start_ts ASC, then end_ts DESC (longer events first for identical starts)
-        sorted_events = sorted(
-            events,
-            key=lambda x: (
-                _get_start_end(x)[0],
-                -_get_start_end(x)[1],
-                -float(x.get("relevance_score", 0.0) or 0.0),
-            )
-        )
-
-        # 3. Primary Clustering Pass
-        clusters: list[list[dict[str, Any]]] = []
-        current_cluster: list[dict[str, Any]] = []
-        cluster_end: float = -1.0
-        cluster_start: float = 0.0
-
-        for ev in sorted_events:
-            s, e = _get_start_end(ev)
-            if not current_cluster:
-                current_cluster = [ev]
-                cluster_start, cluster_end = s, e
-            else:
-                gap = s - cluster_end
-                # Merge when overlapping/close, unless that would make one clip longer than _MAX_SPAN
-                # (a busy scene would otherwise become a single multi-minute "event").
-                if gap <= max_gap_sec and max(e, cluster_end) - cluster_start <= _MAX_SPAN:
-                    current_cluster.append(ev)
-                    if e > cluster_end:
-                        cluster_end = e
-                else:
-                    clusters.append(current_cluster)
-                    current_cluster = [ev]
-                    cluster_start, cluster_end = s, e
-
-        if current_cluster:
-            clusters.append(current_cluster)
-
-        # Build initial merged event list from primary clusters
-        merged_video_events = [_merge_cluster_events(c, max_gap_sec) for c in clusters if c]
-
-        # 4. Secondary Iterative Deduplication & Coalescence Pass
-        # Exhaustively merges any remaining pairs that overlap, are subsets, are within max_gap_sec, or have near-identical start
-        changed = True
-        while changed:
-            changed = False
-            i = 0
-            while i < len(merged_video_events):
-                j = i + 1
-                while j < len(merged_video_events):
-                    ev_a = merged_video_events[i]
-                    ev_b = merged_video_events[j]
-                    sa, ea = _get_start_end(ev_a)
-                    sb, eb = _get_start_end(ev_b)
-
-                    # Condition A: Overlap (intersection is non-empty)
-                    overlap = (max(sa, sb) <= min(ea, eb))
-                    # Condition B: Subset (one window is fully contained within another)
-                    subset = (sa >= sb and ea <= eb) or (sb >= sa and eb <= ea)
-                    # Condition C: Proximity gap <= max_gap_sec (5.0s)
-                    gap = (sb - ea) if sb >= ea else ((sa - eb) if sa >= eb else 0.0)
-                    close_gap = (gap <= max_gap_sec)
-                    # Condition D: Near-identical start (|sa - sb| <= 2.5s)
-                    near_start = (abs(sa - sb) <= 2.5)
-
-                    span = max(ea, eb) - min(sa, sb)
-                    if subset or ((overlap or close_gap or near_start) and span <= _MAX_SPAN):
-                        # Merge ev_a and ev_b into a single unified event
-                        merged_video_events[i] = _merge_cluster_events([ev_a, ev_b], max_gap_sec)
-                        merged_video_events.pop(j)
-                        changed = True
-                        break
-                    else:
-                        j += 1
-                if changed:
-                    break
-                i += 1
-
-        merged_all.extend(_trim_long_event(e) for e in merged_video_events)
-
-    # Re-sort merged events across all videos by ranking criteria
+    for events in by_video.values():
+        merged_all.extend(_trim_long_event(e) for e in _moments_of_video(events, max_gap_sec))
     merged_all.sort(
         key=lambda x: (
             float(x.get("relevance_score", 0.0) or 0.0),
@@ -897,7 +865,6 @@ def merge_and_deduplicate_temporal_windows(
         ),
         reverse=True,
     )
-
     return merged_all
 
 
@@ -2288,6 +2255,7 @@ class SemanticVideoDataLake:
         q_tensor = torch.tensor([q_vec], dtype=torch.float32)
 
         results = []
+        n_class_mismatch = 0
         on_demand_eval_count = 0
         if is_attr:
             try:
@@ -2337,12 +2305,9 @@ class SemanticVideoDataLake:
             # 1. Base class alignment
             class_align = self.compute_class_alignment(q_tensor, cls_name, base_class=base_class)
             if class_align < 0.3:
-                # Heavy penalty if base category doesn't match
-                row_dict["relevance_score"] = round(class_align * 10.0, 1)
-                row_dict["matched_description"] = cls_name
-                row_dict["attribute_verified"] = False
-                row_dict["attribute_detail"] = "Mismatched Category"
-                results.append(row_dict)
+                # The object is not what the query asks for: not a low-confidence result, no result at all
+                # (it used to be returned at <= 3 %, which showed up as fire / bowl / potted-plant "matches")
+                n_class_mismatch += 1
                 continue
 
             # Query intent classification for specialized behavioral validation
@@ -2657,7 +2622,7 @@ class SemanticVideoDataLake:
 
         # Query-class purity: an explicit class query returns only that class; implausible
         # specialist-detector tracklets are dropped unless verified.
-        self.last_drop_stats = {"class_mismatch": 0, "implausible_specialist": 0}
+        self.last_drop_stats = {"class_mismatch": n_class_mismatch, "implausible_specialist": 0}
         want = explicit_query_classes(clean_query, is_scenario=bool(matched_scenario and matched_scenario.get("id") != 35) or is_phone_query)
         kept = []
         for r in results:

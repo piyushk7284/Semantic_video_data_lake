@@ -40,14 +40,15 @@ def test_person_query_person_only():
     assert all(e["bbox"][2] < 0.4 for e in ev["bbox_timeline"])
 
 
-def test_mixed_rows_never_merge_across_classes():
+def test_mixed_rows_become_one_moment_whose_boxes_are_the_primary_class_only():
+    # person and car over the same footage are ONE moment (no overlapping results); the car is a label, never a box in the person's timeline
     merged = merge(_rows())
-    by_cls = {m["class_name"]: m for m in merged}
-    assert set(by_cls) == {"person", "car"}
-    for cls, tid in (("person", 1), ("car", 2)):
-        tl = by_cls[cls]["bbox_timeline"]
-        assert tl and {e["track_id"] for e in tl} == {tid}
-        assert {e["label"] for e in tl} == {cls}
+    assert len(merged) == 1
+    ev = merged[0]
+    assert ev["class_name"] == "person" and ev["also"] == ["car"]
+    tl = ev["bbox_timeline"]
+    assert tl and {e["track_id"] for e in tl} <= {1, 3} and all(e["bbox"][2] < 0.8 for e in tl)
+    assert not any(tuple(round(v, 1) for v in e["bbox"]) == tuple(round(v, 1) for v in CAR) for e in tl)
 
 
 def test_row_to_event_adds_track_label_and_placeholder():

@@ -22,9 +22,11 @@ def test_gap_beyond_limit_stays_separate():
 
 
 def test_hysteresis_low_score_does_not_extend():
+    # the weak neighbour never widens the strong event; it stays a separate (low-relevance) result, not overlapping it
     out = merge([_ev(10, 14, 90, 1), _ev(15, 30, 30, 2)], max_gap_sec=4.0)
-    assert len(out) == 1
-    assert (out[0]["start_ts"], out[0]["end_ts"]) == (10.0, 14.0)
+    strong = max(out, key=lambda e: e["relevance_score"])
+    assert (strong["start_ts"], strong["end_ts"]) == (10.0, 14.0)
+    assert len(out) == 2 and all(o["start_ts"] >= 14.0 or o["end_ts"] <= 10.0 for o in out if o is not strong)
 
 
 def test_vehicle_family_merges():

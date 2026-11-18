@@ -28,6 +28,8 @@ const P=__PARAMS__;let v=null;
 const w=document.getElementById('w'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),pst=document.getElementById('poster');
 window.__bbDrawn=0;window.__bbT=null;
 if(P.poster)pst.src=P.poster;else pst.style.display='none';
+pst.addEventListener('load',()=>draw());
+const T0=(P.poster_t!=null)?P.poster_t:P.start;   // the clip time the poster frame shows: the boxes drawn on it belong to that time
 document.getElementById('tag').textContent=P.label||'';document.getElementById('tag').style.display=P.label?'':'none';
 if(P.full)document.getElementById('win').style.display='none';else document.getElementById('win').textContent=P.start.toFixed(1)+'s - '+P.end.toFixed(1)+'s';
 // boxes active at time t (every timeline segment covering t; single static bbox as fallback).
@@ -38,12 +40,15 @@ function boxesAt(t){
   if(a.length)return a;  // in the padded context before/after the event: hold the nearest box (always: a result clip never plays without a box)
   let best=null,bd=1e9;for(const s of TL){const d=t<s.start_ts?s.start_ts-t:t-s.end_ts;if(d<bd){bd=d;best=s;}}
   return best?[best.bbox]:[];}
-function rect(){const W=cv.clientWidth,H=cv.clientHeight,vw=v&&v.videoWidth,vh=v&&v.videoHeight;
+function rect(){const W=cv.clientWidth,H=cv.clientHeight;
+  // the picture is letterboxed (object-fit:contain) inside the player: boxes are relative to the PICTURE, the video's or, before it loads, the poster's
+  let vw=v&&v.videoWidth,vh=v&&v.videoHeight;
+  if(!vw&&P.poster&&pst.naturalWidth){vw=pst.naturalWidth;vh=pst.naturalHeight;}
   if(!vw)return{x:0,y:0,w:W,h:H};const r=Math.min(W/vw,H/vh);return{x:(W-vw*r)/2,y:(H-vh*r)/2,w:vw*r,h:vh*r};}
 function draw(){
   const d=window.devicePixelRatio||1;if(cv.width!==cv.clientWidth*d){cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;}
   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
-  const t=v?v.currentTime:P.start;const bs=boxesAt(t);window.__bbT=t;window.__bbDrawn=bs.length;
+  const t=v?v.currentTime:T0;const bs=(!v&&P.poster_boxes===false)?[]:boxesAt(t);window.__bbT=t;window.__bbDrawn=bs.length;
   const r=rect();
   for(const b of bs){const x=r.x+b[0]*r.w,y=r.y+b[1]*r.h,bw=(b[2]-b[0])*r.w,bh=(b[3]-b[1])*r.h;
     ctx.lineWidth=2.5;ctx.strokeStyle='#10b981';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;ctx.strokeRect(x,y,bw,bh);
@@ -72,11 +77,13 @@ draw();if(P.autoplay||P.eager)start();
 
 def render(src: str, start: float, end: float, timeline=None, bbox=None, poster: str = "",
            label: str = "", box_label: str = "", height: int = 300, autoplay: bool = False,
-           full: bool = False, eager: bool = False, vid: str = "", jump: bool = False) -> None:
-    """Embed a lazy clip player. `timeline` = [{start_ts,end_ts,bbox:[x1,y1,x2,y2] normalised}]."""
+           full: bool = False, eager: bool = False, vid: str = "", jump: bool = False, poster_t: float | None = None, poster_boxes: bool = True) -> None:
+    """Embed a lazy clip player. `timeline` = [{start_ts,end_ts,bbox:[x1,y1,x2,y2] normalised}].
+    `poster_t` = the player-clock time of the poster frame (default `start`); the poster's boxes are those of that time.
+    `poster_boxes=False` when the poster is not a frame of the video (an evidence crop): no boxes on it until the video loads."""
     params = dict(src=src, start=float(start), end=float(max(end, start + 0.5)) if not full else 1e9, timeline=timeline or [],
                   bbox=bbox, poster=poster, label=label, box_label=box_label, autoplay=autoplay,
-                  full=full, eager=eager, vid=vid, jump=jump)
+                  full=full, eager=eager, vid=vid, jump=jump, poster_t=poster_t, poster_boxes=poster_boxes)
     html = _TPL.replace("__PARAMS__", json.dumps(params).replace("</", "<\\/"))
     if hasattr(st, "iframe"):  # components.v1.html is deprecated
         st.iframe(html, height=height)

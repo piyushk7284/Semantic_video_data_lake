@@ -158,6 +158,7 @@ def row_to_event(r: dict) -> dict:
         "thumb_path": str(r.get("thumb_path") or ""),
         "track_id": int(r.get("track_id", 0) or 0),
         "detail": str(r.get("attribute_detail") or ""),
+        "also": [str(c) for c in (r.get("also") or [])],
         "relevance": float(r.get("relevance_score", 0.0) or 0.0),
     }
     return _jsonable(ev)
@@ -208,7 +209,23 @@ def search(query: str, video_id: Optional[str] = None, min_rel: float = 50.0, li
             continue
         ev["play_start"], ev["play_end"] = display_window(ev["start"], ev["end"], _video_dur(ev["video_path"]))
         out.append(ev)
-    return out
+    return clamp_play_windows(out)
+
+
+def clamp_play_windows(events: list) -> list:
+    """Padding and the minimum clip length must not make the played clips of one video overlap even though the events themselves
+    do not: between two neighbouring events the boundary is at most the midpoint of the gap between them."""
+    by_video: dict = {}
+    for ev in events:
+        by_video.setdefault(ev.get("video_id"), []).append(ev)
+    for evs in by_video.values():
+        evs.sort(key=lambda e: (e["start"], e["end"]))
+        for a, b in zip(evs, evs[1:]):
+            if a["play_end"] > b["play_start"]:
+                cut = max(a["end"], min(b["start"], (a["end"] + b["start"]) / 2.0))
+                a["play_end"] = min(a["play_end"], round(cut, 2))
+                b["play_start"] = max(b["play_start"], round(cut, 2))
+    return events
 
 
 PERSON_SCENARIOS = {19}   # night intrusion: the subject is a moving person; other classes / static false boxes are not results

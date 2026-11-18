@@ -64,7 +64,7 @@ def inspect(a: dict) -> None:
     tl = [t for t in (a.get("bbox_timeline") or []) if t.get("bbox")] or ([{"start_ts": s0, "end_ts": e0, "bbox": bb}] if bb else [])
     player.render(ms.url_for(a.get("video_path")), s0, e0, timeline=tl,
                   poster=_thumb(a), label=a.get("video_id", ""), box_label=a.get("scenario_name", "")[:28],
-                  height=440, autoplay=True)
+                  height=440, autoplay=True, poster_boxes=False)
     if a.get("identity"):
         i = a["identity"]
         bf, pr = i.get("agg_face", i.get("best_face")), i.get("prob")
