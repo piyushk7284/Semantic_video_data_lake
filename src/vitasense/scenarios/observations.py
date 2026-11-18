@@ -484,3 +484,58 @@ def flash_scan(video_path: str, fps: float = 10.0, max_seconds=None) -> list[dic
                             "box": [xs.min() / g.shape[1], ys.min() / g.shape[0], xs.max() / g.shape[1], ys.max() / g.shape[0]]})
         prev = g
     return out
+
+
+_CUT_CACHE: dict = {}
+
+
+def shot_cuts(video_path: str, fps: float = 5.0, min_gap: float = 1.0) -> list[float]:
+    """Timestamps of hard shot cuts (compilations, stitched clips, camera switches). A cut = the colour histogram of
+    consecutive sampled frames changes completely (Bhattacharyya distance > 0.55) AND the picture changes a lot (mean abs
+    diff of a 64x36 gray thumbnail > 25), which a person walking through the frame or a light change does not do.
+    Cheap (thumbnails only); cached per video content."""
+    key = (str(video_path), video_fingerprint(video_path), fps)
+    if key in _CUT_CACHE:
+        return list(_CUT_CACHE[key])
+    cap, _ = _open_readable(video_path)
+    vfps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+    step = max(1, int(round(vfps / fps)))
+    out, prev_h, prev_g, idx, last = [], None, None, -1, -1e9
+    try:
+        while cap.grab():
+            idx += 1
+            if idx % step:
+                continue
+            ok, fr = cap.retrieve()
+            if not ok:
+                continue
+            small = cv2.resize(fr, (64, 36), interpolation=cv2.INTER_AREA)
+            g = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.int16)
+            h = cv2.calcHist([cv2.cvtColor(small, cv2.COLOR_BGR2HSV)], [0, 1], None, [16, 8], [0, 180, 0, 256])
+            cv2.normalize(h, h, 1.0, 0.0, cv2.NORM_L1)
+            if prev_h is not None:
+                t = idx / vfps
+                if (cv2.compareHist(prev_h, h, cv2.HISTCMP_BHATTACHARYYA) > 0.55
+                        and float(np.abs(g - prev_g).mean()) > 25.0 and t - last >= min_gap):
+                    out.append(round(t, 2))
+                    last = t
+            prev_h, prev_g = h, g
+    finally:
+        cap.release()
+    _CUT_CACHE[key] = out
+    return list(out)
+
+
+def split_at_cuts(tracks: dict, cuts: list) -> dict:
+    """Split each track {tid: [Det]} at shot cuts; segment k>0 of a track gets id tid + 100000*k so ids stay unique
+    (tid 0 unaffected). The tracker keeps one id across a hard cut when the new shot has a similarly placed person."""
+    if not cuts:
+        return tracks
+    out: dict = {}
+    for tid, tr in tracks.items():
+        groups: dict = {}
+        for d in tr:
+            groups.setdefault(sum(1 for c in cuts if c <= d.t), []).append(d)
+        for j, (_, ds) in enumerate(sorted(groups.items())):
+            out[tid if j == 0 else tid + 100000 * j] = ds
+    return out

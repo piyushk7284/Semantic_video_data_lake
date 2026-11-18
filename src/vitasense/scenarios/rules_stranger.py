@@ -216,6 +216,17 @@ def pick_frames(track, k: int, spacing: float, min_h: float):
     return sorted(chosen, key=lambda d: d.t)
 
 
+def person_tracks(obs) -> dict:
+    """Person tracks split at hard shot cuts: the tracker keeps one id across a cut when the next shot has a similarly placed
+    person (compilations, camera switches), which would make two people one identity."""
+    from . import observations as O
+    tr = obs.tracks("coco", {"person"})
+    try:
+        return O.split_at_cuts(tr, O.shot_cuts(obs.video_path))
+    except Exception:
+        return tr
+
+
 def read_frames(video_path: str, times: list[float], max_side: int = 1920) -> dict:
     from . import observations as O
     cap, _ = O._open_readable(video_path)
@@ -286,7 +297,7 @@ def gather(obs, gallery, P: dict, engine=None, frames: dict | None = None) -> di
     """tid -> [Rec] for every person track long enough. `frames` may inject {t: frame} (tests)."""
     from vitasense.detectors import faces as F
     engine = engine or F.get_engine()
-    tracks = {tid: tr for tid, tr in obs.tracks("coco", {"person"}).items()
+    tracks = {tid: tr for tid, tr in person_tracks(obs).items()
               if tid >= 0 and len(tr) >= P["min_track_obs"] and tr[-1].t - tr[0].t >= P["min_track_span"]}
     picks = {tid: pick_frames(tr, P["max_frames"], P["spacing"], P["min_box_h"]) for tid, tr in tracks.items()}
     times = sorted({d.t for ds in picks.values() for d in ds})
@@ -322,7 +333,7 @@ def evaluate_tracks(obs, cfg: dict, engine=None, frames=None):
     if not gal:
         return gal, []
     res = gather(obs, gal, P, engine, frames)
-    tracks = obs.tracks("coco", {"person"})
+    tracks = person_tracks(obs)
     rows = []
     for tid, recs in res.items():
         tr = tracks[tid]
@@ -361,9 +372,9 @@ def _emit(obs, cfg, sid, want):
             box = best.box
             face_box = best.face_box
             if best.crop is not None and best.crop.size:
-                ev.append(_save(best.crop, base, f"{key}_t{tid}_face.jpg"))
+                ev.append(_save(best.crop, base, f"{key}_t{tid}_s{int(round(tr[0].t * 10))}_face.jpg"))
             if best.person_crop is not None and best.person_crop.size:
-                ev.append(_save(best.person_crop, base, f"{key}_t{tid}_person.jpg"))
+                ev.append(_save(best.person_crop, base, f"{key}_t{tid}_s{int(round(tr[0].t * 10))}_person.jpg"))
         tl = [{"start_ts": round(d.t, 2), "end_ts": round(d.t + 0.5, 2), "bbox": [round(float(x), 4) for x in d.box],
                "label": (dec.person or "known person") if known else ("stranger" if dec.label == "stranger" else "stranger (unverified face)"), "track_id": int(tid)} for d in tr]
         label = (f"known person {dec.person}" if known else "stranger" if dec.label == "stranger" else "stranger (unverified face)")
