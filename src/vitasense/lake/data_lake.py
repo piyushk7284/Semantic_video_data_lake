@@ -1471,12 +1471,15 @@ class SemanticVideoDataLake:
             g = nz.group_by("video_id").aggregate([("thumb_path", "min")])
             thumbs = dict(zip(g["video_id"].to_pylist(), g["thumb_path_min"].to_pylist()))
         out = []
+        # rows end when the last tracked object leaves; the recorded file duration (stage record) is the real length, and a result clip is
+        # cut to [0, duration] -- using the last row's end would truncate a fight that continues after the last tracked object
+        known = {k: float(v.get("duration") or 0.0) for k, v in self._load_state().items() if isinstance(v, dict)}
         for r in agg.to_pylist():
             vid = r["video_id"]
             out.append({
                 "video_id": str(vid),
                 "video_path": str(r["video_path_min"]),
-                "duration": float(r["end_ts_max"] or 0.0),
+                "duration": max(float(r["end_ts_max"] or 0.0), known.get(str(vid), 0.0)),
                 "n_events": int(r["video_id_count"]),
                 "classes": sorted(c for c in (r["class_name_distinct"] or []) if c),
                 "thumb_path": str(thumbs.get(vid) or r["crop_path_min"] or ""),

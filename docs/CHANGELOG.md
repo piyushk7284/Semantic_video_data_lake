@@ -4,6 +4,7 @@ Plain-language record of changes, newest first. Dates come from git history and 
 
 ## 2026-11-18
 
+* **Fights on CCTV clips.** The fight point now averages the pose-interaction model with a CLIP zero-shot fight score (`scenarios/fight_clip.py`, no training; thresholds chosen on SCVD train only). On SCVD it flags 6/12 held-out fights with 0/46 normal clips flagged (the pose-only point flagged none); clip-level labels, short clips, small test. Two SCVD clips are demo sources and appear in Alerts as unvalidated fight alerts. The vandalism clip is also a demo source.
 * **Cats are found.** A new `pets` specialist re-runs the COCO detector on cat/dog at up to 1280 px and adds only animals the primary pass missed; the yard video now returns its one clearly visible cat (48.3 to 56.4 s) for "cat". Cat and dog queries are exclusive: "cat" never returns dogs. Pet queries scan unseen sources on demand, like "gun". Limitation: species is the detector's call, and a few small pale animals are still called dogs.
 * **Stage-record fix.** Recording a secondary pass on a video ingested before stage tracking used to create a "primary not done" record, so the next scan re-ingested the whole video and duplicated its rows. New records are now seeded from the stored rows.
 

@@ -232,7 +232,7 @@ def run_for_video(video_path: str, scenario_ids, progress_cb=None, db_dir: str |
         by_fps.setdefault(float((config or {}).get("sample_fps") or SPECS[sid].defaults.get("sample_fps", 2.0)), []).append(sid)
     n = 0
     for fps, group in by_fps.items():
-        gcfg = {**(config or {}), "sample_fps": fps}
+        gcfg = {"clip_cache": str(db / "clip_cache"), **(config or {}), "sample_fps": fps}
         prepare_observations(video_path, gcfg, cache_dir=str(db / "obs_cache"), passes=passes_for(group))
         for sid in group:
             cb("detect", 0.25 + 0.35 * n / len(ids), f"scenario {sid}")

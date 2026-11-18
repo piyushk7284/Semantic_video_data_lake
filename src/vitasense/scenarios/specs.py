@@ -99,7 +99,9 @@ SPECS[6].passes = SPECS[10].passes = ("coco", "pose")           # fall rule fuse
 from . import rules_fight as _rfi   # fight (30): pose-interaction + limb motion energy (lake/fight.py); CLIP only as the 2nd-stage verifier
 SPECS[30].passes = ("coco", "pose")
 SPECS[30].status = "implemented"
-SPECS[30].defaults = {**SPECS[30].defaults, "sample_fps": 6.0}
+# fuse_clip: shipped fight point = pose-interaction model averaged with a CLIP zero-shot fight score (rules_violence.FUSED, fight_clip.py). The shipped
+# pose-only point (XD-Violence P 0.39 / R 0.31, evals/validation/30.md) is cfg fuse_clip=False; evals that must reproduce it pass that explicitly.
+SPECS[30].defaults = {**SPECS[30].defaults, "sample_fps": 6.0, "fuse_clip": True}
 SPECS[30].note = "Learned pose-interaction window model (rules_violence.py, 28 features from yolo-pose + COCO + frame-difference energy, gradient-boosted trees fit on the dev split, 6 fps) at its strict operating point: sustained (>= 2 s) mutual altercation. Held-out hi-res test P 0.39 / R 0.31, 2/62 false-alarm videos: candidate only. CLIP verifier is the second stage."
 from . import rules_violence as _rv   # fight (30) / aggression (53): learned pose-interaction window model (violence_model.json)
 from . import rules_vandal as _rvd    # vandalism (54): person dwelling at a parked object with limb activity / touch

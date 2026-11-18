@@ -120,7 +120,9 @@
       "reason": "candidate, UNVALIDATED alert tier: fine-tuned YOLO11n gun detector (weights/gun_yolo11n_ft.pt, trained on Gun Action Recognition crops) then >=5 temporal votes in 3 s at conf >= 0.75 gives a probable-weapon alert shown with an Unvalidated badge. Held-out test scenes: 13/21 handgun clips alerted, 0/15 negative clips; promotion bar not met (staged dataset footage, own-CCTV recall ~0); see evals/results/gun_frames.md and docs/SCENARIOS.md",
       "validation_evidence": "evals/validation/27.md",
       "rule_hash": null,
-      "flag_tier": true, "alert_unvalidated": true},
+      "flag_tier": true,
+      "alert_unvalidated": true
+    },
     "28": {
       "status": "needs_revalidation",
       "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (3 pos/26 neg clips, 0 false alarm(s), recall 0.0); see evals/validation/28.md",
@@ -135,7 +137,7 @@
     },
     "30": {
       "status": "candidate",
-      "reason": "candidate: learned pose-interaction window model (rules_violence.py, violence_model.json, fit on dev only) replaces the motion-burst heuristic; hi-res held-out test (XD-Violence, UCF/low-res clips dropped): rule alone P 0.39 / R 0.31 with 2/62 false-alarm videos (old rule: P 0.07 / R 0.23, 29/62); the CLIP verifier does not separate fights (no change); bar not met: recall < 0.5 and not 0 false-alarm videos (evals/validation/30.md)",
+      "reason": "candidate: learned pose-interaction window model (rules_violence.py, violence_model.json, fit on dev only) replaces the motion-burst heuristic; hi-res held-out test (XD-Violence, UCF/low-res clips dropped): rule alone P 0.39 / R 0.31 with 2/62 false-alarm videos (old rule: P 0.07 / R 0.23, 29/62); the CLIP verifier does not separate fights (no change); bar not met: recall < 0.5 and not 0 false-alarm videos (evals/validation/30.md) Shipped point is fused with a CLIP zero-shot fight score (SCVD CCTV clips: 6/12 held-out fights, 0/46 normal flagged; clip-level labels, evals/validation/30.md).",
       "validation_evidence": "evals/validation/30.md",
       "rule_hash": null,
       "alert_unvalidated": true

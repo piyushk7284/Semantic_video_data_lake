@@ -477,6 +477,32 @@
     }
    ],
    "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
+  },
+  {
+   "id": "fc01",
+   "file": "fight_cctv_street_grapple.mp4",
+   "title": "Fight: two men fight and grapple on a street (CCTV)",
+   "role": "positive_for_scenario_30",
+   "source": "SCVD (Smart-City CCTV Violence Detection) Train/Violence/v099_converted.avi",
+   "licence": "SCVD dataset, research/non-commercial",
+   "scenarios_visible": [
+    30,
+    53
+   ],
+   "notes": "Re-encoded MPEG-4 -> H.264, audio none. Clip-level label only (Violence); no interval annotation. Fixed CCTV view, 1280x720, 10.3 s. Chosen because the pose model and CLIP zero-shot both score it high; the existing fight model was not trained on SCVD."
+  },
+  {
+   "id": "fc02",
+   "file": "fight_cctv_night_alley.mp4",
+   "title": "Fight: scuffle in a night alley (CCTV)",
+   "role": "positive_for_scenario_30",
+   "source": "SCVD (Smart-City CCTV Violence Detection) Train/Violence/v056_converted.avi",
+   "licence": "SCVD dataset, research/non-commercial",
+   "scenarios_visible": [
+    30,
+    53
+   ],
+   "notes": "Re-encoded MPEG-4 -> H.264, audio none. Clip-level label only (Violence); no interval annotation. 1280x720, 10.7 s."
   }
  ],
  "total_size_mb": 683.7,

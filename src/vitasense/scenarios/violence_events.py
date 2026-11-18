@@ -67,7 +67,9 @@ def compute(video_path: str, db_dir=None, kinds=("fight", "aggression", "vandali
     from . import verifier as V
     db = _db(db_dir)
     vp = str(Path(video_path).resolve())
-    cfg = {"sample_fps": 6.0}
+    # fuse_clip: the fight point averages the pose model with a CLIP zero-shot fight score (rules_violence.FUSED). Off in the rule by default so
+    # evals stay reproducible; on here for the UI, like the fall event-state filter.
+    cfg = {"sample_fps": 6.0, "fuse_clip": True, "clip_cache": str(db / "clip_cache")}
     prepare_observations(vp, cfg, cache_dir=str(db / "obs_cache"), passes={"coco", "pose"})
     out = {}
     with tempfile.TemporaryDirectory() as ev:
@@ -83,6 +85,11 @@ def compute(video_path: str, db_dir=None, kinds=("fight", "aggression", "vandali
                 rows.append({"start": c.start_ts, "end": c.end_ts, "score": round(float(c.score) * 100, 1), "verifier": round(conf, 3),
                              "bbox": [float(x) for x in (c.box or [])], "bbox_timeline": c.meta.get("bbox_timeline") or [], "reason": c.reason})
             out[kind] = rows
+    try:
+        from . import fight_clip
+        fight_clip.unload()
+    except Exception:
+        pass
     if use_verifier:
         V.unload()
     gc.collect()

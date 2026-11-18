@@ -29,6 +29,7 @@ import numpy as np
 
 from ..lake import fight as F
 from . import candidates as C
+from . import fight_clip as FC
 from .rules_fall_ml import TreeModel, decode_events
 from .rules_person import _stamp, _step
 
@@ -210,6 +211,23 @@ DEFAULTS = {
 }
 
 
+# Fused fight point (cfg fuse_clip): window score = W_POSE * pose-model probability + (1 - W_POSE) * CLIP zero-shot fight probability (fight_clip.py).
+# Fixed 50/50 weights, no fitting. hi/lo were chosen on the SCVD TRAIN split only, as the highest-recall point with <= ~5% of normal clips flagged
+# (hi 0.65: train 49/99 fights, 8/200 normal flagged; held-out SCVD test 6/12 and 0/46 -- clip-level, 6-10 s clips, see evals/validation/30.md).
+FUSED = dict(hi=0.65, lo=0.49, gap=2.0, smooth=3, min_len=2.0, max_len=20.0, pad=0.5)
+W_POSE = 0.5
+
+
+def fused_probs(obs, cfg: dict | None = None, model: TreeModel | None = None):
+    """(times, fused score per window): pose-interaction probability averaged with the CLIP zero-shot fight score around the window."""
+    ts, p = window_probs(obs, cfg, model)
+    if not len(ts):
+        return ts, p
+    ct, cs = FC.series(obs.video_path, cache_dir=(cfg or {}).get("clip_cache"))
+    c = FC.at(np.asarray(ts) + WIN / 2.0, ct, cs, half=WIN / 2.0)
+    return ts, W_POSE * np.asarray(p) + (1.0 - W_POSE) * c
+
+
 def window_probs(obs, cfg: dict | None = None, model: TreeModel | None = None):
     model = model or load_model()
     if model is None:
@@ -233,15 +251,19 @@ def _events(obs, cfg, sid, tier: str):
     model = load_model()
     if model is None:
         return []
+    fuse = tier == "fight" and bool(cfg.get("fuse_clip"))
     dec = {**DEFAULTS[tier], **model.d.get("decode", {}).get(tier, {}), **{k: cfg[k] for k in DEFAULTS[tier] if k in cfg}}
-    ts, p = window_probs(obs, cfg, model)
+    if fuse:
+        dec = {**FUSED, **{k: cfg[k] for k in FUSED if k in cfg}}
+    ts, p = (fused_probs if fuse else window_probs)(obs, cfg, model)
     if not len(ts):
         return []
     dt = _step(obs)
     out = []
     for s, e, pk in decode(ts, p, dec, obs.duration):
         persons = [d for model_ in ("pose", "coco") for d in obs.dets.get(model_, []) if d.cls == "person" and s <= d.t <= e and d.h >= 0.10]
-        reason = f"{tier}: learned pose-interaction model peak p={pk:.2f} for {e - s:.1f}s"
+        reason = (f"{tier}: pose-interaction model + CLIP zero-shot (fused) peak {pk:.2f} for {e - s:.1f}s" if fuse
+                  else f"{tier}: learned pose-interaction model peak p={pk:.2f} for {e - s:.1f}s")
         c = C._mk(sid, obs, s, max(e, s + 0.5), pk, reason, ev=[s, (s + e) / 2, e], box=C._union_box(persons, 0.03) if persons else None,
                   model_p=round(pk, 3), event_group=f"violence@{round(s)}")
         out.append(_stamp(c, [(d.t, d, f"person ({tier})") for d in persons[:400] if d.tid >= 0], dt) if persons else c)
