@@ -124,10 +124,12 @@ SPECS[33].note = "Calibrated only: needs lane_direction/lanes in config; flow in
 SPECS[31].note = "Only when plates are >= ~100px (vehicle >= 400px wide): otherwise UNAVAILABLE. Apple Vision OCR on the lower vehicle crop."
 SPECS[28].note = "Upright person stays >=30s within a 0.25-frame extent; seated / at-workstation people, frozen boxes and (optional) excluded zones are filtered; optional dwell zones."
 from . import flags as _flags   # weapon flag tiers (27) + body-height dwell rule (28)
-SPECS[27].passes = ("weapon", "coco")        # tiered flags need person boxes for the hand-zone context
+SPECS[27].passes = ("weapon", "coco", "weapon_hr")   # tiered flags need person boxes for the hand-zone context; 'weapon_hr' = small-object person-anchored pass (weapon_hr.py, registered like 'forklift')
 SPECS[27].note = ("FLAG tier only (never a validated alert): specialist weights/weapon_yolov8_cctv.pt hits, temporal voting inside 3 s and "
                   "hand-zone context -> 'possible'/'probable' weapon flag, then a CLIP weapon-vs-phone/tool check at a looser flag threshold. "
-                  "weapon_mode='strict'/'flag_any' keep the legacy rules.")
+                  "weapon_mode='strict'/'flag_any' keep the legacy rules. Small people (< 30 % of the frame height; 15-20 px guns) go through the person-anchored "
+                  "high-res pass (weapon_hr.py: pillarbox crop, motion-gated person detection, person crops upscaled to the weapon model's scale, static-object "
+                  "suppression, per-track voting); cfg weapon_hr / weapon_hr_mode ('union'|'replace'|'off') / weapon_weights.")
 SPECS[19].rule = SPECS[26].rule = _flags.rule_intrusion
 SPECS[19].note = "Person TRACK (>=3 s, >=3 hits, mean conf>=0.4, height>=0.12) in a low-light scene (time-of-day rule), or zone entry/line crossing when configured; then the CLIP verifier."
 SPECS[26].note = "Virtual fence: REQUIRES a configured roi polygon or line (no zone = nothing to violate = no candidates); a track must start outside and stay inside >=1 s (or cross the line); then the CLIP verifier."

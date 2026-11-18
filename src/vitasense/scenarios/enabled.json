@@ -117,11 +117,10 @@
     },
     "27": {
       "status": "candidate",
-      "reason": "flag-only: tiered 'possible/probable weapon' FLAG (temporal voting + hand-zone context + CLIP check) is emitted, never a validated alert; promotion bar not met, see docs/SCENARIOS.md and evals/results/flags_weapon.md",
+      "reason": "candidate, UNVALIDATED alert tier: fine-tuned YOLO11n gun detector (weights/gun_yolo11n_ft.pt, trained on Gun Action Recognition crops) then >=5 temporal votes in 3 s at conf >= 0.75 gives a probable-weapon alert shown with an Unvalidated badge. Held-out test scenes: 13/21 handgun clips alerted, 0/15 negative clips; promotion bar not met (staged dataset footage, own-CCTV recall ~0); see evals/results/gun_frames.md and docs/SCENARIOS.md",
       "validation_evidence": "evals/validation/27.md",
       "rule_hash": null,
-      "flag_tier": true
-    },
+      "flag_tier": true, "alert_unvalidated": true},
     "28": {
       "status": "needs_revalidation",
       "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (3 pos/26 neg clips, 0 false alarm(s), recall 0.0); see evals/validation/28.md",

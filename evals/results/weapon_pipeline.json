@@ -1,0 +1,1555 @@
+[
+ {
+  "name": "cctv_gun_1.mp4",
+  "set": "gun_clip",
+  "label": "pos",
+  "role": "heldout",
+  "win_s": 4.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 2.45,
+  "hr_s": 2.46,
+  "hr_rss_mb": 717.0,
+  "stats": {
+   "frames": 15,
+   "det_frames": 15,
+   "crops": 24,
+   "hit_boxes": 20
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 1.87,
+     "end": 3.73,
+     "votes": 7,
+     "conf": 0.369
+    }
+   ]
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 1.87,
+     "end": 3.73,
+     "votes": 7,
+     "conf": 0.369
+    }
+   ]
+  }
+ },
+ {
+  "name": "cctv_gun_2.mp4",
+  "set": "gun_clip",
+  "label": "pos",
+  "role": "heldout",
+  "win_s": 3.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 0.39,
+  "hr_s": 2.23,
+  "hr_rss_mb": 720.0,
+  "stats": {
+   "frames": 12,
+   "det_frames": 12,
+   "crops": 36,
+   "hit_boxes": 12
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 1.6,
+     "end": 2.4,
+     "votes": 3,
+     "conf": 0.401
+    }
+   ]
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 1.6,
+     "end": 2.4,
+     "votes": 3,
+     "conf": 0.401
+    }
+   ]
+  }
+ },
+ {
+  "name": "weapon_nashville_church_hall_rifle.mp4",
+  "set": "demo_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 18.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 0.98,
+  "hr_s": 6.69,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 53,
+   "det_frames": 43,
+   "crops": 72,
+   "hit_boxes": 62
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 9.0,
+     "end": 9.0,
+     "votes": 1,
+     "conf": 0.738
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 9.0,
+     "end": 9.0,
+     "votes": 1,
+     "conf": 0.738
+    }
+   ]
+  }
+ },
+ {
+  "name": "weapon_nashville_lobby_rifle.mp4",
+  "set": "demo_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 10.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 0.95,
+  "hr_s": 7.12,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 38,
+   "det_frames": 38,
+   "crops": 111,
+   "hit_boxes": 142
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 1.5,
+     "end": 8.5,
+     "votes": 6,
+     "conf": 0.8
+    }
+   ]
+  },
+  "hr": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 4.8,
+     "end": 6.13,
+     "votes": 6,
+     "conf": 0.83
+    },
+    {
+     "tier": "probable",
+     "start": 6.93,
+     "end": 9.87,
+     "votes": 10,
+     "conf": 0.874
+    }
+   ]
+  },
+  "union": {
+   "n": 3,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 1.5,
+     "end": 8.5,
+     "votes": 6,
+     "conf": 0.8
+    },
+    {
+     "tier": "probable",
+     "start": 4.8,
+     "end": 6.13,
+     "votes": 6,
+     "conf": 0.83
+    },
+    {
+     "tier": "probable",
+     "start": 6.93,
+     "end": 9.87,
+     "votes": 10,
+     "conf": 0.874
+    }
+   ]
+  }
+ },
+ {
+  "name": "weapon_store_counter_handgun_robbery.mp4",
+  "set": "demo_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 12.0,
+  "size": [
+   600,
+   360
+  ],
+  "legacy_s": 1.17,
+  "hr_s": 8.4,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 46,
+   "det_frames": 46,
+   "crops": 252,
+   "hit_boxes": 159
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 5.6,
+     "end": 6.13,
+     "votes": 3,
+     "conf": 0.366
+    }
+   ]
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 5.6,
+     "end": 6.13,
+     "votes": 3,
+     "conf": 0.366
+    }
+   ]
+  }
+ },
+ {
+  "name": "Bad.Boys.1995___01-11-55_01-12-40_label_G-B2-B6.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 30.0,
+  "size": [
+   640,
+   346
+  ],
+  "legacy_s": 1.86,
+  "hr_s": 17.0,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 120,
+   "det_frames": 120,
+   "crops": 519,
+   "hit_boxes": 322
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "Bullet.in.the.Head.1990___01-45-21_01-46-20_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 12.2,
+  "size": [
+   640,
+   338
+  ],
+  "legacy_s": 1.08,
+  "hr_s": 11.88,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 49,
+   "det_frames": 49,
+   "crops": 330,
+   "hit_boxes": 329
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "City.of.God.2002___01-52-20_01-54-32_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 27.0,
+  "size": [
+   640,
+   346
+  ],
+  "legacy_s": 4.13,
+  "hr_s": 28.57,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 109,
+   "det_frames": 109,
+   "crops": 954,
+   "hit_boxes": 1187
+  },
+  "legacy": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 5.5,
+     "end": 13.0,
+     "votes": 6,
+     "conf": 0.804
+    },
+    {
+     "tier": "possible",
+     "start": 21.0,
+     "end": 22.0,
+     "votes": 2,
+     "conf": 0.643
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 5.5,
+     "end": 13.0,
+     "votes": 6,
+     "conf": 0.804
+    },
+    {
+     "tier": "possible",
+     "start": 21.0,
+     "end": 22.0,
+     "votes": 2,
+     "conf": 0.643
+    }
+   ]
+  }
+ },
+ {
+  "name": "Love.Death.and.Robots.S01E10___0-01-00_0-02-13_label_B2-G-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 30.0,
+  "size": [
+   640,
+   360
+  ],
+  "legacy_s": 1.98,
+  "hr_s": 19.09,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 120,
+   "det_frames": 120,
+   "crops": 591,
+   "hit_boxes": 490
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 39.0,
+     "end": 47.0,
+     "votes": 4,
+     "conf": 0.578
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 39.0,
+     "end": 47.0,
+     "votes": 4,
+     "conf": 0.578
+    }
+   ]
+  }
+ },
+ {
+  "name": "Sin.City.2005___0-10-40_0-11-40_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 28.1,
+  "size": [
+   640,
+   346
+  ],
+  "legacy_s": 1.7,
+  "hr_s": 22.38,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 113,
+   "det_frames": 113,
+   "crops": 834,
+   "hit_boxes": 1061
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 16.5,
+     "end": 17.5,
+     "votes": 2,
+     "conf": 0.697
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 16.5,
+     "end": 17.5,
+     "votes": 2,
+     "conf": 0.697
+    }
+   ]
+  }
+ },
+ {
+  "name": "Sin.City.2005___0-29-34_0-29-56_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 14.5,
+  "size": [
+   640,
+   346
+  ],
+  "legacy_s": 0.88,
+  "hr_s": 7.48,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 45,
+   "det_frames": 45,
+   "crops": 240,
+   "hit_boxes": 318
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 11.5,
+     "end": 13.0,
+     "votes": 4,
+     "conf": 0.777
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 11.5,
+     "end": 13.0,
+     "votes": 4,
+     "conf": 0.777
+    }
+   ]
+  }
+ },
+ {
+  "name": "Sin.City.2005___01-51-59_01-52-29_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 27.5,
+  "size": [
+   640,
+   346
+  ],
+  "legacy_s": 2.01,
+  "hr_s": 20.35,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 110,
+   "det_frames": 110,
+   "crops": 648,
+   "hit_boxes": 633
+  },
+  "legacy": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 2.5,
+     "end": 3.5,
+     "votes": 3,
+     "conf": 0.791
+    },
+    {
+     "tier": "possible",
+     "start": 20.5,
+     "end": 26.0,
+     "votes": 3,
+     "conf": 0.594
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 2.5,
+     "end": 3.5,
+     "votes": 3,
+     "conf": 0.791
+    },
+    {
+     "tier": "possible",
+     "start": 20.5,
+     "end": 26.0,
+     "votes": 3,
+     "conf": 0.594
+    }
+   ]
+  }
+ },
+ {
+  "name": "The.Hurt.Locker.2008___01-02-10_01-03-55_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 30.0,
+  "size": [
+   640,
+   360
+  ],
+  "legacy_s": 2.08,
+  "hr_s": 16.87,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 120,
+   "det_frames": 120,
+   "crops": 474,
+   "hit_boxes": 229
+  },
+  "legacy": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 18.5,
+     "end": 18.5,
+     "votes": 1,
+     "conf": 0.753
+    },
+    {
+     "tier": "probable",
+     "start": 29.5,
+     "end": 31.5,
+     "votes": 5,
+     "conf": 0.748
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 18.5,
+     "end": 18.5,
+     "votes": 1,
+     "conf": 0.753
+    },
+    {
+     "tier": "probable",
+     "start": 29.5,
+     "end": 31.5,
+     "votes": 5,
+     "conf": 0.748
+    }
+   ]
+  }
+ },
+ {
+  "name": "Tropa.de.Elite.2.2010___01-33-01_01-33-30_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 13.1,
+  "size": [
+   640,
+   360
+  ],
+  "legacy_s": 0.98,
+  "hr_s": 12.12,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 53,
+   "det_frames": 53,
+   "crops": 393,
+   "hit_boxes": 350
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 11.5,
+     "end": 12.5,
+     "votes": 2,
+     "conf": 0.598
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 11.5,
+     "end": 12.5,
+     "votes": 2,
+     "conf": 0.598
+    }
+   ]
+  }
+ },
+ {
+  "name": "v_CLFYvG6MsZU___00-02-16_00-05-06_label_B2-0-0.mp4",
+  "set": "derived_pos",
+  "label": "pos",
+  "role": "tune",
+  "win_s": 30.0,
+  "size": [
+   640,
+   360
+  ],
+  "legacy_s": 2.94,
+  "hr_s": 15.56,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 121,
+   "det_frames": 121,
+   "crops": 267,
+   "hit_boxes": 225
+  },
+  "legacy": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 24.5,
+     "end": 25.0,
+     "votes": 2,
+     "conf": 0.549
+    },
+    {
+     "tier": "possible",
+     "start": 43.5,
+     "end": 44.0,
+     "votes": 2,
+     "conf": 0.598
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": false,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 2,
+   "tiers": "p",
+   "hit": true,
+   "fa": 0,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 24.5,
+     "end": 25.0,
+     "votes": 2,
+     "conf": 0.549
+    },
+    {
+     "tier": "possible",
+     "start": 43.5,
+     "end": 44.0,
+     "votes": 2,
+     "conf": 0.598
+    }
+   ]
+  }
+ },
+ {
+  "name": "bolt-detection.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1024,
+   576
+  ],
+  "legacy_s": 3.5,
+  "hr_s": 11.59,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 129,
+   "det_frames": 88,
+   "crops": 0,
+   "hit_boxes": 0
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "bolt-multi-size-detection.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1920,
+   1080
+  ],
+  "legacy_s": 10.8,
+  "hr_s": 18.78,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 180,
+   "det_frames": 81,
+   "crops": 0,
+   "hit_boxes": 0
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "chemical-fire-smoke.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1344,
+   768
+  ],
+  "legacy_s": 0.89,
+  "hr_s": 2.86,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 18,
+   "det_frames": 18,
+   "crops": 24,
+   "hit_boxes": 2
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "nonweapon_indoor_fall_staged.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 0.88,
+  "hr_s": 6.47,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 40,
+   "det_frames": 39,
+   "crops": 99,
+   "hit_boxes": 107
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 2,
+   "tiers": "p",
+   "hit": null,
+   "fa": 2,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 3.73,
+     "end": 4.8,
+     "votes": 4,
+     "conf": 0.343
+    },
+    {
+     "tier": "possible",
+     "start": 5.86,
+     "end": 6.66,
+     "votes": 3,
+     "conf": 0.278
+    }
+   ]
+  },
+  "union": {
+   "n": 2,
+   "tiers": "p",
+   "hit": null,
+   "fa": 2,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 3.73,
+     "end": 4.8,
+     "votes": 4,
+     "conf": 0.343
+    },
+    {
+     "tier": "possible",
+     "start": 5.86,
+     "end": 6.66,
+     "votes": 3,
+     "conf": 0.278
+    }
+   ]
+  }
+ },
+ {
+  "name": "nonweapon_night_intrusion_sapol_1.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 1.5,
+  "hr_s": 20.43,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 83,
+   "det_frames": 63,
+   "crops": 582,
+   "hit_boxes": 208
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 3.47,
+     "end": 5.07,
+     "votes": 5,
+     "conf": 0.617
+    }
+   ]
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 3.47,
+     "end": 5.07,
+     "votes": 5,
+     "conf": 0.617
+    }
+   ]
+  }
+ },
+ {
+  "name": "nonweapon_package_delivery_1.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1920,
+   1080
+  ],
+  "legacy_s": 3.62,
+  "hr_s": 6.87,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 138,
+   "det_frames": 32,
+   "crops": 72,
+   "hit_boxes": 67
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 4.53,
+     "end": 6.4,
+     "votes": 7,
+     "conf": 0.573
+    }
+   ]
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 4.53,
+     "end": 6.4,
+     "votes": 7,
+     "conf": 0.573
+    }
+   ]
+  }
+ },
+ {
+  "name": "nonweapon_package_delivery_2.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1920,
+   1072
+  ],
+  "legacy_s": 2.74,
+  "hr_s": 13.91,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 94,
+   "det_frames": 62,
+   "crops": 183,
+   "hit_boxes": 202
+  },
+  "legacy": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 0.0,
+     "end": 1.54,
+     "votes": 4,
+     "conf": 0.723
+    }
+   ]
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 12.58,
+     "end": 13.86,
+     "votes": 3,
+     "conf": 0.305
+    }
+   ]
+  },
+  "union": {
+   "n": 2,
+   "tiers": "p",
+   "hit": null,
+   "fa": 2,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 0.0,
+     "end": 1.54,
+     "votes": 4,
+     "conf": 0.723
+    },
+    {
+     "tier": "possible",
+     "start": 12.58,
+     "end": 13.86,
+     "votes": 3,
+     "conf": 0.305
+    }
+   ]
+  }
+ },
+ {
+  "name": "nonweapon_parking_lot.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 4.81,
+  "hr_s": 61.92,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 169,
+   "det_frames": 163,
+   "crops": 1782,
+   "hit_boxes": 2369
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "nonweapon_retail_occupancy.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1270,
+   720
+  ],
+  "legacy_s": 4.59,
+  "hr_s": 87.97,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 197,
+   "det_frames": 189,
+   "crops": 2268,
+   "hit_boxes": 4333
+  },
+  "legacy": {
+   "n": 3,
+   "tiers": "p",
+   "hit": null,
+   "fa": 3,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 9.62,
+     "end": 12.3,
+     "votes": 5,
+     "conf": 0.642
+    },
+    {
+     "tier": "possible",
+     "start": 39.03,
+     "end": 39.56,
+     "votes": 2,
+     "conf": 0.568
+    },
+    {
+     "tier": "probable",
+     "start": 41.7,
+     "end": 43.31,
+     "votes": 3,
+     "conf": 0.578
+    }
+   ]
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 3,
+   "tiers": "p",
+   "hit": null,
+   "fa": 3,
+   "flags": [
+    {
+     "tier": "probable",
+     "start": 9.62,
+     "end": 12.3,
+     "votes": 5,
+     "conf": 0.642
+    },
+    {
+     "tier": "possible",
+     "start": 39.03,
+     "end": 39.56,
+     "votes": 2,
+     "conf": 0.568
+    },
+    {
+     "tier": "probable",
+     "start": 41.7,
+     "end": 43.31,
+     "votes": 3,
+     "conf": 0.578
+    }
+   ]
+  }
+ },
+ {
+  "name": "nonweapon_stranger_near_vehicle.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1280,
+   720
+  ],
+  "legacy_s": 3.11,
+  "hr_s": 24.92,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 109,
+   "det_frames": 101,
+   "crops": 423,
+   "hit_boxes": 489
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "nonweapon_workers_tools_1.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1920,
+   1080
+  ],
+  "legacy_s": 2.03,
+  "hr_s": 5.98,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 58,
+   "det_frames": 9,
+   "crops": 105,
+   "hit_boxes": 141
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "union": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  }
+ },
+ {
+  "name": "nonweapon_workers_tools_3.mp4",
+  "set": "neg_demo",
+  "label": "neg",
+  "role": "tune",
+  "win_s": 45.0,
+  "size": [
+   1920,
+   1080
+  ],
+  "legacy_s": 1.86,
+  "hr_s": 11.08,
+  "hr_rss_mb": 768.0,
+  "stats": {
+   "frames": 29,
+   "det_frames": 24,
+   "crops": 288,
+   "hit_boxes": 192
+  },
+  "legacy": {
+   "n": 0,
+   "tiers": "-",
+   "hit": null,
+   "fa": 0,
+   "flags": []
+  },
+  "hr": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 0.0,
+     "end": 1.21,
+     "votes": 3,
+     "conf": 0.215
+    }
+   ]
+  },
+  "union": {
+   "n": 1,
+   "tiers": "p",
+   "hit": null,
+   "fa": 1,
+   "flags": [
+    {
+     "tier": "possible",
+     "start": 0.0,
+     "end": 1.21,
+     "votes": 3,
+     "conf": 0.215
+    }
+   ]
+  }
+ }
+]

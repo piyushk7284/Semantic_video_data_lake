@@ -79,9 +79,21 @@ def test_weapon_is_flag_tier_not_validated():
     assert not enabled.is_flag_tier(6)
 
 
-def test_detect_27_still_gated_without_include_flags():
-    from vitasense.scenarios import detect
-    assert detect(27, "/nonexistent.mp4", None, {}) == []
+def test_27_is_unvalidated_alert_and_flag_tier():
+    """Weapon (27) alerts only from the fine-tuned detector's probable tier and is always labelled Unvalidated; it is never a validated alert."""
+    assert enabled.is_alert_unvalidated(27) and enabled.is_flag_tier(27) and not enabled.is_enabled(27)
+
+
+def test_ft_weapon_flags_need_five_votes_and_confidence():
+    from vitasense.scenarios import candidates as C, flags as F
+    from vitasense.scenarios.observations import Det
+    persons = [Det(t=t / 2, cls="person", conf=0.9, box=(0.3, 0.2, 0.6, 0.9), tid=1) for t in range(8)]
+    fc = {**C.FT_FLAG_CFG}
+    gun = lambda t, c: Det(t=t, cls="gun", conf=c, box=(0.45, 0.4, 0.5, 0.45), tid=-1)
+    assert [f["tier"] for f in F.weapon_flags([gun(t / 2, 0.8) for t in range(6)], persons, fc)] == ["probable"]
+    assert F.weapon_flags([gun(t / 2, 0.8) for t in range(4)], persons, fc) == []          # 4 votes: no flag (possible tier is off)
+    assert F.weapon_flags([gun(t / 2, 0.6) for t in range(6)], persons, fc) == []          # 6 votes but max conf < 0.75
+    assert F.weapon_flags([gun(0.5, 0.95)], persons, fc) == []                             # a lone hit never flags
 
 
 def test_verifier_flag_verdict(monkeypatch, tmp_path):

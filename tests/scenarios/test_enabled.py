@@ -7,10 +7,10 @@ from vitasense.alerts import load_alerts, merge_alerts
 from vitasense.scenarios import detect, enabled, list_scenarios
 
 JSON = Path(enabled._PATH)
-CANDIDATES = [3, 5, 9, 10, 13, 16, 27, 29, 31, 32, 33, 34, 35, 37, 39, 40, 41, 43]
+CANDIDATES = [3, 5, 9, 10, 13, 16, 29, 31, 32, 33, 34, 35, 37, 39, 40, 41, 43]
 WITHDRAWN = [1, 2, 7, 8, 12, 15, 18, 20, 36, 44]
 VALIDATED = [11, 19, 52]
-UNVALIDATED_ALERTING = [6, 30, 45, 53, 54]   # enabled.json "alert_unvalidated": alerts are shown, labelled Unvalidated
+UNVALIDATED_ALERTING = [6, 27, 30, 45, 53, 54]   # enabled.json "alert_unvalidated": alerts are shown, labelled Unvalidated
 ALERTING = sorted(VALIDATED + UNVALIDATED_ALERTING)
 NEEDS_REVALIDATION = [4, 6, 14, 17, 26, 28, 38, 42, 45]   # VLM removed: re-gated with the CLIP verifier, bar not met / no footage
 

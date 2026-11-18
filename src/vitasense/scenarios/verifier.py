@@ -496,6 +496,17 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
         thr = _eff_thr(thr, fb_delta)
         ok = float(c.score) >= thr
         return done("yes" if ok else "no", float(c.score), f"specialist {'agrees' if ok else 'conf'} {c.score:.2f} {'>=' if ok else '<'} {thr:.2f}", "specialist", thr_=thr)
+    if flag and c.meta.get("detector") == "weapon_ft":
+        # The fine-tuned gun detector is its own evidence: CLIP zero-shot (calibrated against the legacy detector's false positives) scores real guns
+        # 0.2-0.5 and negatives 0.2-0.4, i.e. no signal. The rule already required temporal votes; tier + votes decide, the crops are kept as evidence.
+        try:
+            paths = emb_paths or extract_evidence(c, evidence_dir, int(cal.get("top_k", TOP_K)), float(cal.get("crop_pad", CROP_PAD)))
+        except Exception:
+            paths = []
+        dconf = float(c.meta.get("detector_conf", c.score))
+        from . import enabled as _en
+        verdict = "yes" if _en.is_alert_unvalidated(sid) else "flag"      # alert (labelled Unvalidated by run_for_video) vs low-confidence flag
+        return done(verdict, dconf, f"{c.meta.get('flag_label', 'weapon flag')}; fine-tuned gun detector {dconf:.2f}, {hits} votes", "specialist_ft", paths, thr_=0.45)
     if sid not in PROMPTS:
         return done("no", 0.0, "no verifier prompts defined for this scenario (never alerts)", "no_verifier")
     # 2. evidence + 4/5. image-text score / probe

@@ -243,6 +243,35 @@ MODEL_SPECS = {
     "pose": dict(weights="yolov8n-pose.pt", track=True, conf=0.15),
 }
 ALL_PASSES = tuple(MODEL_SPECS)
+# Person-anchored high-res weapon pass (scenarios/weapon_hr.py): registered here but NOT in ALL_PASSES (like 'forklift'), so it only
+# runs when scenario 27 asks for it. It is not a per-frame _Infer model: it has its own motion-gated loop on full-resolution frames.
+MODEL_SPECS.setdefault("weapon_hr", dict(special="weapon_hr"))
+# Fine-tuned firearm detector (single class 'gun', YOLO11n trained on the Gun Action dataset crops; scripts/train_gun.py). Not in ALL_PASSES: scenario 27 runs
+# it lazily on near-native frames (max side 1280, imgsz 960) via run_weapon_ft().
+WEAPON_FT = dict(weights="gun_yolo11n_ft.pt", conf=0.30, imgsz=960, max_side=1280)
+
+
+def weapon_ft_available() -> bool:
+    return (WEIGHTS / WEAPON_FT["weights"]).exists()
+
+
+def run_weapon_ft(obs, windows=None, max_seconds=None, fps=None):
+    """Full-frame fine-tuned gun detector on near-native frames -> obs.dets['weapon_ft'] (cls 'gun')."""
+    if "weapon_ft" in obs.done:
+        return
+    m = _yolo(WEAPON_FT["weights"])
+    dev = _device()
+    out = obs.dets.setdefault("weapon_ft", [])
+    for t, fr in iter_frames(obs.video_path, fps or max(obs.sample_fps, 2.0), windows, max_seconds, max_side=WEAPON_FT["max_side"]):
+        H, W = fr.shape[:2]
+        try:
+            res = m.predict(fr, conf=WEAPON_FT["conf"], imgsz=WEAPON_FT["imgsz"], verbose=False, device=dev)[0]
+        except Exception as e:  # mps op gaps -> cpu
+            logger.warning("weapon_ft failed on %s (%s); retry cpu", dev, e)
+            dev = "cpu"
+            res = m.predict(fr, conf=WEAPON_FT["conf"], imgsz=WEAPON_FT["imgsz"], verbose=False, device="cpu")[0]
+        out.extend(_boxes_from_result(res, res.names, t, W, H))
+    obs.done.add("weapon_ft")
 
 
 class _Infer:
@@ -285,6 +314,10 @@ def run_model_pass(obs: VideoObs, kind: str, max_seconds=None, windows=None):
     """kind: coco (tracked), fire, weapon, ppe, pose (tracked person w/ keypoints)."""
     if kind in obs.done:
         return
+    if MODEL_SPECS.get(kind, {}).get("special") == "weapon_hr":
+        from . import weapon_hr
+        weapon_hr.run_pass(obs, windows, max_seconds, obs.extras.get("weapon_hr_cfg"))
+        return
     inf = _Infer(kind)
     out = obs.dets.setdefault(kind, [])
     for t, fr in iter_frames(obs.video_path, obs.sample_fps, windows, max_seconds):
@@ -309,10 +342,12 @@ def run_shared_pass(obs: VideoObs, passes=ALL_PASSES, max_seconds=None, windows=
     import queue
     import threading
     passes = [p for p in passes if p not in obs.done]
+    want_hr = "weapon_hr" in passes
+    passes = [p for p in passes if p != "weapon_hr"]
     want_basic = "basic" not in obs.done
     want_flash = flash and "flash" not in obs.done
     want_gray = gray and "gray" not in obs.done
-    if not (passes or want_basic or want_flash or want_gray):
+    if not (passes or want_basic or want_flash or want_gray or want_hr):
         return
     infs = {k: _Infer(k, "cpu" if k in cpu_kinds else None) for k in passes}
     qs = {k: queue.Queue(maxsize=queue_depth) for k in passes}
@@ -334,6 +369,24 @@ def run_shared_pass(obs: VideoObs, passes=ALL_PASSES, max_seconds=None, windows=
                 pass
 
     threads = [threading.Thread(target=worker, args=(k,), daemon=True) for k in passes]
+    hr = None
+    if want_hr:     # full-resolution frames at hr_fps, bounded queue (2 frames) so memory stays flat
+        from . import weapon_hr
+        hr = weapon_hr.HRPass(obs.extras.get("weapon_hr_cfg"), "cpu" if "weapon_hr" in cpu_kinds else None)
+        qhr = queue.Queue(maxsize=2)
+
+        def hr_worker():
+            try:
+                while True:
+                    item = qhr.get()
+                    if item is None:
+                        return
+                    hr.feed(*item)
+            except Exception as e:
+                errs.append(("weapon_hr", e))
+                while qhr.get() is not None:
+                    pass
+        threads.append(threading.Thread(target=hr_worker, daemon=True))
     for th in threads:
         th.start()
 
@@ -341,6 +394,7 @@ def run_shared_pass(obs: VideoObs, passes=ALL_PASSES, max_seconds=None, windows=
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     step = max(1, int(round(fps / obs.sample_fps)))
     step10 = max(1, int(round(fps / 10.0)))
+    step_hr = max(1, int(round(fps / hr.c["hr_fps"]))) if hr else 0
     prev_small = None          # basic-pass 160x90 int16
     prev_flash = None
     times, luma, motion, gts, grays, fl = [], [], [], [], [], []
@@ -354,7 +408,9 @@ def run_shared_pass(obs: VideoObs, passes=ALL_PASSES, max_seconds=None, windows=
             s2 = idx % step == 0 and not (max_seconds and t > max_seconds) \
                 and not (windows and not any(a <= t <= b for a, b in windows))
             s10 = want_flash and idx % step10 == 0 and not (max_seconds and t > max_seconds)
-            if not (s2 or s10):
+            shr = bool(hr) and idx % step_hr == 0 and not (max_seconds and t > max_seconds) \
+                and not (windows and not any(a <= t <= b for a, b in windows))
+            if not (s2 or s10 or shr):
                 continue
             ok, full = cap.retrieve()
             if not ok:
@@ -383,10 +439,14 @@ def run_shared_pass(obs: VideoObs, passes=ALL_PASSES, max_seconds=None, windows=
                     grays.append(cv2.cvtColor(_resize_max(full, 320), cv2.COLOR_BGR2GRAY))
                 for k in passes:
                     qs[k].put((t, f640))
+            if shr:
+                qhr.put((t, full))
     finally:
         cap.release()
         for k in passes:
             qs[k].put(None)
+        if hr:
+            qhr.put(None)
         for th in threads:
             th.join()
         for inf in infs.values():
@@ -396,6 +456,9 @@ def run_shared_pass(obs: VideoObs, passes=ALL_PASSES, max_seconds=None, windows=
     for k in passes:
         obs.dets.setdefault(k, []).extend(outs[k])
         obs.done.add(k)
+    if hr:
+        obs.extras["weapon_hr"] = hr.result()
+        obs.done.add("weapon_hr")
     if want_basic:
         obs.times, obs.luma, obs.motion = times, luma, motion
         if obs.times and obs.duration < obs.times[-1]:

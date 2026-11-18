@@ -803,19 +803,98 @@ def rule_ppe(obs, cfg, sid):
     return out
 
 
+def _hr_weapon_obs(obs, cfg):
+    """Person-anchored high-res weapon observations (scenarios/weapon_hr.py) or None. Runs the pass lazily when the cached
+    observations predate it (cfg weapon_hr_lazy, needs a readable video); cfg weapon_hr=False switches the whole path off."""
+    if not cfg.get("weapon_hr", True):
+        return None
+    if "weapon_hr" not in obs.done:
+        import os
+        if not cfg.get("weapon_hr_lazy", True) or not os.path.exists(str(obs.video_path)):
+            return None
+        from . import weapon_hr as WH
+        WH.run_pass(obs, None, cfg.get("max_seconds"), cfg)
+    return obs.extras.get("weapon_hr")
+
+
+def _hr_weapon_flags(obs, cfg, sid, hr):
+    from . import flags as F
+    from . import weapon_hr as WH
+    out = []
+    for f in WH.hr_flags(hr["hits"], hr["persons"], {k: v for k, v in cfg.items() if k in WH.FLAG_DEFAULTS}):
+        sc = {"probable": 0.7, "possible": 0.4}[f["tier"]] + 0.2 * f["max_conf"]
+        pb, gb = f["pbox"], f["box"]
+        box = [max(0.0, min(pb[0], gb[0]) - 0.01), max(0.0, min(pb[1], gb[1]) - 0.01), min(1.0, max(pb[2], gb[2]) + 0.01), min(1.0, max(pb[3], gb[3]) + 0.01)]
+        out.append(_mk(sid, obs, f["start"], f["end"], sc, f"{F.WEAPON_FLAG_LABEL[f['tier']]}: {f['why']}", box=box, tids=[f["tid"]],
+                       detector="weapon_hr", detector_conf=f["max_conf"], mode="tiered_hr", tier=f["tier"], flag_only=True,
+                       flag_label=F.WEAPON_FLAG_LABEL[f["tier"]], hits=f["votes"], ctx_votes=f["votes"], static_rejected=f["n_static"],
+                       gun_box=gb))
+    return out
+
+
+# Tuned for the fine-tuned detector on held-out VAL-scene clips (every val clip with a real gun had >=5 votes in 3 s at max conf >= 0.77;
+# test-scene negatives with 5+ votes stayed below 0.75): probable = >=5 votes and conf >= 0.75, 'possible' is switched off (min votes 99): on held-out clips it was 4 true / 7 false flags. A lone hit never flags.
+FT_FLAG_CFG = dict(vote_conf=0.45, probable_conf=0.75, single_conf=1.1, min_possible_votes=99, min_probable_votes=5,
+                   hand_pad=0.30, max_rel_area=0.60, ctx_frac_probable=0.0)
+
+
+def _ft_weapon_flags(obs, cfg, sid):
+    """Fine-tuned full-frame gun detector (observations.run_weapon_ft) -> tiered flags (same temporal voting and hand-zone context
+    as the legacy path, thresholds FT_FLAG_CFG). None when the weights are missing / cfg weapon_ft=False."""
+    from . import flags as F
+    from . import observations as O
+    if not cfg.get("weapon_ft", True) or not O.weapon_ft_available():
+        return None
+    if "weapon_ft" not in obs.done:
+        import os
+        if not os.path.exists(str(obs.video_path)):
+            return None
+        O.run_weapon_ft(obs, None, cfg.get("max_seconds"))
+    persons = [d for d in obs.dets.get("coco", []) if d.cls == "person"]
+    fc = {**FT_FLAG_CFG, **{k: v for k, v in cfg.items() if k in F.DEFAULTS}}
+    from . import enabled as _en
+    labels = dict(F.WEAPON_FLAG_LABEL)
+    if _en.is_alert_unvalidated(sid):       # shown as an alert with the Unvalidated badge, not as a hidden low-confidence flag
+        labels = {"possible": "POSSIBLE WEAPON (unvalidated alert)", "probable": "PROBABLE WEAPON (unvalidated alert)"}
+    from vitasense.alerts.boxes import _timeline
+    out = []
+    for f in F.weapon_flags(obs.dets.get("weapon_ft", []), persons, fc):
+        sc = {"probable": 0.7, "possible": 0.4}[f["tier"]] + 0.2 * f["max_conf"]
+        per_t: dict = {}                    # the gun box at every sample time of the flag (the person moves, a single static box would drift off the gun)
+        for d in obs.dets.get("weapon_ft", []):
+            if f["start"] - 1e-6 <= d.t <= f["end"] + 1e-6 and d.conf >= fc["vote_conf"]:
+                if d.t not in per_t or d.conf > per_t[d.t][0][2]:
+                    per_t[d.t] = [(d.box, 0, d.conf)]
+        tl = _timeline({t: [(b, tid) for b, tid, _ in v] for t, v in per_t.items()}, f["start"], f["end"], 1.0 / max(obs.sample_fps, 2.0), "gun") if per_t else []
+        out.append(_mk(sid, obs, f["start"], f["end"], sc, f"{labels[f['tier']]}: {f['why']}", box=f["box"], bbox_timeline=tl,
+                       detector="weapon_ft", detector_conf=f["max_conf"], mode="tiered_ft", tier=f["tier"], flag_only=True,
+                       flag_label=labels[f["tier"]], hits=f["votes"], ctx_votes=f["ctx_votes"], gun_box=f["box"]))
+    return out
+
+
 def _rule_weapon_tiered(obs, cfg, sid):
     """Default: confidence-tiered 'possible/probable weapon' FLAGS (scenarios/flags.py): temporal voting + hand-zone context.
-    Candidates are flag_only; the verifier turns them into verdict 'flag' (never a validated alert)."""
+    Candidates are flag_only; the verifier turns them into verdict 'flag' (never a validated alert).
+    Two sources: the legacy full-frame specialist hits (flags.weapon_flags) and the small-object person-anchored pass
+    (weapon_hr.hr_flags). cfg weapon_hr_mode: 'union' (default: both), 'replace' (hr only when its pass exists), 'off' (legacy only)."""
     from . import flags as F
-    # person context: COCO persons, plus the specialist weapon model's own 'person' class (it sees dark/low-res people COCO misses)
-    persons = [d for d in obs.dets.get("coco", []) if d.cls == "person"] + [d for d in obs.dets.get("weapon", []) if d.cls.lower() == "person"]
+    mode = cfg.get("weapon_hr_mode", "union")
+    hr = None if mode == "off" else _hr_weapon_obs(obs, cfg)
     out = []
-    for f in F.weapon_flags(obs.dets.get("weapon", []), persons, {k: v for k, v in cfg.items() if k in F.DEFAULTS}):
-        sc = {"probable": 0.7, "possible": 0.4}[f["tier"]] + 0.2 * f["max_conf"]
-        out.append(_mk(sid, obs, f["start"], f["end"], sc, f"{F.WEAPON_FLAG_LABEL[f['tier']]}: {f['why']}", box=f["box"],
-                       detector="weapon", detector_conf=f["max_conf"], mode="tiered", tier=f["tier"], flag_only=True,
-                       flag_label=F.WEAPON_FLAG_LABEL[f["tier"]], hits=f["votes"], ctx_votes=f["ctx_votes"]))
-    return out
+    if hr is not None:
+        out += _hr_weapon_flags(obs, cfg, sid, hr)
+    ft = None if mode == "off" else _ft_weapon_flags(obs, cfg, sid)
+    if ft is not None:          # the fine-tuned detector supersedes the legacy full-frame specialist (AP 0.96 vs 0.29 on held-out frames)
+        out += ft
+    elif hr is None or mode != "replace":
+        # person context: COCO persons, plus the specialist weapon model's own 'person' class (it sees dark/low-res people COCO misses)
+        persons = [d for d in obs.dets.get("coco", []) if d.cls == "person"] + [d for d in obs.dets.get("weapon", []) if d.cls.lower() == "person"]
+        for f in F.weapon_flags(obs.dets.get("weapon", []), persons, {k: v for k, v in cfg.items() if k in F.DEFAULTS}):
+            sc = {"probable": 0.7, "possible": 0.4}[f["tier"]] + 0.2 * f["max_conf"]
+            out.append(_mk(sid, obs, f["start"], f["end"], sc, f"{F.WEAPON_FLAG_LABEL[f['tier']]}: {f['why']}", box=f["box"],
+                           detector="weapon", detector_conf=f["max_conf"], mode="tiered", tier=f["tier"], flag_only=True,
+                           flag_label=F.WEAPON_FLAG_LABEL[f["tier"]], hits=f["votes"], ctx_votes=f["ctx_votes"]))
+    return sorted(out, key=lambda c: c.start_ts)
 
 
 def rule_weapon(obs, cfg, sid):

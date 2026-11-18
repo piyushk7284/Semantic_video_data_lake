@@ -98,3 +98,6 @@ blue_lancedb*/
 # eval datasets (downloaded media; see scripts/fetch_eval_data.py)
 eval_data/
 demo_lancedb_stitched*/
+
+# fine-tuning runs (ultralytics output)
+runs/

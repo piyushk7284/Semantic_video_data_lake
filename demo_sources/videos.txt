@@ -10,3 +10,6 @@ demo_sources/dogs_cctv_yard.mp4	17
 demo_sources/weapon_nashville_church_hall_rifle.mp4	27
 demo_sources/weapon_nashville_lobby_rifle.mp4	27
 demo_sources/weapon_store_counter_handgun_robbery.mp4	27
+demo_sources/weapon_heldout_handgun_1.mp4	27
+demo_sources/weapon_heldout_handgun_2.mp4	27
+demo_sources/weapon_heldout_handgun_3.mp4	27

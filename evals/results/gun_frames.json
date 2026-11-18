@@ -1,0 +1,338 @@
+[
+ {
+  "model": "gun_n_final",
+  "ms": 44.5,
+  "thr": 0.67,
+  "rec_handgun": 0.738,
+  "ap_handgun": 0.956,
+  "rec_machine_gun": 0.262,
+  "ap_machine_gun": 0.892,
+  "fp_frames": 0.067,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "gun_n_ep6",
+  "ms": 101.7,
+  "thr": 0.49,
+  "rec_handgun": 0.574,
+  "ap_handgun": 0.839,
+  "rec_machine_gun": 0.214,
+  "ap_machine_gun": 0.622,
+  "fp_frames": 0.099,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "mace_v8m",
+  "ms": 264.0,
+  "thr": 0.63,
+  "rec_handgun": 0.534,
+  "ap_handgun": 0.758,
+  "rec_machine_gun": 0.043,
+  "ap_machine_gun": 0.264,
+  "fp_frames": 0.041,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "mace_v8s",
+  "ms": 129.0,
+  "thr": 0.7,
+  "rec_handgun": 0.436,
+  "ap_handgun": 0.745,
+  "rec_machine_gun": 0.038,
+  "ap_machine_gun": 0.272,
+  "fp_frames": 0.009,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "zcket_bg1k",
+  "ms": 102.5,
+  "thr": 0.44,
+  "rec_handgun": 0.461,
+  "ap_handgun": 0.593,
+  "rec_machine_gun": 0.181,
+  "ap_machine_gun": 0.345,
+  "fp_frames": 0.035,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "shanta_gun_l",
+  "ms": 265.0,
+  "thr": 0.79,
+  "rec_handgun": 0.095,
+  "ap_handgun": 0.569,
+  "rec_machine_gun": 0.09,
+  "ap_machine_gun": 0.535,
+  "fp_frames": 0.012,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "wuhp_guns11m",
+  "ms": 264.5,
+  "thr": 0.48,
+  "rec_handgun": 0.367,
+  "ap_handgun": 0.564,
+  "rec_machine_gun": 0.338,
+  "ap_machine_gun": 0.623,
+  "fp_frames": 0.012,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "hadi_pistol",
+  "ms": 44.5,
+  "thr": 0.52,
+  "rec_handgun": 0.334,
+  "ap_handgun": 0.474,
+  "rec_machine_gun": 0.081,
+  "ap_machine_gun": 0.113,
+  "fp_frames": 0.032,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "samet_pistol",
+  "ms": 51.1,
+  "thr": 0.79,
+  "rec_handgun": 0.157,
+  "ap_handgun": 0.422,
+  "rec_machine_gun": 0.024,
+  "ap_machine_gun": 0.084,
+  "fp_frames": 0.017,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "sai9391_v8m",
+  "ms": 234.2,
+  "thr": 0.74,
+  "rec_handgun": 0.097,
+  "ap_handgun": 0.42,
+  "rec_machine_gun": 0.076,
+  "ap_machine_gun": 0.381,
+  "fp_frames": 0.012,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "zcket_gun",
+  "ms": 44.5,
+  "thr": 0.66,
+  "rec_handgun": 0.224,
+  "ap_handgun": 0.365,
+  "rec_machine_gun": 0.1,
+  "ap_machine_gun": 0.254,
+  "fp_frames": 0.009,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "cosgun_11n",
+  "ms": 42.0,
+  "thr": 0.33,
+  "rec_handgun": 0.294,
+  "ap_handgun": 0.328,
+  "rec_machine_gun": 0.048,
+  "ap_machine_gun": 0.058,
+  "fp_frames": 0.044,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "rishp9_mark2",
+  "ms": 46.9,
+  "thr": 0.63,
+  "rec_handgun": 0.127,
+  "ap_handgun": 0.29,
+  "rec_machine_gun": 0.152,
+  "ap_machine_gun": 0.331,
+  "fp_frames": 0.02,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "baseline_ours",
+  "ms": 47.2,
+  "thr": 0.71,
+  "rec_handgun": 0.125,
+  "ap_handgun": 0.288,
+  "rec_machine_gun": 0.114,
+  "ap_machine_gun": 0.309,
+  "fp_frames": 0.02,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "puyz_g2",
+  "ms": 51.1,
+  "thr": 0.82,
+  "rec_handgun": 0.092,
+  "ap_handgun": 0.244,
+  "rec_machine_gun": 0.029,
+  "ap_machine_gun": 0.055,
+  "fp_frames": 0.015,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "fatima_guns",
+  "ms": 44.1,
+  "thr": 0.62,
+  "rec_handgun": 0.135,
+  "ap_handgun": 0.23,
+  "rec_machine_gun": 0.076,
+  "ap_machine_gun": 0.123,
+  "fp_frames": 0.023,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "haider_26x",
+  "ms": 681.7,
+  "thr": 0.05,
+  "rec_handgun": 0.232,
+  "ap_handgun": 0.22,
+  "rec_machine_gun": 0.405,
+  "ap_machine_gun": 0.387,
+  "fp_frames": 0.026,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "putbullet_11",
+  "ms": 262.4,
+  "thr": 0.69,
+  "rec_handgun": 0.085,
+  "ap_handgun": 0.183,
+  "rec_machine_gun": 0.029,
+  "ap_machine_gun": 0.153,
+  "fp_frames": 0.015,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "subh_threat_n",
+  "ms": 46.1,
+  "thr": 0.51,
+  "rec_handgun": 0.067,
+  "ap_handgun": 0.117,
+  "rec_machine_gun": 0.076,
+  "ap_machine_gun": 0.21,
+  "fp_frames": 0.032,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "izzy_v8m",
+  "ms": 229.4,
+  "thr": 0.73,
+  "rec_handgun": 0.072,
+  "ap_handgun": 0.115,
+  "rec_machine_gun": 0.11,
+  "ap_machine_gun": 0.177,
+  "fp_frames": 0.015,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "sameel_11n",
+  "ms": 51.6,
+  "thr": 0.58,
+  "rec_handgun": 0.047,
+  "ap_handgun": 0.106,
+  "rec_machine_gun": 0.024,
+  "ap_machine_gun": 0.069,
+  "fp_frames": 0.02,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "subh_firearm_n",
+  "ms": 47.4,
+  "thr": 0.78,
+  "rec_handgun": 0.045,
+  "ap_handgun": 0.076,
+  "rec_machine_gun": 0.09,
+  "ap_machine_gun": 0.336,
+  "fp_frames": 0.012,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "kallakiran_gun",
+  "ms": 43.8,
+  "thr": 0.65,
+  "rec_handgun": 0.022,
+  "ap_handgun": 0.06,
+  "rec_machine_gun": 0.076,
+  "ap_machine_gun": 0.158,
+  "fp_frames": 0.012,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ },
+ {
+  "model": "shumas_pistol",
+  "ms": 41.5,
+  "thr": 0.33,
+  "rec_handgun": 0.0,
+  "ap_handgun": 0.0,
+  "rec_machine_gun": 0.01,
+  "ap_machine_gun": 0.019,
+  "fp_frames": 0.055,
+  "n": {
+   "handgun": 401,
+   "none": 344
+  }
+ }
+]

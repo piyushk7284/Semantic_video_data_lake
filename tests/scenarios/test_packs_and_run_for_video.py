@@ -19,7 +19,7 @@ def test_packs_only_reference_real_scenarios_and_name_loitering():
 
 
 def test_passes_and_detectors():
-    assert packs.passes_for([27]) == {"weapon", "coco"}   # tiered weapon flags need person boxes (hand zone)
+    assert packs.passes_for([27]) == {"weapon", "coco", "weapon_hr"}   # tiered weapon flags need person boxes (hand zone); weapon_hr = small-object pass
     assert packs.passes_for([43]) == {"coco", "forklift"}
     assert packs.passes_for([3]) == {"coco", "gallery"}
     assert packs.passes_for([9]) == {"audio"}
@@ -58,7 +58,7 @@ def test_run_for_video_merges_per_video_and_carries_verifier_fields(stub, tmp_pa
     (db / "audit_rejected.json").write_text(json.dumps([dict(video_id="a.mp4", scenario_id=99, start=0, end=1)]))   # stale entry of THIS video
     prog = []
     out = S.run_for_video("/v/a.mp4", [6, 27, 11], progress_cb=lambda *a: prog.append(a), db_dir=str(db))
-    assert stub["passes"] == {"pose", "coco", "weapon", "fire"}
+    assert stub["passes"] == {"pose", "coco", "weapon", "weapon_hr", "fire"}
     assert sorted(a["scenario_id"] for a in out) == [6, 11]
     a6 = next(a for a in out if a["scenario_id"] == 6)
     assert a6["verifier_score"] == 0.9 and "margin" in a6["verifier_reason"] and a6["verifier_method"] == "zeroshot" and a6["bbox"]

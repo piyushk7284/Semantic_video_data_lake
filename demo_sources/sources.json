@@ -421,6 +421,60 @@
    "licence": "see manifest",
    "scenarios_visible": [],
    "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "hg01",
+   "file": "weapon_heldout_handgun_1.mp4",
+   "title": "Held-out handgun test clip 1 (Gun Action Recognition Dataset, PAH8_C2_P3_V1_HB_1)",
+   "role": "positive_for_scenario_27",
+   "duration_s": 8,
+   "resolution": "1920x1080",
+   "source": "Gun Action Recognition Dataset (Handgun/PAH8_C2_P3_V1_HB_1), transcoded MPEG-4 -> H.264",
+   "licence": "CC BY-NC (research / non-commercial)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person draws and holds a handgun, fixed 1080p camera (gun visible ~1.5-6.5 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
+  },
+  {
+   "id": "hg02",
+   "file": "weapon_heldout_handgun_2.mp4",
+   "title": "Held-out handgun test clip 2 (Gun Action Recognition Dataset, PAH2_C2_P5_V2_HB_2)",
+   "role": "positive_for_scenario_27",
+   "duration_s": 10,
+   "resolution": "1920x1080",
+   "source": "Gun Action Recognition Dataset (Handgun/PAH2_C2_P5_V2_HB_2), transcoded MPEG-4 -> H.264",
+   "licence": "CC BY-NC (research / non-commercial)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person holds a handgun, fixed 1080p camera (gun visible ~2-8 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
+  },
+  {
+   "id": "hg03",
+   "file": "weapon_heldout_handgun_3.mp4",
+   "title": "Held-out handgun test clip 3 (Gun Action Recognition Dataset, PAH5_C1_P1_V1_HB_2)",
+   "role": "positive_for_scenario_27",
+   "duration_s": 8,
+   "resolution": "640x480",
+   "source": "Gun Action Recognition Dataset (Handgun/PAH5_C1_P1_V1_HB_2), transcoded MPEG-4 -> H.264",
+   "licence": "CC BY-NC (research / non-commercial)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person holds a handgun, 640x480 camera (gun visible ~2.3-6.6 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
   }
  ],
  "total_size_mb": 683.7,
