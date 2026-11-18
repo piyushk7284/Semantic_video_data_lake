@@ -86,9 +86,12 @@ def visible_alerts() -> list:
     cfg = actions.cfg()
     want = data.filter_ids(cfg["cats"])
     out = []
+    gone = data.hidden_names()
     for a in data.alerts():
         sid = a.get("scenario_id")
         vid = a.get("video_id")
+        if vid in gone:
+            continue
         if vid not in sel_cache:
             sel_cache[vid] = data.selected_scenarios(vid)
         en = sel_cache[vid]

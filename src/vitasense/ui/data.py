@@ -333,6 +333,11 @@ def curated() -> list:
     return out
 
 
+def hidden_names() -> set:
+    """Sources the user removed from the list (Sources > menu > Remove from list): they take no part in search or alerts."""
+    return set(store.load("settings", {}).get("hidden", []))
+
+
 def sources(probe: bool = True) -> list:
     """Curated demo sources (always indexed) + user uploads. Nothing else is listed."""
     lake = {v["video_id"]: v for v in videos()}

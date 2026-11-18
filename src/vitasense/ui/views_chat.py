@@ -121,7 +121,8 @@ def _search(query: str, scope: list) -> list:
     one = scope[0] if len(scope) == 1 else None
     res = data.search_cached(query, one, data.table_version() + data.driver_events_ver(),
                              float(actions.cfg().get("min_dur", 1.0)), data.source_pack(one))
-    return [r for r in res if r["video_id"] in scope] if len(scope) > 1 else res
+    gone = data.hidden_names()
+    return [r for r in res if r["video_id"] in scope and r["video_id"] not in gone] if len(scope) > 1 else [r for r in res if r["video_id"] not in gone]
 
 
 def results_block(mi: int) -> None:

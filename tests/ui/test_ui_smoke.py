@@ -273,3 +273,12 @@ def test_identity_results_are_bucketed_and_strangers_toggle(app, monkeypatch):
     at.toggle(key="strg_chat").set_value(False).run()
     t = _text(at)
     assert "Ada Lovelace" in t and "Strangers" not in t
+
+
+def test_removed_sources_take_no_part_in_alerts(app):
+    from vitasense.ui import store, views_alerts
+    at = app.run()
+    before = {a["video_id"] for a in views_alerts.visible_alerts()}
+    assert "demo_clip.mp4" in before
+    store.save("settings", {"hidden": ["demo_clip.mp4"]})
+    assert "demo_clip.mp4" not in {a["video_id"] for a in views_alerts.visible_alerts()}
