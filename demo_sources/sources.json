@@ -405,12 +405,14 @@
   {
    "id": "neg08",
    "file": "nonweapon_stranger_near_vehicle.mp4",
-   "title": "Weapon-scenario NEGATIVE: stranger near vehicle",
-   "role": "negative_for_scenario_27",
+   "title": "Vandalism: person tampering with a parked car (Ring doorbell)",
+   "role": "positive_for_scenario_54",
    "source": "demo_dataset/stranger_near_vehicle__ring_1.mp4",
    "licence": "see manifest",
-   "scenarios_visible": [],
-   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+   "scenarios_visible": [
+    54
+   ],
+   "notes": "Person tampers with a parked car, resident shouts at them; interval 3-22 s labelled by us, positive confirmed by the owner (2026-11-18), see evals/validation/54.md. Also a negative for weapon scenario 27. Copied from demo_dataset/stranger_near_vehicle__ring_1.mp4."
   },
   {
    "id": "neg09",

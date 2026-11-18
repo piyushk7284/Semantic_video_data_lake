@@ -9,3 +9,4 @@ demo_sources/weapon_store_counter_handgun_robbery.mp4	27
 demo_sources/weapon_heldout_handgun_1.mp4	27
 demo_sources/weapon_heldout_handgun_2.mp4	27
 demo_sources/weapon_heldout_handgun_3.mp4	27
+demo_sources/nonweapon_stranger_near_vehicle.mp4	30,53,54
