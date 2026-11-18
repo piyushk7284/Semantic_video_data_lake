@@ -207,7 +207,7 @@ def test_secondary_job_and_scenarios_dialog(app, monkeypatch):
     [b for b in at.button if b.label == "Save and analyse"][0].click().run()
     time.sleep(0.5)
     assert store.get_source("demo_clip.mp4")["scenarios"] == [4]
-    assert calls == [("sec", [4], set()), ("run", [4])]
+    assert calls == [("run", [4])]      # scenario 4 needs no lake specialist, so no secondary ingest (enabled_detectors is a {name: True} dict, never a set)
     assert data.scan_job("demo_clip.mp4")["status"] == "done"
 
 

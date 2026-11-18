@@ -36,7 +36,7 @@ def open_investigation(inv: dict) -> None:
 
 
 def _scope_busy(scope: list) -> list:
-    return [(k, j) for k, j in data.busy_jobs() if not scope or k in scope]
+    return [(k, j) for k, j in data.busy_jobs() if not scope or k.removeprefix("scan:") in scope]
 
 
 def _filtered(results: list, c: dict) -> list:
@@ -118,6 +118,7 @@ def _bucketed(hits: list, n: int, mi: int, jump: bool) -> None:
 
 
 def _search(query: str, scope: list) -> list:
+    data.ensure_scans(query, scope)      # 'gun' on a source never scanned for weapons queues that scan (progress chip shows it)
     one = scope[0] if len(scope) == 1 else None
     res = data.search_cached(query, one, data.table_version() + data.driver_events_ver(),
                              float(actions.cfg().get("min_dur", 1.0)), data.source_pack(one))

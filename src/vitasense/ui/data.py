@@ -90,8 +90,8 @@ def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1
         if vr is not None:
             return vr
     wr = _weapon_results(video_id, query)
-    if wr:      # weapon alerts (scenario 27) ARE the answer to "gun"/"pistol"/...; the COCO-class lake search cannot find a gun and only adds
-        return wr   # unrelated 'person' rows and false 'weapon' tracks
+    if wr is not None:      # weapon alerts (scenario 27) ARE the answer to "gun"/"pistol"/...; the COCO-class lake search cannot find a gun and only adds
+        return wr           # unrelated 'person' rows and false 'weapon' tracks ([] = scanned, nothing found, or still scanning)
     if label_pack == "dashcam" and video_id and _is_driver_phone_query(query):
         ev = _driver_phone_results(video_id)
         if ev is not None:
@@ -193,29 +193,67 @@ def _violence_results(video_id: str, query: str):
     return sorted(out, key=lambda r: r["start"])
 
 
-_WEAPON_WORDS = r"\b(guns?|pistols?|handguns?|firearms?|weapons?|rifles?|armed|gunman|shooter|revolvers?)\b"
+def alert_backed_scenario(query: str):
+    """Scenario id when `query` names a scenario whose evidence is its stored alerts rather than lake object classes (flag-tier scenarios:
+    weapon 27 -- no COCO class is a gun). The match comes from the scenario registry keywords (scenarios/registry.py), nothing is hardcoded here."""
+    try:
+        from vitasense.scenarios import enabled
+        from vitasense.scenarios.registry import SCENARIO_ENGINE
+        m = SCENARIO_ENGINE.match_scenario(query or "")
+        return int(m["id"]) if m and enabled.is_flag_tier(m["id"]) else None
+    except Exception:
+        return None
 
 
 def _weapon_results(video_id: str | None, query: str):
-    """Weapon alerts (scenario 27: fine-tuned gun detector, Unvalidated tier) as search results for gun/pistol/weapon queries.
-    One result per alert window with the per-time gun box; None when the query is not about weapons or nothing is stored."""
-    import re
-    if not re.search(_WEAPON_WORDS, (query or "").lower()):
+    """Stored alerts of the scenario the query names (weapon 27: fine-tuned gun detector, Unvalidated tier) shaped like search results,
+    one per alert window with the per-time gun box. None when the query does not name such a scenario; [] when nothing was found."""
+    sid = alert_backed_scenario(query)
+    if sid is None:
         return None
     vids = {v["video_id"]: v for v in videos()}
     out = []
     for a in alerts():
-        if int(a.get("scenario_id") or 0) != 27:
+        if int(a.get("scenario_id") or 0) != sid:
             continue
         if video_id and a["video_id"] != video_id:
             continue
         v = vids.get(a["video_id"], {})
         ps, pe = svc().display_window(a["start"], a["end"], float(v.get("duration") or 0) or None)
-        out.append({"video_id": a["video_id"], "video_path": v.get("video_path") or a.get("video_path", ""), "class_name": "gun",
+        out.append({"video_id": a["video_id"], "video_path": v.get("video_path") or a.get("video_path", ""), "class_name": a.get("label", "").split(" (")[0].lower() or "weapon",
                     "start": a["start"], "end": a["end"], "play_start": ps, "play_end": pe, "score": float(a.get("confidence") or 0) * 100,
-                    "bbox": a.get("bbox"), "bbox_timeline": a.get("bbox_timeline") or [], "badges": ["Weapon (unvalidated)"], "score_label": "Detector confidence",
-                    "thumb_path": "", "crop_path": "", "event_id": a.get("alert_id", ""), "scenario_id": 27})
-    return sorted(out, key=lambda r: (-r["score"], r["video_id"], r["start"])) or None
+                    "bbox": a.get("bbox"), "bbox_timeline": a.get("bbox_timeline") or [], "badges": [f"{a.get('scenario_name', 'Alert').split(' (')[0]} (unvalidated)" if a.get("unvalidated") else a.get("scenario_name", "Alert")],
+                    "score_label": "Detector confidence", "thumb_path": "", "crop_path": "", "event_id": a.get("alert_id", ""), "scenario_id": sid})
+    return sorted(out, key=lambda r: (-r["score"], r["video_id"], r["start"]))
+
+
+def scanned(video_id: str, sid: int) -> bool:
+    """True when scenario `sid` has been run on this source (marker written when a scan job finishes) or already produced an alert for it."""
+    if sid in set(store.load("scanned", {}).get(video_id, [])):
+        return True
+    return any(a.get("video_id") == video_id and int(a.get("scenario_id") or 0) == sid for a in alerts())
+
+
+def ensure_scans(query: str, names) -> list:
+    """Query-time analysis: when the query names an alert-backed scenario (e.g. 'gun'), queue that scenario's scan for every in-scope source
+    that has not been scanned for it yet (a video given during a demo needs no manual scenario selection). Returns the names queued/running."""
+    sid = alert_backed_scenario(query)
+    if sid is None:
+        return []
+    started = []
+    hidden = hidden_names()
+    by = {s["name"]: s for s in sources(probe=False)}
+    for n in (names or by):
+        s = by.get(n)
+        if not s or n in hidden or not os.path.isfile(s["path"]) or scanned(n, sid):
+            continue
+        j = JOBS.get(f"scan:{n}")
+        if j and j["status"] in ("queued", "running"):
+            started.append(n)
+        elif not (j and j["status"] == "failed"):       # a failed scan is not retried on every keystroke
+            if start_secondary(s["path"], [sid]):
+                started.append(n)
+    return started
 
 
 def _driver_phone_results(video_id: str):
@@ -546,8 +584,11 @@ def start_secondary(path: str, scenario_ids) -> bool:
             try:
                 from vitasense import scenarios as S
                 from vitasense.scenarios import packs
-                dets = packs.detectors_for(ids)
-                svc().ingest_secondary(path, scenarios=ids, enabled_detectors=dets, progress_cb=_scan_cb(job, 0.0, 0.6))
+                # ingest_secondary wants {detector: bool}; the weapon scenario runs its own fine-tuned detector from the video (run_for_video),
+                # so the legacy lake 'weapon' specialist (junk 'weapon' tracks, full extra pass) is not run for it
+                dets = {d: True for d in packs.detectors_for(ids) if d != "weapon"}
+                if dets:
+                    svc().ingest_secondary(path, scenarios=ids, enabled_detectors=dets, progress_cb=_scan_cb(job, 0.0, 0.6))
                 S.run_for_video(path, ids, progress_cb=_scan_cb(job, 0.6, 1.0))
                 if 51 in ids:
                     from vitasense.scenarios import driver_events
@@ -558,6 +599,9 @@ def start_secondary(path: str, scenario_ids) -> bool:
                 if {30, 53, 54} & set(ids):
                     from vitasense.scenarios import violence_events
                     violence_events.compute(path)
+                sc = store.load("scanned", {})
+                sc[name] = sorted(set(sc.get(name, [])) | set(ids))
+                store.save("scanned", sc)
                 job["frac"], job["status"] = 1.0, "done"
                 _alerts.clear()
             except Exception as e:

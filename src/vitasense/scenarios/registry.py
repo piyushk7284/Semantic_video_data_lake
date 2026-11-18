@@ -406,7 +406,7 @@ SCENARIOS = {
         "tag": "weapon_detection",
         "badge": "🔫 [Weapon Alert]",
         "base_class": "person",
-        "keywords": ["weapon", "gun", "knife", "pistol", "rifle", "firearm", "armed person", "holding a knife", "shooting", "shooter", "gunman", "armed", "handgun", "blade", "brandishing a weapon"],
+        "keywords": ["weapon", "gun", "knife", "pistol", "rifle", "firearm", "armed person", "holding a knife", "shooting", "shooter", "gunman", "armed", "handgun", "revolver", "blade", "brandishing a weapon"],
         "pos_prompt": "a photo of a person shooting a gun, holding a firearm, or brandishing a weapon or knife",
         "neg_prompt": "a photo of an unarmed person with bare hands, peaceful customer walking",
         "verify_prompt": "CRITICAL: Check if a firearm (handgun, rifle) or knife/blade weapon is held or drawn.",
