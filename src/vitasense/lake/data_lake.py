@@ -296,9 +296,11 @@ def parse_attribute_query(query: str, target_classes: list[str] = None) -> tuple
         "restless pet", "distressed pet", "distressed dog", "distressed cat", "pet indoors",
         "dog active", "cat playing", "domestic animal", "cat scratching", "dog restless"
     ]) or (q_clean in ["pet", "dog", "cat", "animal", "pets", "dogs", "cats", "animals"]):
+        # A named species keeps its own class ("cat" must not return dogs); only the generic words (pet/animal) mean "any animal".
+        species = next((a for a in sorted(_labels.ANIMAL_CLASSES) if re.search(rf"\b{a}s?\b", q_clean)), None)
         return (
             True,
-            "animal",
+            species or "animal",
             "pet activity monitoring",
             "a photo of an empty room, empty living room floor with no pets or animals, or a person without any pets",
         )
@@ -1799,6 +1801,8 @@ class SemanticVideoDataLake:
                 return 1.0
             if base_class in ["dog", "cat", "horse", "sheep"] and class_name in [base_class, "animal", "moving_object"]:
                 return 1.0
+            if base_class in _labels.ANIMAL_CLASSES and class_name in _labels.ANIMAL_CLASSES:
+                return 0.0      # species are mutually exclusive: CLIP text embeddings of "cat" and "dog" are close, which must not make a dog a cat result
             if base_class in ["child", "toddler", "infant", "kid", "elderly", "senior", "intruder", "prowler", "burglar", "resident"] and class_name in ["person", "moving_object"]:
                 return 1.0
 
@@ -2179,8 +2183,11 @@ class SemanticVideoDataLake:
         matched_scenario = SCENARIO_ENGINE.match_scenario(query)
         pos_prompt_text = f"a photo of a {clean_query}"
         if matched_scenario and matched_scenario.get("id") != 35:
+            named_species = base_class if base_class in _labels.ANIMAL_CLASSES else None     # what the user actually asked for ("cat")
             is_attr = True
             base_class = matched_scenario["base_class"]
+            if base_class == "animal" and named_species:
+                base_class = named_species      # the scenario only supplies the prompts/badge; a named species is not widened to "any animal"
             attr_term = matched_scenario["name"]
             pos_prompt_text = matched_scenario["pos_prompt"]
             neg_prompt = matched_scenario["neg_prompt"]

@@ -68,8 +68,8 @@ def test_parse_attribute_query():
         ("kid at window", True, "person"),
         ("toddler balcony", True, "person"),
         ("pet activity monitoring", True, "animal"),
-        ("dog barking", True, "animal"),
-        ("cat jumping", True, "animal"),
+        ("dog barking", True, "dog"),          # a named species keeps its own class
+        ("cat jumping", True, "cat"),
         ("elderly wandering at night", True, "person"),
         ("night pacing", True, "person"),
         ("night intrusion", True, "person"),
