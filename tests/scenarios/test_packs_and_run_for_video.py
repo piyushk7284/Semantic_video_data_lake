@@ -29,7 +29,7 @@ def test_passes_and_detectors():
     assert packs.detectors_for([11]) == {"hazard"}
     assert packs.detectors_for([19]) >= {"intrusion", "objects"}
     for n in packs.PACKS:
-        assert packs.detectors_for(packs.PACKS[n]) <= {"objects", "hazard", "weapon", "pose", "ppe", "gunshot", "intrusion"}
+        assert packs.detectors_for(packs.PACKS[n]) <= {"objects", "hazard", "weapon", "pose", "ppe", "pets", "gunshot", "intrusion"}
 
 
 @pytest.fixture

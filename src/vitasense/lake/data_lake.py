@@ -1,3 +1,4 @@
+import math
 import os
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning, module="open_clip")
@@ -1488,20 +1489,22 @@ class SemanticVideoDataLake:
         return None
 
     # ---- lazily-loaded specialist detectors (fire/smoke, weapon, pose, PPE) -------------------
-    SPECIALISTS = ("hazard", "weapon", "pose", "ppe")
+    SPECIALISTS = ("hazard", "weapon", "pose", "ppe", "pets")
     _SPEC_LOADERS = {"hazard": "_init_hazard_detector", "weapon": "_init_weapon_detector",
-                     "pose": "_init_pose_detector", "ppe": "_init_ppe_detector"}
+                     "pose": "_init_pose_detector", "ppe": "_init_ppe_detector", "pets": "_init_pets_detector"}
     _SPEC_FILES = {
         "hazard": ("weights/firedetect-11s.pt", "weights/fire_smoke_yolov8n.pt", "firedetect-11s.pt", "fire_smoke_yolov8n.pt"),
         "weapon": ("weights/weapon_yolov8_cctv.pt", "weapon_yolov8_cctv.pt"),
         "pose": ("weights/yolov8n-pose.pt", "yolov8n-pose.pt", "yolo11n-pose.pt"),
         "ppe": ("weights/ppe_yolov8n.pt", "ppe_yolov8n.pt"),
+        "pets": (),     # the COCO detector, run at high resolution on cat/dog only (see ingest_specialists)
     }
 
     hazard_detector = _spec_prop("hazard")
     weapon_detector = _spec_prop("weapon")
     pose_detector = _spec_prop("pose")
     ppe_detector = _spec_prop("ppe")
+    pets_detector = _spec_prop("pets")
 
     def get_specialist(self, name: str):
         """Load (once) and return specialist model `name` (hazard|weapon|pose|ppe) or None if unavailable."""
@@ -1519,7 +1522,7 @@ class SemanticVideoDataLake:
             return True
         if any(os.path.exists(p) for p in self._SPEC_FILES[name]):
             return True
-        return name == "hazard"  # hazard falls back to a Hugging Face download
+        return name in ("hazard", "pets")  # hazard falls back to a Hugging Face download; pets reuses the COCO weights
 
     def unload_specialists(self) -> None:
         with self._spec_lock:
@@ -1593,6 +1596,15 @@ class SemanticVideoDataLake:
                 except Exception as e:
                     logger.warning(f"Failed to load pose detector: {e}")
         return None
+
+    def _init_pets_detector(self, override_path=None):
+        """COCO detector instance for the small-animal pass: a second copy of the primary weights so its predict() calls never touch the
+        primary tracker state. Run at high resolution on cat/dog only: a cat lying on the ground is ~18 px at the primary 640 px input."""
+        try:
+            return _yolo(str(override_path) if override_path else _cfg.resolve_yolo_weights())
+        except Exception as e:
+            logger.warning(f"Failed to load pets detector: {e}")
+            return None
 
     def _init_ppe_detector(self, override_path=None):
         """Initializes specialized YOLO PPE model for helmets, safety vests, gloves, and gear."""
@@ -3738,7 +3750,8 @@ class SemanticVideoDataLake:
     # ------------------------------------------------------------------
     # Ingest stage bookkeeping (primary / secondary), JSON next to the table
     # ------------------------------------------------------------------
-    ALL_SECONDARY = ("hazard", "weapon", "pose", "ppe", "gunshot", "intrusion")
+    ALL_SECONDARY = ("hazard", "weapon", "pose", "ppe", "pets", "gunshot", "intrusion")
+    LEGACY_SECONDARY = ("hazard", "weapon", "pose", "ppe", "gunshot", "intrusion")     # what the old all-in-one ingest ran
 
     @property
     def _state_file(self) -> Path:
@@ -3750,9 +3763,15 @@ class SemanticVideoDataLake:
         except Exception:
             return {}
 
-    def _set_stage(self, video_id: str, add_secondary=(), **fields) -> None:
+    def _set_stage(self, video_id: str, add_secondary=(), seed_path: str = None, **fields) -> None:
+        """Update a video's stage record. `seed_path`: a video ingested before stage tracking has no record; a new record is then seeded from
+        what get_stage infers from its rows (primary done, legacy secondaries) instead of 'primary not done', which made the next scan
+        ingest the whole video a second time."""
         with self._state_lock:
             st = self._load_state()
+            if video_id not in st and seed_path:
+                inf = self.get_stage(seed_path)
+                st[video_id] = {"primary": inf["primary"], "primary_done_sec": inf["primary_done_sec"], "secondary": sorted(inf["secondary"])}
             cur = st.setdefault(video_id, {"primary": False, "primary_done_sec": 0.0, "secondary": []})
             cur.update(fields)
             if add_secondary:
@@ -3780,7 +3799,7 @@ class SemanticVideoDataLake:
         if mx <= 0.0:
             return {"primary": False, "primary_done_sec": 0.0, "secondary": set()}
         done = (duration is None) or (mx >= duration - 1.5)
-        return {"primary": bool(done), "primary_done_sec": mx, "secondary": set(self.ALL_SECONDARY) if done else set()}
+        return {"primary": bool(done), "primary_done_sec": mx, "secondary": set(self.LEGACY_SECONDARY) if done else set()}
 
     def ingest_video_stream(
         self,
@@ -3970,13 +3989,15 @@ class SemanticVideoDataLake:
         dur = total_frames / max(1.0, vfps)
         mx = max(W, H)
         imgsz = 320 if mx <= 360 else 384 if mx <= 480 else 512 if mx <= 720 else 640
+        # small animals (a cat lying on the ground is ~55 px on 1080p) vanish at the 640 px input: the pets pass reads the source at up to 1280
+        imgsz_by = {"pets": min(_cfg.PETS_IMGSZ, max(imgsz, int(math.ceil(mx / 32.0)) * 32))}
         step = max(1, int(round(vfps / max(0.1, float(specialist_fps or self.specialist_fps)))))
         vid = make_video_id(video_path)
         index = self._stored_person_index(video_path)
-        animal_index = self._stored_person_index(video_path, tuple(_labels.ANIMAL_CLASSES)) if "pose" in names else []
-        confs = {"hazard": 0.18, "weapon": 0.20, "pose": 0.25, "ppe": 0.20}
-        act_tracks = {n: {} for n in ("hazard", "weapon", "pose", "ppe")}
-        next_id = {"hazard": 50001, "weapon": 60001, "pose": 70001, "ppe": 80001}
+        animal_index = self._stored_person_index(video_path, tuple(_labels.ANIMAL_CLASSES)) if ("pose" in names or "pets" in names) else []
+        confs = {"hazard": 0.18, "weapon": 0.20, "pose": 0.25, "ppe": 0.20, "pets": 0.20}
+        act_tracks = {n: {} for n in ("hazard", "weapon", "pose", "ppe", "pets")}
+        next_id = {"hazard": 50001, "weapon": 60001, "pose": 70001, "ppe": 80001, "pets": 90001}
         pending: dict = {}          # (track_id,start_ts) -> {field: value} tag updates on stored person rows
         tracklets: dict = {}
         stats = {"new_rows": 0, "tagged_rows": 0}
@@ -4031,7 +4052,8 @@ class SemanticVideoDataLake:
             for name in names:
                 det = self.get_specialist(name)
                 try:
-                    res = det(frames, verbose=False, conf=confs[name], imgsz=imgsz)
+                    extra = {"classes": _labels.PETS_COCO_IDS} if name == "pets" else {}
+                    res = det(frames, verbose=False, conf=confs[name], imgsz=imgsz_by.get(name, imgsz), **extra)
                 except Exception as e:
                     logger.warning(f"{name} detection error: {e}")
                     continue
@@ -4094,6 +4116,18 @@ class SemanticVideoDataLake:
                             bk = person_match_cover(xyxy, persons, 0.0, 0.85)
                             if bk is not None:
                                 upd(bk, threat_tag="weapon")
+                        elif name == "pets":
+                            if raw not in ("cat", "dog"):
+                                continue
+                            # An animal the primary pass already tracks needs nothing more (and a dog the model calls a cat at high
+                            # resolution must not become a second, contradicting object): only animals NO stored row owns are added.
+                            if any(self._box_iou(xyxy, ab) >= 0.3 or self._box_cover(xyxy, ab) >= 0.6
+                                   for _k, _c, ab in self._active_persons(animal_index, ts, W, H)):
+                                continue
+                            tid = orphan_track("pets", xyxy, ts, 0.3, conf)
+                            if tid is None:
+                                continue
+                            self._update_tracklet(tracklets, tid, camera_id, raw, ts, frm, tuple(xyxy), video_path, conf=conf)
                         elif name == "ppe":
                             # Gloves / helmet / vest / shoes are worn: an attribute of a stored person, never an object of its own
                             # (a PPE model fires on paws, lamps and bags; without a person there is nothing to wear it).
@@ -4105,6 +4139,9 @@ class SemanticVideoDataLake:
             nonlocal tracklets
             for tid in [k for k, t in tracklets.items() if 70000 <= k < 80000 and len(t.get("timeline") or ()) < _labels.POSE_ORPHAN_MIN_HITS]:
                 del tracklets[tid]      # pose-only person seen in < 3 samples: no evidence (they bypass the detector-conf floor, _keep_tracklet)
+            for tid in [k for k, t in tracklets.items() if 90000 <= k < 100000
+                        and not _labels.pet_orphan_ok(len(t.get("timeline") or ()), float(t.get("max_conf") or 0.0))]:
+                del tracklets[tid]      # animal the primary pass missed, seen in < 3 samples or never confidently: one-frame noise
             if tracklets:
                 recs = self._tracklets_to_records(tracklets, video_path, camera_id)
                 if recs:
@@ -4141,7 +4178,7 @@ class SemanticVideoDataLake:
             cap.release()
         stats["tagged_rows"] = self._apply_row_updates(vid, pending)
         stats["stitch"] = self.stitch_video(video_path)
-        self._set_stage(vid, add_secondary=names)
+        self._set_stage(vid, add_secondary=names, seed_path=video_path)
         self.finalize_ingest(optimize=True)
         return {"ran": names, **stats}
 
@@ -4202,7 +4239,7 @@ class SemanticVideoDataLake:
         else:
             res = self._timed("intrusion", self._run_intrusion_detector, video_path)
         self._apply_post_rows(video_path, kind, res)
-        self._set_stage(make_video_id(video_path), add_secondary=[kind])
+        self._set_stage(make_video_id(video_path), add_secondary=[kind], seed_path=video_path)
 
     def start_post_worker(self, video_path: str, enabled: dict) -> None:
         """Background thread: run whole-file gunshot (audio) + night-intrusion detectors once the video is
@@ -4215,10 +4252,10 @@ class SemanticVideoDataLake:
                 vid = make_video_id(video_path)
                 if enabled.get("gunshot", True):
                     self._apply_post_rows(video_path, "gunshot", self._timed("audio_gunshot", self._run_gunshot_detector, video_path))
-                    self._set_stage(vid, add_secondary=["gunshot"])
+                    self._set_stage(vid, add_secondary=["gunshot"], seed_path=video_path)
                 if enabled.get("intrusion", True):
                     self._apply_post_rows(video_path, "intrusion", self._timed("intrusion", self._run_intrusion_detector, video_path))
-                    self._set_stage(vid, add_secondary=["intrusion"])
+                    self._set_stage(vid, add_secondary=["intrusion"], seed_path=video_path)
             except Exception as e:
                 logger.warning(f"post detectors failed: {e}")
 

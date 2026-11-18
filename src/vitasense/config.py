@@ -108,6 +108,7 @@ SPEC_KEEP_RATIO = _env_f("VITASENSE_SPEC_KEEP_RATIO", 0.7)      # ... keep an op
 LABEL_SMALL_AREA = _env_f("VITASENSE_LABEL_SMALL_AREA", 0.0015)     # normalised box area counted as "small"
 LABEL_SMALL_CONF = _env_f("VITASENSE_LABEL_SMALL_CONF", 0.4)        # small boxes need this detector conf ...
 LABEL_SMALL_HITS = int(_env_f("VITASENSE_LABEL_SMALL_HITS", 3))     # ... and this many hits (ingest-time)
+PETS_IMGSZ = int(_env_f("VITASENSE_PETS_IMGSZ", 1280))           # input size of the small-animal (cat/dog) pass, capped at the source size
 LABEL_SMALL_MIN_DUR = _env_f("VITASENSE_LABEL_SMALL_MIN_DUR", 0.5)  # read-time proxy: tiny boxes shorter than this hide
 LABEL_RELABEL_MIN_PX = int(_env_f("VITASENSE_LABEL_RELABEL_MIN_PX", 48))   # CLIP relabel only if crop short side >= this
 LABEL_RELABEL_PAD = _env_f("VITASENSE_LABEL_RELABEL_PAD", 0.15)     # crop padding per side for relabelling

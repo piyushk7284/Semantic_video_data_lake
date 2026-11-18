@@ -2,6 +2,11 @@
 
 Plain-language record of changes, newest first. Dates come from git history and file/document dates; items marked "(reported)" were described to the documentation owner without a commit or artefact in the repo, so the exact day may differ. Nothing below was committed by the documentation pass itself.
 
+## 2026-11-18
+
+* **Cats are found.** A new `pets` specialist re-runs the COCO detector on cat/dog at up to 1280 px and adds only animals the primary pass missed; the yard video now returns its one clearly visible cat (48.3 to 56.4 s) for "cat". Cat and dog queries are exclusive: "cat" never returns dogs. Pet queries scan unseen sources on demand, like "gun". Limitation: species is the detector's call, and a few small pale animals are still called dogs.
+* **Stage-record fix.** Recording a secondary pass on a video ingested before stage tracking used to create a "primary not done" record, so the next scan re-ingested the whole video and duplicated its rows. New records are now seeded from the stored rows.
+
 ## 2026-11-17 (VitaSense local-first overhaul)
 
 * **Eval report added**: [EVALS.md](EVALS.md) documents every eval run so far (datasets, methods, reproduce commands, results, limitations, gaps). Headline: no scenario meets the promotion bar on held-out data (fall recall 0.00 to 0.28 on the larger sets), lake label wrong rate 48% on 200 audited crops, search headline P@1 0.150.

@@ -107,7 +107,7 @@ def test_write_records_dedupes_reingest(legacy_lake):
 def test_stage_tracking(legacy_lake, tmp_path):
     # legacy videos (rows exist, no record): primary (+all secondary) inferred
     st = legacy_lake.get_stage("/x/a/cam1.mp4")
-    assert st["primary"] and set(legacy_lake.ALL_SECONDARY) <= st["secondary"]
+    assert st["primary"] and set(legacy_lake.LEGACY_SECONDARY) <= st["secondary"] and "pets" not in st["secondary"]
     assert legacy_lake.get_stage("/nowhere/new.mp4") == {"primary": False, "primary_done_sec": 0.0, "secondary": set()}
     legacy_lake._set_stage("new.mp4", primary=True, primary_done_sec=10.0, add_secondary=["pose"])
     legacy_lake._set_stage("new.mp4", add_secondary=["pose", "ppe"])

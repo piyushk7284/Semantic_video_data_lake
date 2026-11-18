@@ -344,6 +344,8 @@ def detectors_for_scenarios(scenarios) -> set:
             out.add("gunshot")
         if tag == "night_intrusion":
             out.add("intrusion")
+        if tag == "pet_monitoring":
+            out.add("pets")
     return out
 
 

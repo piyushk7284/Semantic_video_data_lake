@@ -27,6 +27,9 @@ SPECIALIST_CLASSES = {"fire", "smoke", "weapon", "gloves", "helmet", "vest", "sa
 # a pose box that coincides with an animal found by the primary detector is that animal, not a person.
 ANIMAL_CLASSES = {"bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"}
 POSE_ORPHAN_MIN_HITS = 3             # a pose-only person needs >= 3 detections: single frames are noise (these tracks were exempt from the evidence floor)
+PETS_COCO_IDS = [15, 16]             # COCO cat, dog: what the high-resolution small-animal pass looks for
+PET_ORPHAN_MIN_HITS = 3              # an animal found only by that pass needs >= 3 detections ...
+PET_ORPHAN_MIN_CONF = 0.30           # ... and at least one that confident
 POSE_ORPHAN_PERSON_CONF = 0.30      # primary-detector person confidence needed to accept a pose-only person box (real people score 0.59-0.88 on their crop, clutter scores nothing)
 PPE_CLASSES = {"gloves", "helmet", "vest", "safety_shoe", "mask", "goggles"}
 # COCO classes that need CLIP support to be displayed (small-box / lookalike false positives dominate their labels)
@@ -365,3 +368,8 @@ def filter_visible(lake, rows: list, pack: Optional[str] = None, stats: dict = N
         return out
     except Exception:
         return rows
+
+
+def pet_orphan_ok(hits: int, max_conf: float) -> bool:
+    """Evidence floor for an animal only the high-resolution pass found (the primary tracker has no row for it)."""
+    return hits >= PET_ORPHAN_MIN_HITS and max_conf >= PET_ORPHAN_MIN_CONF

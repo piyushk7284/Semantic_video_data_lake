@@ -24,7 +24,7 @@ PACK_LABELS = {"indoor_residential": "Indoor / residential", "outdoor": "Outdoor
                "industrial": "Industrial", "office": "Office", "dashcam": "Dashcam / in-cabin", "fall_care": "Fall detection (care)", "public_safety": "Public safety (fight / vandalism)"}
 
 # scenarios whose evidence comes from a lake detector other than the pass-derived ones
-_LAKE_EXTRA = {36: {"gunshot"}, 19: {"intrusion"}, 26: {"intrusion"}}   # 36 (gunshot) is withdrawn today; kept for when it returns
+_LAKE_EXTRA = {36: {"gunshot"}, 19: {"intrusion"}, 26: {"intrusion"}, 17: {"pets"}}   # 17 (pet monitoring): high-resolution cat/dog pass for small animals the 640 px primary misses   # 36 (gunshot) is withdrawn today; kept for when it returns
 _PASS_TO_DETECTOR = {"coco": "objects", "forklift": "objects", "fire": "hazard", "weapon": "weapon", "pose": "pose", "ppe": "ppe"}
 
 

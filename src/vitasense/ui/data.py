@@ -206,6 +206,18 @@ def alert_backed_scenario(query: str):
         return None
 
 
+def lake_scan_scenario(query: str):
+    """Scenario id when `query` names a scenario whose evidence is an extra lake pass over the video (pet monitoring 17: high-resolution cat/dog
+    pass), so unseen sources get that pass on demand like the weapon scan. Registry-matched, nothing hardcoded."""
+    try:
+        from vitasense.scenarios import packs
+        from vitasense.scenarios.registry import SCENARIO_ENGINE
+        m = SCENARIO_ENGINE.match_scenario(query or "")
+        return int(m["id"]) if m and "pets" in packs.detectors_for([int(m["id"])]) else None
+    except Exception:
+        return None
+
+
 def _weapon_results(video_id: str | None, query: str):
     """Stored alerts of the scenario the query names (weapon 27: fine-tuned gun detector, Unvalidated tier) shaped like search results,
     one per alert window with the per-time gun box. None when the query does not name such a scenario; [] when nothing was found."""
@@ -235,10 +247,21 @@ def scanned(video_id: str, sid: int) -> bool:
     return any(a.get("video_id") == video_id and int(a.get("scenario_id") or 0) == sid for a in alerts())
 
 
+def _pets_done(path: str) -> bool:
+    """Has the high-resolution cat/dog pass run on this source (ingest stage record), or is the source not yet ingested (the scan waits for it)?"""
+    try:
+        return "pets" in svc().get_lake().get_stage(str(path))["secondary"]
+    except Exception:
+        return False
+
+
 def ensure_scans(query: str, names) -> list:
     """Query-time analysis: when the query names an alert-backed scenario (e.g. 'gun'), queue that scenario's scan for every in-scope source
     that has not been scanned for it yet (a video given during a demo needs no manual scenario selection). Returns the names queued/running."""
     sid = alert_backed_scenario(query)
+    lake_only = sid is None
+    if lake_only:
+        sid = lake_scan_scenario(query)
     if sid is None:
         return []
     started = []
@@ -246,13 +269,15 @@ def ensure_scans(query: str, names) -> list:
     by = {s["name"]: s for s in sources(probe=False)}
     for n in (names or by):
         s = by.get(n)
-        if not s or n in hidden or not os.path.isfile(s["path"]) or scanned(n, sid):
+        if not s or n in hidden or not os.path.isfile(s["path"]):
+            continue
+        if (_pets_done(s["path"]) if lake_only else scanned(n, sid)):
             continue
         j = JOBS.get(f"scan:{n}")
         if j and j["status"] in ("queued", "running"):
             started.append(n)
         elif not (j and j["status"] == "failed"):       # a failed scan is not retried on every keystroke
-            if start_secondary(s["path"], [sid]):
+            if start_secondary(s["path"], [sid], alerts=not lake_only):
                 started.append(n)
     return started
 
@@ -565,7 +590,7 @@ def _scan_cb(job: dict, lo: float, hi: float):
     return cb
 
 
-def start_secondary(path: str, scenario_ids) -> bool:
+def start_secondary(path: str, scenario_ids, alerts: bool = True) -> bool:
     """Background job: ingest_secondary(only the detectors the scenarios need) then run_for_video (writes alerts).
     Waits for the video's primary ingest first. False if a scan for this video is already queued/running."""
     name = Path(path).name
@@ -590,7 +615,8 @@ def start_secondary(path: str, scenario_ids) -> bool:
                 dets = {d: True for d in packs.detectors_for(ids) if d != "weapon"}
                 if dets:
                     svc().ingest_secondary(path, scenarios=ids, enabled_detectors=dets, progress_cb=_scan_cb(job, 0.0, 0.6))
-                S.run_for_video(path, ids, progress_cb=_scan_cb(job, 0.6, 1.0))
+                if alerts:       # a lake-only scan (cat/dog pass for a pet query) feeds search rows, not alerts
+                    S.run_for_video(path, ids, progress_cb=_scan_cb(job, 0.6, 1.0))
                 if 51 in ids:
                     from vitasense.scenarios import driver_events
                     driver_events.compute(path)
