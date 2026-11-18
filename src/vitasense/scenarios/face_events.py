@@ -36,7 +36,8 @@ def intent(query: str, names: list) -> dict | None:
 
 
 def _timeline(obs, tid: int, start: float, end: float, label: str) -> list:
-    tr = obs.tracks("coco", {"person"}).get(int(tid)) or []
+    from .rules_stranger import person_tracks      # split at shot cuts, same ids as the stored run
+    tr = person_tracks(obs).get(int(tid)) or []
     return [{"start_ts": round(d.t, 2), "end_ts": round(d.t + 0.5, 2), "bbox": [round(float(x), 4) for x in d.box],
              "label": label, "track_id": int(tid)} for d in tr if start - 0.01 <= d.t <= end + 0.01]
 
@@ -69,7 +70,9 @@ def events(video_id: str, video_path: str, query: str, db_dir=None) -> list | No
             continue
         name = who if lab == "known" else "stranger" if lab == "stranger" else "unidentified"
         disp = f"{name} (known)" if lab == "known" else name
-        out.append({"video_id": video_id, "video_path": video_path, "class_name": disp, "start": round(tr["start"], 2), "end": round(tr["end"], 2),
+        out.append({"bucket": "known" if lab == "known" else "stranger" if lab == "stranger" else "unidentified",
+                    "identity_label": who if lab == "known" else "Stranger" if lab == "stranger" else "Unidentified",
+                    "video_id": video_id, "video_path": video_path, "class_name": disp, "start": round(tr["start"], 2), "end": round(tr["end"], 2),
                     "score": round(float(tr.get("score", 0.5)) * 100, 1), "badges": [tr["why"][:60]],
                     "bbox": None, "bbox_timeline": _timeline(obs, tr["track_id"], tr["start"], tr["end"], disp),
                     "thumb_path": "", "crop_path": "", "event_id": f"face_{tr['track_id']}_{int(tr['start'])}",

@@ -10,7 +10,7 @@ MAIN = str(Path(__file__).resolve().parents[2] / "src/vitasense/ui/main.py")
 
 
 def _ev(i, score):
-    return {"event_id": f"e{i}", "video_id": "demo_clip.mp4", "video_path": "a.mp4", "start": 1.0, "end": 3.0, "score": score,
+    return {"event_id": f"e{i}", "video_id": "demo_clip.mp4", "video_path": "a.mp4", "start": 1.0 + 10 * i, "end": 3.0 + 10 * i, "score": score,
             "class_name": "person", "badges": [], "bbox": [0.1, 0.1, 0.5, 0.5], "bbox_timeline": [],
             "crop_path": "", "thumb_path": "", "verification": None, "scenario_id": None}
 
@@ -253,3 +253,23 @@ def test_unvalidated_alert_is_labelled_and_pickable(monkeypatch):
     monkeypatch.setattr(data, "scenarios", lambda include_hidden=False: [{"id": 19, "name": "Night intrusion"}, {"id": 6, "name": "Fall"}, {"id": 4, "name": "Door"}])
     got = {s["id"]: s["unvalidated"] for s in data.validated_scenarios()}
     assert got == {19: False, 6: True}
+
+
+def test_identity_results_are_bucketed_and_strangers_toggle(app, monkeypatch):
+    from vitasense.ui import data
+
+    def ev(i, bucket, label, start):
+        return {**_ev(i, 90.0), "start": start, "end": start + 4, "bucket": bucket, "identity_label": label,
+                "class_name": label, "scenario_id": 52 if bucket == "known" else 3}
+    res = [ev(1, "known", "Ada Lovelace", 0.0), ev(2, "stranger", "Stranger", 10.0), ev(3, "stranger", "Stranger", 20.0)]
+    monkeypatch.setattr(data, "search_cached", lambda *a, **k: [dict(r) for r in res])
+    at = app.run()
+    at.session_state["pending"] = "who is in the video"
+    at.session_state["view"] = "Chat"
+    at.run()
+    t = _text(at)
+    assert not at.exception and "Known people" in t and "Strangers" in t and "Ada Lovelace" in t and "Stranger" in t
+    assert "CLIP relevance" not in t                         # identity cards: just the name / "Stranger"
+    at.toggle(key="strg_chat").set_value(False).run()
+    t = _text(at)
+    assert "Ada Lovelace" in t and "Strangers" not in t

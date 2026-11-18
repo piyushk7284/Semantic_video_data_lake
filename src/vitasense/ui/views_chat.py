@@ -51,6 +51,8 @@ def _filtered(results: list, c: dict) -> list:
             continue
         if want is not None and r.get("scenario_id") not in want:
             continue
+        if r.get("bucket") == "stranger" and not c.get("show_strangers", True):
+            continue
         if feedback_ui.hidden(r):       # the operator marked this span as not correct for this camera
             continue
         out.append(r)
@@ -76,6 +78,43 @@ def _clip(ev: dict, jump: bool) -> None:
                   bbox=ev.get("bbox"), poster=ms.url_for(poster),
                   label=ev.get("class_name", ""), box_label=ev.get("class_name", ""), height=270, vid=ev["video_id"],
                   jump=jump)
+
+
+BUCKETS = (("known", "Known people"), ("stranger", "Strangers"), ("unidentified", "Unidentified"))
+
+
+def _card(ev: dict, mi: int, jump: bool) -> None:
+    key = f"r{mi}_{ev.get('event_id', '')}_{ev['video_id']}_{ev['start']:.1f}"
+    if ev.get("bucket"):        # identity result: just the name (known) or "Stranger", under the clip
+        _clip(ev, jump)
+        st.markdown(f'<div style="margin:4px 0 2px"><b>{ev["identity_label"]}</b><span class="bl-sub" style="margin-left:6px">'
+                    f'{ev["video_id"]} · {ev["start"]:.1f}s–{ev["end"]:.1f}s</span></div>', unsafe_allow_html=True)
+        return
+    chips = theme.chip(f"CLIP relevance {ev['score']:.0f}%", "ok") + theme.chip(ev.get("class_name", ""), "brand")
+    for b in ev.get("badges", [])[:2]:
+        chips += theme.chip(b)
+    for o in ev.get("also", [])[:3]:
+        chips += theme.chip(o)
+    _clip(ev, jump)
+    st.markdown(f'<div style="margin:4px 0 2px">{chips}<span class="bl-sub" style="margin-left:4px">'
+                f'{ev["video_id"]} · {ev["start"]:.1f}s–{ev["end"]:.1f}s</span></div>', unsafe_allow_html=True)
+    feedback_ui.buttons(ev, key, fragment=True)
+
+
+def _bucketed(hits: list, n: int, mi: int, jump: bool) -> None:
+    shown = 0
+    for b, title in BUCKETS:
+        items = [h for h in hits if h.get("bucket") == b]
+        if not items or shown >= n:
+            continue
+        take = items[:n - shown]
+        st.markdown(f'<div class="bl-h">{title}<b>{len(items)}</b></div>', unsafe_allow_html=True)
+        for row in range(0, len(take), 2):
+            cols = st.columns(2)
+            for col, ev in zip(cols, take[row:row + 2]):
+                with col:
+                    _card(ev, mi, jump)
+        shown += len(take)
 
 
 def _search(query: str, scope: list) -> list:
@@ -109,17 +148,14 @@ def results_block(mi: int) -> None:
                else "Nothing above the confidence threshold. Lower it in Filters.")
         st.markdown(f'<div class="bl-empty">{msg}</div>', unsafe_allow_html=True)
     jump = False  # one video at a time: results play their own clip, never the full source
-    for row in range(0, min(n, len(hits)), 2):
-        cols = st.columns(2)
-        for col, ev in zip(cols, hits[row:min(row + 2, n)]):
-            with col:
-                chips = theme.chip(f"CLIP relevance {ev['score']:.0f}%", "ok") + theme.chip(ev.get("class_name", ""), "brand")
-                for b in ev.get("badges", [])[:2]:
-                    chips += theme.chip(b)
-                _clip(ev, jump)
-                st.markdown(f'<div style="margin:4px 0 2px">{chips}<span class="bl-sub" style="margin-left:4px">'
-                            f'{ev["video_id"]} · {ev["start"]:.1f}s–{ev["end"]:.1f}s</span></div>', unsafe_allow_html=True)
-                feedback_ui.buttons(ev, f"r{mi}_{ev.get('event_id', '')}_{ev['video_id']}_{ev['start']:.1f}", fragment=True)
+    if any(h.get("bucket") for h in hits):      # identity results: Known people / Strangers (/ Unidentified) buckets
+        _bucketed(hits, n, mi, jump)
+    else:
+        for row in range(0, min(n, len(hits)), 2):
+            cols = st.columns(2)
+            for col, ev in zip(cols, hits[row:min(row + 2, n)]):
+                with col:
+                    _card(ev, mi, jump)
     if len(hits) > n:
         st.button(f"Show more ({len(hits) - n})", key=f"more_{mi}", on_click=st.session_state.update,
                   kwargs={f"n_{mi}": n + PAGE})

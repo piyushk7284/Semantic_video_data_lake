@@ -19,6 +19,8 @@ def filters_popover(key: str) -> None:
         cats = list(data.scenario_filters())
         c["cats"] = st.pills("Scenario", cats, selection_mode="multi", default=[x for x in c["cats"] if x in cats],
                              key=f"cats_{key}") or []
+        c["show_strangers"] = st.toggle("Show strangers", value=bool(c.get("show_strangers", True)), key=f"strg_{key}",
+                                        help="Include people who match nobody in the known-people gallery (search results and alerts).")
 
 
 def suggestions() -> list:

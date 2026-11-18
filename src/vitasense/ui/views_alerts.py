@@ -28,6 +28,15 @@ def _stranger_panel() -> None:
             dialogs.show_stranger_results(r)
 
 
+def _identity_name(a: dict) -> str:
+    """'<name>' for a known-person alert, 'Stranger' for a stranger alert, '' for everything else."""
+    if a.get("scenario_id") == 3:
+        return "Stranger"
+    if a.get("scenario_id") == 52 and a.get("identity"):
+        return str(a["identity"].get("person") or "Known person")
+    return ""
+
+
 def _status_chip(a: dict) -> str:
     """Unvalidated scenarios (enabled.json alert_unvalidated) are always labelled; they have not cleared the held-out promotion bar."""
     if a.get("unvalidated"):
@@ -90,6 +99,8 @@ def visible_alerts() -> list:
             continue
         if want is not None and sid not in want:
             continue
+        if sid == 3 and not cfg.get("show_strangers", True):
+            continue
         if feedback_ui.hidden(a):
             continue
         out.append(a)
@@ -127,8 +138,11 @@ def render() -> None:
             for col, a in zip(cols, shown[row:row + 3]):
                 with col:
                     chips = _status_chip(a) + theme.chip(f"{data.pct(a.get('confidence')):.0f}%", "ok")
-                    st.markdown(theme.card(_thumb(a), f"{a.get('video_id', '')} · {a.get('start', 0):.0f}s", chips,
-                                           data.reason(a)), unsafe_allow_html=True)
+                    where = f"{a.get('video_id', '')} · {a.get('start', 0):.0f}s"
+                    if sid_ident := _identity_name(a):     # known person: the name; stranger: just "Stranger"
+                        st.markdown(theme.card(_thumb(a), sid_ident, "", where), unsafe_allow_html=True)
+                    else:
+                        st.markdown(theme.card(_thumb(a), where, chips, data.reason(a)), unsafe_allow_html=True)
                     if st.button("Inspect", key=f"ins_{a.get('alert_id')}", use_container_width=True):
                         inspect(a)
                     feedback_ui.buttons(a, f"a_{a.get('alert_id')}")

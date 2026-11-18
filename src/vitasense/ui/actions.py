@@ -7,7 +7,7 @@ import streamlit as st
 
 from . import data, store
 
-DEFAULTS = {"min_dur": 1.0, "min_conf": 50, "env": "Any", "cats": []}
+DEFAULTS = {"min_dur": 1.0, "min_conf": 50, "env": "Any", "cats": [], "show_strangers": True}
 
 
 def cfg() -> dict:

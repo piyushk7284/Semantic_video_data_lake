@@ -93,7 +93,36 @@ def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1
         ev = _driver_phone_results(video_id)
         if ev is not None:
             return ev
-    return svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT, min_dur=min_dur, label_pack=label_pack)
+    return merge_moments(svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT * 3, min_dur=min_dur,
+                                      label_pack=label_pack))[:SEARCH_LIMIT]
+
+
+def merge_moments(results: list, max_span: float = 45.0) -> list:
+    """One result per moment. Results of the same video whose spans overlap at all are the same moment (the same footage seen
+    as different classes: dog / fire / potted plant over the same 20 s, or neighbouring windows of one event), so they become one
+    result: the highest-scoring one, widened to the union of the overlapping spans (so no footage is lost; capped at `max_span`
+    seconds, beyond which the overlap stays a separate result), with its boxes extended by the others' and their labels in `also`."""
+    kept: list = []
+    for r in sorted(results, key=lambda x: (-float(x.get("score") or 0), float(x["start"]))):
+        dup = None
+        for k in kept:
+            if k["video_id"] == r["video_id"] and min(k["end"], r["end"]) > max(k["start"], r["start"]):
+                if max(k["end"], r["end"]) - min(k["start"], r["start"]) <= max_span:
+                    dup = k
+                    break
+        if dup is None:
+            kept.append({**r, "also": []})
+            continue
+        if r.get("class_name") and r["class_name"] != dup.get("class_name") and r["class_name"] not in dup["also"]:
+            dup["also"].append(r["class_name"])
+        dup["start"], dup["end"] = min(dup["start"], r["start"]), max(dup["end"], r["end"])
+        if dup.get("play_start") is not None and r.get("play_start") is not None:
+            dup["play_start"], dup["play_end"] = min(dup["play_start"], r["play_start"]), max(dup["play_end"], r["play_end"])
+        dup["bbox_timeline"] = sorted((dup.get("bbox_timeline") or []) + (r.get("bbox_timeline") or []), key=lambda x: x["start_ts"])
+    # a widened result may now touch another kept one: one more pass until stable
+    return kept if len(kept) == len(results) or not any(
+        a is not b and a["video_id"] == b["video_id"] and min(a["end"], b["end"]) > max(a["start"], b["start"])
+        and max(a["end"], b["end"]) - min(a["start"], b["start"]) <= max_span for a in kept for b in kept) else merge_moments(kept, max_span)
 
 
 def frame_poster(video_path: str, t: float) -> str:
