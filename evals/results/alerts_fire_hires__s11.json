@@ -1,0 +1,154 @@
+{
+ "scenario": "fire_hires__s11",
+ "scenario_id": 11,
+ "fitted_threshold_dev": 0.9985,
+ "splits": {
+  "dev": {
+   "current_verdict": {
+    "n_pos": 4,
+    "n_neg": 10,
+    "n_videos": 14,
+    "thr": null,
+    "tp": 3,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.75,
+    "hours": 0.24289361111111113
+   },
+   "at_dev_fitted_thr": {
+    "n_pos": 4,
+    "n_neg": 10,
+    "n_videos": 14,
+    "thr": 0.9985,
+    "tp": 3,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.75,
+    "hours": 0.24289361111111113
+   },
+   "verifier_scores": {
+    "pos": {
+     "n": 4,
+     "min": 0.0,
+     "p50": 0.9990000000000001,
+     "max": 0.9997,
+     "per_video_best": [
+      0.999,
+      1.0,
+      0.0,
+      1.0
+     ]
+    },
+    "neg": {
+     "n": 10,
+     "min": 0.0,
+     "p50": 0.50875,
+     "max": 0.9823,
+     "per_video_best": [
+      0.0,
+      0.0,
+      0.0,
+      0.982,
+      0.471,
+      0.547,
+      0.728,
+      0.436,
+      0.759,
+      0.802
+     ]
+    }
+   }
+  },
+  "test": {
+   "current_verdict": {
+    "n_pos": 5,
+    "n_neg": 13,
+    "n_videos": 18,
+    "thr": null,
+    "tp": 3,
+    "fp": 1,
+    "fn": 2,
+    "precision": 0.75,
+    "recall": 0.6,
+    "f1": 0.6666666666666665,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 3.8152406145080886,
+    "video_recall": 0.6,
+    "hours": 0.26210666666666665
+   },
+   "at_dev_fitted_thr": {
+    "n_pos": 5,
+    "n_neg": 13,
+    "n_videos": 18,
+    "thr": 0.9985,
+    "tp": 1,
+    "fp": 0,
+    "fn": 4,
+    "precision": 1.0,
+    "recall": 0.2,
+    "f1": 0.33333333333333337,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.2,
+    "hours": 0.26210666666666665
+   },
+   "verifier_scores": {
+    "pos": {
+     "n": 5,
+     "min": 0.0,
+     "p50": 0.9977,
+     "max": 0.9998,
+     "per_video_best": [
+      0.0,
+      0.998,
+      0.998,
+      0.0,
+      1.0
+     ]
+    },
+    "neg": {
+     "n": 13,
+     "min": 0.0,
+     "p50": 0.0,
+     "max": 0.7954,
+     "per_video_best": [
+      0.0,
+      0.5,
+      0.69,
+      0.268,
+      0.0,
+      0.0,
+      0.795,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.309,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "promotion_verdict": {
+  "promote": false,
+  "reasons": [
+   "recall 0.20 < 0.5"
+  ]
+ },
+ "promotion_basis": "test split, dev-fitted threshold"
+}

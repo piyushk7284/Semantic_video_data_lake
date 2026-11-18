@@ -1,10 +1,12 @@
-# Known people and stranger alert (scenario 3)
+# Known people (scenario 52) and stranger alert (scenario 3)
 
 Scenario 3 is **enrolment-based**. A person in a video is a *stranger* iff they do not match any person enrolled in the
 gallery linked to that source. The old rule ("new person after an empty scene") is withdrawn. Without a gallery holding at
 least one enrolled person the rule emits nothing and the UI says *Add known people to enable stranger alerts*.
 
-Status in `enabled.json`: **candidate**. The rule works end to end but the promotion bar is not met (see "Promotion").
+Status in `enabled.json`: scenario **52 (known person) is `validated`** (ArcFace; LFW identification + 6/6 known people recognised and 0 false matches in 7 public videos, `evals/validation/52.md`); scenario **3 (stranger) stays `candidate`**: a stranger call needs per-track ground truth (who is who) that we only have for the demo cases (see "Promotion").
+
+**Confidence.** The old UI value was a raw cosine, which looks low for a certain match (ArcFace true match 0.4-0.7, impostor -0.1-0.2). Preprocessing and alignment were checked against the InsightFace reference and are correct (clean LFW AUC 0.998, EER 0.3%). The displayed confidence is now a calibrated probability (`detectors.faces.match_probability`, `detectors/face_calib.json`, logistic fit on held-out LFW identities) of the track's top-3 cosine mean: a typical true match reads 99%, the cosine is kept as `best_face` / `agg_face`.
 
 ## How it works
 
@@ -13,12 +15,12 @@ Status in `enabled.json`: **candidate**. The rule works end to end but the promo
    person crop from the video itself (Sources > menu > *Known people*).
 2. **Recognition per person track** (`scenarios/rules_stranger.py`, reusing the cached person tracks of
    `scenarios/observations.py`; detection is not re-run):
-   * *face tier*: on the 12 largest frames of each track, crop the head region from the full-resolution frame, detect + embed
+   * *face tier*: on up to 12 frames of each track (long tracks are covered in time: one largest box per time bin, so an ID switch late in a track cannot hide), crop the head region from the full-resolution frame, detect + embed
      the face (`detectors/faces.py`), gate on quality (face >= 26 px, detector score >= 0.7, yaw ratio <= 0.55, sharpness).
    * *body tier* (supporting only): HSV torso/legs descriptor vs whole-body enrolment photos.
    * tracks are split where consecutive quality faces disagree (tracker identity switch, cos < 0.05).
-3. **Decision** per track (`decide`): `known` (any quality face with cosine >= **0.40** to an enrolled person) |
-   `stranger` (>= 2 quality faces, all < **0.10**) | `known_body` / `stranger_unverified` (no usable face; body evidence;
+3. **Decision** per track (`decide`): `known` (mean of the 3 best per-frame cosines to an enrolled person >= `t_match`: **0.30** ArcFace / 0.40 SFace; score = calibrated probability) |
+   `stranger` (>= 2 quality faces, best frame < `t_reject`: **0.20** ArcFace / 0.10 SFace; score = 1 - P(known), discounted for few faces) | `known_body` / `stranger_unverified` (no usable face; body evidence;
    the latter alerts only with `alert_unverified=True`, default off) | `unresolved` (everything else, including the ambiguous
    0.10-0.40 zone). **Unresolved never alerts**; it is listed in `demo_lancedb/audit_unidentified.json` and in the Known people dialog.
 4. **Alert**: one per stranger track, box = person box at the best-face frame, `bbox_timeline` = the track, `face_box`, evidence
@@ -126,3 +128,14 @@ Result with the real pipeline (`stranger_check.run_check`): guest tracks 40-72 s
 (small faces) stays **unresolved** (never alerts). Face cosine vs the photo, guest / host / other: 0.50 / 0.14 / -0.01 median
 (SFace: 0.44 / 0.16 / 0.08). The host's best cosine (0.18) is close to `t_reject` 0.20, so the margin is thin; one case, not a
 calibration set.
+
+
+## Validation of the ArcFace pipeline (added)
+
+Why the confidence looked low, how it was fixed, and the evidence (details: `evals/results/face_identity.md`, `evals/results/face_matrix.md`, `evals/validation/52.md`).
+
+* **Diagnosis.** Not a model/preprocessing bug: RGB, (x-127.5)/127.5, 112x112 similarity alignment from YuNet's 5 landmarks (image-left eye first = ArcFace template order) all match the InsightFace reference (aligned crops inspected). The model is fine on a standard benchmark (LFW 1200 stratified pairs: AUC 0.998, EER 0.3%, TAR 99% at FAR 0.1%). The issue was the *scale*: ArcFace cosines of true matches live at 0.4-0.7, and that raw number was shown as the confidence.
+* **Two real bugs found while validating on public videos.** (1) Enrolment picked the *largest* detected face regardless of score, which enrolled a motorbike headlight (score 0.83, 1319 px) instead of the rider's real face (0.92, 449 px) in a portrait; it now takes the largest among the most confident detections and warns when a photo has several faces. (2) Only the 12 largest frames of a track were examined, so a track that switched identity late (ByteTrack keeps an ID across a cut) could hide its second half; long tracks are now sampled across time.
+* **Calibration and thresholds** are fitted on LFW (311 identities, degraded to 64/40/28 px faces, split by identity): `t_match 0.30` on the top-3 mean (known 95-99% at 28-64 px, 0-0.4% strangers called known for galleries of 3-40), `t_reject 0.20` on the best frame. The aggregator comparison picked top-3 (EER 1.5% vs 2.4% for max).
+* **Real videos** (`scripts/eval_face_matrix.py`, 7 public CC videos, 4 enrolled people, one portrait each): known people recognised **6 / 6**, **0** false `known` on 22 negative (video, person) pairs and 79 stranger tracks; true-match cosines 0.51-0.70, closest non-match 0.25. Demo sources: `face_demo_interview.mp4` (Hannah Cloke; host and a second speaker are strangers) and `face_demo_outdoor.mp4` (Akos Hadhazy and Raquel Pennington known; bystanders and a third speaker strangers), gallery "Demo gallery" / "Outdoor demo".
+* **Scope of the claim.** 4 identities, frontal to three-quarter faces of 35-700 px in daylight/indoor light; no IR/night, masks, top-down angles or spoofing. One portrait per person; enrol 2-3 photos for door/ceiling cameras. Unresolved tracks never alert.

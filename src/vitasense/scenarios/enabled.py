@@ -45,6 +45,20 @@ def is_flag_tier(scenario_id) -> bool:
         return False
 
 
+def is_alert_unvalidated(scenario_id) -> bool:
+    """True for scenarios that emit ALERTS although they have not cleared the promotion bar (enabled.json "alert_unvalidated": true).
+    Their alerts are always labelled 'unvalidated' (precision/recall caveats in evals/validation/<id>.md)."""
+    try:
+        return bool(load().get(int(scenario_id), {}).get("alert_unvalidated")) and status(scenario_id) != "withdrawn"
+    except (TypeError, ValueError):
+        return False
+
+
+def is_alerting(scenario_id) -> bool:
+    """May produce alerts shown in the Alerts feed: validated, or explicitly allowed as an unvalidated alert."""
+    return is_enabled(scenario_id) or is_alert_unvalidated(scenario_id)
+
+
 def reason(scenario_id) -> str:
     e = load().get(int(scenario_id), {})
     return e.get("reason") or ("not in enabled registry" if not e else "")

@@ -125,8 +125,12 @@ def add_photo(g: str, person: str, img_bgr: np.ndarray, *, kind: str = "photo", 
     m = _meta(d)
     m.setdefault("name", person)
     m["engine"] = eng.name
-    fs = sorted(eng.detect(img_bgr), key=lambda f: -f.box[2] * f.box[3])
-    face = fs[0] if fs and fs[0].score >= 0.6 else None
+    fs = [f for f in eng.detect(img_bgr) if f.score >= 0.6]
+    # the enrolled face = the largest among the MOST CONFIDENT detections: taking the largest box regardless of score enrolled a
+    # motorbike headlight (score 0.83, 1319 px) instead of the rider's real face (0.92, 449 px) in a public portrait
+    top = max((f.score for f in fs), default=0.0)
+    pool = sorted([f for f in fs if f.score >= top - 0.08], key=lambda f: -f.box[2] * f.box[3])
+    face = pool[0] if pool else None
     H, W = img_bgr.shape[:2]
     whole = kind == "crop" or (face is not None and H > 2.2 * face.box[3] and face.box[1] < H / 3) or (face is None and H > 1.6 * W)
     n = max([int(Path(x["file"]).stem) for x in m["photos"]] + [0]) + 1
@@ -141,6 +145,8 @@ def add_photo(g: str, person: str, img_bgr: np.ndarray, *, kind: str = "photo", 
     _write_meta(d, m)
     rec = {k: v for k, v in rec.items() if k not in ("emb", "body_desc")}
     rec["warning"] = "" if face is not None else "no face found: this photo only supports (weak) body matching"
+    if face is not None and len(fs) > 1:
+        rec["warning"] = f"{len(fs)} faces detected: the most confident/largest was enrolled; use a photo of one person"
     if face is not None and face.box[2] < 60:
         rec["warning"] = f"small face ({int(face.box[2])}px): a clear, larger face photo gives better matching"
     return rec

@@ -1,0 +1,368 @@
+{
+ "case": "outdoor",
+ "summary": {
+  "n_tracks": 21,
+  "n_known": 2,
+  "n_stranger": 14,
+  "n_unresolved": 5
+ },
+ "tracks": [
+  {
+   "track_id": 1,
+   "start": 0.0,
+   "end": 74.903,
+   "label": "known",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.6669514179229736,
+   "n_good": 7,
+   "n_frames": 12,
+   "prob": 0.99,
+   "agg_face": 0.6662136912345886,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 2,
+   "start": 0.0,
+   "end": 6.722,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.09894199669361115,
+   "n_good": 2,
+   "n_frames": 8,
+   "prob": 0.01,
+   "agg_face": 0.0573500907048583,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 12,
+   "start": 3.361,
+   "end": 23.047,
+   "label": "unresolved",
+   "person": "",
+   "score": 0.0,
+   "best_face": null,
+   "n_good": 0,
+   "n_frames": 3,
+   "prob": null,
+   "agg_face": null,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 14,
+   "start": 4.321,
+   "end": 7.682,
+   "label": "stranger_unverified",
+   "person": "Raquel Pennington",
+   "score": 0.35,
+   "best_face": null,
+   "n_good": 0,
+   "n_frames": 4,
+   "prob": null,
+   "agg_face": null,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 18,
+   "start": 6.722,
+   "end": 19.206,
+   "label": "unresolved",
+   "person": "",
+   "score": 0.0,
+   "best_face": null,
+   "n_good": 0,
+   "n_frames": 2,
+   "prob": null,
+   "agg_face": null,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 19,
+   "start": 7.202,
+   "end": 74.903,
+   "label": "stranger_unverified",
+   "person": "Raquel Pennington",
+   "score": 0.35,
+   "best_face": null,
+   "n_good": 0,
+   "n_frames": 10,
+   "prob": null,
+   "agg_face": null,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 21,
+   "start": 10.083,
+   "end": 21.126,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.061068855226039886,
+   "n_good": 3,
+   "n_frames": 8,
+   "prob": 0.01,
+   "agg_face": 0.03327981382608414,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 21,
+   "start": 21.126,
+   "end": 22.567,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.04453077167272568,
+   "n_good": 2,
+   "n_frames": 2,
+   "prob": 0.01,
+   "agg_face": 0.023984897881746292,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 42,
+   "start": 24.007,
+   "end": 28.329,
+   "label": "stranger_unverified",
+   "person": "Raquel Pennington",
+   "score": 0.35,
+   "best_face": null,
+   "n_good": 0,
+   "n_frames": 5,
+   "prob": null,
+   "agg_face": null,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 70,
+   "start": 50.415,
+   "end": 55.217,
+   "label": "stranger_unverified",
+   "person": "Raquel Pennington",
+   "score": 0.35,
+   "best_face": null,
+   "n_good": 0,
+   "n_frames": 5,
+   "prob": null,
+   "agg_face": null,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 76,
+   "start": 54.257,
+   "end": 63.379,
+   "label": "stranger",
+   "person": "Raquel Pennington",
+   "score": 0.99,
+   "best_face": -0.06772171705961227,
+   "n_good": 2,
+   "n_frames": 10,
+   "prob": 0.01,
+   "agg_face": -0.07422510161995888,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 77,
+   "start": 54.257,
+   "end": 74.903,
+   "label": "unresolved",
+   "person": "Akos Hadhazy",
+   "score": 0.0,
+   "best_face": -0.004304719157516956,
+   "n_good": 1,
+   "n_frames": 3,
+   "prob": 0.01,
+   "agg_face": -0.004304719157516956,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 85,
+   "start": 62.899,
+   "end": 79.704,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.11209718883037567,
+   "n_good": 2,
+   "n_frames": 2,
+   "prob": 0.01,
+   "agg_face": 0.10009631514549255,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 85,
+   "start": 79.704,
+   "end": 107.553,
+   "label": "known",
+   "person": "Raquel Pennington",
+   "score": 0.99,
+   "best_face": 0.6644245982170105,
+   "n_good": 5,
+   "n_frames": 5,
+   "prob": 0.99,
+   "agg_face": 0.6395806868871053,
+   "truth": [
+    "known",
+    "Raquel Pennington"
+   ]
+  },
+  {
+   "track_id": 85,
+   "start": 107.553,
+   "end": 130.12,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.016501951962709427,
+   "n_good": 5,
+   "n_frames": 5,
+   "prob": 0.01,
+   "agg_face": 0.007683407748118043,
+   "truth": [
+    "stranger",
+    "Michael Kende"
+   ]
+  },
+  {
+   "track_id": 87,
+   "start": 64.82,
+   "end": 72.502,
+   "label": "stranger",
+   "person": "Raquel Pennington",
+   "score": 0.99,
+   "best_face": 0.03255279362201691,
+   "n_good": 2,
+   "n_frames": 6,
+   "prob": 0.01,
+   "agg_face": 0.02849546540528536,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 89,
+   "start": 65.3,
+   "end": 71.062,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.061373431235551834,
+   "n_good": 3,
+   "n_frames": 6,
+   "prob": 0.01,
+   "agg_face": 0.025288150335351627,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 89,
+   "start": 71.062,
+   "end": 74.903,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.051376573741436005,
+   "n_good": 3,
+   "n_frames": 5,
+   "prob": 0.01,
+   "agg_face": 0.01220060458096365,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 91,
+   "start": 66.741,
+   "end": 69.621,
+   "label": "stranger",
+   "person": "Akos Hadhazy",
+   "score": 0.99,
+   "best_face": 0.02027726173400879,
+   "n_good": 2,
+   "n_frames": 2,
+   "prob": 0.01,
+   "agg_face": 0.003305679652839899,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 94,
+   "start": 67.701,
+   "end": 74.903,
+   "label": "unresolved",
+   "person": "Akos Hadhazy",
+   "score": 0.0,
+   "best_face": 0.018056057393550873,
+   "n_good": 1,
+   "n_frames": 3,
+   "prob": 0.01,
+   "agg_face": 0.018056057393550873,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  },
+  {
+   "track_id": 101,
+   "start": 71.062,
+   "end": 72.502,
+   "label": "unresolved",
+   "person": "Akos Hadhazy",
+   "score": 0.0,
+   "best_face": -0.030791066586971283,
+   "n_good": 1,
+   "n_frames": 2,
+   "prob": 0.01,
+   "agg_face": -0.030791066586971283,
+   "truth": [
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ]
+  }
+ ]
+}

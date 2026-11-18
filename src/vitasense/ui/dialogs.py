@@ -30,7 +30,7 @@ def _apply_pack(vid: str) -> None:
 
 @st.dialog("Scenarios for this source", width="large")
 def scenarios_dialog(src: dict) -> None:
-    """Pick a pack and/or individual validated scenarios. Saving runs the secondary pass (extra detectors + scenario
+    """Pick a pack and/or individual scenarios (validated, or alerting as unvalidated). Saving runs the secondary pass (extra detectors + scenario
     analysis) for this video in the background."""
     vid = src["name"]
     avail = data.validated_scenarios()
@@ -54,7 +54,7 @@ def scenarios_dialog(src: dict) -> None:
     cols = st.columns(2)
     for i, s in enumerate(avail):
         with cols[i % 2]:
-            tag = " (indirect cue)" if s.get("status") == "proxy" else ""
+            tag = (" (indirect cue)" if s.get("status") == "proxy" else "") + (" · unvalidated" if s.get("unvalidated") else "")
             if st.checkbox(f"{data.label(s['name'])}{tag}", key=f"sc_{vid}_{s['id']}", help=s.get("category", "")):
                 chosen.append(s["id"])
     st.caption(f"{len(chosen)} selected. Extra detectors run only for the selected scenarios.")
@@ -198,8 +198,9 @@ def show_stranger_results(run: dict) -> None:
         for p in (a.get("evidence_paths") or [])[:1]:
             c1.image(p, width=90)
         ident = a.get("identity") or {}
-        bf = ident.get("best_face")
+        bf, pr = ident.get("agg_face", ident.get("best_face")), ident.get("prob")
         c2.markdown(f"**{data.reason(a).split(':')[0]}** at {a['start']:.0f}s - {data.pct(a['confidence']):.0f}% confidence  \n"
-                    f"closest known face similarity: {'n/a' if bf is None else f'{bf:.2f}'}; quality faces: {ident.get('n_good', 0)}")
+                    f"closest known person: {'n/a' if pr is None else f'{pr:.0%} match probability'} "
+                    f"(face cosine {'n/a' if bf is None else f'{bf:.2f}'}); quality faces: {ident.get('n_good', 0)}")
     if not rows:
         st.caption("No stranger tracks.")

@@ -1,0 +1,79 @@
+{
+ "interview": {
+  "video": "eval_data/face_demo/face_demo_interview.mp4",
+  "gallery": {
+   "Hannah Cloke": [
+    "eval_data/face_demo/hannah_cloke_photo.jpg"
+   ]
+  },
+  "truth": [
+   [
+    0,
+    32,
+    "stranger",
+    "host"
+   ],
+   [
+    32,
+    40,
+    "any",
+    "wide shot, small faces"
+   ],
+   [
+    40,
+    72,
+    "known",
+    "Hannah Cloke"
+   ],
+   [
+    72,
+    76,
+    "stranger",
+    "host"
+   ],
+   [
+    76,
+    120.5,
+    "known",
+    "Hannah Cloke"
+   ],
+   [
+    120.5,
+    141,
+    "stranger",
+    "Michael Kende"
+   ]
+  ]
+ },
+ "outdoor": {
+  "video": "eval_data/face_demo2/face_demo_outdoor.mp4",
+  "gallery": {
+   "Akos Hadhazy": [
+    "eval_data/face_demo2/hadhazy_2017.jpg"
+   ],
+   "Raquel Pennington": [
+    "eval_data/face_demo2/pennington_b.jpg"
+   ]
+  },
+  "truth": [
+   [
+    0,
+    75,
+    "mixed",
+    "Hadhazy interviewed outdoors; passers-by are strangers"
+   ],
+   [
+    75,
+    105,
+    "known",
+    "Raquel Pennington"
+   ],
+   [
+    105,
+    131,
+    "stranger",
+    "Michael Kende"
+   ]
+  ]
+ }
+}

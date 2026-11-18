@@ -1,0 +1,106 @@
+{
+ "dev": {
+  "n_pos": 0,
+  "n_neg": 48,
+  "n_videos": 48,
+  "thr": null,
+  "tp": 0,
+  "fp": 2,
+  "fn": 0,
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1": 0.0,
+  "fa_videos": 2,
+  "fp_events_in_neg": 2,
+  "fa_per_hour": 1.9764153261126456,
+  "video_recall": null,
+  "hours": 1.011933055555556,
+  "ci95": {
+   "precision": [
+    0.0,
+    0.0
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.104
+   ]
+  },
+  "by_source": {
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 42,
+    "neg_fa": 2
+   }
+  }
+ },
+ "test": {
+  "n_pos": 1,
+  "n_neg": 62,
+  "n_videos": 63,
+  "thr": null,
+  "tp": 1,
+  "fp": 1,
+  "fn": 0,
+  "precision": 0.5,
+  "recall": 1.0,
+  "f1": 0.6666666666666666,
+  "fa_videos": 1,
+  "fp_events_in_neg": 1,
+  "fa_per_hour": 0.7370614995925687,
+  "video_recall": 1.0,
+  "hours": 1.356738888888889,
+  "ci95": {
+   "precision": [
+    0.0,
+    1.0
+   ],
+   "recall": [
+    1.0,
+    1.0
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.049
+   ]
+  },
+  "by_source": {
+   "demo_sources": {
+    "pos": 1,
+    "pos_hit": 1,
+    "neg": 0,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 11,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 4,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 47,
+    "neg_fa": 1
+   }
+  }
+ }
+}

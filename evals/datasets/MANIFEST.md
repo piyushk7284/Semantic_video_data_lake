@@ -21,11 +21,11 @@ Network downloads total **~33 GB** of the 100 GB budget (ledger: `eval_data/_bud
 | OmniFall OF-Syn | fall | https://huggingface.co/datasets/simplexsigil2/omnifall (`data_files/omnifall-synthetic_av1.tar`, labels `of-syn.csv`) | CC BY-NC-SA 4.0 | 9.72 GB (tar deleted after extraction) | deterministic md5 subset of the 12,000 synthetic videos: 250 containing a fall + 150 without; AV1 transcoded to h264 | 400 (250/150) | synthetic (diffusion generated); intervals = label 1 segments |
 | CUHK Avenue (training) | normal | HF mirror https://huggingface.co/datasets/123zdm/avenue | research use (Lu et al. ICCV'13) | 2.23 GB (tar.gz, deleted) | 16 normal-only training videos from frame folders (25 fps) | 16 (0/16) | testing videos/masks not used (no per-anomaly-type labels) |
 | Bilkent VisiFire clips | fire | http://signal.ee.bilkent.edu.tr/VisiFire/Demo/ | published for research; no explicit licence | ~0.02 GB | 13 fire clips + 6 smoke clips (positives) + 5 false-alarm/empty clips (CarLights, ShorterIsyamNight, sEmptyR) as assumed negatives | 24 (19/5) | whole-clip labels (`coarse`, `needs_review`); negatives are assumed, verify |
+| FIRESENSE (Zenodo 836749) | fire | https://zenodo.org/records/836749 | CC BY 4.0 | 0.82 GB | flame: 11 pos / 16 neg videos; smoke: 13 pos / 9 neg videos (surveillance-style, 320x240 to 1600x1200) | 49 (24/25), all `test` | video-level labels (`coarse`); whole set is held-out, never used for fitting (`evals/datasets/fire_firesense.jsonl`; fetched 2026-11-18 into `eval_data/firesense/`) |
 | UniDataPro abandoned-object | abandoned_object | https://huggingface.co/datasets/UniDataPro/abandoned-object-detection-video | CC BY-NC-ND 4.0 (evaluation only, not redistributed) | 0.47 GB | 5 left-behind-item sample clips | 5 (5/0) | whole-clip interval; the exact drop time is not labelled |
 
 ## Unavailable / not fetched
 - **PETS2009 S2.L1 original / AVSS 2007 / PETS2006**: all original direct links are dead (404). PETS09-S2L1 is included through MOT15 (frames + person gt only; no abandoned-object annotations). `abandoned_object` therefore only has UniDataPro + MEVA clips and no AVSS/PETS2006 data.
-- **FIRESENSE (Zenodo 836749, 0.82 GB, CC BY 4.0)**: Zenodo and the Bilkent host served ~15 KB/s from this network, so only the tiny Bilkent clips were fetched. `fetch` code for FIRESENSE was not added; rerun from a faster network if wanted.
 - **MEVA beyond 5 clips**: S3 bucket throttled to ~0.1 MB/s here (see MEVA row).
 - **ShanghaiTech / Avenue test**: ShanghaiTech HF mirror is a 7.6 GB split tar.gz of frame folders with pixel masks (no anomaly-type labels, large); skipped. Avenue testing videos have only generic anomaly masks.
 - **OmniFall staged videos (Le2i, UP-Fall, CMDFall, MCFD, EDF, OCCU)** and **OF-ItW (OOPS)**: videos are not hosted by OmniFall; the originals need Kaggle/Google Drive logins or the OOPS download. GMDCSA24 and CAUCAFall were obtained from their own open hosts instead.
@@ -34,3 +34,17 @@ Network downloads total **~33 GB** of the 100 GB budget (ledger: `eval_data/_bud
 - **Loitering**: no open labelled loitering video; only gt-derived dwell from MOT sequences (heuristic).
 - **PPE, forklift, pet, night intrusion**: no open, no-login video dataset with temporal labels found (HF/Zenodo/Mendeley searches: only image/robotics/survey data); hand-annotation only, see `manual_todo.md`.
 - **Shoplifting video sets** (HF `34data/shoplifting-videos`, 1.8 GB): available but outside the scenario list, not fetched.
+
+
+## vandalism.jsonl (added 2026-11-18)
+
+UCF-Crime vandalism: 5 temporally annotated test clips + 11 video-level (whole-clip, coarse) clips from `test_dataset/11_vandalism_arrest`, plus 1 own-labelled hi-res demo clip (`demo_sources/nonweapon_stranger_near_vehicle.mp4`, interval 3-22 s by viewing). All UCF clips are 320x240-class and are dropped by `eval_pipeline.load_dataset()` (min height 300), so the usable set is 1 positive.
+
+
+## fire_hires.jsonl (added 2026-11-18)
+
+9 hi-res (1080p) whole-clip positives (coarse, video-level) from Wikimedia Commons, CC0 / CC BY 2.0: Warsaw Kabaty building fire (3 clips), Budapest
+Angyalfold fire, Moscow oil-refinery fire (2), Flickr wildfire clips (2). **All are large SMOKE plumes; none shows flames.** Built by
+`scripts/build_fire_hires.py` from `eval_data/fire_hires/` (gitignored, `sources.json` has titles/licences/URLs); clips shorter than 12 s are dropped (the
+fire rule needs >= ~11.9 s inside one shot). Negatives: the hi-res `normal.jsonl` videos the alerts eval adds. Dutch fire-brigade flame clips (576 p, public domain /
+CC BY-SA) were identified but the download was refused by Wikimedia (HTTP 429 on file hosts) and not retried further.

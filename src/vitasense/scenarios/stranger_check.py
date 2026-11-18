@@ -60,11 +60,18 @@ def _obs(video_path: str, cache_dir: str | None):
     return S.get_observations(video_path, ["coco"], {"sample_fps": 2.0})
 
 
-def alert_record(c, video_id: str, video_path: str, meta: dict) -> dict:
+KNOWN_SID = 52
+
+
+def _is_known(c) -> bool:
+    return str((c.meta.get("identity") or {}).get("label", "")).startswith("known")
+
+
+def alert_record(c, video_id: str, video_path: str, meta: dict, sid: int = SID) -> dict:
     from vitasense.alerts.boxes import alert_fields
     d = c.to_dict()
     m = d["meta"]
-    rec = dict(alert_id=f"{video_id}|{SID}|t{c.track_ids[0] if c.track_ids else 0}_{int(c.start_ts)}", scenario_id=SID,
+    rec = dict(alert_id=f"{video_id}|{sid}|t{c.track_ids[0] if c.track_ids else 0}_{int(c.start_ts)}", scenario_id=sid,
                scenario_name=meta["name"], category=meta["category"], env=meta["env"], status="implemented",
                video_id=video_id, video_path=video_path, start=round(c.start_ts, 2), end=round(c.end_ts, 2),
                confidence=float(c.score), verifier_reason=c.reason, vlm_reason=c.reason, verifier_method="specialist(identity)",
@@ -95,15 +102,17 @@ def run_check(video_path: str, video_id: str | None = None, gallery: str | None 
     obs = _obs(video_path, cache_dir)
     ev_dir = runs_path(video_id).with_suffix("")
     report: list = []
-    cfg = {**(config or {}), "gallery": gallery, "obs": obs, "evidence_dir": str(ev_dir), "report": report}
+    cfg = {**(config or {}), "gallery": gallery, "obs": obs, "evidence_dir": str(ev_dir), "report": report, "with_known": True}
     if progress:
         progress(0.3, "matching faces")
     cands = S.detect(SID, video_path, None, cfg, include_candidates=True)
-    meta = S.SCENARIOS[SID]
-    new = [ensure_bbox(alert_record(c, video_id, video_path, meta)) for c in cands]
-    cur = [a for a in _read(db / "alerts.json") if not (int(a.get("scenario_id", -1)) == SID and a.get("video_id") == video_id)]
-    if E.is_enabled(SID):
-        new = merge_alerts(new)       # validated: normal merge path (3 s gap merge per video/scenario)
+    meta, meta_k = S.SCENARIOS[SID], S.SCENARIOS[KNOWN_SID]
+    # one face pass, two scenarios: strangers -> 3, enrolled people -> 52 (calibrated match probability in identity['prob'];
+    # unresolved tracks never become candidates)
+    new = [ensure_bbox(alert_record(c, video_id, video_path, meta_k if _is_known(c) else meta, KNOWN_SID if _is_known(c) else SID)) for c in cands]
+    cur = [a for a in _read(db / "alerts.json") if not (int(a.get("scenario_id", -1)) in (SID, KNOWN_SID) and a.get("video_id") == video_id)]
+    if E.is_enabled(SID):      # validated: normal merge path (3 s gap merge per video/scenario); one alert per known person is kept as is
+        new = merge_alerts([a for a in new if a["scenario_id"] == SID]) + [a for a in new if a["scenario_id"] == KNOWN_SID]
     _atomic(db / "alerts.json", cur + new)
     unid = [r for r in report if r["label"] == "unresolved"]
     other = [a for a in _read(db / "audit_unidentified.json") if a.get("video_id") != video_id]

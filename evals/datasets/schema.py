@@ -17,7 +17,7 @@ import sys
 from typing import Iterable, List
 
 SCENARIOS = ["fall", "fire", "explosion", "weapon", "burglary_intrusion", "robbery_assault", "fight", "loitering_dwell",
-             "person_vehicle", "crowd_count", "abandoned_object", "cry_glass_audio", "normal", "road_accident"]
+             "person_vehicle", "vandalism", "crowd_count", "abandoned_object", "cry_glass_audio", "normal", "road_accident"]
 SPLITS = ("dev", "test")
 REQUIRED = {"video": str, "scenario": str, "negative": bool, "intervals": list, "split": str, "fps": (int, float),
             "duration": (int, float), "source": str, "licence": str}

@@ -163,6 +163,32 @@ class _ArcFaceEngine(FaceEngine):
 
 
 _ENGINE: dict = {}
+_CALIB: dict | None = None
+
+
+def _calib() -> dict:
+    global _CALIB
+    if _CALIB is None:
+        import json
+        try:
+            _CALIB = json.loads((Path(__file__).with_name("face_calib.json")).read_text())
+        except (OSError, ValueError):
+            _CALIB = {}
+    return _CALIB
+
+
+def match_probability(stat: float, face_px: float = 64.0, kind: str | None = None) -> float:
+    """Calibrated P(same enrolled person | track similarity `stat`, median face width in px).
+
+    Raw cosine is not a confidence: for ArcFace a true match typically scores 0.4-0.7 and an impostor -0.1-0.2, so even a
+    certain match "looks like" 0.5. This maps the track statistic (mean of the 3 best per-frame similarities) to a
+    probability with a logistic fit on held-out LFW identities under CCTV-like degradation (scripts/eval_face_identity.py
+    -> face_calib.json; 50 % identity prior). Falls back to a generic sigmoid when no fit exists for the engine."""
+    c = _calib().get(kind or default_kind())
+    if not c:
+        return float(np.clip(1 / (1 + np.exp(-12.0 * (stat - 0.30))), 0.01, 0.99))
+    z = c["w_cos"] * stat + c.get("w_logpx", 0.0) * float(np.log(max(face_px, 8.0) / c.get("px_ref", 64.0))) + c["b"]
+    return float(np.clip(1 / (1 + np.exp(-z)), 0.01, 0.99))          # never claim certainty from one photo
 
 
 def default_kind() -> str:

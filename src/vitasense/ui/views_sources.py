@@ -30,6 +30,13 @@ def _menu(s: dict) -> None:
             dialogs.known_people_dialog(s)
         if st.button("Scenarios", key=f"m_sc_{s['name']}", use_container_width=True, disabled=s["status"] == "unavailable"):
             dialogs.scenarios_dialog(s)
+        from vitasense.scenarios import feedback as FB
+        fb = FB.counts(s["name"])
+        if fb["neg"] or fb["pos"]:
+            st.caption(f"Operator feedback: {fb['neg']} not correct, {fb['pos']} correct")
+            if st.button("Clear feedback", key=f"m_fbc_{s['name']}", use_container_width=True):
+                FB.clear(s["name"])
+                st.rerun()
         if up and s["status"] == "failed" and st.button("Re-ingest", key=f"m_ing_{s['name']}", use_container_width=True):
             data.start_ingest(s["path"])
             st.rerun(scope="fragment")
@@ -54,6 +61,9 @@ def _card(s: dict, multi: bool, selected: set) -> None:
     sel = data.selected_scenarios(s["name"])
     if sel is not None:
         chips += theme.chip(f"Scenarios: {len(sel)}", "ok" if sel else "")
+    from vitasense.scenarios import feedback as FB
+    fb = FB.counts(s["name"])
+    chips += theme.chip(f"Feedback: {fb['neg']} rejected / {fb['pos']} confirmed", "") if fb["neg"] or fb["pos"] else ""
     nk = data.n_known(s["name"])
     chips += theme.chip(f"Known people: {nk}", "ok") if nk else ""
     sj = data.stranger_job(s["name"])
@@ -90,8 +100,9 @@ def render() -> None:
     st.write("")
     c = st.columns([1.1, 1.2, 1.3, 1.2, 1.3, 1.4])
     with c[0].popover(":material/filter_list: Filters"):
-        ui["status"] = st.pills("Status", list(BADGE), selection_mode="multi", format_func=lambda k: BADGE[k][0],
-                                default=ui["status"], key="f_status") or []
+        opts = list(data.scenario_filters())
+        ui["scen"] = st.pills("Scenario", opts, selection_mode="multi", default=[x for x in ui.get("scen", []) if x in opts],
+                              key="f_scen") or []
     with c[1].popover(":material/sort: Sort by"):
         ui["sort"] = st.radio("Sort by", ["Name", "Date", "Duration"], index=["Name", "Date", "Duration"].index(ui["sort"]),
                               label_visibility="collapsed", key="f_sort")
@@ -118,8 +129,9 @@ def _grid(ui: dict) -> None:
         st.fragment(_wait_ready, run_every=1)()
         return
     items = data.sources()
-    if ui["status"]:
-        items = [s for s in items if s["status"] in ui["status"]]
+    want = data.filter_ids(ui.get("scen"))
+    if want is not None:   # sources configured for a chosen scenario; a never-configured source can run any of them
+        items = [s for s in items if (data.selected_scenarios(s["name"]) is None) or (data.selected_scenarios(s["name"]) & want)]
     key = {"Name": lambda s: s["name"].lower(), "Date": lambda s: -s["date"], "Duration": lambda s: -(s.get("duration") or 0)}
     items.sort(key=key[ui["sort"]])
     if not items:

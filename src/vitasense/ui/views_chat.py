@@ -6,7 +6,7 @@ import uuid
 
 import streamlit as st
 
-from . import actions, data, dialogs, media_server as ms, player, store, theme
+from . import actions, data, dialogs, feedback_ui, media_server as ms, player, store, theme
 
 PAGE = 6
 
@@ -41,12 +41,17 @@ def _scope_busy(scope: list) -> list:
 
 def _filtered(results: list, c: dict) -> list:
     meta = {s["id"]: s for s in data.scenarios(include_hidden=True)}
+    want = data.filter_ids(c["cats"])
     out = []
     for r in results:
         if r["score"] < c["min_conf"]:
             continue
         m = meta.get(r.get("scenario_id"))
-        if m and ((c["env"] != "Any" and m["env"].lower() not in ("both", c["env"].lower())) or (c["cats"] and m["category"] not in c["cats"])):
+        if m and c["env"] != "Any" and m["env"].lower() not in ("both", c["env"].lower()):
+            continue
+        if want is not None and r.get("scenario_id") not in want:
+            continue
+        if feedback_ui.hidden(r):       # the operator marked this span as not correct for this camera
             continue
         out.append(r)
     return out
@@ -61,7 +66,13 @@ def _clip(ev: dict, jump: bool) -> None:
     if s is None or e is None:
         s, e = data.svc().display_window(ev["start"], ev["end"], _vdur(ev["video_id"]))
     poster = data.frame_poster(ev["video_path"], (s + e) / 2.0) or ev.get("thumb_path") or ev.get("crop_path")
-    player.render(ms.url_for(ev["video_path"]), s, e, timeline=ev.get("bbox_timeline") or [],
+    tl = ev.get("bbox_timeline") or []
+    src, p0, p1 = ms.url_for(ev["video_path"]), s, e
+    clip = data.result_clip(ev["video_path"], s, e)
+    if clip:   # the result's own file: starts at 0 s, boxes shifted to clip time
+        src, p0, p1 = ms.url_for(clip), 0.0, e - s
+        tl = [{**x, "start_ts": x["start_ts"] - s, "end_ts": x["end_ts"] - s} for x in tl]
+    player.render(src, p0, p1, timeline=tl,
                   bbox=ev.get("bbox"), poster=ms.url_for(poster),
                   label=ev.get("class_name", ""), box_label=ev.get("class_name", ""), height=270, vid=ev["video_id"],
                   jump=jump)
@@ -108,19 +119,20 @@ def results_block(mi: int) -> None:
                 _clip(ev, jump)
                 st.markdown(f'<div style="margin:4px 0 2px">{chips}<span class="bl-sub" style="margin-left:4px">'
                             f'{ev["video_id"]} · {ev["start"]:.1f}s–{ev["end"]:.1f}s</span></div>', unsafe_allow_html=True)
+                feedback_ui.buttons(ev, f"r{mi}_{ev.get('event_id', '')}_{ev['video_id']}_{ev['start']:.1f}", fragment=True)
     if len(hits) > n:
         st.button(f"Show more ({len(hits) - n})", key=f"more_{mi}", on_click=st.session_state.update,
                   kwargs={f"n_{mi}": n + PAGE})
 
 
-def source_cards() -> None:
+def source_cards(searching: bool = False) -> None:
     """Attached source player(s): poster first, native controls, created immediately; results jump-seek it."""
     sel = actions.attached()
     srcs = {s["name"]: s for s in data.sources(probe=False)}
     sel = [s for s in sel if s in srcs]
     if not sel:
         return
-    if any(m["role"] == "assistant" for m in _msgs()) and not st.toggle(
+    if (searching or any(m["role"] == "assistant" for m in _msgs())) and not st.toggle(
             "Show full source video", value=False, key="show_src",
             help="Hidden once you have results, so only the result clip you play is on screen."):
         return
@@ -160,7 +172,7 @@ def render() -> None:
         actions.new_thread()
         actions.go("Home")
         st.rerun()
-    source_cards()
+    source_cards(bool(query))
     if query:
         msgs.append({"role": "user", "text": query})
         st.session_state["last_q"] = query

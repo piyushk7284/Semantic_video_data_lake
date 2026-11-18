@@ -28,10 +28,10 @@ def list_scenarios(env: str | None = None, include_hidden: bool = True) -> list[
         s = SCENARIOS[sid]
         if env and s["env"] != env:
             continue
-        if not include_hidden and not _enabled.is_enabled(sid):
+        if not include_hidden and not _enabled.is_alerting(sid):
             continue
         out.append(dict(id=sid, name=s["name"], env=s["env"], category=s["category"], tag=s["tag"], badge=s["badge"],
-                        status=sp.status, registry_status=_enabled.status(sid), enabled=_enabled.is_enabled(sid),
+                        status=sp.status, registry_status=_enabled.status(sid), enabled=_enabled.is_enabled(sid), unvalidated=_enabled.is_alert_unvalidated(sid) and not _enabled.is_enabled(sid),
                         registry_reason=_enabled.reason(sid), needs=list(sp.needs), note=sp.note,
                         rule=sp.rule.__name__, observation_passes=list(sp.passes)))
     return out
@@ -135,7 +135,7 @@ def detect(scenario_id: int, video_path: str, tracklets=None, config: dict | Non
     sp = SPECS.get(int(scenario_id))
     if sp is None:
         raise KeyError(f"unknown scenario {scenario_id}")
-    if not (_enabled.is_enabled(scenario_id, include_candidates) or (include_flags and _enabled.is_flag_tier(scenario_id))):   # registry gate (flag-tier ids emit labelled flags only, opt-in)
+    if not (_enabled.is_enabled(scenario_id, include_candidates) or _enabled.is_alert_unvalidated(scenario_id) or (include_flags and _enabled.is_flag_tier(scenario_id))):   # registry gate (flag-tier ids emit labelled flags only, opt-in)
         return []
     cfg = {**sp.defaults, **(config or {})}
     obs = get_observations(video_path, sp.passes, cfg, tracklets)
@@ -216,7 +216,7 @@ def run_for_video(video_path: str, scenario_ids, progress_cb=None, db_dir: str |
     name = Path(video_path).name
     cb = progress_cb or (lambda *a, **k: None)
     ids = [int(i) for i in dict.fromkeys(scenario_ids or [])]
-    ids = [i for i in ids if i in SPECS and (_enabled.is_enabled(i, include_candidates) or _enabled.is_flag_tier(i)) and SPECS[i].status in ("implemented", "proxy")]
+    ids = [i for i in ids if i in SPECS and (_enabled.is_enabled(i, include_candidates) or _enabled.is_alert_unvalidated(i) or _enabled.is_flag_tier(i)) and SPECS[i].status in ("implemented", "proxy")]
     db = Path(db_dir or os.environ.get("VITASENSE_LAKE_DB") or "demo_lancedb")
     evid = db / "alerts_evidence"
     if not ids:
@@ -260,6 +260,7 @@ def run_for_video(video_path: str, scenario_ids, progress_cb=None, db_dir: str |
                    verifier_scores=v.scores, **alert_fields(d), evidence_paths=v.evidence_paths, sheet_path="",
                    sources="rule+verifier", rule_reason=d.get("reason", ""), rule_score=d.get("score"), verdict=v.verdict,
                    tags=list(tags or []), mapped=True)
+        rec["unvalidated"] = not _enabled.is_enabled(sid)   # alert allowed by "alert_unvalidated": shown with an Unvalidated badge
         rec["flag_tier"] = c.meta.get("tier") if v.verdict == "flag" else None
         rec["label"] = c.meta.get("flag_label")
         (alerts if v.verdict == "yes" else flags if v.verdict == "flag" else rejected).append(rec)

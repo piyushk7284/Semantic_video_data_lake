@@ -9,7 +9,7 @@ from vitasense.scenarios.schema import Verification
 
 
 def test_packs_only_reference_real_scenarios_and_name_loitering():
-    assert set(packs.PACKS) == {"indoor_residential", "outdoor", "parking", "industrial", "office", "dashcam", "fall_care"}
+    assert set(packs.PACKS) == {"indoor_residential", "outdoor", "parking", "industrial", "office", "dashcam", "fall_care", "public_safety"}
     for name in packs.PACKS:
         ids = packs.scenarios_for_pack(name)
         assert ids and set(ids) <= set(S.SPECS)
@@ -71,6 +71,7 @@ def test_run_for_video_merges_per_video_and_carries_verifier_fields(stub, tmp_pa
 
 def test_run_for_video_no_enabled_scenarios_clears_video_only(monkeypatch, tmp_path):
     monkeypatch.setattr(S._enabled, "is_enabled", lambda sid, inc=False: False)
+    monkeypatch.setattr(S._enabled, "is_alert_unvalidated", lambda sid: False)
     db = tmp_path
     (db / "alerts.json").write_text(json.dumps([dict(video_id="a.mp4", scenario_id=6), dict(video_id="b.mp4", scenario_id=6)]))
     assert S.run_for_video("/v/a.mp4", [6], db_dir=str(db)) == []

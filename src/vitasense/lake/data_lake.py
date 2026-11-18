@@ -1704,7 +1704,13 @@ class SemanticVideoDataLake:
             return None, 0.0, str(e)
 
     def verify_fight_crop(self, crop: np.ndarray) -> tuple[bool, float, str]:
-        """Verifies physical altercation / fighting dynamics using contrastive OpenCLIP."""
+        """Verifies physical altercation / fighting dynamics using contrastive OpenCLIP.
+
+        Off by default: a single-crop CLIP check cannot see motion and flagged body contact in a pickpocketing clip as a fight.
+        Fight / aggression queries are answered by the pose-interaction model (scenarios/rules_violence.py via
+        scenarios/violence_events.py). Set VITASENSE_LAKE_FIGHT_TAG=1 to restore the old ingest-time tag."""
+        if os.environ.get("VITASENSE_LAKE_FIGHT_TAG", "0") != "1":
+            return False, 0.0, "Fight tagging disabled (pose model handles fight queries)"
         if crop is None or crop.size == 0 or getattr(self, "clip_model", None) is None:
             return False, 0.0, "Fight verification unavailable"
         try:

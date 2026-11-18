@@ -17,8 +17,8 @@ def test_non_identity_queries_fall_through():
         assert FE.intent(q, NAMES) is None
 
 
-def test_scenario_52_registered_as_candidate_and_specialist_verified():
+def test_scenario_52_registered_as_validated_and_specialist_verified():
     from vitasense.scenarios import enabled, verifier
     from vitasense.scenarios.specs import SPECS
-    assert enabled.status(52) == "candidate" and 52 in verifier.SPECIALIST_ONLY
+    assert enabled.status(52) == "validated" and 52 in verifier.SPECIALIST_ONLY
     assert SPECS[52].rule.__name__ == "rule_known_person"

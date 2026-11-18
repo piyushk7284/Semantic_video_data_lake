@@ -4,22 +4,24 @@ from __future__ import annotations
 
 PACKS: dict[str, list[int]] = {
     # fall 6, collapse 10, fire 11/45, weapon 27, stranger 3, cry 9, glass 37, door/window 4, pets 17
-    "indoor_residential": [3, 4, 6, 9, 10, 11, 17, 19, 27, 37, 45, 52],
+    "indoor_residential": [3, 4, 6, 9, 10, 11, 17, 19, 27, 30, 37, 45, 52, 53],
     # intrusion 26, night intruder 19, loitering 28, fire 11/45, weapon 27, vehicle 35, abandoned bag 29, explosion 38
-    "outdoor": [11, 19, 26, 27, 28, 29, 35, 38, 45],
+    "outdoor": [11, 19, 26, 27, 28, 29, 30, 35, 38, 45, 53, 54],
     # vehicle type 35, parking occupancy 34, loitering 28, intrusion 26, abandoned object 29, weapon 27
-    "parking": [26, 27, 28, 29, 34, 35],
+    "parking": [26, 27, 28, 29, 30, 34, 35, 53, 54],
     # PPE 41, forklift/person 43, vehicle proximity 42, fire 11/45, intrusion 26, loitering 28, fall 6
     "industrial": [6, 11, 26, 28, 41, 42, 43, 45],
     # loitering 28, fall 6, collapse 10, fire 11/45, stranger 3, weapon 27, intrusion 26
-    "office": [3, 6, 10, 11, 26, 27, 28, 45, 52],
+    "office": [3, 6, 10, 11, 26, 27, 28, 30, 45, 52, 53],
     # in-cabin / dashcam: only the driver using a mobile phone (51); vehicles seen through the windscreen are not flagged
     "dashcam": [51],
     # elderly care / home: person falling (6); the learned pose-sequence rule, candidate (unvalidated) status
     "fall_care": [6],
+    # public safety / violence: fight 30, aggression 53, vandalism 54 (candidates; per-source events in violence_events.py)
+    "public_safety": [30, 53, 54],
 }
 PACK_LABELS = {"indoor_residential": "Indoor / residential", "outdoor": "Outdoor", "parking": "Parking",
-               "industrial": "Industrial", "office": "Office", "dashcam": "Dashcam / in-cabin", "fall_care": "Fall detection (care)"}
+               "industrial": "Industrial", "office": "Office", "dashcam": "Dashcam / in-cabin", "fall_care": "Fall detection (care)", "public_safety": "Public safety (fight / vandalism)"}
 
 # scenarios whose evidence comes from a lake detector other than the pass-derived ones
 _LAKE_EXTRA = {36: {"gunshot"}, 19: {"intrusion"}, 26: {"intrusion"}}   # 36 (gunshot) is withdrawn today; kept for when it returns

@@ -16,8 +16,8 @@ def filters_popover(key: str) -> None:
         c["min_dur"] = st.slider("Minimum clip length (s)", 0.0, 5.0, float(c.get("min_dur", 1.0)), 0.5, key=f"dur_{key}")
         c["env"] = st.segmented_control("Environment", ["Any", "Indoor", "Outdoor"], default=c["env"],
                                         key=f"env_{key}") or "Any"
-        cats = sorted({s["category"] for s in data.scenarios()})
-        c["cats"] = st.pills("Scenario category", cats, selection_mode="multi", default=[x for x in c["cats"] if x in cats],
+        cats = list(data.scenario_filters())
+        c["cats"] = st.pills("Scenario", cats, selection_mode="multi", default=[x for x in c["cats"] if x in cats],
                              key=f"cats_{key}") or []
 
 

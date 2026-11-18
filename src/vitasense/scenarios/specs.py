@@ -97,11 +97,15 @@ SPECS[6].rule = _rfm.rule_fall_ml      # v3; `_rf.rule_fall_v2` stays importable
 SPECS[51].rule = _rd.rule_driver_phone
 SPECS[6].passes = SPECS[10].passes = ("coco", "pose")           # fall rule fuses pose + COCO persons
 from . import rules_fight as _rfi   # fight (30): pose-interaction + limb motion energy (lake/fight.py); CLIP only as the 2nd-stage verifier
-SPECS[30].rule = _rfi.rule_fight
 SPECS[30].passes = ("coco", "pose")
 SPECS[30].status = "implemented"
 SPECS[30].defaults = {**SPECS[30].defaults, "sample_fps": 6.0}
-SPECS[30].note = "Two+ people in close contact with fast articulated limb motion and limbs entering the other person's box, sustained >= ~1.5 s (yolov8n-pose, 6 fps); the CLIP verifier is only the second stage. Crowd/low-res footage is weak."
+SPECS[30].note = "Learned pose-interaction window model (rules_violence.py, 28 features from yolo-pose + COCO + frame-difference energy, gradient-boosted trees fit on the dev split, 6 fps) at its strict operating point: sustained (>= 2 s) mutual altercation. Held-out hi-res test P 0.39 / R 0.31, 2/62 false-alarm videos: candidate only. CLIP verifier is the second stage."
+from . import rules_violence as _rv   # fight (30) / aggression (53): learned pose-interaction window model (violence_model.json)
+from . import rules_vandal as _rvd    # vandalism (54): person dwelling at a parked object with limb activity / touch
+SPECS[30].rule = _rv.rule_fight          # learned pose-interaction model; `_rfi.rule_fight` (motion burst + pose heuristic) stays importable for A/B evals
+SPECS[53] = S(_rv.rule_aggression, ["coco", "pose"], _T, "implemented", "Permissive operating point of the learned pose-interaction model (one-sided strike / push / threatening burst >= 1 s); flag tier, then the CLIP verifier.", sample_fps=6.0)
+SPECS[54] = S(_rvd.rule_vandal, ["coco", "pose"], _T, "proxy", "Person dwelling at a PARKED vehicle/object with limb activity or a limb inside its box for >= 6 s (rules_vandal.py), then the CLIP verifier; no vandalism-specific model exists for edge hardware, so this is a cue-based proxy.", sample_fps=6.0)
 SPECS[41].rule = _rp.rule_ppe
 SPECS[43].rule = _rp.rule_forklift
 SPECS[43].passes = ("coco", "forklift")                          # 'forklift' pass is registered by rules_person, not in ALL_PASSES

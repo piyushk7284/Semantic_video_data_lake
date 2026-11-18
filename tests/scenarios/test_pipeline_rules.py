@@ -28,7 +28,7 @@ def run(sid, obs, cfg=None):
 
 
 def test_registry_entries_have_status_and_needs():
-    assert len(list_scenarios()) == 52
+    assert len(list_scenarios()) == 54
     for s in list_scenarios():
         assert s["status"] in ("implemented", "proxy", "unsupported", "disabled") and s["note"]
         assert set(s["needs"]) <= {"tracks", "audio", "ocr", "pose", "no_detector", "roi_config", "gallery"}

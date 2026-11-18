@@ -8,7 +8,7 @@ Everything runs on the cached yolov8n-pose + COCO person tracks at 6 fps (no ext
 ~60 KB JSON of boosted trees (`fall_model.json`, numpy inference, no sklearn at runtime).
 
 Per person track (pose persons + COCO persons the pose model missed, re-linked across detection gaps), every 0.5 s a window
-[t-1.0 s, t+2.0 s] is summarised by 40 scale-free features: body-height-normalised box height / aspect / head-to-hip height /
+[t-1.0 s, t+2.0 s] is summarised by 48 scale-free features (43 after dropping the clip-position ones; 8 are keypoint geometry, see FEATURES): body-height-normalised box height / aspect / head-to-hip height /
 torso angle at the start vs end of the window, downward speed and acceleration of the box top and centre, post-impact stillness,
 lying-posture fraction, bed/sofa overlap, scene-cut flag, clipped-box fraction, upright history. `fit_model` (scripts/eval_fall_ml.py)
 trains on dev windows only; `decode_events` turns the per-window probabilities into events (open at `hi`, extend while >= `lo`).
@@ -40,6 +40,8 @@ FEATURES = [
     "hh_pre", "hh_end", "d_hh", "v_top", "v_cy", "v_top_1s", "acc", "still_travel", "still_hn_std", "lie_frac_end",
     "up_frac_pre", "furn", "cut", "clip_frac", "pose_frac", "n_win", "up_hist", "h_ref", "cy_end", "bot_end", "top_drop",
     "w_end", "trunc", "kp_conf", "end_gap", "pre_len", "post_len", "stay_lie", "stay_hn",
+    # keypoint geometry (2026-11-18): hips vs ankles tell "on the floor" (hips at ankle level) from "bent over" (hips well above)
+    "hip_rel_end", "hip_drop", "sh_hip_dy_end", "ang_rate", "desc_time", "nose_drop", "hip_rel_pre", "ankle_conf",
 ]
 
 
@@ -120,13 +122,49 @@ def _series(tr: list[Det], asp: float, ref: np.ndarray) -> dict:
     return S
 
 
+def _kp_y(d: Det, ids) -> float:
+    k = d.kpts
+    if not k or len(k) < 17:
+        return math.nan
+    ys = [k[i][1] for i in ids if k[i][2] >= 0.3]
+    return float(np.mean(ys)) if ys else math.nan
+
+
+def _geom_features(tr, S, idx, pre, end, h: float) -> list[float]:
+    """8 keypoint-geometry features of one window (NaN where keypoints are missing)."""
+    def mean_over(f, sel):
+        v = np.array([f(tr[int(i)]) for i in sel], float)
+        v = v[~np.isnan(v)]
+        return float(v.mean()) if len(v) else math.nan
+
+    hip, ank, sho, nose = (lambda d: _kp_y(d, (11, 12))), (lambda d: _kp_y(d, (15, 16))), (lambda d: _kp_y(d, (5, 6))), (lambda d: _kp_y(d, (0,)))
+    rel = lambda d: ank(d) - hip(d)
+    ts = S["t"][idx]
+    ang = S["ang"][idx]
+    ang_rate = math.nan
+    if len(ang) > 1:
+        ar = np.abs(np.diff(ang)) / np.maximum(np.diff(ts), 1.0 / 6.0)
+        ar = ar[~np.isnan(ar)]
+        ang_rate = float(ar.max()) if len(ar) else math.nan
+    hn = S["hn"][idx]
+    desc = math.nan                                   # seconds from "standing height" (>= 0.85) to "collapsed" (<= 0.6): short = fall
+    up, down = np.where(hn >= 0.85)[0], np.where(hn <= 0.6)[0]
+    if len(up) and len(down):
+        later = [x for x in down if x > up[0]]
+        if later:
+            desc = float(ts[later[0]] - ts[up[0]])
+    ank_conf = mean_over(lambda d: (d.kpts[15][2] + d.kpts[16][2]) / 2 if d.kpts and len(d.kpts) > 16 else math.nan, idx)
+    return [mean_over(rel, end) / h, (mean_over(hip, end) - mean_over(hip, pre)) / h, mean_over(lambda d: hip(d) - sho(d), end) / h,
+            ang_rate, desc, (mean_over(nose, end) - mean_over(nose, pre)) / h, mean_over(rel, pre) / h, ank_conf]
+
+
 def _m(a):
     a = a[~np.isnan(a)]
     return float(a.mean()) if len(a) else math.nan
 
 
 def window_vector(obs, tr, S, ref, t: float) -> list[float] | None:
-    """36 features for the window around time t of one track (None when the window has < 3 samples)."""
+    """window features (FEATURES) for the window around time t of one track (None when the window has < 3 samples)."""
     t = float(t)
     idx = np.where((S["t"] >= t - WIN_PRE) & (S["t"] <= t + WIN_POST))[0]
     if len(idx) < 3:
@@ -174,6 +212,7 @@ def window_vector(obs, tr, S, ref, t: float) -> list[float] | None:
         float(S["bot"][end].mean()), float(S["top"][end].mean() - S["top"][pre].mean()) / h, last_d.w,
         float(obs.duration - t - WIN_POST <= 0.5), float(np.nanmean(S["kp"][idx])), float(t + WIN_POST - ts[-1]),
         float(min(t - S["t"][0], 6.0)), float(min(S["t"][-1] - t, 4.0)), stay_lie, stay_hn,
+        *_geom_features(tr, S, idx, pre, end, h),
     ]
     return [NAN_FILL if (isinstance(v, float) and math.isnan(v)) else float(v) for v in row]
 
@@ -210,6 +249,7 @@ class TreeModel:
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         X = np.atleast_2d(np.asarray(X, float))
+        gated = self._bend_gate(X)
         if self.cols is not None and X.shape[1] == len(FEATURES) and len(self.cols) != len(FEATURES):
             X = X[:, self.cols]             # the model was trained on a subset of the window features (by name)
         raw = np.full(len(X), self.init)
@@ -221,7 +261,18 @@ class TreeModel:
                 go_left = X[np.arange(len(X)), np.where(leaf, 0, f)] <= th
                 node = np.where(leaf, node, np.where(go_left, t["left"][node], t["right"][node]))
             raw += self.lr * t["value"][node]
-        return 1.0 / (1.0 + np.exp(-raw))
+        p = 1.0 / (1.0 + np.exp(-raw))
+        return np.where(gated, 0.0, p) if gated is not None else p
+
+    def _bend_gate(self, X: np.ndarray):
+        """Physical prior (model json `gate`): a window whose hips are still well above the ankles (> gate.hip_rel_end, in body
+        heights) while the body is still tall (hn_end > gate.hn_end) is somebody bending/crouching/doing push-ups, not lying on the
+        floor after a fall."""
+        g = self.d.get("gate")
+        if not g or X.shape[1] != len(FEATURES):
+            return None
+        hip, hn = X[:, FEATURES.index("hip_rel_end")], X[:, FEATURES.index("hn_end")]
+        return (hip > float(g["hip_rel_end"])) & (hip > -5.0) & (hn > float(g["hn_end"]))
 
     @staticmethod
     def export(gb, features: list[str], extra: dict | None = None) -> dict:
@@ -290,6 +341,57 @@ def decode_events(ts: list[float], p: list[float], cfg: dict | None = None) -> l
     return out
 
 
+# ───────────────────────────── temporal state machine (post-filter) ─────────────────────────────
+
+SM_DEFAULT = dict(enabled=True, up_back=5.0, drop_max=2.0, still_s=2.0, still_q=0.6, still_min_s=1.0, travel_max=1.5)
+
+
+def event_state(tr: list[Det], S: dict, s: float, e: float, cfg: dict | None = None) -> dict:
+    """Standard fall state machine on one decoded event of one track: UPRIGHT -> rapid DROP -> LYING-STILL.
+
+    Returns features and the verdict `ok`: the person must be observed upright in the `up_back` s before the event end, reach a
+    lying posture within `drop_max` s of the last upright sample (a fall; lying down on purpose takes longer), and then stay down
+    (lying fraction >= `still_q` and little travel) for `still_s` s (or until the track ends, if at least `still_min_s` was seen).
+    A person who is already on the floor when the event opens (no upright sample before it) is never a fall."""
+    c = {**SM_DEFAULT, **(cfg or {})}
+    t = S["t"]
+    up = (S["upright"] > 0) | ((S["hn"] >= 0.85) & (S["r"] < 0.8))
+    lie = (S["lying"] > 0) | (S["r"] >= 1.0)
+    win = np.where((t >= s - c["up_back"]) & (t <= e))[0]
+    ups = [i for i in win if up[i]]
+    out = dict(has_up=bool(ups), drop_dt=math.nan, still_frac=math.nan, still_len=0.0, travel=math.nan, at_end=False, ok=False)
+    if not ups:
+        return out
+    best = None
+    for iu in reversed(ups):                        # the transition that matters: the LAST upright sample followed by a lying one
+        later = [j for j in range(iu + 1, len(t)) if lie[j] and t[j] <= e + 2.0]
+        if later:
+            best = (iu, later[0])
+            break
+    if best is None:
+        return out
+    iu, il = best
+    out["drop_dt"] = float(t[il] - t[iu])
+    after = np.where((t >= t[il]) & (t <= t[il] + c["still_s"]))[0]
+    out["still_len"] = float(t[after[-1]] - t[il]) if len(after) else 0.0
+    if len(after):
+        out["still_frac"] = float(lie[after].mean())
+        h = max(float(np.nanmedian(S["bot"][after] - S["top"][after])), 1e-3)
+        out["travel"] = float(np.hypot(np.nanmax(S["cx"][after]) - np.nanmin(S["cx"][after]),
+                                       np.nanmax(S["cy"][after]) - np.nanmin(S["cy"][after])) / h)
+    out["at_end"] = bool(len(after)) and bool(t[after[-1]] >= t[-1] - 0.3)
+    out["ok"] = event_state_ok(out, c)
+    return out
+
+
+def event_state_ok(st: dict, c: dict) -> bool:
+    """Verdict of the state machine from `event_state` features and parameters (also used offline by scripts/fall_sm.py)."""
+    if not st["has_up"] or st["drop_dt"] != st["drop_dt"]:
+        return False
+    enough = st["still_len"] >= c["still_s"] - 0.25 or (st["still_len"] >= c.get("still_min_s", 1.0) and st["at_end"])
+    return bool(st["drop_dt"] <= c["drop_max"] and enough and st["still_frac"] >= c["still_q"] and st["travel"] <= c["travel_max"])
+
+
 def score_windows(obs, cfg: dict | None = None, model: TreeModel | None = None):
     """{tid: (times, probs, track)} for every person track."""
     model = model or load_model()
@@ -320,9 +422,14 @@ def rule_fall_ml(obs, cfg, sid):
         dec["lo"] = float(model.d.get("lo", 0.7 * dec["hi"]))
         dec["pad"] = float(model.d.get("pad", dec["pad"]))
     dt = _step(obs)
+    sm = cfg.get("sm", model.d.get("sm"))                      # temporal state machine (post-filter); off unless asked for
+    sm = {**SM_DEFAULT, **sm} if isinstance(sm, dict) else (dict(SM_DEFAULT) if sm else None)
     out = []
     for tid, (ts, p, tr) in score_windows(obs, cfg, model).items():
+        S = _series(tr, _pix_aspect(obs), _ref_heights(tr)) if sm else None
         for s, e, pk in decode_events(ts, p, dec):
+            if sm and not event_state(tr, S, s, e, sm)["ok"]:
+                continue
             seg = [x for x in tr if s - 0.5 <= x.t <= e + 2.0] or tr[:1]
             c = C._mk(sid, obs, s, max(e, s + 0.5), pk, f"fall (learned pose-sequence model): peak p={pk:.2f}",
                       ev=sorted({round(max(0.0, s + 0.3), 2), round((s + e) / 2 + 0.5, 2), round(min(e + 1.0, obs.duration), 2)}),

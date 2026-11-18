@@ -231,3 +231,25 @@ def test_use_in_chat_resets_thread_and_attaches_only_given(monkeypatch):
     ss = st.session_state
     assert ss["sel_list"] == ["existing.mp4"]
     assert "msgs" not in ss and "inv_id" not in ss and "viewing" not in ss
+
+
+def test_scenario_filters_are_scenarios_not_status(monkeypatch):
+    from vitasense.ui import data
+    reg = [{"id": 19, "name": "Night intrusion"}, {"id": 52, "name": "Known person recognised"}, {"id": 3, "name": "Stranger alert"},
+           {"id": 6, "name": "Fall detection"}, {"id": 11, "name": "Smoke/fire detection"}]
+    monkeypatch.setattr(data, "scenarios", lambda include_hidden=False: reg)
+    f = data.scenario_filters()
+    assert {"Night intrusion", "Known person", "Stranger", "Person falling", "Fire", "Smoke"} <= set(f)
+    assert data.filter_ids([]) is None and data.filter_ids(["Night intrusion"]) == {19}
+
+
+def test_unvalidated_alert_is_labelled_and_pickable(monkeypatch):
+    from vitasense.ui import data, views_alerts
+    assert "Unvalidated" in views_alerts._status_chip({"unvalidated": True, "status": "implemented"})
+    assert "Unvalidated" not in views_alerts._status_chip({"status": "implemented"})
+    from vitasense.scenarios import enabled
+    monkeypatch.setattr(enabled, "is_alerting", lambda sid: sid in (19, 6))
+    monkeypatch.setattr(enabled, "is_enabled", lambda sid, include_candidates=False: sid == 19)
+    monkeypatch.setattr(data, "scenarios", lambda include_hidden=False: [{"id": 19, "name": "Night intrusion"}, {"id": 6, "name": "Fall"}, {"id": 4, "name": "Door"}])
+    got = {s["id"]: s["unvalidated"] for s in data.validated_scenarios()}
+    assert got == {19: False, 6: True}

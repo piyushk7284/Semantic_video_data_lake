@@ -5,7 +5,7 @@ from collections import defaultdict
 
 import streamlit as st
 
-from . import actions, data, media_server as ms, player, theme
+from . import actions, data, feedback_ui, media_server as ms, player, theme
 
 PER_GROUP = 6
 
@@ -29,6 +29,9 @@ def _stranger_panel() -> None:
 
 
 def _status_chip(a: dict) -> str:
+    """Unvalidated scenarios (enabled.json alert_unvalidated) are always labelled; they have not cleared the held-out promotion bar."""
+    if a.get("unvalidated"):
+        return theme.chip("Unvalidated", "warn")
     return theme.chip("indirect cue", "warn") if a.get("status") == "proxy" else theme.chip("verified", "ok")
 
 
@@ -55,9 +58,9 @@ def inspect(a: dict) -> None:
                   height=440, autoplay=True)
     if a.get("identity"):
         i = a["identity"]
-        bf = i.get("best_face")
-        st.caption(f"Identity check (rule-verified): {data.reason(a)}  |  closest known-face similarity "
-                   f"{_f(bf)}, quality face frames {i.get('n_good', 0)}/{i.get('n_frames', 0)}, "
+        bf, pr = i.get("agg_face", i.get("best_face")), i.get("prob")
+        st.caption(f"Identity check (rule-verified): {data.reason(a)}  |  closest known person "
+                   f"{'n/a' if pr is None else f'{pr:.0%} match probability'} (face cosine {_f(bf)}), quality face frames {i.get('n_good', 0)}/{i.get('n_frames', 0)}, "
                    f"body similarity {_f(i.get('best_body'))}")
         for p in (a.get("evidence_paths") or [])[:2]:
             if ms.url_for(p):
@@ -72,6 +75,7 @@ def visible_alerts() -> list:
     sel_cache: dict = {}
     meta = {s["id"]: s for s in data.scenarios()}
     cfg = actions.cfg()
+    want = data.filter_ids(cfg["cats"])
     out = []
     for a in data.alerts():
         sid = a.get("scenario_id")
@@ -84,7 +88,9 @@ def visible_alerts() -> list:
         m = meta.get(sid, {})
         if cfg["env"] != "Any" and m.get("env") and m["env"].lower() not in ("both", cfg["env"].lower()):
             continue
-        if cfg["cats"] and (m.get("category") or a.get("category")) not in cfg["cats"]:
+        if want is not None and sid not in want:
+            continue
+        if feedback_ui.hidden(a):
             continue
         out.append(a)
     return out
@@ -112,7 +118,8 @@ def render() -> None:
     st.caption(f"{len(al)} alerts across {len(groups)} scenarios")
     for (cat, name), items in sorted(groups.items()):
         items.sort(key=lambda x: -data.pct(x.get("confidence")))
-        st.markdown(f'<div class="bl-h">{name}<b>{cat} · {len(items)}</b></div>', unsafe_allow_html=True)
+        unv = " · unvalidated" if any(x.get("unvalidated") for x in items) else ""
+        st.markdown(f'<div class="bl-h">{name}<b>{cat} · {len(items)}{unv}</b></div>', unsafe_allow_html=True)
         show_all = st.session_state.get(f"all_{name}", False)
         shown = items if show_all else items[:PER_GROUP]
         for row in range(0, len(shown), 3):
@@ -124,6 +131,7 @@ def render() -> None:
                                            data.reason(a)), unsafe_allow_html=True)
                     if st.button("Inspect", key=f"ins_{a.get('alert_id')}", use_container_width=True):
                         inspect(a)
+                    feedback_ui.buttons(a, f"a_{a.get('alert_id')}")
         if len(items) > PER_GROUP and not show_all:
             st.button(f"Show all {len(items)}", key=f"more_{name}", on_click=st.session_state.update,
                       kwargs={f"all_{name}": True})

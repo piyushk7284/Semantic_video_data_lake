@@ -43,6 +43,7 @@ DEFAULTS = dict(
     t_match=0.40,         # cosine >= -> known            (calibrated: docs/KNOWN_PEOPLE.md)
     t_reject=0.10,        # all good frames <  -> stranger
     min_face_frames=2,    # quality faces required to call a stranger
+    agg_k=3,              # a track's face statistic = mean of its k best per-frame cosines (known decision)
     t_body_known=0.97,
     t_body_reject=0.60,
     min_body_frames=4,
@@ -51,9 +52,10 @@ DEFAULTS = dict(
 )
 
 
-# Per-engine decision thresholds (cosine scales differ): SFace calibrated in docs/KNOWN_PEOPLE.md; ArcFace (w600k_r50) set
-# from the demo case (known 0.50 median vs strangers <= 0.19) and the labelled low-res clips, see docs/KNOWN_PEOPLE.md.
-ENGINE_OVERRIDES = {"arcface": dict(t_match=0.35, t_reject=0.20, t_same=0.10)}
+# Per-engine decision thresholds (cosine scales differ): SFace calibrated in docs/KNOWN_PEOPLE.md; ArcFace (w600k_r50) from the
+# LFW identification sweep (scripts/eval_face_identity.py, evals/results/face_identity.md): t_match applies to the top-3-mean track
+# statistic (known 95-99 % at 28-64 px faces, <=0.4 % strangers called known for galleries <= 40), t_reject to the best frame.
+ENGINE_OVERRIDES = {"arcface": dict(t_match=0.30, t_reject=0.20, t_same=0.10)}
 
 
 def defaults() -> dict:
@@ -88,9 +90,12 @@ class Rec:
 @dataclass
 class Decision:
     label: str                      # known | known_body | stranger | stranger_unverified | unresolved
-    score: float = 0.0              # confidence of the label (0..1; NOT a calibrated probability)
+    score: float = 0.0              # confidence of the label (0..1); for known/stranger = calibrated probability (`prob`)
     person: str = ""                # matched person (known*) or closest person (others)
-    best_face: float | None = None
+    best_face: float | None = None  # max per-frame cosine to the closest enrolled person
+    agg_face: float | None = None   # track statistic: mean of the 3 best per-frame cosines (what `known` is decided on)
+    prob: float | None = None       # calibrated P(known) of the closest person (detectors.faces.match_probability)
+    face_px: float | None = None    # median face width (px) of the good frames
     n_good: int = 0
     n_frames: int = 0
     best_body: float | None = None
@@ -110,21 +115,29 @@ def decide(recs: list[Rec], P: dict, has_body_gallery: bool = False, n_obs: int 
     if bodies:
         d.best_body = float(max(bodies))
     if good:
-        by: dict[str, float] = {}
+        from vitasense.detectors import faces as F
+        per: dict[str, list] = {}
         for r in good:
             for p, s in r.sims.items():
-                by[p] = max(by.get(p, -1.0), s)
-        p, best = max(by.items(), key=lambda kv: kv[1])
-        d.person, d.best_face = p, float(best)
-        if best >= P["t_match"]:
-            d.label, d.score = "known", float(min(1.0, 0.5 + (best - P["t_match"]) * 2.5))
-            d.why = f"face matches {p} (cos {best:.2f} >= {P['t_match']:.2f})"
+                per.setdefault(p, []).append(s)
+        k = int(P["agg_k"])
+        stat = {p: (float(np.mean(sorted(v, reverse=True)[:k])), float(max(v))) for p, v in per.items()}   # person -> (top-k mean, max)
+        p, (agg, best) = max(stat.items(), key=lambda kv: kv[1][0])
+        px = float(np.median([r.face_px for r in good]))
+        d.person, d.best_face, d.agg_face, d.face_px = p, float(best), float(agg), px
+        d.prob = F.match_probability(agg, px)
+        if agg >= P["t_match"]:
+            # a track is `known` on its top-k mean similarity, not on one lucky frame (lowest EER of the aggregators compared on
+            # LFW tracks, evals/results/face_identity.md)
+            d.label, d.score = "known", float(d.prob)
+            d.why = f"face matches {p}: {d.prob:.0%} match probability (cos {agg:.2f} over {min(k, len(good))} best of {len(good)} frames)"
         elif len(good) >= P["min_face_frames"] and best < P["t_reject"]:
             d.label = "stranger"
-            d.score = float(min(0.95, 0.55 + 0.25 * min(1.0, (P["t_reject"] - best) / 0.3) + 0.05 * min(len(good), 4)))
-            d.why = f"{len(good)} quality faces, best cos {best:.2f} < {P['t_reject']:.2f} to every enrolled person"
+            # 1 - P(known), discounted when only a few quality faces back the call (2 faces: x0.90, 4+: x1.0)
+            d.score = float(min(0.99, max(0.5, (1.0 - F.match_probability(best, px)) * (0.8 + 0.05 * min(len(good), 4)))))
+            d.why = f"{len(good)} quality faces, none resembles an enrolled person (best cos {best:.2f} < {P['t_reject']:.2f}; {d.score:.0%} confidence)"
         else:
-            d.why = f"ambiguous face evidence ({len(good)} good, best cos {best:.2f} in [{P['t_reject']:.2f},{P['t_match']:.2f}))"
+            d.why = f"ambiguous face evidence ({len(good)} good, cos {agg:.2f}/{best:.2f} in [{P['t_reject']:.2f},{P['t_match']:.2f}))"
         return d
     nb = len(bodies)
     if has_body_gallery and nb >= P["min_body_frames"]:
@@ -179,10 +192,23 @@ def split_segments(recs: list[Rec], P: dict) -> list[list[Rec]]:
 
 # ───────────────────────── evidence gathering ─────────────────────────
 def pick_frames(track, k: int, spacing: float, min_h: float):
-    """Largest boxes first (biggest face), at least `spacing` s apart."""
-    cand = sorted((d for d in track if d.h >= min_h), key=lambda d: -(d.w * d.h))
+    """Frames to examine for one track. Long tracks are covered in time: the track is cut into `k` equal time bins and the largest
+    box (biggest face) of each bin is taken, so a tracker identity switch late in a track (or a person who is large only briefly)
+    cannot hide the rest of it. Short tracks (< k*spacing) take the largest boxes first, at least `spacing` s apart."""
+    ok = [d for d in track if d.h >= min_h]
+    if not ok:
+        return []
+    t0, t1 = min(d.t for d in ok), max(d.t for d in ok)
+    if t1 - t0 >= k * spacing:
+        w = (t1 - t0) / k
+        bins: dict[int, object] = {}
+        for d in ok:
+            b = min(k - 1, int((d.t - t0) / w))
+            if b not in bins or d.w * d.h > bins[b].w * bins[b].h:
+                bins[b] = d
+        return sorted(bins.values(), key=lambda d: d.t)
     chosen = []
-    for d in cand:
+    for d in sorted(ok, key=lambda d: -(d.w * d.h)):
         if all(abs(d.t - c.t) >= spacing for c in chosen):
             chosen.append(d)
         if len(chosen) >= k:
@@ -350,7 +376,11 @@ def _emit(obs, cfg, sid, want):
 
 
 def rule_stranger(obs, cfg, sid):
-    return _emit(obs, cfg, sid, lambda dec, P: dec.label == "stranger" or (dec.label == "stranger_unverified" and P["alert_unverified"]))
+    """cfg['with_known'] (stranger_check.run_check): also emit the tracks that match an enrolled person (identity.label == 'known'),
+    so one face pass serves both scenario 3 and scenario 52; the caller splits them by `meta['identity']['label']`."""
+    with_known = bool(cfg.get("with_known"))
+    return _emit(obs, cfg, sid, lambda dec, P: dec.label == "stranger" or (dec.label == "stranger_unverified" and P["alert_unverified"])
+                 or (with_known and dec.label == "known"))
 
 
 def rule_known_person(obs, cfg, sid):

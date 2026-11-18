@@ -9,8 +9,10 @@ from vitasense.scenarios import detect, enabled, list_scenarios
 JSON = Path(enabled._PATH)
 CANDIDATES = [3, 5, 9, 10, 13, 16, 27, 29, 31, 32, 33, 34, 35, 37, 39, 40, 41, 43]
 WITHDRAWN = [1, 2, 7, 8, 12, 15, 18, 20, 36, 44]
-VALIDATED = [19]
-NEEDS_REVALIDATION = [4, 6, 11, 14, 17, 26, 28, 38, 42, 45]   # VLM removed: re-gated with the CLIP verifier, bar not met / no footage
+VALIDATED = [11, 19, 52]
+UNVALIDATED_ALERTING = [6, 30, 45, 53, 54]   # enabled.json "alert_unvalidated": alerts are shown, labelled Unvalidated
+ALERTING = sorted(VALIDATED + UNVALIDATED_ALERTING)
+NEEDS_REVALIDATION = [4, 6, 14, 17, 26, 28, 38, 42, 45]   # VLM removed: re-gated with the CLIP verifier, bar not met / no footage
 
 
 def A(sid, s=0, vid="v.mp4"):
@@ -23,7 +25,7 @@ def test_json_schema_sanity():
     d = json.loads(JSON.read_text())
     assert d["version"] == 1
     for k, e in d["scenarios"].items():
-        assert 1 <= int(k) <= 52
+        assert 1 <= int(k) <= 54
         assert e["status"] in enabled.STATUSES
         assert e.get("reason")
     assert enabled.enabled_ids() == VALIDATED
@@ -57,14 +59,15 @@ def test_list_scenarios_status():
     assert rows[19]["enabled"] and rows[19]["registry_status"] == "validated"
     assert not rows[10]["enabled"] and rows[10]["registry_status"] == "candidate"
     assert rows[44]["registry_status"] == "withdrawn"
-    assert {s["id"] for s in list_scenarios(include_hidden=False)} == set(VALIDATED)
+    assert {s["id"] for s in list_scenarios(include_hidden=False)} == set(ALERTING)
+    assert all(rows[i]["unvalidated"] for i in UNVALIDATED_ALERTING) and not any(rows[i]["unvalidated"] for i in VALIDATED)
 
 
 def test_alerts_loader_filters(tmp_path):
-    al = [A(i) for i in CANDIDATES + WITHDRAWN + VALIDATED + NEEDS_REVALIDATION]
+    al = [A(i) for i in sorted(set(CANDIDATES + WITHDRAWN + VALIDATED + NEEDS_REVALIDATION + UNVALIDATED_ALERTING))]
     (tmp_path / "alerts.json").write_text(json.dumps(al))
-    assert sorted(a["scenario_id"] for a in load_alerts(str(tmp_path))) == VALIDATED
-    assert sorted(a["scenario_id"] for a in merge_alerts(al)) == VALIDATED
+    assert sorted(a["scenario_id"] for a in load_alerts(str(tmp_path))) == ALERTING
+    assert sorted(a["scenario_id"] for a in merge_alerts(al)) == ALERTING
 
 
 def test_per_video_suppression_kept(tmp_path, monkeypatch):

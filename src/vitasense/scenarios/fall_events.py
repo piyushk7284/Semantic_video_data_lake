@@ -12,6 +12,9 @@ import re
 from pathlib import Path
 
 NAME = "fall_events.json"
+# temporal state machine (upright -> drop -> lying-still) post-filter, fit on dev at the sensitive point (evals/results/fall_sm.md):
+# test false-alarm videos 41 -> 23, precision 0.62 -> 0.72, recall 0.75 -> 0.60
+STATE_MACHINE = dict(drop_max=3.0, still_s=1.0, still_min_s=0.0, still_q=0.0, travel_max=1.5)
 SENSITIVE_THRESHOLD = 0.5   # demo operating point: more recall, more false alarms (shipped/precise point is fall_model.json threshold, 0.8)
 QUERY_WORDS = ("fall", "fell", "falling", "collapse", "collapsed", "person down", "slip", "trip", "man down", "lying on the floor", "on the ground")
 
@@ -48,7 +51,7 @@ def events(video_id: str, db_dir=None) -> list | None:
 
 
 def compute(video_path: str, db_dir=None, threshold: float = SENSITIVE_THRESHOLD, use_verifier: bool = False) -> list:
-    """Learned fall rule at the `threshold` operating point (default: the sensitive one, held-out test P 0.65 / R 0.72) for one video;
+    """Learned fall rule at the `threshold` operating point (default: the sensitive one, held-out test P 0.64 / R 0.72) for one video;
     replaces its entry in fall_events.json. The model score is the verdict (a CLIP stage 2 did not help); `use_verifier=True` applies
     the scenario-6 verifier gate (specialist mode: peak p >= the precise threshold 0.8) on top."""
     import gc
@@ -57,7 +60,7 @@ def compute(video_path: str, db_dir=None, threshold: float = SENSITIVE_THRESHOLD
     from . import verifier as V
     db = _db(db_dir)
     vp = str(Path(video_path).resolve())
-    cfg = {"sample_fps": 6.0, "threshold": float(threshold)}
+    cfg = {"sample_fps": 6.0, "threshold": float(threshold), "sm": dict(STATE_MACHINE)}
     prepare_observations(vp, cfg, cache_dir=str(db / "obs_cache"), passes={"coco", "pose"})
     cands = detect(6, vp, None, cfg, include_candidates=True)
     out = []

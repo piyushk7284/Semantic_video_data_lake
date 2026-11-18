@@ -20,9 +20,39 @@ def rec(sims, good=True, body=None, t=0.0):
 
 
 # ── pure decision ───────────────────────────────────────────────────────────
-def test_known_when_any_quality_face_matches():
-    d = R.decide([rec({"a": .1}), rec({"a": .6}), rec({"a": .05})], P)
+def test_known_when_track_statistic_matches():
+    d = R.decide([rec({"a": .1}), rec({"a": .6}), rec({"a": .55}), rec({"a": .5}), rec({"a": .05})], P)
     assert d.label == "known" and d.person == "a"
+    assert d.agg_face == pytest.approx((0.6 + 0.55 + 0.5) / 3) and d.best_face == pytest.approx(0.6)
+    assert d.score == d.prob and 0.5 < d.prob <= 1.0            # the confidence is a calibrated probability, not the cosine
+
+
+def test_one_lucky_frame_does_not_make_a_stranger_known():
+    # max-over-frames grows with track length for impostors; the top-3 mean does not
+    assert R.decide([rec({"a": .45})] + [rec({"a": .05})] * 6, P).label != "known"
+    assert R.decide([rec({"a": .45})], P).label == "known"        # a single good frame is still its own statistic
+
+
+def test_match_probability_is_monotonic_and_bounded():
+    ps = [F.match_probability(c, 64) for c in (-0.1, 0.1, 0.3, 0.5, 0.7)]
+    assert ps == sorted(ps) and 0 <= ps[0] < 0.1 and ps[-1] > 0.9
+    assert F.match_probability(5.0) <= 0.99 and F.match_probability(-5.0) >= 0.01   # never claims certainty from one photo
+    assert F.match_probability(0.52) > 0.95                                         # a typical ArcFace true match reads as high confidence
+
+
+def test_stranger_confidence_is_discounted_for_few_faces():
+    two = R.decide([rec({"a": .02}), rec({"a": .0})], P)
+    five = R.decide([rec({"a": .02})] * 5, P)
+    assert two.label == five.label == "stranger" and 0.5 <= two.score < five.score <= 0.99
+
+
+def test_pick_frames_covers_long_tracks_in_time():
+    D = lambda t, a: SimpleNamespace(t=t, h=0.5, w=a, box=[0, 0, a, 0.5])
+    tr = [D(float(t), 0.1) for t in range(0, 60)] + [D(60.0, 0.9)]          # one huge box at the very end
+    chosen = R.pick_frames(tr, 6, 0.9, 0.1)
+    assert len(chosen) == 6 and min(d.t for d in chosen) < 10 and max(d.t for d in chosen) == 60.0
+    short = R.pick_frames([D(float(t), 0.1 + 0.01 * t) for t in range(5)], 6, 0.9, 0.1)
+    assert short[-1].t == 4.0 and len(short) <= 5                           # short tracks: largest first, spaced
 
 
 def test_stranger_needs_enough_quality_faces_all_below_reject():
@@ -187,3 +217,48 @@ def test_run_check_writes_alerts_and_audit(gdir, tmp_path, monkeypatch):
 def test_real_engine_runs_on_blank_image():
     eng = F.get_engine()
     assert eng.detect(np.full((240, 320, 3), 127, np.uint8)) == []
+
+
+def test_enrol_prefers_confident_face_over_larger_false_detection(tmp_path, monkeypatch):
+    """A large low-score detection (e.g. a headlight) must not be enrolled instead of the real, more confident face."""
+    monkeypatch.setenv("VITASENSE_GALLERY_DIR", str(tmp_path))
+    lm = np.array([[40, 50], [70, 50], [55, 70], [42, 90], [68, 90]], np.float32)
+
+    class Eng:
+        name, dim = "fake", 4
+        def detect(self, img, max_side=960):
+            return [F.Face(box=(0, 0, 400.0, 400.0), score=0.83, lm=lm, raw=None), F.Face(box=(10, 10, 120.0, 120.0), score=0.92, lm=lm, raw=None)]
+        def embed(self, img, f):
+            return np.array([f.box[2], 0, 0, 1], np.float32) / np.hypot(f.box[2], 1)
+    G.create_gallery("g")
+    rec = G.add_photo("g", "p", np.zeros((500, 500, 3), np.uint8), engine=Eng())
+    assert rec["face_px"] == 120 and "2 faces" in rec["warning"]
+
+
+def test_run_check_also_writes_known_person_alerts(gdir, tmp_path, monkeypatch):
+    """One face pass: the enrolled track becomes a scenario-52 alert (calibrated probability), the other a scenario-3 stranger."""
+    eng = FakeEngine()
+    G.create_gallery("Home")
+    G.add_photo("Home", "Red", colour((20, 20, 220)), engine=eng)
+    G.add_photo("Home", "Red", colour((30, 20, 210)), engine=eng)
+    cols = [(20, 20, 215), (220, 20, 20)]
+    obs = _obs_with_tracks(2, cols)
+    frames = {float(i): _frame(cols) for i in range(6)}
+    monkeypatch.setattr(R, "read_frames", lambda vp, ts, max_side=1920: {t: frames[t] for t in ts})
+    monkeypatch.setattr(F, "get_engine", lambda kind=None: eng)
+    monkeypatch.setattr(stranger_check, "_obs", lambda vp, cd: obs)
+    db = tmp_path / "db"
+    db.mkdir()
+    (db / "alerts.json").write_text(json.dumps([{"alert_id": "old52", "scenario_id": 52, "video_id": "v.mp4"}]))
+    s = stranger_check.run_check("v.mp4", "v.mp4", "Home", str(db), str(tmp_path), config={
+        "min_face_px": 10, "min_sharp": 0.0, "t_match": 0.99, "t_reject": 0.9, "max_yaw": 5})
+    al = json.loads((db / "alerts.json").read_text())
+    assert "old52" not in [a["alert_id"] for a in al]
+    k = [a for a in al if a["scenario_id"] == 52]
+    st_ = [a for a in al if a["scenario_id"] == 3]
+    assert len(k) == 1 and len(st_) == 1 and s["n_known"] == 1 and s["n_stranger"] == 1
+    assert k[0]["identity"]["label"] == "known" and k[0]["identity"]["person"] == "Red" and k[0]["identity"]["prob"] is not None
+    assert k[0]["scenario_name"] == "Known person recognised" and 0 < k[0]["confidence"] <= 1
+    from vitasense.alerts import load_alerts
+    shown = load_alerts(str(db))
+    assert any(a["scenario_id"] == 52 for a in shown) and all(a["scenario_id"] != 3 for a in shown)   # 52 validated, 3 still gated

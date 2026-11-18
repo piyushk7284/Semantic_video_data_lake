@@ -444,6 +444,34 @@ Honest limits: positives are mostly coarse whole-clip labels (Bilkent) and 9 low
 
 Needed outside this task (`lake/data_lake.py` ingest, not edited): the lake's `fire`/`smoke` tracklet labels (fire 90% wrong, 7 of 9 wrong labels were brake lights) come from single detector hits. Suggested change: before writing a `fire`/`smoke` tracklet, require hysteresis of >= 10 s of hits inside one shot (reset on `fire_cues.shot_ids` hard cuts) and drop it when `fire_cues.window_features(video, t0, t1)["cue_red_ratio"] > 0.5`; optionally require the second detector (`verifier._second_fire_conf`). Reproduce: `scripts/heavy.sh .venv/bin/python scripts/eval_fire.py extract`, then `scripts/eval_fire.py fit`, `scripts/eval_fire.py demo`, `scripts/eval_fire_demo.py --ids 11 38`.
 
+### 3.13 Fire / smoke: independent held-out check on FIRESENSE (2026-11-18)
+
+Detectors are the standard public D-Fire-trained YOLO weights (`weights/firedetect-11s.pt` YOLO11s, `weights/fire_smoke_yolov8n.pt` D-Fire
+YOLOv8n, Hugging Face rabahdev/fire-smoke-yolov8n lineage); the pipeline is unchanged from section 3.9 (>= 3 hits, persistence >= 11.9 s,
+red-lamp gate, CLIP verifier 0.716, all fit on DEV of `fire.jsonl`). New evidence: FIRESENSE (Zenodo 836749, CC BY 4.0), 49 real
+surveillance-style videos fetched after the pipeline was frozen (`evals/datasets/fire_firesense.jsonl`, all `test`):
+
+| set | n_pos / n_neg | TP / FP / FN | precision | recall | false-alarm videos |
+|---|---|---|---|---|---|
+| FIRESENSE flame | 11 / 16 | 8 / 0 / 3 | 1.00 | 0.73 | 0 |
+| FIRESENSE smoke | 13 / 9 | 9 / 0 / 4 | 1.00 | 0.69 | 0 |
+| **FIRESENSE all** | **24 / 25** | 17 / 0 / 7 | **1.00** | **0.71** | **0** |
+| fire.jsonl test (section 3.9) | 16 / 90 | 10 / 2 / 7 | 0.83 | 0.59 | 0 |
+
+The registry bar (>= 5 pos, >= 8 neg, 0 false-alarm videos, recall >= 0.5) is met on both held-out sets, so scenario 11 is promoted to
+`validated`. Caveats: labels are video-level; fine-labelled low-resolution UCF Arson events are still missed (0/5); the real locker-room
+demo fire scores below the CLIP threshold; no kitchen footage. Reproduce: `scripts/eval_pipeline.py alerts --scenario fire --dataset
+fire_firesense --no-normal --split test`.
+
+### 3.14 Low-resolution clips out of scope; hi-res fire re-check; fall state machine (2026-11-18)
+
+Decision: footage under 300 px tall (UCF-Crime, FIRESENSE flame, UR Fall, ...) is not a target and is dropped by `eval_pipeline.load_dataset`
+(`VITASENSE_EVAL_MIN_HEIGHT`, 0 = keep all). Consequences: fire positives drop to FIRESENSE smoke >= 300 px (5/5 detected) plus the new hi-res set
+`fire_hires.jsonl` (9 whole-clip 1080p smoke clips: 6/9 alerted, 0 false-alarm videos in 23 negatives, `evals/results/alerts_fire_hires__s11.md`).
+**No hi-res flame video is available, so flame is unvalidated; scenario 11 is validated for smoke** (`evals/validation/11.md`). Fall (hi-res only, 170 pos /
+181 neg): precision 0.81, recall 0.65, 16 false-alarm videos; the optional upright -> drop -> lying-still state machine (`rules_fall_ml.event_state`,
+`scripts/fall_sm.py`, `evals/results/fall_sm.md`) cuts false-alarm videos by ~40% (sensitive point 41 -> 23) for ~15 points of recall.
+
 ### 3.12 Fall v3: learned pose-sequence classifier (`rules_fall_ml.py`, `scripts/eval_fall_ml.py`)
 
 **Method.** State-of-the-art lightweight fall detection is skeleton-sequence classification (keypoint sequences into a temporal
@@ -485,6 +513,43 @@ finds 4/4 falls and 1 false alarm (a bend-to-the-floor); the precise point finds
 **Limits.** The split is video-level, not subject-level (the same people appear in dev and test), so test recall is optimistic for
 unseen people; OmniFall OF-Syn is synthetic; ground-truth intervals are coarse (UR Fall clips are 2 s cut-outs); no real elderly
 falls or occluded/ceiling-camera footage; CAUCAFall recall is only 8/17.
+
+**Update 2026-11-18 (keypoint geometry + bend gate, retrained on dev only).** Eight keypoint-geometry features were added (hips vs ankles
+height in body heights, hip drop, shoulder-hip vertical gap, torso angular rate, standing-to-collapsed descent time, nose drop, ankle
+confidence) because bending down, crouching and push-ups were the recurring real-footage false alarms (GMDCSA24 push-up ADL clips, the
+demo's bend-to-the-floor): on the floor the hips sit at ankle level, bent over they stay well above it. A physical prior stored in
+`fall_model.json` (`gate`: hip_rel_end > 0.3 and hn_end > 0.62 -> p = 0) removes those windows. The gate constants were chosen from the
+dev out-of-fold sweep (flat: dev OOF false-alarm videos 15 -> 13, recall -0.02) and the 0.62 value was picked with the demo's bending false
+alarm in view (the demo is test-split footage), so treat the demo as a sanity check, not as evidence. Held-out TEST, same protocol:
+
+| impl (test) | TP / FP / FN | precision | recall | false-alarm videos |
+|---|---|---|---|---|
+| previous shipped model (35 features) | 128 / 30 / 72 | 0.810 | 0.640 | 18 / 237 |
+| **v3.1 (43 features + bend gate), hi 0.8** | 126 / 29 / 74 | **0.813 (0.75-0.87)** | **0.630 (0.56-0.70)** | **16 / 237 (6.8%)** |
+
+By source (positives hit / negative FA videos): GMDCSA24 27/31, 1/41; CAUCAFall 10/17, 1/32; UR Fall 15/29, 0/17; OmniFall OF-Syn 72/119,
+12/70; UCF-Crime 0/33; CUHK Avenue 0/11; XD-Violence 2/28. **Reading the failure honestly:** 12 of the 16 false-alarm videos are OmniFall
+synthetic 5 s clips labelled lie_down / sit_down / other, where a person is on the floor from frame 0 and nothing in the clip
+separates "lay down" from "has fallen" (the positive class "fallen" is the same pose); on real footage (CAUCAFall, GMDCSA24, UR Fall,
+UCF-Crime, Avenue, XD-Violence, demo) the shipped point has 4 false-alarm videos in 167 negatives (2.4%) and finds 54 of 80 falls (0.68).
+Scenario 6 stays `needs_revalidation` because the registry bar is 0 false-alarm videos on the whole negative set.
+Demo: `fall_demo_home_single.mp4` (one fall among ADL) -> exactly 1 event at every threshold 0.3-0.8; `fall_demo_home.mp4` (the same
+actor falling four times in four stitched clips) -> 3 events at the sensitive point 0.5, 0 false alarms; the fourth fall (a fall toward the
+camera that leaves no keypoints) peaks at 0.48 and is missed.
+**Literature check.** The same recipe is what edge deployments publish: YOLOv8-pose + TCN/transformer encoder, Le2i 97.0% at 19 fps on a
+Jetson Orin NX (Pervasive and Mobile Computing 2025); YOLOv8n-pose on a Jetson Nano; YOLOv8-pose + SVM/LSTM on Raspberry Pi; OmniFall
+(arXiv 2505.19889) is the cross-dataset benchmark. Those numbers are clip-level accuracy on small staged sets (Le2i, UR Fall) and are not
+comparable with our event-level, cross-dataset test with 237 negative videos.
+
+
+### 3.14 Fight (30), aggression (53), vandalism (54): learned pose-interaction model (`rules_violence.py`, `rules_vandal.py`, `scripts/eval_violence.py`)
+
+**Method.** Skeleton-interaction violence detection (DIFEM key-point interaction + Random Forest; pose + change detection; YOLO11-pose relative-angle forests) fits an NVR: the yolo-pose + COCO tracks
+already exist, no RGB network. 28 scale-free features per 2 s window (close-contact pairs, hip-relative wrist/ankle speed, arm extension, raised arms, limbs inside another person's box, approach speed, one-sided
+vs mutual activity, global motion vs the clip baseline) -> gradient-boosted trees (`violence_model.json`, fit on dev only, numpy inference). Fight and aggression are two operating points of one model; vandalism is a cue-based proxy (person dwelling at a parked object with a limb inside it and strong limb activity).
+**Data.** `load_dataset()` drops frames < 300 px high (owner decision): all UCF-Crime clips (incl. the 16 vandalism clips) are out; fight = hi-res XD-Violence positives (dev 36 / test 20) vs hi-res normal negatives (48 / 62).
+**Result (held-out test).** Fight: P 0.39 / R 0.31 / 2 of 62 false-alarm videos (old motion-burst rule P 0.07 / R 0.23 / 29 of 62); aggression: P 0.29 / R 0.41 / 5 of 62; the CLIP verifier adds nothing measurable; vandalism: recall unmeasured (one hi-res own clip, detected), 2/48 dev and 1/62 test false-alarm videos.
+**None clears the promotion bar** (recall >= 0.5 and 0 false-alarm videos); all three stay candidates. Details: [30](../evals/validation/30.md), [53](../evals/validation/53.md), [54](../evals/validation/54.md); tables `evals/results/violence_fight_hires.md`, `violence_verifier.md`, `violence_vandal_default.md`.
 
 ## 4. What the numbers say
 

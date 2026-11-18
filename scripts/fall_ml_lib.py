@@ -17,7 +17,9 @@ from vitasense.scenarios import rules_fall_ml as FM
 
 CACHE = E.CACHE / "fall_ml"
 LABEL_PAD = 0.25
-POSE_FEATS = {"ang_pre", "ang_end", "d_ang", "ang_max", "hh_pre", "hh_end", "d_hh", "kp_conf", "pose_frac"}
+POSE_FEATS = {"ang_pre", "ang_end", "d_ang", "ang_max", "hh_pre", "hh_end", "d_hh", "kp_conf", "pose_frac",
+              "hip_rel_end", "hip_drop", "sh_hip_dy_end", "ang_rate", "nose_drop", "hip_rel_pre", "ankle_conf"}
+BEND_GATE = {"hip_rel_end": 0.3, "hn_end": 0.62}   # physical prior (see TreeModel._bend_gate); dev OOF / test effect in docs/EVALS.md 3.12
 
 
 def src_of(r):
@@ -47,7 +49,8 @@ def build(split_recs, tag):
         new = True
     if new:
         cp.write_bytes(pickle.dumps(out))
-    return out
+    keep = {r["video"] for r in split_recs}   # the cache may hold videos the caller filtered out (e.g. low resolution)
+    return {k: v for k, v in out.items() if k in keep}
 
 
 def stack(wins, cols=None):
@@ -161,7 +164,7 @@ def cmd_train(a):
     X, y, _ = stack(wins, cols)
     gb = fit_gb(X, y)
     model = FM.TreeModel.export(gb, feats, dict(threshold=hi, lo=round(0.7 * hi, 3), pad=pad, trained_on="dev split of evals/datasets/fall.jsonl",
-                                                          n_windows=int(len(y)), n_pos_windows=int(y.sum()), label_pad=LABEL_PAD,
+                                                          n_windows=int(len(y)), n_pos_windows=int(y.sum()), label_pad=LABEL_PAD, gate=BEND_GATE,
                                                           dev_oof=dict(precision=mdev["precision"], recall=mdev["recall"], fa_videos=mdev["fa_videos"], n_neg=mdev["n_neg"])))
     FM.MODEL_PATH.write_text(json.dumps(model, separators=(",", ":")))
     print(f"wrote {FM.MODEL_PATH} ({FM.MODEL_PATH.stat().st_size / 1024:.0f} KB)")

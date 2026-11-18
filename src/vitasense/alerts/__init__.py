@@ -34,7 +34,7 @@ SUPPRESSED_PAIRS: dict[tuple[str, int], str] = {
 
 def _suppressed(a: dict) -> bool:
     sid = int(a.get("scenario_id", -1))
-    return not _enabled.is_enabled(sid) or (str(a.get("video_id")), sid) in SUPPRESSED_PAIRS
+    return not _enabled.is_alerting(sid) or (str(a.get("video_id")), sid) in SUPPRESSED_PAIRS
 
 
 def db_dir(db_dir: str | None = None) -> Path:

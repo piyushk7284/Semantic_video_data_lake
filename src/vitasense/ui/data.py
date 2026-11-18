@@ -85,6 +85,10 @@ def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1
             fe = _fall_results(video_id)
             if fe is not None:
                 return fe
+    if video_id:
+        vr = _violence_results(video_id, query)
+        if vr is not None:
+            return vr
     if label_pack == "dashcam" and video_id and _is_driver_phone_query(query):
         ev = _driver_phone_results(video_id)
         if ev is not None:
@@ -113,6 +117,30 @@ def frame_poster(video_path: str, t: float) -> str:
         return ""
 
 
+def result_clip(video_path: str, s: float, e: float) -> str:
+    """Cut [s, e] of the source into its own small MP4 (cached) so a result plays its own file from 0 s: no seeking inside the
+    full video, so the main video can never start by mistake. '' if ffmpeg is unavailable or fails."""
+    import shutil
+    import subprocess
+    ff = shutil.which("ffmpeg")
+    if not ff or not video_path:
+        return ""
+    try:
+        cd = store.state_dir() / "clips"
+        cd.mkdir(parents=True, exist_ok=True)
+        key = f"{Path(video_path).stem[:40]}_{int(os.path.getsize(video_path))}_{int(s * 10)}_{int(e * 10)}.mp4"
+        out = cd / key
+        if not out.exists():
+            tmp = out.with_suffix(".part.mp4")
+            subprocess.run([ff, "-y", "-v", "error", "-ss", f"{s:.3f}", "-t", f"{max(e - s, 0.5):.3f}", "-i", video_path, "-an",
+                            "-vf", "scale='min(960,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)], check=True, timeout=120)
+            tmp.replace(out)
+        return str(out)
+    except Exception:
+        return ""
+
+
 def _is_driver_phone_query(query: str) -> bool:
     q = query.lower()
     return any(w in q for w in ("phone", "texting", "distract", "mobile")) and any(w in q for w in ("driver", "driving", "phone", "texting"))
@@ -135,6 +163,33 @@ def _fall_results(video_id: str):
     return sorted(out, key=lambda r: r["start"])
 
 
+_KIND_NAME = {"fight": "fight", "aggression": "aggression", "vandalism": "vandalism"}
+
+
+def _violence_results(video_id: str, query: str):
+    """Fight / aggression / vandalism candidate windows (scenarios/violence_events.py) for a source configured with that scenario;
+    None when the query is not about them, the source did not select the scenario, or nothing was computed yet."""
+    try:
+        from vitasense.scenarios import violence_events as VE
+        kind = VE.query_kind(query)
+        if not kind or VE.SCENARIOS[kind] not in (selected_scenarios(video_id) or set()):
+            return None
+        evs = VE.events(video_id, kind)
+    except Exception:
+        return None
+    if evs is None:
+        return None
+    v = next((x for x in videos() if x.get("video_id") == video_id), {})
+    out = []
+    for i, e in enumerate(evs):
+        ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
+        out.append({"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": kind, "start": e["start"],
+                    "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"], "bbox": e.get("bbox"),
+                    "bbox_timeline": e.get("bbox_timeline") or [], "badges": [f"{kind.title()} (unvalidated candidate)"],
+                    "thumb_path": "", "crop_path": "", "event_id": f"{kind}_{i}", "scenario_id": VE.SCENARIOS[kind]})
+    return sorted(out, key=lambda r: r["start"])
+
+
 def _driver_phone_results(video_id: str):
     """Verified driver-phone windows (scenarios/driver_events.py) shaped like search results; None if not computed."""
     from vitasense.scenarios import driver_events
@@ -154,8 +209,8 @@ def _driver_phone_results(video_id: str):
 
 def driver_events_ver() -> int:
     try:
-        from vitasense.scenarios import driver_events, fall_events
-        return int((driver_events.version() + fall_events.version()) * 1000) % 10**9
+        from vitasense.scenarios import driver_events, fall_events, violence_events
+        return int((driver_events.version() + fall_events.version() + violence_events.version()) * 1000) % 10**9
     except Exception:
         return 0
 
@@ -188,6 +243,33 @@ def scenarios(include_hidden: bool = False) -> list:
         return [s for s in list_scenarios(include_hidden=include_hidden) if s.get("status") in ("implemented", "proxy")]
     except Exception:
         return []
+
+
+# Headline scenarios offered in every Filters menu: label -> (registry ids, name keywords for scenarios added later)
+_FILTERS = [("Fire", (11, 45), ("fire",)), ("Smoke", (11, 45), ("smoke",)), ("Night intrusion", (19,), ("night intrusion",)),
+            ("Known person", (52,), ("known person",)), ("Stranger", (3,), ("stranger",)),
+            ("Person falling", (6, 10), ("fall", "collapse")), ("Fight", (30,), ("fight",)), ("Aggression", (53,), ("aggression",)),
+            ("Vandalism", (54,), ("vandal",)), ("Weapon", (27,), ("weapon",)), ("Driver on phone", (51,), ("driver",)),
+            ("Loitering", (28,), ("loitering",)), ("Abandoned object", (29,), ("abandoned",))]
+
+
+def scenario_filters() -> dict:
+    """{label: set(scenario ids)} for the Filters menus (only scenarios that exist in the registry)."""
+    reg = scenarios(include_hidden=True)
+    out: dict = {}
+    for label, ids, words in _FILTERS:
+        have = {s["id"] for s in reg if s["id"] in ids or any(w in s["name"].lower() for w in words)}
+        if have:
+            out[label] = have
+    return out
+
+
+def filter_ids(labels) -> set | None:
+    """Union of scenario ids for the chosen filter labels (None when nothing is chosen)."""
+    if not labels:
+        return None
+    f = scenario_filters()
+    return set().union(*[f.get(x, set()) for x in labels])
 
 
 def pct(v) -> float:
@@ -435,6 +517,9 @@ def start_secondary(path: str, scenario_ids) -> bool:
                 if 6 in ids:
                     from vitasense.scenarios import fall_events
                     fall_events.compute(path)
+                if {30, 53, 54} & set(ids):
+                    from vitasense.scenarios import violence_events
+                    violence_events.compute(path)
                 job["frac"], job["status"] = 1.0, "done"
                 _alerts.clear()
             except Exception as e:
@@ -452,10 +537,11 @@ def save_source_scenarios(video_id: str, path: str, pack: str, ids) -> None:
 
 
 def validated_scenarios() -> list:
-    """Selectable scenarios: registry status 'validated' only (scenarios.enabled.is_enabled), labelled for display."""
+    """Selectable scenarios: validated ones plus those allowed to alert as 'unvalidated' (scenarios.enabled.is_alerting);
+    entries carry `unvalidated` so the pickers can label them."""
     try:
         from vitasense.scenarios import enabled
-        return [s for s in scenarios(include_hidden=True) if enabled.is_enabled(s["id"])]
+        return [{**s, "unvalidated": not enabled.is_enabled(s["id"])} for s in scenarios(include_hidden=True) if enabled.is_alerting(s["id"])]
     except Exception:
         return []
 

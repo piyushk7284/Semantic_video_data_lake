@@ -33,7 +33,7 @@ PROBE_PATH = HERE / "verifier_probes.json"
 DEFAULT_THRESHOLD = 0.5
 TOP_K = 3                     # evidence frames per candidate
 CROP_PAD = 0.4
-FULL_FRAME = frozenset({11, 12, 13, 14, 15, 38, 45, 36, 34, 35, 39, 40, 30, 4, 20, 21, 22, 23})   # whole-scene cues: no crop
+FULL_FRAME = frozenset({11, 12, 13, 14, 15, 38, 45, 36, 34, 35, 39, 40, 30, 53, 4, 20, 21, 22, 23})   # whole-scene cues: no crop
 SPECIALIST_ONLY = frozenset({3, 9, 37, 52})            # identity resolver / audio tagger own the evidence (no visual cue to check)
 
 
@@ -72,7 +72,13 @@ PROMPTS: dict[int, dict] = {
     29: dict(pos=["an unattended bag left on the floor", "an abandoned backpack with nobody nearby"], neg=["a person carrying a bag", "an empty floor", "a person sitting with luggage"]),
     51: dict(pos=["a person holding a phone to their ear", "a person talking on a mobile phone", "a person looking down at a phone in their hand", "a person texting on a smartphone"],
              neg=["a person driving with both hands on the steering wheel", "a person drinking from a bottle", "a person scratching their head", "a person looking at the road", "a person adjusting the car radio", "a person with a hand on their face"]),
-    30: dict(pos=["people fighting", "a person attacking another person", "a street brawl"], neg=["people walking", "people talking", "people standing in a group", "an empty street"]),
+    30: dict(pos=["people fighting", "a person attacking another person", "a street brawl", "two people punching and wrestling"],
+             neg=["people walking", "people talking", "people standing in a group", "an empty street", "two people hugging or shaking hands",
+                  "a person handing something to another person", "people dancing or playing sports", "a shopper browsing in a store", "a crowd of people walking"]),
+    53: dict(pos=["a person punching or kicking another person", "a person pushing or shoving another person", "a person attacking someone on the ground"],
+             neg=["people walking", "people talking", "two people hugging or shaking hands", "people dancing or playing sports", "a shopper browsing in a store", "an empty street"]),
+    54: dict(pos=["a person smashing a window", "a person kicking or hitting a parked car", "a person spray painting graffiti on a wall", "a person breaking into a car"],
+             neg=["a person walking past a parked car", "a person getting into their own car", "a person washing a car", "an empty parked car", "people standing on a street", "an empty street at night"]),
     31: dict(pos=["a close-up of a vehicle license plate"], neg=["a distant car", "a road", "an empty street"]),
     32: dict(pos=["a car driving fast on a road"], neg=["an empty road", "a parked car"]),
     33: dict(pos=["a car driving on a road"], neg=["an empty road", "a parked car"]),
@@ -423,8 +429,31 @@ def zeroshot_scores(sid: int, emb: np.ndarray) -> tuple[np.ndarray, str]:
     return pos, best
 
 
+def _eff_thr(thr: float, delta: float) -> float:
+    """Threshold after operator-feedback positives (delta <= 0), bounded below so feedback can never switch the gate off."""
+    from . import feedback as FB
+    return thr if not delta else max(min(thr, FB.THR_FLOOR), thr + delta)
+
+
 def _cal(sid: int) -> dict:
     return load_cal().get(int(sid), {})
+
+
+def _feedback_gate(c: Candidate, sid: int, evidence_dir: str, cache, emb_paths, cal: dict, emb=None):
+    """Per-camera operator feedback (scenarios/feedback.py). -> (reject_reason | None, threshold_delta, paths, emb).
+    Free when the source has no feedback for this scenario (no embedding is computed)."""
+    from . import feedback as FB
+    src = Path(c.video_path).name
+    if not FB.has_any(src, sid):
+        return None, 0.0, emb_paths, emb
+    paths = emb_paths or extract_evidence(c, evidence_dir, int(cal.get("top_k", TOP_K)), float(cal.get("crop_pad", CROP_PAD)))
+    if not paths:
+        return None, 0.0, paths, emb
+    if emb is None:
+        emb = (cache or EmbCache(None)).get(paths)
+    reject, delta, mn, mp = FB.judge(src, sid, FB.signature(emb))
+    why = f"operator feedback: same look as a rejected example (cos {mn:.2f} >= {FB.NEG_SIM:.2f})" if reject else None
+    return why, delta, paths, emb
 
 
 def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = None, emb_paths: list[str] | None = None) -> Verification:
@@ -456,9 +485,17 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
     smin = 0.0 if flag else float(cal.get("specialist_min", 0.0))
     if smin and float(c.score) < smin and not raw:
         return done("no", float(c.score), f"specialist conf {c.score:.2f} < {smin:.2f}", "specialist")
+    fb_delta = 0.0
     if sid in SPECIALIST_ONLY or cal.get("mode") == "specialist":
+        try:
+            fb_why, fb_delta, _p, _e = _feedback_gate(c, sid, evidence_dir, cache, emb_paths, cal)
+        except Exception:
+            fb_why = None
+        if fb_why:
+            return done("no", 0.0, fb_why, "feedback")
+        thr = _eff_thr(thr, fb_delta)
         ok = float(c.score) >= thr
-        return done("yes" if ok else "no", float(c.score), f"specialist {'agrees' if ok else 'conf'} {c.score:.2f} {'>=' if ok else '<'} {thr:.2f}", "specialist")
+        return done("yes" if ok else "no", float(c.score), f"specialist {'agrees' if ok else 'conf'} {c.score:.2f} {'>=' if ok else '<'} {thr:.2f}", "specialist", thr_=thr)
     if sid not in PROMPTS:
         return done("no", 0.0, "no verifier prompts defined for this scenario (never alerts)", "no_verifier")
     # 2. evidence + 4/5. image-text score / probe
@@ -475,6 +512,10 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
             return done("uncertain", 0.0, "no evidence frames could be read", "no_evidence")
         cache = cache or EmbCache(None)
         emb = cache.get(paths)
+        fb_why, fb_delta, _p, _e = _feedback_gate(c, sid, evidence_dir, cache, paths, cal, emb)
+        if fb_why:
+            return done("no", 0.0, fb_why, "feedback", paths)
+        thr = _eff_thr(thr, fb_delta)
         pos, best = zeroshot_scores(sid, emb)
         sc["clip_mean"], sc["clip_max"] = round(float(pos.mean()), 4), round(float(pos.max()), 4)
         score, method = float(pos.mean()), "zeroshot"
@@ -485,9 +526,9 @@ def verify_candidate(c: Candidate, evidence_dir: str, cache: EmbCache | None = N
                 sc["probe"] = round(score, 4)
         ok = score >= thr
         if flag and ok:
-            return done("flag", score, f"{c.meta.get('flag_label', 'low-confidence flag')}; clip {score:.2f} >= flag threshold {thr:.2f}", method, paths)
+            return done("flag", score, f"{c.meta.get('flag_label', 'low-confidence flag')}; clip {score:.2f} >= flag threshold {thr:.2f}", method, paths, thr_=thr)
         why = f"{method} margin {score:.2f} {'>=' if ok else '<'} {thr:.2f}" + (f" ('{best}')" if ok and method == "zeroshot" else "")
-        return done("yes" if ok else "no", score, why, method, paths)
+        return done("yes" if ok else "no", score, why, method, paths, thr_=thr)
     except Exception as e:      # model/IO failure: never let it become an alert
         return done("uncertain", 0.0, f"verifier error: {e}", "no_evidence")
 

@@ -1,0 +1,68 @@
+{
+ "sample_videos/1080p_street_fight_4min.mp4": {
+  "dur": 240,
+  "fight": [],
+  "aggr": [
+   [
+    173.0,
+    180.0,
+    0.81
+   ]
+  ],
+  "vandal": []
+ },
+ "sample_videos/lobby-loitering-anomaly.mp4": {
+  "dur": 91,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ },
+ "demo_sources/weapon_store_counter_handgun_robbery.mp4": {
+  "dur": 79,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ },
+ "demo_sources/nonweapon_stranger_near_vehicle.mp4": {
+  "dur": 29,
+  "fight": [],
+  "aggr": [],
+  "vandal": [
+   [
+    3.0,
+    22.0,
+    1.0
+   ]
+  ]
+ },
+ "demo_sources/home_ring_indoor_break_in_wm.mp4": {
+  "dur": 322,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ },
+ "demo_sources/nonweapon_retail_occupancy.mp4": {
+  "dur": 60,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ },
+ "demo_sources/nonweapon_parking_lot.mp4": {
+  "dur": 60,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ },
+ "sample_videos/people-detection.mp4": {
+  "dur": 50,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ },
+ "sample_videos/street-walking.mp4": {
+  "dur": 10,
+  "fight": [],
+  "aggr": [],
+  "vandal": []
+ }
+}

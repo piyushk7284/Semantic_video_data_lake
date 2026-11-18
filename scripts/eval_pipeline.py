@@ -102,7 +102,30 @@ def vid_path(rec: dict) -> Path:
     return p
 
 
-def load_dataset(name: str | None = None, split: list[str] | None = None) -> list[dict]:
+MIN_HEIGHT = int(os.environ.get("VITASENSE_EVAL_MIN_HEIGHT", "300"))   # low-resolution clips are out of scope (0 = keep all)
+_DIMS = ROOT / "evals" / "results" / "_cache" / "video_dims.json"
+
+
+def video_height(rel: str) -> int:
+    """Frame height of a dataset video (cached; 0 if unreadable/missing, which keeps the record)."""
+    cache = json.loads(_DIMS.read_text()) if _DIMS.exists() else {}
+    if rel not in cache:
+        h = 0
+        try:
+            import cv2
+            cap = cv2.VideoCapture(str(ROOT / rel))
+            h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+            cap.release()
+        except Exception:
+            pass
+        cache[rel] = h
+        _DIMS.parent.mkdir(parents=True, exist_ok=True)
+        _DIMS.write_text(json.dumps(cache))
+    return cache[rel]
+
+
+def load_dataset(name: str | None = None, split: list[str] | None = None, min_height: int | None = None) -> list[dict]:
+    mh = MIN_HEIGHT if min_height is None else min_height
     files = [DATASETS / f"{name}.jsonl"] if name else sorted(DATASETS.glob("*.jsonl"))
     recs = []
     for f in files:
@@ -113,6 +136,8 @@ def load_dataset(name: str | None = None, split: list[str] | None = None) -> lis
                 r = json.loads(ln)
                 r.setdefault("scenario", f.stem)
                 r.setdefault("negative", not r.get("intervals"))
+                if r.get("media") != "audio" and mh and 0 < video_height(r["video"]) < mh:
+                    continue
                 if not split or r.get("split", "test") in split:
                     recs.append(r)
     return recs
