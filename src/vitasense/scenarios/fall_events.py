@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from pathlib import Path
 
 NAME = "fall_events.json"
@@ -16,7 +15,6 @@ NAME = "fall_events.json"
 # test false-alarm videos 41 -> 23, precision 0.62 -> 0.72, recall 0.75 -> 0.60
 STATE_MACHINE = dict(drop_max=3.0, still_s=1.0, still_min_s=0.0, still_q=0.0, travel_max=1.5)
 SENSITIVE_THRESHOLD = 0.5   # demo operating point: more recall, more false alarms (shipped/precise point is fall_model.json threshold, 0.8)
-QUERY_WORDS = ("fall", "fell", "falling", "collapse", "collapsed", "person down", "slip", "trip", "man down", "lying on the floor", "on the ground")
 
 
 def _db(db_dir=None) -> Path:
@@ -25,11 +23,6 @@ def _db(db_dir=None) -> Path:
 
 def path(db_dir=None) -> Path:
     return _db(db_dir) / NAME
-
-
-def is_fall_query(query: str) -> bool:
-    q = query.lower()
-    return any(re.search(rf"\b{re.escape(w)}", q) for w in QUERY_WORDS)
 
 
 def load(db_dir=None) -> dict:

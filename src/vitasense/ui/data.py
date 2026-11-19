@@ -64,39 +64,230 @@ def videos() -> list:
     return w["videos"]
 
 
-@st.cache_data(show_spinner=False, max_entries=64)
+def _route(query: str):
+    """The scenario route a query is about (scenarios/router.py: registry keywords + sentence-embedding fallback, table in answers.json), or None."""
+    try:
+        from vitasense.scenarios import router
+        return router.route(query)
+    except Exception:
+        return None
+
+
+def _video_meta(video_id: str) -> dict:
+    return next((x for x in videos() if x.get("video_id") == video_id), {})
+
+
+def _shape(video_id: str, e: dict, route, i: int) -> dict:
+    """One provider event -> a search-result dict (play window, box timeline, badge and class label come from the route's answers.json entry)."""
+    sp = route.spec
+    v = _video_meta(video_id)
+    ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
+    return {"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": sp.get("class_label") or sp.get("kind") or route.id,
+            "start": e["start"], "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"], "bbox": e.get("bbox"),
+            "bbox_timeline": e.get("bbox_timeline") or [], "badges": [sp["badge"]] if sp.get("badge") else [], "thumb_path": "", "crop_path": "",
+            "event_id": f"{sp.get('event_prefix') or route.id}_{i}", "scenario_id": route.sid}
+
+
+def provider_events(name: str, video_id: str, kind: str | None = None):
+    """Stored events of a per-source event provider module (scenarios/<name>.py: fall_events, violence_events, driver_events); None = not computed."""
+    import importlib
+    mod = importlib.import_module(f"vitasense.scenarios.{name}")
+    return mod.events(video_id, kind) if kind else mod.events(video_id)
+
+
+def _scan_job_active(video_id: str) -> bool:
+    j = JOBS.get(f"scan:{video_id}")
+    return bool(j and j["status"] in ("queued", "running"))
+
+
+def _events_results(video_id: str | None, route):
+    """Results of a route answered by an event provider. One source, or every source whose events are stored. None = nothing stored for the
+    requested source and no scan running (the ordinary lake search answers instead); [] = a scan is still running."""
+    sp = route.spec
+    ids = [video_id] if video_id else [v["video_id"] for v in videos()]
+    out, computed = [], False
+    for vid in ids:
+        evs = provider_events(sp["provider"], vid, sp.get("kind"))
+        if evs is None:
+            continue
+        computed = True
+        out += [_shape(vid, e, route, i) for i, e in enumerate(evs)]
+    if not computed:
+        return [] if (video_id and _scan_job_active(video_id)) else None
+    return sorted(out, key=lambda r: (r["video_id"], r["start"]))
+
+
+def _alert_results(video_id: str | None, route):
+    """Stored alerts of the route's scenario (weapon 27: fine-tuned gun detector, Unvalidated tier) shaped like search results, one per alert
+    window with the per-time box. [] when nothing was found / the scan is still running."""
+    sid = route.sid
+    vids = {v["video_id"]: v for v in videos()}
+    out = []
+    for a in alerts():
+        if int(a.get("scenario_id") or 0) != sid:
+            continue
+        if video_id and a["video_id"] != video_id:
+            continue
+        v = vids.get(a["video_id"], {})
+        ps, pe = svc().display_window(a["start"], a["end"], float(v.get("duration") or 0) or None)
+        out.append({"video_id": a["video_id"], "video_path": v.get("video_path") or a.get("video_path", ""),
+                    "class_name": a.get("label", "").split(" (")[0].lower() or route.spec.get("class_label") or route.id,
+                    "start": a["start"], "end": a["end"], "play_start": ps, "play_end": pe, "score": float(a.get("confidence") or 0) * 100,
+                    "bbox": a.get("bbox"), "bbox_timeline": a.get("bbox_timeline") or [],
+                    "badges": [f"{a.get('scenario_name', 'Alert').split(' (')[0]} (unvalidated)" if a.get("unvalidated") else a.get("scenario_name", "Alert")],
+                    "score_label": "Detector confidence", "thumb_path": "", "crop_path": "", "event_id": a.get("alert_id", ""), "scenario_id": sid})
+    return sorted(out, key=lambda r: (-r["score"], r["video_id"], r["start"]))
+
+
 def search_cached(query: str, video_id: str | None, ver: int, min_dur: float = 1.0, label_pack: str | None = None) -> list:
     """ONE service.search per (query, video, table version); min_rel=0 so the slider filters client-side.
-    `label_pack` = the source's configured pack (e.g. dashcam: only people and phones are searchable)."""
+    `label_pack` = the source's configured pack (e.g. dashcam: only people and phones are searchable).
+    A query that names a scenario (router) is answered from that scenario's own result source (answers.json): enrolled-face tracks, stored per-source
+    events, or stored alerts; everything else -- and any route with nothing stored -- is the ordinary lake search."""
+    route = _route(query)
     if video_id:
         try:
             from vitasense.scenarios import face_events
-            v = next((x for x in videos() if x.get("video_id") == video_id), {})
-            fe = face_events.events(video_id, v.get("video_path", ""), query) if v.get("video_path") else None
+            v = _video_meta(video_id)
+            fe = face_events.events(video_id, v.get("video_path", ""), query, route=route) if v.get("video_path") else None
         except Exception:
             fe = None
         if fe is not None:
             for e in fe:
                 e["play_start"], e["play_end"] = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
             return fe
-    if label_pack == "fall_care" and video_id:
-        from vitasense.scenarios import fall_events
-        if fall_events.is_fall_query(query):
-            fe = _fall_results(video_id)
-            if fe is not None:
-                return fe
-    if video_id:
-        vr = _violence_results(video_id, query)
-        if vr is not None:
-            return vr
-    wr = _weapon_results(video_id, query)
-    if wr is not None:      # weapon alerts (scenario 27) ARE the answer to "gun"/"pistol"/...; the COCO-class lake search cannot find a gun and only adds
-        return wr           # unrelated 'person' rows and false 'weapon' tracks ([] = scanned, nothing found, or still scanning)
-    if label_pack == "dashcam" and video_id and _is_driver_phone_query(query):
-        ev = _driver_phone_results(video_id)
-        if ev is not None:
-            return ev
+    if route is not None:
+        res = None
+        try:
+            if route.answer == "events":
+                res = _events_results(video_id, route)
+            elif route.answer == "alerts":
+                res = _alert_results(video_id, route)   # no COCO class is a gun: the lake search would only add unrelated 'person' rows
+        except Exception:
+            res = None
+        if res is not None:
+            return res
     return svc().search(query, video_id=video_id, min_rel=0.0, limit=SEARCH_LIMIT, min_dur=min_dur, label_pack=label_pack)
+
+
+def events_ver() -> int:
+    """Cheap change marker of everything a routed result can come from (event-provider stores + stored alerts): part of the search cache key."""
+    try:
+        import importlib
+        from vitasense.alerts import db_dir
+        from vitasense.scenarios import router
+        try:
+            am = (db_dir() / "alerts.json").stat().st_mtime
+        except OSError:
+            am = 0.0
+        tot = am + sum(importlib.import_module(f"vitasense.scenarios.{n}").version() for n in router.providers())
+        return int(tot * 1000) % 10**9
+    except Exception:
+        return 0
+
+
+def _scan_done(path: str, video_id: str, route) -> bool:
+    """Has the work that answers this route already run for the source?"""
+    sp = route.spec
+    if sp.get("answer") == "events":
+        try:
+            return provider_events(sp["provider"], video_id, sp.get("kind")) is not None
+        except Exception:
+            return False
+    if sp.get("scan"):        # an extra lake pass: recorded in the ingest stage record (a source not yet ingested is not done)
+        try:
+            return sp["scan"] in svc().get_lake().get_stage(str(path))["secondary"]
+        except Exception:
+            return False
+    return scanned(video_id, route.sid)
+
+
+def scanned(video_id: str, sid: int) -> bool:
+    """True when scenario `sid` has been run on this source (marker written when a scan job finishes) or already produced an alert for it."""
+    if sid in set(store.load("scanned", {}).get(video_id, [])):
+        return True
+    return any(a.get("video_id") == video_id and int(a.get("scenario_id") or 0) == sid for a in alerts())
+
+
+def ensure_scans(query: str, names) -> list:
+    """Query-time analysis: when the query names a scenario that needs work over the video (stored alerts, per-source events, an extra lake pass), queue
+    that scan for every in-scope source that has not had it yet -- a video handed over during a demo needs no manual scenario selection.
+    Returns the names queued/running."""
+    route = _route(query)
+    if route is None or route.sid is None or route.answer == "identity":
+        return []
+    started = []
+    hidden = hidden_names()
+    by = {s["name"]: s for s in sources(probe=False)}
+    for n in (names or by):
+        s = by.get(n)
+        if not s or n in hidden or not os.path.isfile(s["path"]) or _scan_done(s["path"], n, route):
+            continue
+        j = JOBS.get(f"scan:{n}")
+        if j and j["status"] in ("queued", "running"):
+            started.append(n)
+        elif not (j and j["status"] == "failed"):       # a failed scan is not retried on every keystroke
+            if start_secondary(s["path"], [route.sid], alerts=bool(route.spec.get("scan_alerts", True))):
+                started.append(n)
+    return started
+
+
+def scenario_filters() -> dict:
+    """{label: set(scenario ids)} for the Filters menus (answers.json 'filters'; only scenarios that exist in the registry)."""
+    from vitasense.scenarios import router
+    reg = scenarios(include_hidden=True)
+    out: dict = {}
+    for f in router.filters():
+        have = {s["id"] for s in reg if s["id"] in f["ids"] or any(w in s["name"].lower() for w in f.get("words", []))}
+        if have:
+            out[f["label"]] = have
+    return out
+
+
+def start_secondary(path: str, scenario_ids, alerts: bool = True) -> bool:
+    """Background job: ingest_secondary (only the lake detectors the scenarios need), run_for_video (alerts) when `alerts`, then every per-source event
+    provider the scenarios' routes name (answers.json). Waits for the video's primary ingest first. False if a scan for this video is already queued/running."""
+    name = Path(path).name
+    key = f"scan:{name}"
+    j = JOBS.get(key)
+    if j and j["status"] in ("queued", "running"):
+        return False
+    ids = sorted({int(i) for i in scenario_ids})
+    job = {"path": path, "status": "queued", "frac": 0.0, "error": "", "t0": time.time(), "msg": SCAN_STATUS}
+    JOBS[key] = job
+
+    def run():
+        while (JOBS.get(name) or {}).get("status") in ("queued", "running"):
+            time.sleep(0.5)                       # primary first (tracklets are the input of the secondary stage)
+        with _SEM:
+            job["status"] = "running"
+            try:
+                import importlib
+                from vitasense import scenarios as S
+                from vitasense.scenarios import packs, router
+                routes = [r for r in (router.route_for_sid(i) for i in ids) if r]
+                # detectors a scenario runs itself from the video (answers.json 'skip_detectors', e.g. weapon 27's fine-tuned detector) are not
+                # also run as lake specialists
+                skip = {d for _, sp in routes for d in sp.get("skip_detectors", [])}
+                dets = {d: True for d in packs.detectors_for(ids) if d not in skip}
+                if dets:
+                    svc().ingest_secondary(path, scenarios=ids, enabled_detectors=dets, progress_cb=_scan_cb(job, 0.0, 0.6))
+                if alerts:
+                    S.run_for_video(path, ids, progress_cb=_scan_cb(job, 0.6, 1.0))
+                for prov in sorted({sp["provider"] for _, sp in routes if sp.get("provider")}):
+                    importlib.import_module(f"vitasense.scenarios.{prov}").compute(path)
+                sc = store.load("scanned", {})
+                sc[name] = sorted(set(sc.get(name, [])) | set(ids))
+                store.save("scanned", sc)
+                job["frac"], job["status"] = 1.0, "done"
+                _alerts.clear()
+            except Exception as e:
+                job["error"], job["status"] = str(e), "failed"
+
+    threading.Thread(target=run, daemon=True, name=f"scan-{name}").start()
+    return True
+
+
 
 
 def frame_poster(video_path: str, t: float) -> str:
@@ -145,171 +336,28 @@ def result_clip(video_path: str, s: float, e: float) -> str:
         return ""
 
 
-def _is_driver_phone_query(query: str) -> bool:
-    q = query.lower()
-    return any(w in q for w in ("phone", "texting", "distract", "mobile")) and any(w in q for w in ("driver", "driving", "phone", "texting"))
 
 
-def _fall_results(video_id: str):
-    """Fall windows (scenarios/fall_events.py; unvalidated candidate scenario 6) shaped like search results; None if not computed."""
-    from vitasense.scenarios import fall_events
-    evs = fall_events.events(video_id)
-    if evs is None:
-        return None
-    v = next((x for x in videos() if x.get("video_id") == video_id), {})
-    out = []
-    for i, e in enumerate(evs):
-        ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
-        out.append({"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": "person falling", "start": e["start"],
-                    "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"], "bbox": e["bbox"],
-                    "bbox_timeline": e["bbox_timeline"], "badges": ["Fall (unvalidated candidate)"], "thumb_path": "",
-                    "crop_path": "", "event_id": f"fall6_{i}", "scenario_id": 6})
-    return sorted(out, key=lambda r: r["start"])
 
 
-_KIND_NAME = {"fight": "fight", "aggression": "aggression", "vandalism": "vandalism"}
 
 
-def _violence_results(video_id: str, query: str):
-    """Fight / aggression / vandalism candidate windows (scenarios/violence_events.py) for a source configured with that scenario;
-    None when the query is not about them, the source did not select the scenario, or nothing was computed yet."""
-    try:
-        from vitasense.scenarios import violence_events as VE
-        kind = VE.query_kind(query)
-        if not kind or VE.SCENARIOS[kind] not in (selected_scenarios(video_id) or set()):
-            return None
-        evs = VE.events(video_id, kind)
-    except Exception:
-        return None
-    if evs is None:
-        return None
-    v = next((x for x in videos() if x.get("video_id") == video_id), {})
-    out = []
-    for i, e in enumerate(evs):
-        ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
-        out.append({"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": kind, "start": e["start"],
-                    "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"], "bbox": e.get("bbox"),
-                    "bbox_timeline": e.get("bbox_timeline") or [], "badges": [f"{kind.title()} (unvalidated candidate)"],
-                    "thumb_path": "", "crop_path": "", "event_id": f"{kind}_{i}", "scenario_id": VE.SCENARIOS[kind]})
-    return sorted(out, key=lambda r: r["start"])
 
 
-def alert_backed_scenario(query: str):
-    """Scenario id when `query` names a scenario whose evidence is its stored alerts rather than lake object classes (flag-tier scenarios:
-    weapon 27 -- no COCO class is a gun). The match comes from the scenario registry keywords (scenarios/registry.py), nothing is hardcoded here."""
-    try:
-        from vitasense.scenarios import enabled
-        from vitasense.scenarios.registry import SCENARIO_ENGINE
-        m = SCENARIO_ENGINE.match_scenario(query or "")
-        return int(m["id"]) if m and enabled.is_flag_tier(m["id"]) else None
-    except Exception:
-        return None
 
 
-def lake_scan_scenario(query: str):
-    """Scenario id when `query` names a scenario whose evidence is an extra lake pass over the video (pet monitoring 17: high-resolution cat/dog
-    pass), so unseen sources get that pass on demand like the weapon scan. Registry-matched, nothing hardcoded."""
-    try:
-        from vitasense.scenarios import packs
-        from vitasense.scenarios.registry import SCENARIO_ENGINE
-        m = SCENARIO_ENGINE.match_scenario(query or "")
-        return int(m["id"]) if m and "pets" in packs.detectors_for([int(m["id"])]) else None
-    except Exception:
-        return None
 
 
-def _weapon_results(video_id: str | None, query: str):
-    """Stored alerts of the scenario the query names (weapon 27: fine-tuned gun detector, Unvalidated tier) shaped like search results,
-    one per alert window with the per-time gun box. None when the query does not name such a scenario; [] when nothing was found."""
-    sid = alert_backed_scenario(query)
-    if sid is None:
-        return None
-    vids = {v["video_id"]: v for v in videos()}
-    out = []
-    for a in alerts():
-        if int(a.get("scenario_id") or 0) != sid:
-            continue
-        if video_id and a["video_id"] != video_id:
-            continue
-        v = vids.get(a["video_id"], {})
-        ps, pe = svc().display_window(a["start"], a["end"], float(v.get("duration") or 0) or None)
-        out.append({"video_id": a["video_id"], "video_path": v.get("video_path") or a.get("video_path", ""), "class_name": a.get("label", "").split(" (")[0].lower() or "weapon",
-                    "start": a["start"], "end": a["end"], "play_start": ps, "play_end": pe, "score": float(a.get("confidence") or 0) * 100,
-                    "bbox": a.get("bbox"), "bbox_timeline": a.get("bbox_timeline") or [], "badges": [f"{a.get('scenario_name', 'Alert').split(' (')[0]} (unvalidated)" if a.get("unvalidated") else a.get("scenario_name", "Alert")],
-                    "score_label": "Detector confidence", "thumb_path": "", "crop_path": "", "event_id": a.get("alert_id", ""), "scenario_id": sid})
-    return sorted(out, key=lambda r: (-r["score"], r["video_id"], r["start"]))
 
 
-def scanned(video_id: str, sid: int) -> bool:
-    """True when scenario `sid` has been run on this source (marker written when a scan job finishes) or already produced an alert for it."""
-    if sid in set(store.load("scanned", {}).get(video_id, [])):
-        return True
-    return any(a.get("video_id") == video_id and int(a.get("scenario_id") or 0) == sid for a in alerts())
 
 
-def _pets_done(path: str) -> bool:
-    """Has the high-resolution cat/dog pass run on this source (ingest stage record), or is the source not yet ingested (the scan waits for it)?"""
-    try:
-        return "pets" in svc().get_lake().get_stage(str(path))["secondary"]
-    except Exception:
-        return False
 
 
-def ensure_scans(query: str, names) -> list:
-    """Query-time analysis: when the query names an alert-backed scenario (e.g. 'gun'), queue that scenario's scan for every in-scope source
-    that has not been scanned for it yet (a video given during a demo needs no manual scenario selection). Returns the names queued/running."""
-    sid = alert_backed_scenario(query)
-    lake_only = sid is None
-    if lake_only:
-        sid = lake_scan_scenario(query)
-    if sid is None:
-        return []
-    started = []
-    hidden = hidden_names()
-    by = {s["name"]: s for s in sources(probe=False)}
-    for n in (names or by):
-        s = by.get(n)
-        if not s or n in hidden or not os.path.isfile(s["path"]):
-            continue
-        if (_pets_done(s["path"]) if lake_only else scanned(n, sid)):
-            continue
-        j = JOBS.get(f"scan:{n}")
-        if j and j["status"] in ("queued", "running"):
-            started.append(n)
-        elif not (j and j["status"] == "failed"):       # a failed scan is not retried on every keystroke
-            if start_secondary(s["path"], [sid], alerts=not lake_only):
-                started.append(n)
-    return started
 
 
-def _driver_phone_results(video_id: str):
-    """Verified driver-phone windows (scenarios/driver_events.py) shaped like search results; None if not computed."""
-    from vitasense.scenarios import driver_events
-    evs = driver_events.events(video_id)
-    if evs is None:
-        return None
-    v = next((x for x in videos() if x.get("video_id") == video_id), {})
-    out = []
-    for i, e in enumerate(evs):
-        ps, pe = svc().display_window(e["start"], e["end"], float(v.get("duration") or 0) or None)
-        out.append({"video_id": video_id, "video_path": v.get("video_path", ""), "class_name": "driver on phone",
-                    "start": e["start"], "end": e["end"], "play_start": ps, "play_end": pe, "score": e["score"],
-                    "bbox": e["bbox"], "bbox_timeline": e["bbox_timeline"], "badges": ["Driver phone use"],
-                    "thumb_path": "", "crop_path": "", "event_id": f"driver51_{i}", "scenario_id": 51})
-    return sorted(out, key=lambda r: -r["score"])
 
 
-def driver_events_ver() -> int:
-    try:
-        from vitasense.scenarios import driver_events, fall_events, violence_events
-        from vitasense.alerts import db_dir
-        try:
-            am = (db_dir() / "alerts.json").stat().st_mtime      # new weapon alerts must invalidate cached gun searches
-        except OSError:
-            am = 0.0
-        return int((driver_events.version() + fall_events.version() + violence_events.version() + am) * 1000) % 10**9
-    except Exception:
-        return 0
 
 
 def source_pack(video_id: str | None) -> str | None:
@@ -342,23 +390,8 @@ def scenarios(include_hidden: bool = False) -> list:
         return []
 
 
-# Headline scenarios offered in every Filters menu: label -> (registry ids, name keywords for scenarios added later)
-_FILTERS = [("Fire", (11, 45), ("fire",)), ("Smoke", (11, 45), ("smoke",)), ("Night intrusion", (19,), ("night intrusion",)),
-            ("Known person", (52,), ("known person",)), ("Stranger", (3,), ("stranger",)),
-            ("Person falling", (6, 10), ("fall", "collapse")), ("Fight", (30,), ("fight",)), ("Aggression", (53,), ("aggression",)),
-            ("Vandalism", (54,), ("vandal",)), ("Weapon", (27,), ("weapon",)), ("Driver on phone", (51,), ("driver",)),
-            ("Loitering", (28,), ("loitering",)), ("Abandoned object", (29,), ("abandoned",))]
 
 
-def scenario_filters() -> dict:
-    """{label: set(scenario ids)} for the Filters menus (only scenarios that exist in the registry)."""
-    reg = scenarios(include_hidden=True)
-    out: dict = {}
-    for label, ids, words in _FILTERS:
-        have = {s["id"] for s in reg if s["id"] in ids or any(w in s["name"].lower() for w in words)}
-        if have:
-            out[label] = have
-    return out
 
 
 def filter_ids(labels) -> set | None:
@@ -590,52 +623,6 @@ def _scan_cb(job: dict, lo: float, hi: float):
     return cb
 
 
-def start_secondary(path: str, scenario_ids, alerts: bool = True) -> bool:
-    """Background job: ingest_secondary(only the detectors the scenarios need) then run_for_video (writes alerts).
-    Waits for the video's primary ingest first. False if a scan for this video is already queued/running."""
-    name = Path(path).name
-    key = f"scan:{name}"
-    j = JOBS.get(key)
-    if j and j["status"] in ("queued", "running"):
-        return False
-    ids = sorted({int(i) for i in scenario_ids})
-    job = {"path": path, "status": "queued", "frac": 0.0, "error": "", "t0": time.time(), "msg": SCAN_STATUS}
-    JOBS[key] = job
-
-    def run():
-        while (JOBS.get(name) or {}).get("status") in ("queued", "running"):
-            time.sleep(0.5)                       # primary first (tracklets are the input of the secondary stage)
-        with _SEM:
-            job["status"] = "running"
-            try:
-                from vitasense import scenarios as S
-                from vitasense.scenarios import packs
-                # ingest_secondary wants {detector: bool}; the weapon scenario runs its own fine-tuned detector from the video (run_for_video),
-                # so the legacy lake 'weapon' specialist (junk 'weapon' tracks, full extra pass) is not run for it
-                dets = {d: True for d in packs.detectors_for(ids) if d != "weapon"}
-                if dets:
-                    svc().ingest_secondary(path, scenarios=ids, enabled_detectors=dets, progress_cb=_scan_cb(job, 0.0, 0.6))
-                if alerts:       # a lake-only scan (cat/dog pass for a pet query) feeds search rows, not alerts
-                    S.run_for_video(path, ids, progress_cb=_scan_cb(job, 0.6, 1.0))
-                if 51 in ids:
-                    from vitasense.scenarios import driver_events
-                    driver_events.compute(path)
-                if 6 in ids:
-                    from vitasense.scenarios import fall_events
-                    fall_events.compute(path)
-                if {30, 53, 54} & set(ids):
-                    from vitasense.scenarios import violence_events
-                    violence_events.compute(path)
-                sc = store.load("scanned", {})
-                sc[name] = sorted(set(sc.get(name, [])) | set(ids))
-                store.save("scanned", sc)
-                job["frac"], job["status"] = 1.0, "done"
-                _alerts.clear()
-            except Exception as e:
-                job["error"], job["status"] = str(e), "failed"
-
-    threading.Thread(target=run, daemon=True, name=f"scan-{name}").start()
-    return True
 
 
 def save_source_scenarios(video_id: str, path: str, pack: str, ids) -> None:

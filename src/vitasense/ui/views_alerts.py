@@ -28,11 +28,19 @@ def _stranger_panel() -> None:
             dialogs.show_stranger_results(r)
 
 
+def _identity_intent(sid) -> str:
+    """'stranger' | 'known' | '' for a scenario id, from its route in scenarios/answers.json."""
+    from vitasense.scenarios import router
+    r = router.route_for_sid(sid) if sid is not None else None
+    return (r[1].get("identity_intent") or "") if r and r[1].get("answer") == "identity" else ""
+
+
 def _identity_name(a: dict) -> str:
     """'<name>' for a known-person alert, 'Stranger' for a stranger alert, '' for everything else."""
-    if a.get("scenario_id") == 3:
+    kind = _identity_intent(a.get("scenario_id"))
+    if kind == "stranger":
         return "Stranger"
-    if a.get("scenario_id") == 52 and a.get("identity"):
+    if kind == "known" and a.get("identity"):
         return str(a["identity"].get("person") or "Known person")
     return ""
 
@@ -102,7 +110,7 @@ def visible_alerts() -> list:
             continue
         if want is not None and sid not in want:
             continue
-        if sid == 3 and not cfg.get("show_strangers", True):
+        if _identity_intent(sid) == "stranger" and not cfg.get("show_strangers", True):
             continue
         if feedback_ui.hidden(a):
             continue

@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "doc": "Declarative table: which scenario a free-text query is about, and where its answer comes from. Read by scenarios/router.py and ui/data.py; nothing about routing is hardcoded in code. 'answer': identity = gallery tracks (face_events); events = a per-source event provider module (compute once per source, read at search time); alerts = the scenario's stored alerts (flag/alert tier, e.g. weapon); lake = ordinary lake search plus an optional on-demand scan. 'skip_detectors': lake specialists the scenario replaces with its own detector; 'scan_alerts': false = the on-demand scan feeds search rows, not alerts; 'phrases' extend the registry keywords for routing only. 'priority' breaks ties between routes that match equally.",
+  "router": {
+    "lexical_min_chars": 3,
+    "semantic_min": 0.68,
+    "semantic_margin_generic": 0.11,
+    "semantic_margin_second": 0.07,
+    "fit": "scripts/eval_router.py on evals/router/queries.jsonl dev split; objective correct - 2*wrong_route - 2*false_route"
+  },
+  "routes": {
+    "3": {
+      "sid": 3,
+      "answer": "identity",
+      "identity_intent": "stranger",
+      "priority": 5,
+      "phrases": [
+        "stranger",
+        "unknown person",
+        "unfamiliar person",
+        "unrecognised person",
+        "unauthorised person",
+        "outsider",
+        "visitor",
+        "not enrolled",
+        "who is the stranger"
+      ]
+    },
+    "52": {
+      "sid": 52,
+      "answer": "identity",
+      "identity_intent": "known",
+      "priority": 5,
+      "phrases": [
+        "known person",
+        "known people",
+        "recognised person",
+        "identified person",
+        "familiar face",
+        "enrolled person",
+        "authorised person",
+        "who is this person",
+        "who is that"
+      ]
+    },
+    "identity_all": {
+      "sid": null,
+      "answer": "identity",
+      "identity_intent": "all",
+      "priority": 1,
+      "phrases": [
+        "who is in the video",
+        "who is in this video",
+        "all people",
+        "everyone in the video",
+        "all faces",
+        "show all faces",
+        "people in the video",
+        "identify everyone",
+        "who's in the footage"
+      ]
+    },
+    "6": {
+      "sid": 6,
+      "answer": "events",
+      "provider": "fall_events",
+      "class_label": "person falling",
+      "badge": "Fall (unvalidated candidate)",
+      "event_prefix": "fall6",
+      "priority": 5,
+      "phrases": [
+        "person falling",
+        "someone fell",
+        "man down",
+        "slip",
+        "tripped and fell",
+        "collapsed on the floor",
+        "lying on the floor",
+        "person on the ground",
+        "elderly person fell",
+        "fainted"
+      ]
+    },
+    "17": {
+      "sid": 17,
+      "answer": "lake",
+      "scan": "pets",
+      "priority": 3,
+      "phrases": [
+        "cat",
+        "dog",
+        "pet",
+        "puppy",
+        "kitten",
+        "animal",
+        "a dog running",
+        "a cat sitting"
+      ],
+      "scan_alerts": false
+    },
+    "27": {
+      "sid": 27,
+      "answer": "alerts",
+      "priority": 6,
+      "phrases": [
+        "gun",
+        "pistol",
+        "handgun",
+        "rifle",
+        "weapon",
+        "firearm",
+        "knife",
+        "armed person",
+        "man with a gun",
+        "someone holding a weapon",
+        "shooting",
+        "gunman"
+      ],
+      "skip_detectors": [
+        "weapon"
+      ]
+    },
+    "30": {
+      "sid": 30,
+      "answer": "events",
+      "provider": "violence_events",
+      "kind": "fight",
+      "class_label": "fight",
+      "badge": "Fight (unvalidated candidate)",
+      "event_prefix": "fight",
+      "priority": 4,
+      "phrases": [
+        "fight",
+        "people fighting",
+        "brawl",
+        "scuffle",
+        "physical altercation",
+        "wrestling",
+        "punching and kicking",
+        "violence",
+        "street fight",
+        "two men fighting"
+      ]
+    },
+    "51": {
+      "sid": 51,
+      "answer": "events",
+      "provider": "driver_events",
+      "class_label": "driver on phone",
+      "badge": "Driver phone use",
+      "event_prefix": "driver51",
+      "priority": 5,
+      "phrases": [
+        "driver on phone",
+        "driver using a phone",
+        "texting while driving",
+        "driver distraction",
+        "distracted driver",
+        "mobile phone while driving",
+        "driver looking at phone"
+      ]
+    },
+    "53": {
+      "sid": 53,
+      "answer": "events",
+      "provider": "violence_events",
+      "kind": "aggression",
+      "class_label": "aggression",
+      "badge": "Aggression (unvalidated candidate)",
+      "event_prefix": "aggression",
+      "priority": 4,
+      "phrases": [
+        "aggression",
+        "someone being attacked",
+        "person attacking another",
+        "assault",
+        "pushing someone",
+        "shoving",
+        "hitting someone",
+        "threatening someone",
+        "abuse",
+        "kicking someone"
+      ]
+    },
+    "54": {
+      "sid": 54,
+      "answer": "events",
+      "provider": "violence_events",
+      "kind": "vandalism",
+      "class_label": "vandalism",
+      "badge": "Vandalism (unvalidated candidate)",
+      "event_prefix": "vandalism",
+      "priority": 5,
+      "phrases": [
+        "vandalism",
+        "graffiti",
+        "smashing a window",
+        "damaging property",
+        "kicking a car",
+        "tampering with a parked car",
+        "breaking into a car",
+        "keying a car",
+        "spray painting a wall"
+      ]
+    }
+  },
+  "filters": [
+    {
+      "label": "Fire",
+      "ids": [
+        11,
+        45
+      ],
+      "words": [
+        "fire"
+      ]
+    },
+    {
+      "label": "Smoke",
+      "ids": [
+        11,
+        45
+      ],
+      "words": [
+        "smoke"
+      ]
+    },
+    {
+      "label": "Night intrusion",
+      "ids": [
+        19
+      ],
+      "words": [
+        "night intrusion"
+      ]
+    },
+    {
+      "label": "Known person",
+      "ids": [
+        52
+      ],
+      "words": [
+        "known person"
+      ]
+    },
+    {
+      "label": "Stranger",
+      "ids": [
+        3
+      ],
+      "words": [
+        "stranger"
+      ]
+    },
+    {
+      "label": "Person falling",
+      "ids": [
+        6,
+        10
+      ],
+      "words": [
+        "fall",
+        "collapse"
+      ]
+    },
+    {
+      "label": "Fight",
+      "ids": [
+        30
+      ],
+      "words": [
+        "fight"
+      ]
+    },
+    {
+      "label": "Aggression",
+      "ids": [
+        53
+      ],
+      "words": [
+        "aggression"
+      ]
+    },
+    {
+      "label": "Vandalism",
+      "ids": [
+        54
+      ],
+      "words": [
+        "vandal"
+      ]
+    },
+    {
+      "label": "Weapon",
+      "ids": [
+        27
+      ],
+      "words": [
+        "weapon"
+      ]
+    },
+    {
+      "label": "Driver on phone",
+      "ids": [
+        51
+      ],
+      "words": [
+        "driver"
+      ]
+    },
+    {
+      "label": "Loitering",
+      "ids": [
+        28
+      ],
+      "words": [
+        "loitering"
+      ]
+    },
+    {
+      "label": "Abandoned object",
+      "ids": [
+        29
+      ],
+      "words": [
+        "abandoned"
+      ]
+    }
+  ]
+}

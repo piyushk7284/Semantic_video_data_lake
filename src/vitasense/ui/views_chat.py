@@ -120,7 +120,7 @@ def _bucketed(hits: list, n: int, mi: int, jump: bool) -> None:
 def _search(query: str, scope: list) -> list:
     data.ensure_scans(query, scope)      # 'gun' on a source never scanned for weapons queues that scan (progress chip shows it)
     one = scope[0] if len(scope) == 1 else None
-    res = data.search_cached(query, one, data.table_version() + data.driver_events_ver(),
+    res = data.search_cached(query, one, data.table_version() + data.events_ver(),
                              float(actions.cfg().get("min_dur", 1.0)), data.source_pack(one))
     gone = data.hidden_names()
     return [r for r in res if r["video_id"] in scope and r["video_id"] not in gone] if len(scope) > 1 else [r for r in res if r["video_id"] not in gone]

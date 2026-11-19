@@ -1,0 +1,340 @@
+{"q": "stranger", "expect": "3", "split": "dev"}
+{"q": "show me strangers", "expect": "3", "split": "dev"}
+{"q": "unknown person entering", "expect": "3", "split": "dev"}
+{"q": "any unfamiliar visitor", "expect": "3", "split": "dev"}
+{"q": "unrecognized person at the door", "expect": "3", "split": "dev"}
+{"q": "outsider in the house", "expect": "3", "split": "dev"}
+{"q": "who is the stranger", "expect": "3", "split": "dev"}
+{"q": "strangers in the video", "expect": "3", "split": "dev"}
+{"q": "someone I don't know", "expect": "3", "split": "dev"}
+{"q": "unauthorised person", "expect": "3", "split": "dev"}
+{"q": "an unknown man", "expect": "3", "split": "dev"}
+{"q": "visitor not enrolled", "expect": "3", "split": "dev"}
+{"q": "stranger near the entrance", "expect": "3", "split": "dev"}
+{"q": "unknown face", "expect": "3", "split": "dev"}
+{"q": "known person", "expect": "52", "split": "dev"}
+{"q": "show known people", "expect": "52", "split": "dev"}
+{"q": "recognised person", "expect": "52", "split": "dev"}
+{"q": "identified people", "expect": "52", "split": "dev"}
+{"q": "familiar face", "expect": "52", "split": "dev"}
+{"q": "enrolled person", "expect": "52", "split": "dev"}
+{"q": "who is this person", "expect": "52", "split": "dev"}
+{"q": "known people in the video", "expect": "52", "split": "dev"}
+{"q": "people the system recognises", "expect": "52", "split": "dev"}
+{"q": "authorised person", "expect": "52", "split": "dev"}
+{"q": "who is that", "expect": "52", "split": "dev"}
+{"q": "recognized faces", "expect": "52", "split": "dev"}
+{"q": "enrolled people", "expect": "52", "split": "dev"}
+{"q": "a familiar person", "expect": "52", "split": "dev"}
+{"q": "who is in the video", "expect": "identity_all", "split": "dev"}
+{"q": "all people", "expect": "identity_all", "split": "dev"}
+{"q": "everyone in the video", "expect": "identity_all", "split": "dev"}
+{"q": "show all faces", "expect": "identity_all", "split": "dev"}
+{"q": "identify everyone", "expect": "identity_all", "split": "dev"}
+{"q": "people in the video", "expect": "identity_all", "split": "dev"}
+{"q": "faces", "expect": "identity_all", "split": "dev"}
+{"q": "who is in this footage", "expect": "identity_all", "split": "dev"}
+{"q": "list everybody", "expect": "identity_all", "split": "dev"}
+{"q": "every person seen", "expect": "identity_all", "split": "dev"}
+{"q": "all the faces", "expect": "identity_all", "split": "dev"}
+{"q": "who appears here", "expect": "identity_all", "split": "dev"}
+{"q": "everyone present", "expect": "identity_all", "split": "dev"}
+{"q": "show me all the people identified", "expect": "identity_all", "split": "dev"}
+{"q": "person falling", "expect": "6", "split": "dev"}
+{"q": "someone fell", "expect": "6", "split": "dev"}
+{"q": "man down", "expect": "6", "split": "dev"}
+{"q": "slip and fall", "expect": "6", "split": "dev"}
+{"q": "tripped", "expect": "6", "split": "dev"}
+{"q": "fall", "expect": "6", "split": "dev"}
+{"q": "lying on the floor", "expect": "6", "split": "dev"}
+{"q": "an elderly person collapsed", "expect": "6", "split": "dev"}
+{"q": "woman fell down the stairs", "expect": "6", "split": "dev"}
+{"q": "person on the ground not moving", "expect": "6", "split": "dev"}
+{"q": "he fainted", "expect": "6", "split": "dev"}
+{"q": "somebody slipped", "expect": "6", "split": "dev"}
+{"q": "collapse", "expect": "6", "split": "dev"}
+{"q": "person fell over", "expect": "6", "split": "dev"}
+{"q": "cat", "expect": "17", "split": "dev"}
+{"q": "dog", "expect": "17", "split": "dev"}
+{"q": "pet", "expect": "17", "split": "dev"}
+{"q": "puppy", "expect": "17", "split": "dev"}
+{"q": "kitten", "expect": "17", "split": "dev"}
+{"q": "animal", "expect": "17", "split": "dev"}
+{"q": "dog running", "expect": "17", "split": "dev"}
+{"q": "a cat on the sofa", "expect": "17", "split": "dev"}
+{"q": "dogs playing", "expect": "17", "split": "dev"}
+{"q": "my pet", "expect": "17", "split": "dev"}
+{"q": "a small animal", "expect": "17", "split": "dev"}
+{"q": "cats", "expect": "17", "split": "dev"}
+{"q": "the dog barking", "expect": "17", "split": "dev"}
+{"q": "pet activity", "expect": "17", "split": "dev"}
+{"q": "gun", "expect": "27", "split": "dev"}
+{"q": "pistol", "expect": "27", "split": "dev"}
+{"q": "handgun", "expect": "27", "split": "dev"}
+{"q": "rifle", "expect": "27", "split": "dev"}
+{"q": "weapon", "expect": "27", "split": "dev"}
+{"q": "firearm", "expect": "27", "split": "dev"}
+{"q": "man with a gun", "expect": "27", "split": "dev"}
+{"q": "someone holding a weapon", "expect": "27", "split": "dev"}
+{"q": "armed person", "expect": "27", "split": "dev"}
+{"q": "a knife", "expect": "27", "split": "dev"}
+{"q": "person pointing a gun", "expect": "27", "split": "dev"}
+{"q": "gunman", "expect": "27", "split": "dev"}
+{"q": "revolver", "expect": "27", "split": "dev"}
+{"q": "shooter", "expect": "27", "split": "dev"}
+{"q": "fight", "expect": "30", "split": "dev"}
+{"q": "people fighting", "expect": "30", "split": "dev"}
+{"q": "brawl", "expect": "30", "split": "dev"}
+{"q": "scuffle", "expect": "30", "split": "dev"}
+{"q": "physical altercation", "expect": "30", "split": "dev"}
+{"q": "wrestling", "expect": "30", "split": "dev"}
+{"q": "violence", "expect": "30", "split": "dev"}
+{"q": "two men fighting", "expect": "30", "split": "dev"}
+{"q": "a street fight", "expect": "30", "split": "dev"}
+{"q": "punching and kicking", "expect": "30", "split": "dev"}
+{"q": "people hitting each other", "expect": "30", "split": "dev"}
+{"q": "figth", "expect": "30", "split": "dev"}
+{"q": "a fistfight", "expect": "30", "split": "dev"}
+{"q": "mob violence", "expect": "30", "split": "dev"}
+{"q": "driver on phone", "expect": "51", "split": "dev"}
+{"q": "driver using a phone", "expect": "51", "split": "dev"}
+{"q": "texting while driving", "expect": "51", "split": "dev"}
+{"q": "driver distraction", "expect": "51", "split": "dev"}
+{"q": "distracted driver", "expect": "51", "split": "dev"}
+{"q": "phone while driving", "expect": "51", "split": "dev"}
+{"q": "driver looking at phone", "expect": "51", "split": "dev"}
+{"q": "driver texting", "expect": "51", "split": "dev"}
+{"q": "mobile phone use behind the wheel", "expect": "51", "split": "dev"}
+{"q": "man holding a phone while driving", "expect": "51", "split": "dev"}
+{"q": "driver holding phone", "expect": "51", "split": "dev"}
+{"q": "a distracted person driving", "expect": "51", "split": "dev"}
+{"q": "drivers on their phones", "expect": "51", "split": "dev"}
+{"q": "driver checking his mobile", "expect": "51", "split": "dev"}
+{"q": "aggression", "expect": "53", "split": "dev"}
+{"q": "someone being attacked", "expect": "53", "split": "dev"}
+{"q": "person attacking another", "expect": "53", "split": "dev"}
+{"q": "assault", "expect": "53", "split": "dev"}
+{"q": "pushing someone", "expect": "53", "split": "dev"}
+{"q": "shoving", "expect": "53", "split": "dev"}
+{"q": "hitting someone", "expect": "53", "split": "dev"}
+{"q": "agression", "expect": "53", "split": "dev"}
+{"q": "threatening behaviour", "expect": "53", "split": "dev"}
+{"q": "a man shoving a woman", "expect": "53", "split": "dev"}
+{"q": "physical abuse", "expect": "53", "split": "dev"}
+{"q": "somebody kicking a person", "expect": "53", "split": "dev"}
+{"q": "an aggressive man", "expect": "53", "split": "dev"}
+{"q": "attack", "expect": "53", "split": "dev"}
+{"q": "vandalism", "expect": "54", "split": "dev"}
+{"q": "graffiti", "expect": "54", "split": "dev"}
+{"q": "smashing a window", "expect": "54", "split": "dev"}
+{"q": "damaging property", "expect": "54", "split": "dev"}
+{"q": "kicking a car", "expect": "54", "split": "dev"}
+{"q": "tampering with a parked car", "expect": "54", "split": "dev"}
+{"q": "spray painting a wall", "expect": "54", "split": "dev"}
+{"q": "someone vandalising a car", "expect": "54", "split": "dev"}
+{"q": "breaking a car window", "expect": "54", "split": "dev"}
+{"q": "a person damaging a vehicle", "expect": "54", "split": "dev"}
+{"q": "keying a car", "expect": "54", "split": "dev"}
+{"q": "tamper with a car", "expect": "54", "split": "dev"}
+{"q": "property damage", "expect": "54", "split": "dev"}
+{"q": "vandal", "expect": "54", "split": "dev"}
+{"q": "person", "expect": null, "split": "dev"}
+{"q": "car", "expect": null, "split": "dev"}
+{"q": "black car", "expect": null, "split": "dev"}
+{"q": "red shirt", "expect": null, "split": "dev"}
+{"q": "a man in a blue jacket", "expect": null, "split": "dev"}
+{"q": "truck", "expect": null, "split": "dev"}
+{"q": "bicycle", "expect": null, "split": "dev"}
+{"q": "motorcycle at night", "expect": null, "split": "dev"}
+{"q": "person with a backpack", "expect": null, "split": "dev"}
+{"q": "woman carrying a bag", "expect": null, "split": "dev"}
+{"q": "people crossing the road", "expect": null, "split": "dev"}
+{"q": "empty room", "expect": null, "split": "dev"}
+{"q": "forklift", "expect": null, "split": "dev"}
+{"q": "package delivery", "expect": null, "split": "dev"}
+{"q": "fire", "expect": null, "split": "dev"}
+{"q": "smoke", "expect": null, "split": "dev"}
+{"q": "person wearing a helmet", "expect": null, "split": "dev"}
+{"q": "bus", "expect": null, "split": "dev"}
+{"q": "traffic light", "expect": null, "split": "dev"}
+{"q": "umbrella", "expect": null, "split": "dev"}
+{"q": "someone sitting on a bench", "expect": null, "split": "dev"}
+{"q": "child playing", "expect": null, "split": "dev"}
+{"q": "people dancing", "expect": null, "split": "dev"}
+{"q": "a man shaking hands", "expect": null, "split": "dev"}
+{"q": "two people hugging", "expect": null, "split": "dev"}
+{"q": "person walking", "expect": null, "split": "dev"}
+{"q": "a man running", "expect": null, "split": "dev"}
+{"q": "two people talking", "expect": null, "split": "dev"}
+{"q": "person talking on the phone", "expect": null, "split": "dev"}
+{"q": "loitering", "expect": null, "split": "dev"}
+{"q": "intruder at night", "expect": null, "split": "dev"}
+{"q": "white van", "expect": null, "split": "dev"}
+{"q": "a woman in a red dress", "expect": null, "split": "dev"}
+{"q": "person at the counter", "expect": null, "split": "dev"}
+{"q": "delivery person at the door", "expect": null, "split": "dev"}
+{"q": "bird", "expect": null, "split": "dev"}
+{"q": "tv", "expect": null, "split": "dev"}
+{"q": "chair", "expect": null, "split": "dev"}
+{"q": "bottle", "expect": null, "split": "dev"}
+{"q": "person riding a bike", "expect": null, "split": "dev"}
+{"q": "people", "expect": null, "split": "dev"}
+{"q": "vehicle", "expect": null, "split": "dev"}
+{"q": "blue car", "expect": null, "split": "dev"}
+{"q": "green jacket", "expect": null, "split": "dev"}
+{"q": "a boy in a hoodie", "expect": null, "split": "dev"}
+{"q": "pickup truck", "expect": null, "split": "dev"}
+{"q": "scooter", "expect": null, "split": "dev"}
+{"q": "person at night", "expect": null, "split": "dev"}
+{"q": "man with a suitcase", "expect": null, "split": "dev"}
+{"q": "lady with a handbag", "expect": null, "split": "dev"}
+{"q": "pedestrians", "expect": null, "split": "dev"}
+{"q": "hallway", "expect": null, "split": "dev"}
+{"q": "worker in a vest", "expect": null, "split": "dev"}
+{"q": "parcel", "expect": null, "split": "dev"}
+{"q": "flames", "expect": null, "split": "dev"}
+{"q": "dense smoke", "expect": null, "split": "dev"}
+{"q": "a person with a hard hat", "expect": null, "split": "dev"}
+{"q": "minibus", "expect": null, "split": "dev"}
+{"q": "stop sign", "expect": null, "split": "dev"}
+{"q": "an umbrella", "expect": null, "split": "dev"}
+{"q": "sitting on the floor", "expect": null, "split": "dev"}
+{"q": "kids running", "expect": null, "split": "dev"}
+{"q": "people clapping", "expect": null, "split": "dev"}
+{"q": "a handshake", "expect": null, "split": "dev"}
+{"q": "a couple embracing", "expect": null, "split": "dev"}
+{"q": "woman walking", "expect": null, "split": "dev"}
+{"q": "jogger", "expect": null, "split": "dev"}
+{"q": "group of people talking", "expect": null, "split": "dev"}
+{"q": "person using a phone", "expect": null, "split": "dev"}
+{"q": "someone loitering", "expect": null, "split": "dev"}
+{"q": "night time intruder", "expect": null, "split": "dev"}
+{"q": "delivery van", "expect": null, "split": "dev"}
+{"q": "girl in a yellow coat", "expect": null, "split": "dev"}
+{"q": "cashier", "expect": null, "split": "dev"}
+{"q": "courier", "expect": null, "split": "dev"}
+{"q": "pigeon", "expect": null, "split": "dev"}
+{"q": "laptop", "expect": null, "split": "dev"}
+{"q": "sofa", "expect": null, "split": "dev"}
+{"q": "cup", "expect": null, "split": "dev"}
+{"q": "cyclist", "expect": null, "split": "dev"}
+{"q": "an unfamiliar face at the door", "expect": "3", "split": "test"}
+{"q": "guest I haven't enrolled", "expect": "3", "split": "test"}
+{"q": "unknown individual", "expect": "3", "split": "test"}
+{"q": "someone who doesn't belong here", "expect": "3", "split": "test"}
+{"q": "trespasser identity unknown", "expect": "3", "split": "test"}
+{"q": "who is this stranger", "expect": "3", "split": "test"}
+{"q": "strangers", "expect": "3", "split": "test"}
+{"q": "unidentified visitor", "expect": "3", "split": "test"}
+{"q": "the people it recognises", "expect": "52", "split": "test"}
+{"q": "registered residents", "expect": "52", "split": "test"}
+{"q": "show me people from the gallery", "expect": "52", "split": "test"}
+{"q": "faces matched to enrolled people", "expect": "52", "split": "test"}
+{"q": "recognised individuals", "expect": "52", "split": "test"}
+{"q": "family members seen", "expect": "52", "split": "test"}
+{"q": "enrolled faces", "expect": "52", "split": "test"}
+{"q": "known individuals", "expect": "52", "split": "test"}
+{"q": "list all the people seen", "expect": "identity_all", "split": "test"}
+{"q": "show every face detected", "expect": "identity_all", "split": "test"}
+{"q": "who showed up", "expect": "identity_all", "split": "test"}
+{"q": "everybody in this clip", "expect": "identity_all", "split": "test"}
+{"q": "name everyone", "expect": "identity_all", "split": "test"}
+{"q": "all individuals appearing", "expect": "identity_all", "split": "test"}
+{"q": "identify all faces", "expect": "identity_all", "split": "test"}
+{"q": "people present in the footage", "expect": "identity_all", "split": "test"}
+{"q": "an old woman falling", "expect": "6", "split": "test"}
+{"q": "he tumbled to the ground", "expect": "6", "split": "test"}
+{"q": "person collapsing", "expect": "6", "split": "test"}
+{"q": "fall detection", "expect": "6", "split": "test"}
+{"q": "somebody went down hard", "expect": "6", "split": "test"}
+{"q": "a worker slipping on the floor", "expect": "6", "split": "test"}
+{"q": "patient fell out of bed", "expect": "6", "split": "test"}
+{"q": "man lying motionless on the ground", "expect": "6", "split": "test"}
+{"q": "a cat", "expect": "17", "split": "test"}
+{"q": "two dogs", "expect": "17", "split": "test"}
+{"q": "the family pet", "expect": "17", "split": "test"}
+{"q": "puppies playing", "expect": "17", "split": "test"}
+{"q": "a sleeping cat", "expect": "17", "split": "test"}
+{"q": "animals in the yard", "expect": "17", "split": "test"}
+{"q": "dog in the garden", "expect": "17", "split": "test"}
+{"q": "kitten", "expect": "17", "split": "test"}
+{"q": "person holding a firearm", "expect": "27", "split": "test"}
+{"q": "a pistol in hand", "expect": "27", "split": "test"}
+{"q": "armed robbery", "expect": "27", "split": "test"}
+{"q": "man pointing a handgun", "expect": "27", "split": "test"}
+{"q": "a gun on the table", "expect": "27", "split": "test"}
+{"q": "someone carrying a rifle", "expect": "27", "split": "test"}
+{"q": "a person with a knife", "expect": "27", "split": "test"}
+{"q": "weapon drawn", "expect": "27", "split": "test"}
+{"q": "a fight breaking out", "expect": "30", "split": "test"}
+{"q": "two people throwing punches", "expect": "30", "split": "test"}
+{"q": "bar brawl", "expect": "30", "split": "test"}
+{"q": "men fighting in the street", "expect": "30", "split": "test"}
+{"q": "physical fight between students", "expect": "30", "split": "test"}
+{"q": "a scrap", "expect": "30", "split": "test"}
+{"q": "group fight", "expect": "30", "split": "test"}
+{"q": "people wrestling on the ground", "expect": "30", "split": "test"}
+{"q": "driver on the phone", "expect": "51", "split": "test"}
+{"q": "someone texting at the wheel", "expect": "51", "split": "test"}
+{"q": "phone use while driving", "expect": "51", "split": "test"}
+{"q": "driver talking on a mobile", "expect": "51", "split": "test"}
+{"q": "distracted drivers", "expect": "51", "split": "test"}
+{"q": "driver glancing at his phone", "expect": "51", "split": "test"}
+{"q": "using a cellphone while driving", "expect": "51", "split": "test"}
+{"q": "driver holding a smartphone", "expect": "51", "split": "test"}
+{"q": "a person being assaulted", "expect": "53", "split": "test"}
+{"q": "man hitting a woman", "expect": "53", "split": "test"}
+{"q": "someone attacked in the street", "expect": "53", "split": "test"}
+{"q": "violent assault", "expect": "53", "split": "test"}
+{"q": "pushed to the ground by another person", "expect": "53", "split": "test"}
+{"q": "threatening gesture", "expect": "53", "split": "test"}
+{"q": "punching someone", "expect": "53", "split": "test"}
+{"q": "aggressive behaviour towards staff", "expect": "53", "split": "test"}
+{"q": "someone defacing a wall", "expect": "54", "split": "test"}
+{"q": "a person smashing a car window", "expect": "54", "split": "test"}
+{"q": "vandals", "expect": "54", "split": "test"}
+{"q": "tagging a building with paint", "expect": "54", "split": "test"}
+{"q": "a man damaging a parked vehicle", "expect": "54", "split": "test"}
+{"q": "breaking windows", "expect": "54", "split": "test"}
+{"q": "graffiti artist at work", "expect": "54", "split": "test"}
+{"q": "destroying property", "expect": "54", "split": "test"}
+{"q": "a person in a gray hoodie", "expect": null, "split": "test"}
+{"q": "white car", "expect": null, "split": "test"}
+{"q": "two cars parked", "expect": null, "split": "test"}
+{"q": "man pushing a cart", "expect": null, "split": "test"}
+{"q": "woman pushing a stroller", "expect": null, "split": "test"}
+{"q": "a delivery truck", "expect": null, "split": "test"}
+{"q": "people waiting", "expect": null, "split": "test"}
+{"q": "person opening a door", "expect": null, "split": "test"}
+{"q": "kitchen", "expect": null, "split": "test"}
+{"q": "a person typing", "expect": null, "split": "test"}
+{"q": "bike rack", "expect": null, "split": "test"}
+{"q": "person at a desk", "expect": null, "split": "test"}
+{"q": "children", "expect": null, "split": "test"}
+{"q": "tall man", "expect": null, "split": "test"}
+{"q": "crowd", "expect": null, "split": "test"}
+{"q": "man with a hat", "expect": null, "split": "test"}
+{"q": "lady in a green dress", "expect": null, "split": "test"}
+{"q": "a red bus", "expect": null, "split": "test"}
+{"q": "street at night", "expect": null, "split": "test"}
+{"q": "a person holding an umbrella", "expect": null, "split": "test"}
+{"q": "dark hallway", "expect": null, "split": "test"}
+{"q": "a sign", "expect": null, "split": "test"}
+{"q": "a person stretching", "expect": null, "split": "test"}
+{"q": "two men carrying a box", "expect": null, "split": "test"}
+{"q": "person leaning on a wall", "expect": null, "split": "test"}
+{"q": "a person drinking coffee", "expect": null, "split": "test"}
+{"q": "stairs", "expect": null, "split": "test"}
+{"q": "person exiting a car", "expect": null, "split": "test"}
+{"q": "man on a ladder", "expect": null, "split": "test"}
+{"q": "a cardboard box", "expect": null, "split": "test"}
+{"q": "wet floor", "expect": null, "split": "test"}
+{"q": "a bag on the ground", "expect": null, "split": "test"}
+{"q": "empty parking lot", "expect": null, "split": "test"}
+{"q": "person opening a gate", "expect": null, "split": "test"}
+{"q": "a person on a scooter", "expect": null, "split": "test"}
+{"q": "vehicle at the gate", "expect": null, "split": "test"}
+{"q": "a lamp", "expect": null, "split": "test"}
+{"q": "window", "expect": null, "split": "test"}
+{"q": "person waving", "expect": null, "split": "test"}
+{"q": "workers on a site", "expect": null, "split": "test"}

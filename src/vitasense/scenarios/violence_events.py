@@ -9,16 +9,15 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from pathlib import Path
 
 NAME = "violence_events.json"
-SCENARIOS = {"fight": 30, "aggression": 53, "vandalism": 54}
-QUERY_WORDS = {
-    "fight": ("fight", "fighting", "brawl", "scuffle", "altercation", "punch", "punching", "wrestling", "physical violence", "violence"),
-    "aggression": ("aggress", "attack", "assault", "hitting someone", "pushing", "shoving", "kicking someone", "threaten", "abuse"),
-    "vandalism": ("vandal", "graffiti", "smash", "property damage", "damaging", "kicking a car", "keying", "break a window", "breaking a window", "tamper"),
-}
+
+
+def _scenarios() -> dict:
+    """{kind: scenario id} of the routes this provider answers (scenarios/answers.json), e.g. fight -> 30."""
+    from . import router
+    return {sp["kind"]: int(sp["sid"]) for sp in router.specs().values() if sp.get("provider") == "violence_events" and sp.get("kind")}
 
 
 def _db(db_dir=None) -> Path:
@@ -27,15 +26,6 @@ def _db(db_dir=None) -> Path:
 
 def path(db_dir=None) -> Path:
     return _db(db_dir) / NAME
-
-
-def query_kind(query: str) -> str | None:
-    """'fight' | 'aggression' | 'vandalism' when the query asks for one of them (most specific first), else None."""
-    q = query.lower()
-    for kind in ("vandalism", "aggression", "fight"):
-        if any(re.search(rf"\b{re.escape(w)}", q) for w in QUERY_WORDS[kind]):
-            return kind
-    return None
 
 
 def load(db_dir=None) -> dict:
@@ -58,7 +48,7 @@ def events(video_id: str, kind: str, db_dir=None) -> list | None:
     return None if ent is None else ent.get(kind, [])
 
 
-def compute(video_path: str, db_dir=None, kinds=("fight", "aggression", "vandalism"), use_verifier: bool = False) -> dict:
+def compute(video_path: str, db_dir=None, kinds=None, use_verifier: bool = False) -> dict:
     """Run the three candidate rules on one video and replace its entry in violence_events.json. With `use_verifier` each candidate
     must also pass the scenario's CLIP verifier (needs the model; observations are cached either way)."""
     import gc
@@ -66,6 +56,8 @@ def compute(video_path: str, db_dir=None, kinds=("fight", "aggression", "vandali
     from . import detect, prepare_observations
     from . import verifier as V
     db = _db(db_dir)
+    SCENARIOS = _scenarios()
+    kinds = tuple(kinds or SCENARIOS)
     vp = str(Path(video_path).resolve())
     # fuse_clip: the fight point averages the pose model with a CLIP zero-shot fight score (rules_violence.FUSED). Off in the rule by default so
     # evals stay reproducible; on here for the UI, like the fall event-state filter.

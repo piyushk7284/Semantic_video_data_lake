@@ -86,6 +86,9 @@ def resolve_yolo_weights() -> str:
 
 
 # ---- ingest fragmentation controls (lake/stitch.py); all overridable by env -------------------
+ROUTER_TEXT_MODEL = env("VITASENSE_ROUTER_MODEL", "sentence-transformers/all-MiniLM-L6-v2")   # query router: small sentence-embedding model (paraphrase matching)
+
+
 def _env_f(name: str, default: float) -> float:
     try:
         return float(env(name, str(default)))

@@ -14,24 +14,18 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-STRANGER_WORDS = ("stranger", "unknown", "unfamiliar", "unrecognis", "unrecogniz", "unauthoris", "unauthoriz", "not enrolled", "not recogni", "outsider", "visitor")
-KNOWN_WORDS = ("known person", "known people", "recognis", "recogniz", "identified", "familiar", "enrolled", "authoris", "authoriz", "who is this", "who is that")
-ALL_WORDS = ("who is in", "who's in", "all people", "everyone", "all faces", "faces", "people in", "identify")
 
 
-def intent(query: str, names: list) -> dict | None:
-    """{'kind': 'stranger'|'known'|'person'|'all', 'person': name|None} or None when the query is not about identity."""
+def intent(query: str, names: list, route=None) -> dict | None:
+    """{'kind': 'stranger'|'known'|'person'|'all', 'person': name|None} or None when the query is not about identity. An enrolled person's name (data: the
+    gallery) wins; otherwise the kind is the 'identity_intent' of the query's route (scenarios/answers.json via scenarios/router.py)."""
     q = query.lower()
     for n in names:
         parts = [x for x in re.split(r"\s+", n.lower()) if len(x) >= 3]
         if n.lower() in q or any(re.search(rf"\b{re.escape(p)}\b", q) for p in parts):
             return {"kind": "person", "person": n}
-    if any(w in q for w in STRANGER_WORDS):
-        return {"kind": "stranger", "person": None}
-    if any(w in q for w in KNOWN_WORDS):
-        return {"kind": "known", "person": None}
-    if any(w in q for w in ALL_WORDS):
-        return {"kind": "all", "person": None}
+    if route is not None and route.answer == "identity" and route.spec.get("identity_intent"):
+        return {"kind": route.spec["identity_intent"], "person": None}
     return None
 
 
@@ -42,7 +36,7 @@ def _timeline(obs, tid: int, start: float, end: float, label: str) -> list:
              "label": label, "track_id": int(tid)} for d in tr if start - 0.01 <= d.t <= end + 0.01]
 
 
-def events(video_id: str, video_path: str, query: str, db_dir=None) -> list | None:
+def events(video_id: str, video_path: str, query: str, db_dir=None, route=None) -> list | None:
     """Result events for an identity query on a gallery-linked source; None = not an identity query / no stored run."""
     from vitasense.lake import gallery as G
     from . import stranger_check as SC
@@ -51,7 +45,7 @@ def events(video_id: str, video_path: str, query: str, db_dir=None) -> list | No
     if not g or not run:
         return None
     names = [p["person"] for p in G.list_people(g)]
-    it = intent(query, names)
+    it = intent(query, names, route)
     if it is None:
         return None
     from vitasense.alerts import db_dir as _db
