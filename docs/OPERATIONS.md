@@ -1,6 +1,6 @@
 # Operations guide
 
-Run every command from the repository root with the venv active (`source .venv/bin/activate`). Scripts that import the package need `PYTHONPATH=src` unless you ran `pip install -e .`. Product name VitaSense; package `vitasense`; env vars `VITASENSE_*` (full table in the [README](../README.md#environment-variables)). Old `BLUE_*` variables are still honoured through a shim in `src/vitasense/__init__.py`; `LAKE_SPECIALIST_FPS`, `LAKE_GATE_*` and `LAKE_SPEC_THREADS` keep their `LAKE_` names.
+Run every command from the repository root with the venv active (`source .venv/bin/activate`). Scripts that import the package need `PYTHONPATH=src` unless you ran `pip install -e .`. Product name VitaSense; package `vitasense`; env vars `VITASENSE_*` (full table in the [README](../README.md#environment-variables)). Old `BLUE_*` variables are still honoured through a shim in `src/vitasense/__init__.py`; `LAKE_SPECIALIST_FPS` keeps its `LAKE_` name.
 
 ## 1. Adding a source
 

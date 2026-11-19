@@ -162,8 +162,11 @@ def detect_and_verify(scenario_id, video_path, tracklets=None, config=None, evid
 
 
 # ───────────────────────── per-video orchestration (public API) ─────────────────────────
-MIN_ALERT_CONF = 0.0            # the verifier's per-scenario threshold is the gate; no extra global floor
-TOP_K_CANDIDATES = 4
+from vitasense import tuning as _tuning
+
+_T = _tuning.section("alerts")      # thresholds: vitasense/tuning.json
+MIN_ALERT_CONF = _T["min_alert_conf"]   # the verifier's per-scenario threshold is the gate; no extra global floor
+TOP_K_CANDIDATES = _T["top_k_candidates"]
 
 
 def _alert_id(video: str, sid: int, d: dict) -> str:

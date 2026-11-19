@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import lancedb
 from vitasense.lake.service import get_lake
 
-RANGES = {"weapon": (60000, 70000), "pose": (70000, 80000), "ppe": (80000, 90000)}
+from vitasense import tuning
+RANGES = {n: tuning.spec_id_range(n) for n in ("weapon", "pose", "ppe")}
 df = lancedb.connect(a.db).open_table("video_tracklets").to_pandas()
 lake = get_lake()
 for vid in sorted(df.video_id.unique()):

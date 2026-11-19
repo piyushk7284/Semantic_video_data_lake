@@ -30,9 +30,12 @@ from .schema import Candidate, Verification
 HERE = Path(__file__).resolve().parent
 CAL_PATH = HERE / "verifier_cal.json"
 PROBE_PATH = HERE / "verifier_probes.json"
-DEFAULT_THRESHOLD = 0.5
-TOP_K = 3                     # evidence frames per candidate
-CROP_PAD = 0.4
+from vitasense import tuning as _tuning
+
+_T = _tuning.section("verifier")      # thresholds: vitasense/tuning.json
+DEFAULT_THRESHOLD = _T["default_threshold"]
+TOP_K = _T["top_k"]   # evidence frames per candidate
+CROP_PAD = _T["crop_pad"]
 FULL_FRAME = frozenset({11, 12, 13, 14, 15, 38, 45, 36, 34, 35, 39, 40, 30, 53, 4, 20, 21, 22, 23})   # whole-scene cues: no crop
 SPECIALIST_ONLY = frozenset({3, 9, 37, 52})            # identity resolver / audio tagger own the evidence (no visual cue to check)
 

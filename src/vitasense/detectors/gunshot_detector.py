@@ -63,21 +63,24 @@ _FRAME_LEN = 512      # RMS / spectral frame length (samples ≈ 32 ms @16 kHz)
 _HOP = 160            # hop length (samples ≈ 10 ms @16 kHz)
 
 # Acoustic heuristic thresholds
-_RMS_PERCENTILE = 85          # peak frame must exceed this global-RMS percentile
-_ONSET_RATIO = 4.5            # onset_strength / mean_onset must exceed this
-_CENTROID_MIN_HZ = 2500.0     # spectral centroid during spike must be > this
-_BAND_ENERGY_RATIO_MIN = 0.35 # 2–8 kHz band / total energy fraction
-_ATTACK_MAX_MS = 80.0         # sharp attack window (ms)
-_DECAY_MAX_MS = 500.0         # rapid decay window (ms)
-_BACKFIRE_CENTROID_MAX = 1500.0  # low-centroid impulsive → backfire / exhaust
-_DOORSLAM_DUR_MAX_MS = 30.0   # very short impulsive → door slam
-_THUNDER_DUR_MIN_S = 2.0      # sustained energy → thunder / explosion
+from vitasense import tuning as _tuning
+
+_T = _tuning.section("gunshot")      # thresholds: vitasense/tuning.json
+_RMS_PERCENTILE = _T["rms_percentile"]   # peak frame must exceed this global-RMS percentile
+_ONSET_RATIO = _T["onset_ratio"]   # onset_strength / mean_onset must exceed this
+_CENTROID_MIN_HZ = _T["centroid_min_hz"]   # spectral centroid during spike must be > this
+_BAND_ENERGY_RATIO_MIN = _T["band_energy_ratio_min"]   # 2–8 kHz band / total energy fraction
+_ATTACK_MAX_MS = _T["attack_max_ms"]   # sharp attack window (ms)
+_DECAY_MAX_MS = _T["decay_max_ms"]   # rapid decay window (ms)
+_BACKFIRE_CENTROID_MAX = _T["backfire_centroid_max"]   # low-centroid impulsive → backfire / exhaust
+_DOORSLAM_DUR_MAX_MS = _T["doorslam_dur_max_ms"]   # very short impulsive → door slam
+_THUNDER_DUR_MIN_S = _T["thunder_dur_min_s"]   # sustained energy → thunder / explosion
 
 # Burst-fire merge gap
-_BURST_MERGE_S = 0.20         # merge gunshot events closer than 200 ms
+_BURST_MERGE_S = _T["burst_merge_s"]   # merge gunshot events closer than 200 ms
 
 # Fusion thresholds
-_FUSION_THRESHOLD = 0.48      # minimum fusion_conf to confirm a gunshot
+_FUSION_THRESHOLD = _T["fusion_threshold"]   # minimum fusion_conf to confirm a gunshot
 
 # CLIP prompts
 _POS_PROMPT = (

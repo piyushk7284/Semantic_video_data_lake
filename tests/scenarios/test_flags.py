@@ -88,7 +88,7 @@ def test_ft_weapon_flags_need_five_votes_and_confidence():
     from vitasense.scenarios import candidates as C, flags as F
     from vitasense.scenarios.observations import Det
     persons = [Det(t=t / 2, cls="person", conf=0.9, box=(0.3, 0.2, 0.6, 0.9), tid=1) for t in range(8)]
-    fc = {**C.FT_FLAG_CFG}
+    fc = {**C.ft_flag_cfg()}
     gun = lambda t, c: Det(t=t, cls="gun", conf=c, box=(0.45, 0.4, 0.5, 0.45), tid=-1)
     assert [f["tier"] for f in F.weapon_flags([gun(t / 2, 0.8) for t in range(6)], persons, fc)] == ["probable"]
     assert F.weapon_flags([gun(t / 2, 0.8) for t in range(4)], persons, fc) == []          # 4 votes: no flag (possible tier is off)

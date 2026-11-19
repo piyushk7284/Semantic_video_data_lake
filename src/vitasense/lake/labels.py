@@ -17,20 +17,34 @@ from typing import Callable, Iterable, Optional, Sequence
 import numpy as np
 
 from vitasense import config as _cfg
+from vitasense import tuning as _tuning
+from vitasense.lake import taxonomy as _taxonomy
 
 CAL_PATH = Path(__file__).with_name("label_cal.json")
 
 # classes produced by specialist detectors / motion fallback: not subject to the COCO pack allow-list
 SPECIALIST_CLASSES = {"fire", "smoke", "weapon", "gloves", "helmet", "vest", "safety_shoe", "mask", "moving_object",
                       "gun", "knife_weapon", "fall", "goggles", "forklift"}
-# COCO animal classes: mutually exclusive with "person". A person-only model (the pose specialist) can only ever say "person", so
-# a pose box that coincides with an animal found by the primary detector is that animal, not a person.
-ANIMAL_CLASSES = {"bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"}
-POSE_ORPHAN_MIN_HITS = 3             # a pose-only person needs >= 3 detections: single frames are noise (these tracks were exempt from the evidence floor)
-PETS_COCO_IDS = [15, 16]             # COCO cat, dog: what the high-resolution small-animal pass looks for
-PET_ORPHAN_MIN_HITS = 3              # an animal found only by that pass needs >= 3 detections ...
-PET_ORPHAN_MIN_CONF = 0.30           # ... and at least one that confident
-POSE_ORPHAN_PERSON_CONF = 0.30      # primary-detector person confidence needed to accept a pose-only person box (real people score 0.59-0.88 on their crop, clutter scores nothing)
+# COCO animal classes: mutually exclusive with "person". A person-only model (the pose specialist) can only ever say "person", so a pose box that
+# coincides with an animal found by the primary detector is that animal, not a person. Groups and numbers: lake/taxonomy.json, vitasense/tuning.json.
+ANIMAL_CLASSES = _taxonomy.group("animals")
+
+
+def pose_orphan_min_hits() -> int:
+    """A pose-only person needs this many detections: single frames are noise (these tracks were exempt from the detector-conf floor)."""
+    return int(_tuning.get("pose_orphan", "min_hits"))
+
+
+def pose_orphan_person_conf() -> float:
+    """Primary-detector person confidence needed to accept a pose-only person box (real people score 0.59-0.88 on their crop, clutter scores nothing)."""
+    return float(_tuning.get("pose_orphan", "person_conf"))
+
+
+def pets_coco_ids() -> list:
+    """COCO ids the high-resolution small-animal pass looks for (taxonomy group pets_pass)."""
+    return _taxonomy.coco_ids(_taxonomy.group("pets_pass"))
+
+
 PPE_CLASSES = {"gloves", "helmet", "vest", "safety_shoe", "mask", "goggles"}
 # COCO classes that need CLIP support to be displayed (small-box / lookalike false positives dominate their labels)
 BACKGROUND_PROMPTS = ["a blurry crop", "background", "an unrelated object"]
@@ -372,4 +386,4 @@ def filter_visible(lake, rows: list, pack: Optional[str] = None, stats: dict = N
 
 def pet_orphan_ok(hits: int, max_conf: float) -> bool:
     """Evidence floor for an animal only the high-resolution pass found (the primary tracker has no row for it)."""
-    return hits >= PET_ORPHAN_MIN_HITS and max_conf >= PET_ORPHAN_MIN_CONF
+    return hits >= int(_tuning.get("pets", "min_hits")) and max_conf >= float(_tuning.get("pets", "min_conf"))

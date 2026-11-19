@@ -164,9 +164,12 @@ def row_to_event(r: dict) -> dict:
     return _jsonable(ev)
 
 
-DISPLAY_PAD = 1.25      # seconds of context on each side of a clip
-DISPLAY_MIN_LEN = 3.0   # shortest clip we show
-SEARCH_MIN_DUR = 1.0    # default minimum merged event length for search (alerts use 0)
+from vitasense import tuning as _tuning
+
+_T = _tuning.section("display")      # thresholds: vitasense/tuning.json
+DISPLAY_PAD = _T["display_pad"]   # seconds of context on each side of a clip
+DISPLAY_MIN_LEN = _T["display_min_len"]   # shortest clip we show
+SEARCH_MIN_DUR = _T["search_min_dur"]   # default minimum merged event length for search (alerts use 0)
 
 
 def display_window(start: float, end: float, video_dur: Optional[float] = None,

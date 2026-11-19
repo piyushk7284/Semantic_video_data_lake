@@ -37,20 +37,23 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
-_NIGHT_LUM_THRESH = 55          # mean luminance < 55 → night frame
-_TWILIGHT_LUM_HIGH = 100        # mean luminance 55–100 → twilight frame
-_NIGHT_FRAME_RATIO = 0.40       # fraction of sampled frames required
+from vitasense import tuning as _tuning
 
-_YOLO_CONF_DAY = 0.30
-_YOLO_CONF_NIGHT = 0.25         # lower threshold in darkness
+_T = _tuning.section("intrusion")      # thresholds: vitasense/tuning.json
+_NIGHT_LUM_THRESH = _T["night_lum_thresh"]   # mean luminance < 55 → night frame
+_TWILIGHT_LUM_HIGH = _T["twilight_lum_high"]   # mean luminance 55–100 → twilight frame
+_NIGHT_FRAME_RATIO = _T["night_frame_ratio"]   # fraction of sampled frames required
 
-_MOTION_PREV_STATIC_FRAMES = 3  # consecutive "static" frames before spike counts
-_MOTION_STATIC_MAG = 2.0        # magnitude considered "static"
-_MOTION_SPIKE_MAG = 4.5         # spike threshold (adaptive per scene)
+_YOLO_CONF_DAY = _T["yolo_conf_day"]
+_YOLO_CONF_NIGHT = _T["yolo_conf_night"]   # lower threshold in darkness
 
-_BORDER_FRAC = 0.15             # 15 % of frame = "edge zone"
-_SCORE_ALERT = 0.52
-_SCORE_SUSPICIOUS = 0.35
+_MOTION_PREV_STATIC_FRAMES = _T["motion_prev_static_frames"]   # consecutive "static" frames before spike counts
+_MOTION_STATIC_MAG = _T["motion_static_mag"]   # magnitude considered "static"
+_MOTION_SPIKE_MAG = _T["motion_spike_mag"]   # spike threshold (adaptive per scene)
+
+_BORDER_FRAC = _T["border_frac"]   # 15 % of frame = "edge zone"
+_SCORE_ALERT = _T["score_alert"]
+_SCORE_SUSPICIOUS = _T["score_suspicious"]
 
 # CLIP prompts
 _CLIP_PERSON_POS = (

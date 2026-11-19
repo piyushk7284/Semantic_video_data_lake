@@ -111,6 +111,9 @@ except Exception:
 import difflib
 import re
 
+from vitasense import tuning as _tuning
+from vitasense.lake import taxonomy as _taxonomy
+
 _SPELLING_LEXICON = None
 _BPE_WORDS = None
 
@@ -979,10 +982,6 @@ class SemanticVideoDataLake:
         self.prof = _Prof()
         # ingest tuning knobs (env-overridable)
         self.specialist_fps = float(os.environ.get("LAKE_SPECIALIST_FPS", "1.5"))
-        self.gate_weapon = os.environ.get("LAKE_GATE_WEAPON", "0") == "1"
-        self.gate_person = os.environ.get("LAKE_GATE_PERSON", "0") == "1"
-        self.spec_threads = int(os.environ.get("LAKE_SPEC_THREADS", "0"))
-        self._spec_pool = None
         self._schema_checked = False
 
         def _warm_post_imports():  # librosa import is ~2.5 s; do it off the ingest critical path
@@ -1630,7 +1629,7 @@ class SemanticVideoDataLake:
         if not getattr(self, "weapon_detector", None) or not crop_path or not os.path.exists(crop_path):
             return None, 0.0, "Weapon detector unavailable"
         try:
-            res = self.weapon_detector(crop_path, verbose=False, conf=0.25)[0]
+            res = self.weapon_detector(crop_path, verbose=False, conf=_tuning.get("detector", "crop_conf"))[0]
             if res.boxes is not None and len(res.boxes) > 0:
                 for b in res.boxes:
                     cls_name = self.weapon_detector.names[int(b.cls[0])]
@@ -1647,7 +1646,7 @@ class SemanticVideoDataLake:
         if not getattr(self, "pose_detector", None) or not crop_path or not os.path.exists(crop_path):
             return None, 0.0, "Pose detector unavailable"
         try:
-            res = self.pose_detector(crop_path, verbose=False, conf=0.25)[0]
+            res = self.pose_detector(crop_path, verbose=False, conf=_tuning.get("detector", "crop_conf"))[0]
             if res.keypoints is not None and len(res.keypoints) > 0:
                 kpts = res.keypoints.data[0].cpu().numpy()
                 nose = kpts[0]
@@ -1673,7 +1672,7 @@ class SemanticVideoDataLake:
         if not getattr(self, "ppe_detector", None) or not crop_path or not os.path.exists(crop_path):
             return None, 0.0, "PPE detector unavailable"
         try:
-            res = self.ppe_detector(crop_path, verbose=False, conf=0.25)[0]
+            res = self.ppe_detector(crop_path, verbose=False, conf=_tuning.get("detector", "crop_conf"))[0]
             detected = []
             if res.boxes is not None and len(res.boxes) > 0:
                 for b in res.boxes:
@@ -1965,7 +1964,7 @@ class SemanticVideoDataLake:
                 detector = _yolo(_cfg.resolve_yolo_weights())
                 self.detector = detector
 
-            det_res = detector(frame, verbose=False, conf=0.22)
+            det_res = detector(frame, verbose=False, conf=_tuning.get("detector", "primary_conf"))
             if not det_res or len(det_res) == 0:
                 self._bbox_cache[cache_key] = default_box
                 return list(default_box)
@@ -2707,11 +2706,6 @@ class SemanticVideoDataLake:
             self._write_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="crop-io")
         return self._write_pool
 
-    def _get_spec_pool(self):
-        if self._spec_pool is None:
-            self._spec_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="spec")
-        return self._spec_pool
-
     def reset_tracker(self):
         """Resets tracker state to prevent ID bleed and optical flow/resolution mismatch between videos."""
         for det in [getattr(self, "detector", None), *list(getattr(self, "_spec_models", {}).values())]:
@@ -2728,7 +2722,7 @@ class SemanticVideoDataLake:
             h, w, _ = frame.shape
 
             # 1. Run YOLO11s + ByteTrack on Apple Silicon
-            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=0.22)
+            results = self.detector.track(frame, persist=True, tracker="bytetrack.yaml", verbose=False, conf=_tuning.get("detector", "primary_conf"))
             detected_any = False
 
             if results and results[0].boxes is not None and len(results[0].boxes) > 0:
@@ -2754,7 +2748,7 @@ class SemanticVideoDataLake:
             # 2. Specialized Fire / Smoke Hazard Detection
             if enable_hazards and getattr(self, "hazard_detector", None) is not None:
                 try:
-                    h_res = self.hazard_detector(frame, verbose=False, conf=0.20)[0]
+                    h_res = self.hazard_detector(frame, verbose=False, conf=_tuning.get("detector", "hazard_conf"))[0]
                     if h_res.boxes is not None and len(h_res.boxes) > 0:
                         for b in h_res.boxes:
                             detected_any = True
@@ -2763,7 +2757,7 @@ class SemanticVideoDataLake:
                             xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
                             x1, y1, x2, y2 = xyxy
                             self._update_tracklet(
-                                tracklets, 50000 + int(b.cls[0]), camera_id, cls_name, ts, frame, (x1, y1, x2, y2), video_path
+                                tracklets, _tuning.spec_id_range("hazard")[0] + int(b.cls[0]), camera_id, cls_name, ts, frame, (x1, y1, x2, y2), video_path
                             )
                 except Exception as e:
                     logger.warning(f"Hazard detection frame error: {e}")
@@ -2972,9 +2966,6 @@ class SemanticVideoDataLake:
             optimal_imgsz = 640
 
         step = max(1, int(round(video_fps / sample_fps)))
-        # Specialist models (fire/weapon/pose/ppe) run at ~specialist_fps (default 1.5) instead of 2.5 fps
-        hazard_subsample_step = max(1, int(round(sample_fps / max(0.1, float(specialist_fps or self.specialist_fps)))))
-
         # Model Hub Configuration
         if enabled_detectors is None:
             enabled_detectors = {
@@ -3009,11 +3000,15 @@ class SemanticVideoDataLake:
             "gunshot": bool(enabled_detectors.get("gunshot", True)),
             "intrusion": bool(enabled_detectors.get("intrusion", True)),
         }
+        spec_names = [n for n in self.SPECIALISTS if enabled_detectors.get(n)]
+        enabled_detectors = {**enabled_detectors, **{n: False for n in self.SPECIALISTS}}
         active_detectors_list = [k for k, v in enabled_detectors.items() if v]
         # motion gate (detectors/motion_gate.py): skip the object detector on static frames; skipped frames carry the
         # previous boxes forward (timeline/hits keep counting, no new crops). Specialist-due frames always run.
         gate = _mg.MotionGate() if (_mg.enabled() and enabled_detectors.get("objects")) else None
-        spec_on = any(enabled_detectors.get(n) for n in ("hazard", "weapon", "pose", "ppe"))
+        # Specialists (hazard / weapon / pose / ppe / pets) have ONE implementation, ingest_specialists: it associates their detections with the
+        # stored person rows and never lets a person-only or attribute model create objects of its own. This call runs only the primary pass and hands
+        # the requested specialists to it afterwards (see the end of this method).
         carry_state = {"last": [], "skipped": 0}
         fight_cache: dict = {}
         fight_gate = _fight.FightGate(energy_thr=float(_cfg.env("VITASENSE_FIGHT_ENERGY", 6.0))) if str(_cfg.env("VITASENSE_FIGHT_GATE", "1")) != "0" else None
@@ -3023,14 +3018,6 @@ class SemanticVideoDataLake:
         tracklets = {}
         spatial_active_tracks = {}
         next_spatial_id = 1
-        hazard_active_tracks = {}
-        next_hazard_id = 50001
-        weapon_active_tracks = {}
-        next_weapon_id = 60001
-        pose_active_tracks = {}
-        next_pose_id = 70001
-        ppe_active_tracks = {}
-        next_ppe_id = 80001
 
         frame_idx = start_frame  # absolute frame index (fixes per-chunk timestamp/over-read bug)
         sampled_count = 0
@@ -3038,82 +3025,31 @@ class SemanticVideoDataLake:
         read_state = {"frame_idx": frame_idx, "sampled": 0}
 
         # ---- inference stage (runs in a dedicated thread; keeps the accelerator fed) ----
-        def _run_spec(name, det, frames, conf):
-            if not frames:
-                return []
-            with prof.t("m_" + name):
-                try:
-                    return det(frames, verbose=False, conf=conf, imgsz=optimal_imgsz)
-                except Exception as e:
-                    logger.warning(f"{name} detection error: {e}")
-                    return []
-
         def _infer(frames, tss, sidx, skipped=()):
             if not frames:
-                return {"frames": [], "ts": [], "objects": [], "spec": {}, "sel": {}, "skipped": list(skipped)}
-            hz = [i for i, s in enumerate(sidx) if s % hazard_subsample_step == 0]
-            if not hz:
-                hz = [0]
-            out = {"frames": frames, "ts": tss, "objects": [], "spec": {}, "sel": {}, "skipped": list(skipped)}
+                return {"frames": [], "ts": [], "objects": [], "skipped": list(skipped)}
+            out = {"frames": frames, "ts": tss, "objects": [], "skipped": list(skipped)}
             if enabled_detectors.get("objects", False) and getattr(self, "detector", None) is not None:
                 with prof.t("yolo_track"):
                     try:
                         out["objects"] = self.detector.track(
                             frames, persist=True, tracker="bytetrack.yaml", verbose=False,
-                            conf=0.22, imgsz=optimal_imgsz,
+                            conf=_tuning.get("detector", "primary_conf"), imgsz=optimal_imgsz,
                         )
                     except Exception as e:
                         logger.debug(f"Object tracking error in batch: {e}, falling back to direct detection")
                         try:
-                            out["objects"] = self.detector(frames, verbose=False, conf=0.22, imgsz=optimal_imgsz)
+                            out["objects"] = self.detector(frames, verbose=False, conf=_tuning.get("detector", "primary_conf"), imgsz=optimal_imgsz)
                         except Exception as e2:
                             logger.warning(f"Fallback object detection error: {e2}")
                             out["objects"] = []
-            objs = out["objects"]
-            # person gating for person-centric specialists: skip frames with no detected person
-            if len(objs) == len(frames) and self.detector is not None:
-                try:
-                    person_ids = [k for k, v in self.detector.names.items() if v == "person"]
-                    has_person = {}
-                    for i in hz:
-                        b = objs[i].boxes
-                        has_person[i] = bool(b is not None and len(b) > 0 and
-                                             any(int(c) in person_ids for c in b.cls.cpu().numpy()))
-                except Exception:
-                    has_person = {i: True for i in hz}
-            else:
-                has_person = {i: True for i in hz}
-            jobs = []
-            for name, attr, conf, gated in (
-                ("hazard", "hazard_detector", 0.18, False),
-                ("weapon", "weapon_detector", 0.20, self.gate_weapon),
-                ("pose", "pose_detector", 0.25, self.gate_person),
-                ("ppe", "ppe_detector", 0.20, self.gate_person),
-            ):
-                if not enabled_detectors.get(name, False):
-                    continue  # never touch (= lazily load) a specialist that is not enabled
-                det = getattr(self, attr, None)
-                if det is None:
-                    continue
-                sel = [i for i in hz if (not gated or has_person.get(i, True))]
-                out["sel"][name] = ([frames[i] for i in sel], [tss[i] for i in sel])
-                jobs.append((name, det, out["sel"][name][0], conf))
-            if jobs:
-                if self.spec_threads > 1 and len(jobs) > 1:
-                    pool = self._get_spec_pool()
-                    futs = {n: pool.submit(_run_spec, n, d, f, c) for n, d, f, c in jobs}
-                    out["spec"] = {n: fu.result() for n, fu in futs.items()}
-                else:
-                    out["spec"] = {n: _run_spec(n, d, f, c) for n, d, f, c in jobs}
             return out
 
         def _post_batch(pb):
-            nonlocal next_spatial_id, next_hazard_id, next_weapon_id, next_pose_id, next_ppe_id
+            nonlocal next_spatial_id
             batch_frames = pb["frames"]
             batch_timestamps = pb["ts"]
             results = pb["objects"]
-            fut_res = pb["spec"]
-            sel = pb["sel"]
             active_by_ts = {}
             pend_skip = sorted(pb.get("skipped") or ())
 
@@ -3279,300 +3215,6 @@ class SemanticVideoDataLake:
 
             _carry(None)
 
-            # 2. Specialized Fire, Smoke & Explosion Hazard Detection
-            h_results = []
-            h_results = fut_res.get("hazard", [])
-
-            for h_res, ts, frm in zip(h_results, sel.get('hazard', ([], []))[1], sel.get('hazard', ([], []))[0]):
-                if h_res.boxes is not None and len(h_res.boxes) > 0:
-                    for b in h_res.boxes:
-                        raw_cls = self.hazard_detector.names[int(b.cls[0])]
-                        cls_name = str(raw_cls).lower().strip()
-                        if "smoke" in cls_name:
-                            cls_name = "smoke"
-                        elif "fire" in cls_name or "flame" in cls_name:
-                            cls_name = "fire"
-                        else:
-                            cls_name = "fire"
-
-                        xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
-                        x1, y1, x2, y2 = xyxy
-
-                        # Spatial & temporal continuity association for hazard plumes
-                        matched_tid = None
-                        best_match_iou = 0.0
-                        for tid, trk in list(hazard_active_tracks.items()):
-                            if ts - trk["last_ts"] <= 3.0:
-                                b1 = xyxy
-                                b2 = trk["last_box"]
-                                xA = max(b1[0], b2[0])
-                                yA = max(b1[1], b2[1])
-                                xB = min(b1[2], b2[2])
-                                yB = min(b1[3], b2[3])
-                                inter = max(0, xB - xA) * max(0, yB - yA)
-                                area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
-                                area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
-                                v_iou = inter / max(1, area1 + area2 - inter)
-                                if v_iou > 0.10 and v_iou > best_match_iou:
-                                    best_match_iou = v_iou
-                                    matched_tid = tid
-
-                        _hconf = float(b.conf[0])
-                        if not _stitch.hysteresis_ok(0.18, _hconf, matched_tid is not None):
-                            continue  # weak detection that cannot open (or continue) an event
-                        if matched_tid is None:
-                            matched_tid = next_hazard_id
-                            next_hazard_id += 1
-
-                        hazard_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
-                        self._update_tracklet(
-                            tracklets, matched_tid, camera_id, cls_name, ts, frm, (x1, y1, x2, y2), video_path,
-                            conf=_hconf,
-                        )
-                        tracklets[matched_tid]["event_tag"] = "hazard"
-
-            # 3. Specialized CCTV Weapon & Threat Detection
-            w_results = []
-            w_results = fut_res.get("weapon", [])
-
-            for w_res, ts, frm in zip(w_results, sel.get('weapon', ([], []))[1], sel.get('weapon', ([], []))[0]):
-                if w_res.boxes is not None and len(w_res.boxes) > 0:
-                    for b in w_res.boxes:
-                        cls_id = int(b.cls[0])
-                        raw_cls = self.weapon_detector.names[cls_id]
-                        conf = float(b.conf[0])
-                        xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
-                        cls_str = str(raw_cls).lower()
-
-                        if cls_str == "weapon" or cls_id == 1 or "weapon" in cls_str:
-                            active_tracks = active_by_ts.get(ts, [])
-                            matched_tid = None
-
-                            best_overlap = 0.0
-                            for tid, c_name, c_box in active_tracks:
-                                if c_name == "person":
-                                    xA = max(xyxy[0], c_box[0])
-                                    yA = max(xyxy[1], c_box[1])
-                                    xB = min(xyxy[2], c_box[2])
-                                    yB = min(xyxy[3], c_box[3])
-                                    inter = max(0, xB - xA) * max(0, yB - yA)
-                                    w_area = max(1, (xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]))
-                                    overlap = inter / w_area
-                                    if overlap > best_overlap:
-                                        best_overlap = overlap
-                                        matched_tid = tid
-
-                            if matched_tid is None:
-                                w_cx = (xyxy[0] + xyxy[2]) / 2.0
-                                w_cy = (xyxy[1] + xyxy[3]) / 2.0
-                                min_dist = float("inf")
-                                for tid, c_name, c_box in active_tracks:
-                                    if c_name == "person":
-                                        p_cx = (c_box[0] + c_box[2]) / 2.0
-                                        p_cy = (c_box[1] + c_box[3]) / 2.0
-                                        dist = np.hypot(w_cx - p_cx, w_cy - p_cy)
-                                        p_diag = np.hypot(c_box[2] - c_box[0], c_box[3] - c_box[1])
-                                        if dist < p_diag * 0.85 and dist < min_dist:
-                                            min_dist = dist
-                                            matched_tid = tid
-
-                            if matched_tid is None:
-                                best_iou = 0.0
-                                for tid, trk in list(weapon_active_tracks.items()):
-                                    if ts - trk["last_ts"] <= 3.0:
-                                        b1 = xyxy
-                                        b2 = trk["last_box"]
-                                        xA = max(b1[0], b2[0])
-                                        yA = max(b1[1], b2[1])
-                                        xB = min(b1[2], b2[2])
-                                        yB = min(b1[3], b2[3])
-                                        inter = max(0, xB - xA) * max(0, yB - yA)
-                                        area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
-                                        area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
-                                        v_iou = inter / max(1, area1 + area2 - inter)
-                                        if v_iou > 0.10 and v_iou > best_iou:
-                                            best_iou = v_iou
-                                            matched_tid = tid
-
-                                if matched_tid is None:
-                                    matched_tid = next_weapon_id
-                                    next_weapon_id += 1
-
-                                weapon_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
-                                self._update_tracklet(
-                                    tracklets, matched_tid, camera_id, "weapon", ts, frm, tuple(xyxy), video_path
-                                )
-
-                            if matched_tid in tracklets:
-                                tracklets[matched_tid]["threat_tag"] = "weapon"
-                                tracklets[matched_tid]["threat_conf"] = max(
-                                    tracklets[matched_tid].get("threat_conf", 0.0), round(conf, 2)
-                                )
-
-            # 4. Specialized Human Pose & Fall Detection (17 keypoints)
-            p_results = []
-            p_results = fut_res.get("pose", [])
-
-            for p_res, ts, frm in zip(p_results, sel.get('pose', ([], []))[1], sel.get('pose', ([], []))[0]):
-                if p_res.keypoints is not None and len(p_res.keypoints) > 0:
-                    kpts_list = p_res.keypoints.data.cpu().numpy()
-                    boxes_list = (
-                        p_res.boxes.xyxy.cpu().numpy().astype(int)
-                        if p_res.boxes is not None and len(p_res.boxes) > 0
-                        else [None] * len(kpts_list)
-                    )
-
-                    for i, kpts in enumerate(kpts_list):
-                        nose = kpts[0]
-                        l_hip, r_hip = kpts[11], kpts[12]
-                        mid_hip = (l_hip[:2] + r_hip[:2]) / 2.0
-                        vert_disp = abs(mid_hip[1] - nose[1])
-                        horiz_disp = abs(mid_hip[0] - nose[0])
-
-                        is_fall = bool(horiz_disp > vert_disp * 1.15 or vert_disp < 30.0)
-
-                        p_box = boxes_list[i] if i < len(boxes_list) else None
-                        active_tracks = active_by_ts.get(ts, [])
-                        matched_tid = None
-
-                        if p_box is not None:
-                            best_iou = 0.0
-                            for tid, c_name, c_box in active_tracks:
-                                if c_name == "person":
-                                    xA = max(p_box[0], c_box[0])
-                                    yA = max(p_box[1], c_box[1])
-                                    xB = min(p_box[2], c_box[2])
-                                    yB = min(p_box[3], c_box[3])
-                                    inter = max(0, xB - xA) * max(0, yB - yA)
-                                    area1 = (p_box[2] - p_box[0]) * (p_box[3] - p_box[1])
-                                    area2 = (c_box[2] - c_box[0]) * (c_box[3] - c_box[1])
-                                    v_iou = inter / max(1, area1 + area2 - inter)
-                                    if v_iou > 0.15 and v_iou > best_iou:
-                                        best_iou = v_iou
-                                        matched_tid = tid
-
-                        if matched_tid is None and p_box is not None:
-                            best_iou = 0.0
-                            for tid, trk in list(pose_active_tracks.items()):
-                                if ts - trk["last_ts"] <= 3.0:
-                                    b1 = p_box
-                                    b2 = trk["last_box"]
-                                    xA = max(b1[0], b2[0])
-                                    yA = max(b1[1], b2[1])
-                                    xB = min(b1[2], b2[2])
-                                    yB = min(b1[3], b2[3])
-                                    inter = max(0, xB - xA) * max(0, yB - yA)
-                                    area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
-                                    area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
-                                    v_iou = inter / max(1, area1 + area2 - inter)
-                                    if v_iou > 0.15 and v_iou > best_iou:
-                                        best_iou = v_iou
-                                        matched_tid = tid
-
-                            if matched_tid is None:
-                                matched_tid = next_pose_id
-                                next_pose_id += 1
-
-                            pose_active_tracks[matched_tid] = {"last_box": p_box, "last_ts": ts}
-                            self._update_tracklet(
-                                tracklets, matched_tid, camera_id, "person", ts, frm, tuple(p_box), video_path
-                            )
-
-                        if matched_tid in tracklets:
-                            if is_fall:
-                                tracklets[matched_tid]["pose_tag"] = "fall_detected"
-                                cp = tracklets[matched_tid].get("crop_path")
-                                is_f = False
-                                if cp and os.path.exists(cp):
-                                    img_c = cv2.imread(cp)
-                                    is_f, _, _ = self.verify_fight_crop(img_c)
-                                if is_f:
-                                    tracklets[matched_tid]["event_tag"] = "fight_alert"
-                                else:
-                                    tracklets[matched_tid]["event_tag"] = "fall_alert"
-                            elif tracklets[matched_tid].get("pose_tag") != "fall_detected":
-                                tracklets[matched_tid]["pose_tag"] = "upright"
-
-            # 5. Specialized PPE Safety Compliance Detection
-            ppe_results = []
-            ppe_results = fut_res.get("ppe", [])
-
-            for ppe_res, ts, frm in zip(ppe_results, sel.get('ppe', ([], []))[1], sel.get('ppe', ([], []))[0]):
-                if ppe_res.boxes is not None and len(ppe_res.boxes) > 0:
-                    for b in ppe_res.boxes:
-                        cls_id = int(b.cls[0])
-                        cls_name = self.ppe_detector.names[cls_id]
-                        xyxy = [int(v) for v in b.xyxy[0].cpu().numpy()]
-                        ppe_item = str(cls_name).lower().strip()
-
-                        active_tracks = active_by_ts.get(ts, [])
-                        matched_tid = None
-
-                        best_overlap = 0.0
-                        for tid, c_name, c_box in active_tracks:
-                            if c_name == "person":
-                                xA = max(xyxy[0], c_box[0])
-                                yA = max(xyxy[1], c_box[1])
-                                xB = min(xyxy[2], c_box[2])
-                                yB = min(xyxy[3], c_box[3])
-                                inter = max(0, xB - xA) * max(0, yB - yA)
-                                item_area = max(1, (xyxy[2] - xyxy[0]) * (xyxy[3] - xyxy[1]))
-                                overlap = inter / item_area
-                                if overlap > 0.15 and overlap > best_overlap:
-                                    best_overlap = overlap
-                                    matched_tid = tid
-
-                        if matched_tid is None:
-                            item_cx = (xyxy[0] + xyxy[2]) / 2.0
-                            item_cy = (xyxy[1] + xyxy[3]) / 2.0
-                            min_dist = float("inf")
-                            for tid, c_name, c_box in active_tracks:
-                                if c_name == "person":
-                                    p_cx = (c_box[0] + c_box[2]) / 2.0
-                                    p_cy = (c_box[1] + c_box[3]) / 2.0
-                                    dist = np.hypot(item_cx - p_cx, item_cy - p_cy)
-                                    p_diag = np.hypot(c_box[2] - c_box[0], c_box[3] - c_box[1])
-                                    if dist < p_diag * 0.75 and dist < min_dist:
-                                        min_dist = dist
-                                        matched_tid = tid
-
-                        if matched_tid is None:
-                            best_iou = 0.0
-                            for tid, trk in list(ppe_active_tracks.items()):
-                                if ts - trk["last_ts"] <= 3.0:
-                                    b1 = xyxy
-                                    b2 = trk["last_box"]
-                                    xA = max(b1[0], b2[0])
-                                    yA = max(b1[1], b2[1])
-                                    xB = min(b1[2], b2[2])
-                                    yB = min(b1[3], b2[3])
-                                    inter = max(0, xB - xA) * max(0, yB - yA)
-                                    area1 = (b1[2] - b1[0]) * (b1[3] - b1[1])
-                                    area2 = (b2[2] - b2[0]) * (b2[3] - b2[1])
-                                    v_iou = inter / max(1, area1 + area2 - inter)
-                                    if v_iou > 0.10 and v_iou > best_iou:
-                                        best_iou = v_iou
-                                        matched_tid = tid
-
-                            if matched_tid is None:
-                                matched_tid = next_ppe_id
-                                next_ppe_id += 1
-
-                            ppe_active_tracks[matched_tid] = {"last_box": xyxy, "last_ts": ts}
-                            self._update_tracklet(
-                                tracklets, matched_tid, camera_id, ppe_item, ts, frm, tuple(xyxy), video_path
-                            )
-
-                        if matched_tid in tracklets:
-                            existing_ppe = tracklets[matched_tid].get("ppe_tag", "")
-                            if existing_ppe:
-                                items = set(existing_ppe.split(", "))
-                                items.add(ppe_item)
-                                tracklets[matched_tid]["ppe_tag"] = ", ".join(sorted(items))
-                            else:
-                                tracklets[matched_tid]["ppe_tag"] = ppe_item
-                            tracklets[matched_tid]["ppe_verified"] = True
-
         import queue as _q
         q_in = _q.Queue(maxsize=3)
         q_out = _q.Queue(maxsize=2)
@@ -3602,7 +3244,7 @@ class SemanticVideoDataLake:
                     if not ret:
                         break
                     ts_f = round(fi / video_fps, 2)
-                    if gate is not None and not gate.update(frame, ts_f, force=spec_on and sc % hazard_subsample_step == 0):
+                    if gate is not None and not gate.update(frame, ts_f):
                         bk.append(ts_f)
                         sc += 1
                         fi += 1
@@ -3731,6 +3373,9 @@ class SemanticVideoDataLake:
                 self.finalize_ingest(optimize=not stream_mode)
             except Exception as e:
                 logger.warning(f"finalize_ingest failed: {e}")
+            if spec_names:      # requested specialists: the single implementation, over the range this call ingested
+                self.ingest_specialists(video_path, spec_names, camera_id=camera_id, sample_fps=sample_fps, specialist_fps=specialist_fps,
+                                        start_sec=start_sec, max_duration_sec=max_duration_sec)
         elapsed_sec = max(0.001, time.perf_counter() - start_time)
         sampled_frames = sampled_count
         ingest_fps = round(sampled_frames / elapsed_sec, 1)
@@ -3868,6 +3513,9 @@ class SemanticVideoDataLake:
                 self._videos_memo = None
             if is_last:  # before yield: consumers may stop iterating at the last chunk
                 self.stitch_video(video_path)  # chunk-edge continuation, re-link, min-evidence (stitch.py)
+                spec_ran = [n for n in self.SPECIALISTS if n in ran]
+                if spec_ran:   # one specialist pass over the whole video on the stitched primary rows (same code as the secondary stage)
+                    self.ingest_specialists(video_path, spec_ran, camera_id=camera_id, sample_fps=sample_fps)
                 self._set_stage(vid, primary=True, primary_done_sec=current_t, add_secondary=sorted(ran))
                 try:
                     self.finalize_ingest(optimize=True)
@@ -3954,7 +3602,7 @@ class SemanticVideoDataLake:
             crop = frame[y1:y2, x1:x2]
             if crop.size == 0 or self.detector is None:
                 return False
-            res = self.detector(crop, verbose=False, conf=0.25, imgsz=320)[0]
+            res = self.detector(crop, verbose=False, conf=_tuning.get("detector", "crop_conf"), imgsz=320)[0]
             names = self.detector.names
             best = {"animal": 0.0, "person": 0.0}
             cx, cy = (pb[0] + pb[2]) / 2.0 - x1, (pb[1] + pb[3]) / 2.0 - y1
@@ -3966,14 +3614,14 @@ class SemanticVideoDataLake:
                 k = "person" if c == "person" else "animal" if c in _labels.ANIMAL_CLASSES else None
                 if k:
                     best[k] = max(best[k], float(b.conf[0]))
-            return best["person"] >= _labels.POSE_ORPHAN_PERSON_CONF and best["person"] > best["animal"]
+            return best["person"] >= _labels.pose_orphan_person_conf() and best["person"] > best["animal"]
         except Exception as e:
             logger.warning(f"pose orphan primary check failed: {e}")
             return False
 
     def ingest_specialists(self, video_path: str, names, camera_id: str = "CAM_01", sample_fps: int = 5,
                            specialist_fps: float = None, batch_size: int = 8, window_sec: float = 60.0,
-                           progress_cb=None) -> dict:
+                           progress_cb=None, start_sec: float = 0.0, max_duration_sec: float = None) -> dict:
         """Run ONLY the requested specialist models (subset of hazard/weapon/pose/ppe) over a video that already
         has primary rows. Detections are associated with the stored person tracklets (tags updated in place) or
         become new tracklet rows (fire/smoke, weapon, orphan pose/ppe) with CLIP vectors. Re-running is safe:
@@ -3993,23 +3641,32 @@ class SemanticVideoDataLake:
         mx = max(W, H)
         imgsz = 320 if mx <= 360 else 384 if mx <= 480 else 512 if mx <= 720 else 640
         # small animals (a cat lying on the ground is ~55 px on 1080p) vanish at the 640 px input: the pets pass reads the source at up to 1280
-        imgsz_by = {"pets": min(_cfg.PETS_IMGSZ, max(imgsz, int(math.ceil(mx / 32.0)) * 32))}
+        imgsz_by = {"pets": min(int(_tuning.get("pets", "imgsz")), max(imgsz, int(math.ceil(mx / 32.0)) * 32))}
         step = max(1, int(round(vfps / max(0.1, float(specialist_fps or self.specialist_fps)))))
         vid = make_video_id(video_path)
         index = self._stored_person_index(video_path)
         animal_index = self._stored_person_index(video_path, tuple(_labels.ANIMAL_CLASSES)) if ("pose" in names or "pets" in names) else []
-        confs = {"hazard": 0.18, "weapon": 0.20, "pose": 0.25, "ppe": 0.20, "pets": 0.20}
-        act_tracks = {n: {} for n in ("hazard", "weapon", "pose", "ppe", "pets")}
-        next_id = {"hazard": 50001, "weapon": 60001, "pose": 70001, "ppe": 80001, "pets": 90001}
+        tune_spec = _tuning.section("specialists")
+        tune_pets = _tuning.section("pets")
+        confs = {**tune_spec["conf"], "pets": float(tune_pets["conf"])}
+        act_tracks = {n: {} for n in tune_spec["id_base"]}
+        next_id = {n: int(v) for n, v in tune_spec["id_base"].items()}
+        assoc_iou = tune_spec["assoc_iou"]
+        track_gap = float(tune_spec["track_gap_sec"])
+        cover = tune_spec["person_cover"]
         pending: dict = {}          # (track_id,start_ts) -> {field: value} tag updates on stored person rows
         tracklets: dict = {}
         stats = {"new_rows": 0, "tagged_rows": 0}
-        win_end = window_sec
+        start_frame = max(0, int(round(float(start_sec or 0.0) * vfps)))
+        end_frame = min(total_frames, start_frame + int(round(max_duration_sec * vfps))) if max_duration_sec else total_frames
+        if start_frame > 0:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
+        win_end = float(start_sec or 0.0) + window_sec
 
         def orphan_track(name, xyxy, ts, iou_thr, conf=None):
             best, bt = 0.0, None
             for tid, trk in act_tracks[name].items():
-                if ts - trk["last_ts"] <= 3.0:
+                if ts - trk["last_ts"] <= track_gap:
                     v = self._box_iou(xyxy, trk["last_box"])
                     if v > iou_thr and v > best:
                         best, bt = v, tid
@@ -4055,7 +3712,7 @@ class SemanticVideoDataLake:
             for name in names:
                 det = self.get_specialist(name)
                 try:
-                    extra = {"classes": _labels.PETS_COCO_IDS} if name == "pets" else {}
+                    extra = {"classes": _labels.pets_coco_ids()} if name == "pets" else {}
                     res = det(frames, verbose=False, conf=confs[name], imgsz=imgsz_by.get(name, imgsz), **extra)
                 except Exception as e:
                     logger.warning(f"{name} detection error: {e}")
@@ -4074,7 +3731,7 @@ class SemanticVideoDataLake:
                             pb = [float(v) for v in bl[i]] if i < len(bl) and bl[i] is not None else None
                             if pb is None:
                                 continue
-                            bk, bi = None, 0.15
+                            bk, bi = None, float(assoc_iou["pose_person"])
                             for key, _c, cb in persons:
                                 v = self._box_iou(pb, cb)
                                 if v > bi:
@@ -4089,7 +3746,7 @@ class SemanticVideoDataLake:
                                 # contradict what the primary detector says about that object (a dog on all fours is a pose "person").
                                 if not self._pose_box_is_person(pb, frm, ts, animal_index, W, H):
                                     continue
-                                tid = orphan_track("pose", pb, ts, 0.15)
+                                tid = orphan_track("pose", pb, ts, float(assoc_iou["pose"]))
                                 self._update_tracklet(tracklets, tid, camera_id, "person", ts, frm, tuple(int(v) for v in pb), video_path)
                                 t = tracklets[tid]
                                 if fall:
@@ -4106,7 +3763,7 @@ class SemanticVideoDataLake:
                         conf = float(b.conf[0])
                         if name == "hazard":
                             cn = "smoke" if "smoke" in raw else "fire"
-                            tid = orphan_track("hazard", xyxy, ts, 0.10, conf)
+                            tid = orphan_track("hazard", xyxy, ts, float(assoc_iou["hazard"]), conf)
                             if tid is None:
                                 continue
                             self._update_tracklet(tracklets, tid, camera_id, cn, ts, frm, tuple(xyxy), video_path, conf=conf)
@@ -4116,7 +3773,7 @@ class SemanticVideoDataLake:
                                 continue
                             # A weapon is carried: it is an attribute of a person, never an object of its own. No stored person -> no row
                             # (scenario 27 judges weapons with its own person-anchored detector, scenarios/weapon_hr.py / candidates.py).
-                            bk = person_match_cover(xyxy, persons, 0.0, 0.85)
+                            bk = person_match_cover(xyxy, persons, *cover["weapon"])
                             if bk is not None:
                                 upd(bk, threat_tag="weapon")
                         elif name == "pets":
@@ -4124,25 +3781,27 @@ class SemanticVideoDataLake:
                                 continue
                             # An animal the primary pass already tracks needs nothing more (and a dog the model calls a cat at high
                             # resolution must not become a second, contradicting object): only animals NO stored row owns are added.
-                            if any(self._box_iou(xyxy, ab) >= 0.3 or self._box_cover(xyxy, ab) >= 0.6
+                            if any(self._box_iou(xyxy, ab) >= float(tune_pets["owned_iou"]) or self._box_cover(xyxy, ab) >= float(tune_pets["owned_cover"])
                                    for _k, _c, ab in self._active_persons(animal_index, ts, W, H)):
                                 continue
-                            tid = orphan_track("pets", xyxy, ts, 0.3, conf)
+                            tid = orphan_track("pets", xyxy, ts, float(tune_pets["assoc_iou"]), conf)
                             if tid is None:
                                 continue
                             self._update_tracklet(tracklets, tid, camera_id, raw, ts, frm, tuple(xyxy), video_path, conf=conf)
                         elif name == "ppe":
                             # Gloves / helmet / vest / shoes are worn: an attribute of a stored person, never an object of its own
                             # (a PPE model fires on paws, lamps and bags; without a person there is nothing to wear it).
-                            bk = person_match_cover(xyxy, persons, 0.15, 0.75)
+                            bk = person_match_cover(xyxy, persons, *cover["ppe"])
                             if bk is not None:
                                 upd(bk, ppe_tag=raw)
 
         def flush():
             nonlocal tracklets
-            for tid in [k for k, t in tracklets.items() if 70000 <= k < 80000 and len(t.get("timeline") or ()) < _labels.POSE_ORPHAN_MIN_HITS]:
+            plo, phi = _tuning.spec_id_range("pose")
+            for tid in [k for k, t in tracklets.items() if plo <= k < phi and len(t.get("timeline") or ()) < _labels.pose_orphan_min_hits()]:
                 del tracklets[tid]      # pose-only person seen in < 3 samples: no evidence (they bypass the detector-conf floor, _keep_tracklet)
-            for tid in [k for k, t in tracklets.items() if 90000 <= k < 100000
+            alo, ahi = _tuning.spec_id_range("pets")
+            for tid in [k for k, t in tracklets.items() if alo <= k < ahi
                         and not _labels.pet_orphan_ok(len(t.get("timeline") or ()), float(t.get("max_conf") or 0.0))]:
                 del tracklets[tid]      # animal the primary pass missed, seen in < 3 samples or never confidently: one-frame noise
             if tracklets:
@@ -4153,8 +3812,8 @@ class SemanticVideoDataLake:
                 tracklets = {}
 
         try:
-            fi, fb, ft = 0, [], []
-            while fi < total_frames:
+            fi, fb, ft = start_frame, [], []
+            while fi < end_frame:
                 if fi % step != 0:
                     if not cap.grab():
                         break
@@ -4321,10 +3980,7 @@ class SemanticVideoDataLake:
         self._search_cache.clear()
         self._event_index = None
 
-    HANDHELD_CLASSES = {
-        "cell phone", "remote", "mouse", "toothbrush", "hair drier",
-        "fork", "knife", "spoon", "scissors", "toaster", "book"
-    }
+    HANDHELD_CLASSES = _taxonomy.group("handheld")          # lake/taxonomy.json
 
     def start_post_detectors(self, video_path: str, enabled_detectors: dict = None) -> dict:
         """Start the whole-file audio (gunshot) and night-intrusion detectors in background threads
@@ -4442,8 +4098,8 @@ class SemanticVideoDataLake:
         # class beats the YOLO class, the runner-up and the background prompts by twice the margin.
         w, h = t.get("frame_size", (768, 432))
         area_ratio = t.get("max_area", 0) / max(1, w * h)
-        FIRE_FALSE_CLASSES = {"vase", "fire hydrant", "cup", "bowl", "potted plant", "moving_object", "toilet", "traffic light"}
-        ROAD_FALSE_CLASSES = {"suitcase", "bench", "chair", "bed", "couch", "toilet", "umbrella"}
+        FIRE_FALSE_CLASSES = _taxonomy.group("fire_false")
+        ROAD_FALSE_CLASSES = _taxonomy.group("road_false")
         allowed = None
         if dominant_cls in self.HANDHELD_CLASSES and area_ratio > 0.03:
             allowed = {c for c in self.target_classes if c not in self.HANDHELD_CLASSES and c != "moving_object"}

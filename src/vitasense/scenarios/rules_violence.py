@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
+from vitasense import tuning as _tuning
 from ..lake import fight as F
 from . import candidates as C
 from . import fight_clip as FC
@@ -212,10 +213,16 @@ DEFAULTS = {
 
 
 # Fused fight point (cfg fuse_clip): window score = W_POSE * pose-model probability + (1 - W_POSE) * CLIP zero-shot fight probability (fight_clip.py).
-# Fixed 50/50 weights, no fitting. hi/lo were chosen on the SCVD TRAIN split only, as the highest-recall point with <= ~5% of normal clips flagged
-# (hi 0.65: train 49/99 fights, 8/200 normal flagged; held-out SCVD test 6/12 and 0/46 -- clip-level, 6-10 s clips, see evals/validation/30.md).
-FUSED = dict(hi=0.65, lo=0.49, gap=2.0, smooth=3, min_len=2.0, max_len=20.0, pad=0.5)
-W_POSE = 0.5
+# Fixed 50/50 weights, no fitting. Values and provenance live in vitasense/tuning.json ("fight_fused"); see evals/validation/30.md.
+def fused_decode() -> dict:
+    """Decoder settings of the fused fight point (vitasense/tuning.json "fight_fused"; provenance there)."""
+    d = _tuning.section("fight_fused")
+    d.pop("w_pose")
+    return d
+
+
+def w_pose() -> float:
+    return float(_tuning.get("fight_fused", "w_pose"))
 
 
 def fused_probs(obs, cfg: dict | None = None, model: TreeModel | None = None):
@@ -225,7 +232,8 @@ def fused_probs(obs, cfg: dict | None = None, model: TreeModel | None = None):
         return ts, p
     ct, cs = FC.series(obs.video_path, cache_dir=(cfg or {}).get("clip_cache"))
     c = FC.at(np.asarray(ts) + WIN / 2.0, ct, cs, half=WIN / 2.0)
-    return ts, W_POSE * np.asarray(p) + (1.0 - W_POSE) * c
+    w = w_pose()
+    return ts, w * np.asarray(p) + (1.0 - w) * c
 
 
 def window_probs(obs, cfg: dict | None = None, model: TreeModel | None = None):
@@ -254,7 +262,8 @@ def _events(obs, cfg, sid, tier: str):
     fuse = tier == "fight" and bool(cfg.get("fuse_clip"))
     dec = {**DEFAULTS[tier], **model.d.get("decode", {}).get(tier, {}), **{k: cfg[k] for k in DEFAULTS[tier] if k in cfg}}
     if fuse:
-        dec = {**FUSED, **{k: cfg[k] for k in FUSED if k in cfg}}
+        base = fused_decode()
+        dec = {**base, **{k: cfg[k] for k in base if k in cfg}}
     ts, p = (fused_probs if fuse else window_probs)(obs, cfg, model)
     if not len(ts):
         return []

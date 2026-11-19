@@ -2,7 +2,7 @@
 
 VitaSense is a local CCTV analytics tool. It ingests video files, indexes every tracked object into a searchable store, and turns *validated* rule-based detectors plus a lightweight CLIP verifier into alerts. There is no VLM and no MLX in the pipeline. Everything runs on one Apple Silicon Mac (target: M1, 8 GB unified memory). No video, face or audio leaves the machine.
 
-> **Naming.** The product is VitaSense. The Python package is `vitasense` (`src/vitasense/`) and the environment variables are `VITASENSE_*`. The old `BLUE_*` variables are still read through a compatibility shim in `src/vitasense/__init__.py` (one release). `LAKE_SPECIALIST_FPS`, `LAKE_GATE_*` and `LAKE_SPEC_THREADS` keep their `LAKE_` names. The old package name `blue_lakehouse` no longer exists.
+> **Naming.** The product is VitaSense. The Python package is `vitasense` (`src/vitasense/`) and the environment variables are `VITASENSE_*`. The old `BLUE_*` variables are still read through a compatibility shim in `src/vitasense/__init__.py` (one release). `LAKE_SPECIALIST_FPS` keeps its `LAKE_` name. Thresholds, id blocks and prompts are in `src/vitasense/tuning.json` (override with `VITASENSE_TUNE__<section>__<key>=<json>`). The old package name `blue_lakehouse` no longer exists.
 
 The original MVP design document is kept in [Video_Lakehouse_MVP.md](Video_Lakehouse_MVP.md) (historical; superseded by the docs listed at the bottom of this page).
 
@@ -125,8 +125,6 @@ Measured in this project on an M1 8 GB (figures supplied from the project's benc
 | `VITASENSE_CLIP_MODEL`, `VITASENSE_CLIP_PRETRAINED` | `ViT-B-32`, `openai` | open_clip model and weights for ingest and the verifier |
 | `VITASENSE_YOLO_WEIGHTS` | `yolo11s.pt` | Lake detector weights (`LAKE_YOLO_WEIGHTS` is the older alias) |
 | `LAKE_SPECIALIST_FPS` | `1.5` | Specialist detector rate during ingest |
-| `LAKE_GATE_WEAPON` / `LAKE_GATE_PERSON` | `0` | `1` = gate the weapon specialist / the pose and PPE specialists on a person being detected in the frame |
-| `LAKE_SPEC_THREADS` | `0` | `>1` runs specialists in a thread pool of that size |
 | `VITASENSE_YOLO_DEVICE`, `VITASENSE_CLIP_DEVICE` | `mps` if available else `cpu` | Torch device for YOLO / CLIP (`LAKE_YOLO_DEVICE` / `LAKE_CLIP_DEVICE` older aliases) |
 | `VITASENSE_NO_POST` | `0` | `1` = skip the background audio-gunshot and night-intrusion pass |
 | `VITASENSE_INTRUSION_ALWAYS` | `0` | `1` = run the night-intrusion pass on well-lit video too (default skips it) |

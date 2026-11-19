@@ -23,9 +23,10 @@ from typing import Optional
 import numpy as np
 
 from vitasense import config as C
+from vitasense import tuning as _tuning
 from vitasense.lake.ids import make_event_id
 
-SPECIALIST_ID_MIN = 50000
+SPECIALIST_ID_MIN = _tuning.specialist_id_min()   # vitasense/tuning.json specialists.id_base
 SPECIALIST_CLASSES = {"fire", "smoke", "weapon", "knife", "gun", "pistol", "rifle", "explosion",
                       "helmet", "vest", "gloves", "mask", "goggles", "no_helmet", "no_vest", "hardhat",
                       "safety_vest", "boots", "glasses", "ear_protection"}

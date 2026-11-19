@@ -67,7 +67,7 @@ def test_non_person_non_animal_is_rejected():
 
 
 def test_weak_person_below_floor_is_rejected():
-    assert not _ok([_Box(CENTRE, 0, L.POSE_ORPHAN_PERSON_CONF - 0.05)])
+    assert not _ok([_Box(CENTRE, 0, L.pose_orphan_person_conf() - 0.05)])
 
 
 def test_animal_beating_person_is_rejected():

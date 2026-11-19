@@ -10,15 +10,21 @@ from __future__ import annotations
 import hashlib
 import os
 from functools import lru_cache
+
 from pathlib import Path
 
 import numpy as np
 
-FIGHT = ["a surveillance camera photo of people fighting", "a photo of people punching and kicking each other",
-         "a photo of a violent brawl between people"]
-CALM = ["a surveillance camera photo of people walking normally", "a photo of people standing and talking",
-        "a photo of an empty street or room", "a photo of people playing or dancing"]
-STEP = 1.0
+from vitasense import tuning as _tuning
+
+def prompts() -> tuple[list, list]:
+    """(fight prompts, calm prompts) -- vitasense/tuning.json "fight_clip"."""
+    t = _tuning.section("fight_clip")
+    return list(t["fight_prompts"]), list(t["calm_prompts"])
+
+
+def _step() -> float:
+    return float(_tuning.get("fight_clip", "step"))
 
 
 @lru_cache(maxsize=1)
@@ -30,7 +36,8 @@ def _model():
     m = m.to(dev).eval()
     tok = open_clip.get_tokenizer("ViT-B-32")
     with torch.no_grad():
-        t = m.encode_text(tok(FIGHT + CALM).to(dev))
+        fight, calm = prompts()
+        t = m.encode_text(tok(fight + calm).to(dev))
         t = t / t.norm(dim=-1, keepdim=True)
     return m, pre, t, dev
 
@@ -45,12 +52,13 @@ def _cache_path(video_path: str, step: float, cache_dir) -> Path | None:
     if not cache_dir:
         return None
     st = os.stat(video_path)
-    h = hashlib.md5(f"{os.path.abspath(video_path)}|{st.st_size}|{int(st.st_mtime)}|{step}".encode()).hexdigest()[:16]
+    h = hashlib.md5(f"{os.path.abspath(video_path)}|{st.st_size}|{int(st.st_mtime)}|{step}|{prompts()}".encode()).hexdigest()[:16]   # prompts are part of the key: editing them invalidates the cache
     return Path(cache_dir) / f"fightclip_{h}.npz"
 
 
-def series(video_path: str, step: float = STEP, cache_dir=None):
+def series(video_path: str, step: float | None = None, cache_dir=None):
     """(times, scores): fight-prompt probability of the frame at each `step` seconds (times are frame centres)."""
+    step = float(step or _step())
     cp = _cache_path(video_path, step, cache_dir)
     if cp is not None and cp.exists():
         z = np.load(cp)
@@ -59,6 +67,7 @@ def series(video_path: str, step: float = STEP, cache_dir=None):
     import torch
     from PIL import Image
     m, pre, T, dev = _model()
+    n_fight = len(prompts()[0])
     cap = cv2.VideoCapture(video_path)
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
@@ -81,7 +90,7 @@ def series(video_path: str, step: float = STEP, cache_dir=None):
         for k in range(0, len(ims), 32):
             e = m.encode_image(torch.stack(ims[k:k + 32]).to(dev))
             e = e / e.norm(dim=-1, keepdim=True)
-            out.append((100 * e @ T.T).softmax(-1)[:, :len(FIGHT)].sum(-1).cpu().numpy())
+            out.append((100 * e @ T.T).softmax(-1)[:, :n_fight].sum(-1).cpu().numpy())
     t, c = np.array(ts), np.concatenate(out)
     if cp is not None:
         cp.parent.mkdir(parents=True, exist_ok=True)

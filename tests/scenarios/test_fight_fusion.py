@@ -23,13 +23,13 @@ def test_fused_decoder_fires_where_the_pose_only_point_does_not():
     p = np.full(len(ts), 0.6)                    # pose model alone: below the shipped fight point (hi 0.85)
     fused = 0.5 * p + 0.5 * 0.95                 # CLIP agrees
     assert not RV.decode(ts, list(p), {**RV.DEFAULTS["fight"], "hi": 0.85, "lo": 0.595})
-    assert RV.decode(ts, list(fused), RV.FUSED)
+    assert RV.decode(ts, list(fused), RV.fused_decode())
 
 
 def test_fused_decoder_ignores_a_short_blip():
     ts = list(np.arange(0.0, 8.0, 0.5))
     f = np.full(len(ts), 0.2); f[6] = 0.9        # one window
-    assert not RV.decode(ts, list(f), RV.FUSED)
+    assert not RV.decode(ts, list(f), RV.fused_decode())
 
 
 def test_clip_at_uses_the_max_nearby():

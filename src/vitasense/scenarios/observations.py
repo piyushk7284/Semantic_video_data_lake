@@ -15,6 +15,9 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from vitasense import tuning as _tuning
+from vitasense.lake import taxonomy as _taxonomy
+
 import cv2
 import numpy as np
 
@@ -26,7 +29,7 @@ COCO_WEIGHTS = ["yolo11n.pt", "yolo11s.pt"]
 
 VEHICLES = {"car", "truck", "bus", "motorcycle", "bicycle"}
 BAGS = {"backpack", "handbag", "suitcase"}
-ANIMALS = {"dog", "cat", "bird", "horse", "sheep", "cow", "bear", "elephant", "zebra", "giraffe"}
+ANIMALS = _taxonomy.group("animals")
 
 
 @dataclass
@@ -248,28 +251,31 @@ ALL_PASSES = tuple(MODEL_SPECS)
 MODEL_SPECS.setdefault("weapon_hr", dict(special="weapon_hr"))
 # Fine-tuned firearm detector (single class 'gun', YOLO11n trained on the Gun Action dataset crops; scripts/train_gun.py). Not in ALL_PASSES: scenario 27 runs
 # it lazily on near-native frames (max side 1280, imgsz 960) via run_weapon_ft().
-WEAPON_FT = dict(weights="gun_yolo11n_ft.pt", conf=0.30, imgsz=960, max_side=1280)
+def _wft() -> dict:
+    """Fine-tuned gun detector settings (vitasense/tuning.json "weapon_ft")."""
+    return _tuning.section("weapon_ft")
 
 
 def weapon_ft_available() -> bool:
-    return (WEIGHTS / WEAPON_FT["weights"]).exists()
+    return (WEIGHTS / _wft()["weights"]).exists()
 
 
 def run_weapon_ft(obs, windows=None, max_seconds=None, fps=None):
     """Full-frame fine-tuned gun detector on near-native frames -> obs.dets['weapon_ft'] (cls 'gun')."""
     if "weapon_ft" in obs.done:
         return
-    m = _yolo(WEAPON_FT["weights"])
+    wft = _wft()
+    m = _yolo(wft["weights"])
     dev = _device()
     out = obs.dets.setdefault("weapon_ft", [])
-    for t, fr in iter_frames(obs.video_path, fps or max(obs.sample_fps, 2.0), windows, max_seconds, max_side=WEAPON_FT["max_side"]):
+    for t, fr in iter_frames(obs.video_path, fps or max(obs.sample_fps, 2.0), windows, max_seconds, max_side=wft["max_side"]):
         H, W = fr.shape[:2]
         try:
-            res = m.predict(fr, conf=WEAPON_FT["conf"], imgsz=WEAPON_FT["imgsz"], verbose=False, device=dev)[0]
+            res = m.predict(fr, conf=wft["conf"], imgsz=wft["imgsz"], verbose=False, device=dev)[0]
         except Exception as e:  # mps op gaps -> cpu
             logger.warning("weapon_ft failed on %s (%s); retry cpu", dev, e)
             dev = "cpu"
-            res = m.predict(fr, conf=WEAPON_FT["conf"], imgsz=WEAPON_FT["imgsz"], verbose=False, device="cpu")[0]
+            res = m.predict(fr, conf=wft["conf"], imgsz=wft["imgsz"], verbose=False, device="cpu")[0]
         out.extend(_boxes_from_result(res, res.names, t, W, H))
     obs.done.add("weapon_ft")
 

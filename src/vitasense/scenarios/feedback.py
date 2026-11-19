@@ -25,11 +25,14 @@ from pathlib import Path
 import numpy as np
 
 NAME = "feedback.json"
-NEG_SIM = 0.965     # cosine of event signatures at/above which a candidate is "the same false alarm again"
-POS_SIM = 0.96      # cosine at/above which a candidate resembles a confirmed event
-POS_STEP = 0.02     # verifier-threshold reduction per matching positive
-POS_MAX = 0.06      # ... at most this much in total
-THR_FLOOR = 0.15    # ... and never below this absolute threshold
+from vitasense import tuning as _tuning
+
+_T = _tuning.section("feedback")      # thresholds: vitasense/tuning.json
+NEG_SIM = _T["neg_sim"]   # cosine of event signatures at/above which a candidate is "the same false alarm again"
+POS_SIM = _T["pos_sim"]   # cosine at/above which a candidate resembles a confirmed event
+POS_STEP = _T["pos_step"]   # verifier-threshold reduction per matching positive
+POS_MAX = _T["pos_max"]   # ... at most this much in total
+THR_FLOOR = _T["thr_floor"]   # ... and never below this absolute threshold
 CAP = 30            # stored examples per (source, scenario, kind); the oldest are dropped first
 _LOCK = threading.Lock()
 

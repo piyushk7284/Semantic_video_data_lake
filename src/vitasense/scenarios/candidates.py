@@ -13,6 +13,8 @@ from collections import defaultdict
 import cv2
 import numpy as np
 
+from vitasense import tuning as _tuning
+from vitasense.lake import taxonomy as _taxonomy
 from .observations import (ANIMALS, BAGS, VEHICLES, Det, VideoObs, flash_scan, get_flash, grab_frame,
                            gray_frames, iter_frames)
 from .schema import Candidate
@@ -407,7 +409,7 @@ def rule_package(obs, cfg, sid):
     return out
 
 
-PET_CLASSES = {"dog", "cat", "bird", "sheep", "cow", "horse", "bear"}   # COCO often calls night-IR cats/pups 'bird'/'sheep'
+PET_CLASSES = _taxonomy.group("pet_scenario")   # COCO often calls night-IR cats/pups 'bird'/'sheep' (lake/taxonomy.json)
 
 
 def _bl(d: Det) -> float:
@@ -834,13 +836,14 @@ def _hr_weapon_flags(obs, cfg, sid, hr):
 
 # Tuned for the fine-tuned detector on held-out VAL-scene clips (every val clip with a real gun had >=5 votes in 3 s at max conf >= 0.77;
 # test-scene negatives with 5+ votes stayed below 0.75): probable = >=5 votes and conf >= 0.75, 'possible' is switched off (min votes 99): on held-out clips it was 4 true / 7 false flags. A lone hit never flags.
-FT_FLAG_CFG = dict(vote_conf=0.45, probable_conf=0.75, single_conf=1.1, min_possible_votes=99, min_probable_votes=5,
-                   hand_pad=0.30, max_rel_area=0.60, ctx_frac_probable=0.0)
+def ft_flag_cfg() -> dict:
+    """Temporal-vote / hand-zone settings of the fine-tuned gun detector flags (vitasense/tuning.json "weapon_ft_flags")."""
+    return _tuning.section("weapon_ft_flags")
 
 
 def _ft_weapon_flags(obs, cfg, sid):
     """Fine-tuned full-frame gun detector (observations.run_weapon_ft) -> tiered flags (same temporal voting and hand-zone context
-    as the legacy path, thresholds FT_FLAG_CFG). None when the weights are missing / cfg weapon_ft=False."""
+    as the legacy path, thresholds tuning.json weapon_ft_flags). None when the weights are missing / cfg weapon_ft=False."""
     from . import flags as F
     from . import observations as O
     if not cfg.get("weapon_ft", True) or not O.weapon_ft_available():
@@ -851,7 +854,7 @@ def _ft_weapon_flags(obs, cfg, sid):
             return None
         O.run_weapon_ft(obs, None, cfg.get("max_seconds"))
     persons = [d for d in obs.dets.get("coco", []) if d.cls == "person"]
-    fc = {**FT_FLAG_CFG, **{k: v for k, v in cfg.items() if k in F.DEFAULTS}}
+    fc = {**ft_flag_cfg(), **{k: v for k, v in cfg.items() if k in F.DEFAULTS}}
     from . import enabled as _en
     labels = dict(F.WEAPON_FLAG_LABEL)
     if _en.is_alert_unvalidated(sid):       # shown as an alert with the Unvalidated badge, not as a hidden low-confidence flag
