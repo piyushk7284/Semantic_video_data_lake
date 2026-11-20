@@ -1,0 +1,113 @@
+{
+ "case": "interview",
+ "summary": {
+  "n_tracks": 6,
+  "n_known": 2,
+  "n_stranger": 3,
+  "n_unresolved": 1
+ },
+ "tracks": [
+  {
+   "track_id": 1,
+   "start": 0.0,
+   "end": 39.84,
+   "label": "stranger",
+   "person": "Hannah Cloke",
+   "score": 0.986199967002821,
+   "best_face": 0.1754375398159027,
+   "n_good": 10,
+   "n_frames": 12,
+   "prob": 0.01,
+   "agg_face": 0.1593086669842402,
+   "truth": [
+    "stranger",
+    "host"
+   ]
+  },
+  {
+   "track_id": 4,
+   "start": 32.64,
+   "end": 39.84,
+   "label": "unresolved",
+   "person": "Hannah Cloke",
+   "score": 0.0,
+   "best_face": 0.2611697018146515,
+   "n_good": 6,
+   "n_frames": 7,
+   "prob": 0.20584649959358625,
+   "agg_face": 0.2507604459921519,
+   "truth": [
+    "any",
+    "wide shot, small faces"
+   ]
+  },
+  {
+   "track_id": 3,
+   "start": 40.32,
+   "end": 69.6,
+   "label": "known",
+   "person": "Hannah Cloke",
+   "score": 0.99,
+   "best_face": 0.54544997215271,
+   "n_good": 9,
+   "n_frames": 9,
+   "prob": 0.99,
+   "agg_face": 0.5432635148366293,
+   "truth": [
+    "known",
+    "Hannah Cloke"
+   ]
+  },
+  {
+   "track_id": 3,
+   "start": 69.6,
+   "end": 75.84,
+   "label": "stranger",
+   "person": "Hannah Cloke",
+   "score": 0.99,
+   "best_face": 0.0882672518491745,
+   "n_good": 3,
+   "n_frames": 3,
+   "prob": 0.01,
+   "agg_face": 0.07607372850179672,
+   "truth": [
+    "stranger",
+    "host"
+   ]
+  },
+  {
+   "track_id": 19,
+   "start": 76.32,
+   "end": 120.48,
+   "label": "known",
+   "person": "Hannah Cloke",
+   "score": 0.99,
+   "best_face": 0.521504282951355,
+   "n_good": 12,
+   "n_frames": 12,
+   "prob": 0.99,
+   "agg_face": 0.5133011937141418,
+   "truth": [
+    "known",
+    "Hannah Cloke"
+   ]
+  },
+  {
+   "track_id": 24,
+   "start": 120.96,
+   "end": 139.68,
+   "label": "stranger",
+   "person": "Hannah Cloke",
+   "score": 0.99,
+   "best_face": -0.008920014835894108,
+   "n_good": 12,
+   "n_frames": 12,
+   "prob": 0.01,
+   "agg_face": -0.009605108139415583,
+   "truth": [
+    "stranger",
+    "Michael Kende"
+   ]
+  }
+ ]
+}

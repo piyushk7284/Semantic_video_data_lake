@@ -1,0 +1,1552 @@
+{
+ "summary": {
+  "positives": 6,
+  "recognised": 6,
+  "negative_pairs": 22,
+  "false_match_tracks": 0,
+  "videos": 7
+ },
+ "videos": [
+  {
+   "video": "eval_data/face_demo/face_demo_interview.mp4",
+   "note": "indoor interview (host + guest), then another speaker",
+   "present": [
+    "Hannah Cloke"
+   ],
+   "recognised": [
+    "Hannah Cloke"
+   ],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 6,
+   "n_known": 2,
+   "n_stranger": 3,
+   "n_unresolved": 1,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 0.0,
+     "end": 39.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.17543751001358032,
+     "agg": 0.159308652083079,
+     "prob": 0.01,
+     "n_good": 10
+    },
+    {
+     "track_id": 4,
+     "start": 32.6,
+     "end": 39.8,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.2611696720123291,
+     "agg": 0.25076043605804443,
+     "prob": 0.2058464366589044,
+     "n_good": 6
+    },
+    {
+     "track_id": 3,
+     "start": 40.3,
+     "end": 69.6,
+     "label": "known",
+     "person": "Hannah Cloke",
+     "best": 0.54544997215271,
+     "agg": 0.5432635148366293,
+     "prob": 0.99,
+     "n_good": 9
+    },
+    {
+     "track_id": 3,
+     "start": 69.6,
+     "end": 75.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0882672518491745,
+     "agg": 0.076073723534743,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 19,
+     "start": 76.3,
+     "end": 120.5,
+     "label": "known",
+     "person": "Hannah Cloke",
+     "best": 0.5215043425559998,
+     "agg": 0.5133012930552164,
+     "prob": 0.99,
+     "n_good": 12
+    },
+    {
+     "track_id": 24,
+     "start": 121.0,
+     "end": 139.7,
+     "label": "stranger",
+     "person": null,
+     "best": 0.06896547228097916,
+     "agg": 0.06085238978266716,
+     "prob": 0.01,
+     "n_good": 12
+    }
+   ]
+  },
+  {
+   "video": "eval_data/face_demo2/hadhazy_p3.webm",
+   "note": "outdoor handheld, bystanders",
+   "present": [
+    "Akos Hadhazy"
+   ],
+   "recognised": [
+    "Akos Hadhazy"
+   ],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 33,
+   "n_known": 1,
+   "n_stranger": 22,
+   "n_unresolved": 5,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 0.0,
+     "end": 122.8,
+     "label": "known",
+     "person": "Akos Hadhazy",
+     "best": 0.7189931273460388,
+     "agg": 0.6951507727305094,
+     "prob": 0.99,
+     "n_good": 6
+    },
+    {
+     "track_id": 2,
+     "start": 0.0,
+     "end": 55.4,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.10766708850860596,
+     "agg": 0.10766708850860596,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 9,
+     "start": 3.0,
+     "end": 7.4,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 10,
+     "start": 4.0,
+     "end": 7.4,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 11,
+     "start": 5.0,
+     "end": 21.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0956646203994751,
+     "agg": 0.038830481469631195,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 25,
+     "start": 20.8,
+     "end": 23.3,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 33,
+     "start": 24.3,
+     "end": 28.2,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 56,
+     "start": 49.5,
+     "end": 54.9,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 64,
+     "start": 54.0,
+     "end": 56.9,
+     "label": "unresolved",
+     "person": null,
+     "best": -0.0006610490381717682,
+     "agg": -0.0006610490381717682,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 67,
+     "start": 54.5,
+     "end": 63.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.09082688391208649,
+     "agg": 0.049477215856313705,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 71,
+     "start": 62.9,
+     "end": 122.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.09616439789533615,
+     "agg": 0.08973867197831471,
+     "prob": 0.01,
+     "n_good": 11
+    },
+    {
+     "track_id": 77,
+     "start": 65.3,
+     "end": 67.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0872446745634079,
+     "agg": 0.04197477735579014,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 78,
+     "start": 65.3,
+     "end": 120.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07687657326459885,
+     "agg": 0.06847564627726872,
+     "prob": 0.01,
+     "n_good": 10
+    },
+    {
+     "track_id": 80,
+     "start": 66.3,
+     "end": 69.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.12298324704170227,
+     "agg": 0.0742754703387618,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 87,
+     "start": 71.3,
+     "end": 77.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.10597839951515198,
+     "agg": 0.048713862895965576,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 91,
+     "start": 71.8,
+     "end": 91.1,
+     "label": "stranger",
+     "person": null,
+     "best": 0.12843462824821472,
+     "agg": 0.09304195394118626,
+     "prob": 0.01,
+     "n_good": 8
+    },
+    {
+     "track_id": 103,
+     "start": 74.2,
+     "end": 98.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.16132734715938568,
+     "agg": 0.14864598214626312,
+     "prob": 0.01,
+     "n_good": 12
+    },
+    {
+     "track_id": 104,
+     "start": 74.2,
+     "end": 104.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.13810831308364868,
+     "agg": 0.022643287976582844,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 105,
+     "start": 74.2,
+     "end": 82.7,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 115,
+     "start": 78.2,
+     "end": 104.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.18546175956726074,
+     "agg": 0.15272382895151773,
+     "prob": 0.01,
+     "n_good": 6
+    },
+    {
+     "track_id": 119,
+     "start": 79.7,
+     "end": 82.7,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 170,
+     "start": 88.6,
+     "end": 95.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.10031914710998535,
+     "agg": 0.08675536513328552,
+     "prob": 0.01,
+     "n_good": 5
+    },
+    {
+     "track_id": 227,
+     "start": 102.0,
+     "end": 104.9,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 229,
+     "start": 104.0,
+     "end": 111.9,
+     "label": "stranger",
+     "person": null,
+     "best": 0.08678271621465683,
+     "agg": 0.07166379441817601,
+     "prob": 0.01,
+     "n_good": 6
+    },
+    {
+     "track_id": 237,
+     "start": 105.9,
+     "end": 108.9,
+     "label": "stranger",
+     "person": null,
+     "best": 0.15180203318595886,
+     "agg": 0.12508686383565268,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 242,
+     "start": 109.9,
+     "end": 118.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.1127910315990448,
+     "agg": 0.07396629080176353,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 247,
+     "start": 112.9,
+     "end": 121.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.16451162099838257,
+     "agg": 0.1482869287331899,
+     "prob": 0.01,
+     "n_good": 6
+    },
+    {
+     "track_id": 247,
+     "start": 121.8,
+     "end": 122.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.11924316734075546,
+     "agg": 0.10264171287417412,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 251,
+     "start": 113.8,
+     "end": 115.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07346883416175842,
+     "agg": 0.05366914408902327,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 253,
+     "start": 113.8,
+     "end": 121.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.14582312107086182,
+     "agg": 0.019858645896116894,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 273,
+     "start": 117.3,
+     "end": 120.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.14423057436943054,
+     "agg": 0.07772139739245176,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 273,
+     "start": 120.3,
+     "end": 122.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0632697269320488,
+     "agg": 0.030521603922049206,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 296,
+     "start": 120.8,
+     "end": 122.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.11453230679035187,
+     "agg": 0.10851670056581497,
+     "prob": 0.01,
+     "n_good": 2
+    }
+   ]
+  },
+  {
+   "video": "eval_data/face_demo2/hadhazy_p1.webm",
+   "note": "outdoor handheld, bystanders",
+   "present": [
+    "Akos Hadhazy"
+   ],
+   "recognised": [
+    "Akos Hadhazy"
+   ],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 44,
+   "n_known": 1,
+   "n_stranger": 29,
+   "n_unresolved": 9,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 0.0,
+     "end": 125.7,
+     "label": "known",
+     "person": "Akos Hadhazy",
+     "best": 0.7061460018157959,
+     "agg": 0.6786933342615763,
+     "prob": 0.99,
+     "n_good": 10
+    },
+    {
+     "track_id": 2,
+     "start": 0.0,
+     "end": 5.4,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 3,
+     "start": 0.0,
+     "end": 58.9,
+     "label": "stranger",
+     "person": null,
+     "best": 0.11963949352502823,
+     "agg": 0.06354582216590643,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 3,
+     "start": 58.9,
+     "end": 104.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.057456620037555695,
+     "agg": 0.03345041908323765,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 3,
+     "start": 104.4,
+     "end": 125.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.05680881440639496,
+     "agg": 0.03831158671528101,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 4,
+     "start": 0.0,
+     "end": 5.0,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 5,
+     "start": 0.0,
+     "end": 100.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.13706259429454803,
+     "agg": 0.05332151707261801,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 6,
+     "start": 0.0,
+     "end": 5.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.14636404812335968,
+     "agg": 0.12698807070652643,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 16,
+     "start": 7.9,
+     "end": 10.9,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.15012860298156738,
+     "agg": 0.15012860298156738,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 36,
+     "start": 20.8,
+     "end": 25.2,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.01827375218272209,
+     "agg": 0.01827375218272209,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 38,
+     "start": 21.8,
+     "end": 37.1,
+     "label": "stranger",
+     "person": null,
+     "best": 0.04604300111532211,
+     "agg": 0.022699862252920866,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 38,
+     "start": 37.1,
+     "end": 99.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07610403001308441,
+     "agg": 0.0715751772125562,
+     "prob": 0.01,
+     "n_good": 5
+    },
+    {
+     "track_id": 40,
+     "start": 22.8,
+     "end": 36.1,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0321396067738533,
+     "agg": 0.007900118827819824,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 52,
+     "start": 30.2,
+     "end": 32.7,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 57,
+     "start": 32.2,
+     "end": 37.1,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 65,
+     "start": 34.2,
+     "end": 40.6,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.1655309498310089,
+     "agg": 0.1655309498310089,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 77,
+     "start": 40.6,
+     "end": 56.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07841078191995621,
+     "agg": 0.07392866412798564,
+     "prob": 0.01,
+     "n_good": 11
+    },
+    {
+     "track_id": 105,
+     "start": 50.5,
+     "end": 54.5,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 109,
+     "start": 52.5,
+     "end": 79.7,
+     "label": "stranger",
+     "person": null,
+     "best": 0.08331989496946335,
+     "agg": 0.07165105516711871,
+     "prob": 0.01,
+     "n_good": 6
+    },
+    {
+     "track_id": 111,
+     "start": 53.0,
+     "end": 59.9,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 124,
+     "start": 56.9,
+     "end": 73.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07236168533563614,
+     "agg": 0.05484438563386599,
+     "prob": 0.01,
+     "n_good": 7
+    },
+    {
+     "track_id": 133,
+     "start": 58.4,
+     "end": 83.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.13935881853103638,
+     "agg": 0.10227124641338985,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 148,
+     "start": 67.3,
+     "end": 78.2,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 153,
+     "start": 74.7,
+     "end": 83.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07912547141313553,
+     "agg": 0.038842265804608665,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 158,
+     "start": 76.7,
+     "end": 92.1,
+     "label": "stranger",
+     "person": null,
+     "best": 0.14966526627540588,
+     "agg": 0.05994207039475441,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 167,
+     "start": 80.2,
+     "end": 84.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07247209548950195,
+     "agg": 0.050836329658826195,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 175,
+     "start": 82.2,
+     "end": 89.1,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07285603880882263,
+     "agg": 0.041971467124919094,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 186,
+     "start": 85.6,
+     "end": 99.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0977262556552887,
+     "agg": 0.08233885218699773,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 186,
+     "start": 99.5,
+     "end": 103.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.05353768542408943,
+     "agg": 0.009425528347492218,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 189,
+     "start": 86.6,
+     "end": 94.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.06054934859275818,
+     "agg": 0.02588661201298237,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 189,
+     "start": 94.0,
+     "end": 106.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0998360738158226,
+     "agg": 0.07828131069739659,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 195,
+     "start": 89.1,
+     "end": 100.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.050489865243434906,
+     "agg": 0.04567522928118706,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 204,
+     "start": 93.1,
+     "end": 118.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.09352380037307739,
+     "agg": 0.06321217864751816,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 204,
+     "start": 118.8,
+     "end": 122.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.1294894516468048,
+     "agg": 0.09603215381503105,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 223,
+     "start": 100.5,
+     "end": 103.0,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 228,
+     "start": 103.0,
+     "end": 104.4,
+     "label": "stranger",
+     "person": null,
+     "best": 0.08849192410707474,
+     "agg": 0.059563325718045235,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 236,
+     "start": 104.4,
+     "end": 125.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.048436544835567474,
+     "agg": 0.04134387647112211,
+     "prob": 0.01,
+     "n_good": 6
+    },
+    {
+     "track_id": 237,
+     "start": 105.4,
+     "end": 122.8,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.07745234668254852,
+     "agg": 0.07745234668254852,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 245,
+     "start": 108.9,
+     "end": 111.9,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 250,
+     "start": 110.9,
+     "end": 116.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.108490951359272,
+     "agg": 0.07624683901667595,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 254,
+     "start": 113.4,
+     "end": 115.8,
+     "label": "stranger",
+     "person": null,
+     "best": 0.08263853192329407,
+     "agg": 0.04737098763386408,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 263,
+     "start": 117.3,
+     "end": 125.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.1116805374622345,
+     "agg": 0.06663476924101512,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 272,
+     "start": 121.3,
+     "end": 124.7,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0521760918200016,
+     "agg": 0.029377123961846035,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 84,
+     "start": 42.6,
+     "end": 45.5,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    }
+   ]
+  },
+  {
+   "video": "eval_data/face_demo2/hadhazy_p2.webm",
+   "note": "outdoor handheld, bystanders",
+   "present": [
+    "Akos Hadhazy"
+   ],
+   "recognised": [
+    "Akos Hadhazy"
+   ],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 11,
+   "n_known": 1,
+   "n_stranger": 5,
+   "n_unresolved": 3,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 0.0,
+     "end": 24.0,
+     "label": "known",
+     "person": "Akos Hadhazy",
+     "best": 0.6903146505355835,
+     "agg": 0.6796622474988302,
+     "prob": 0.99,
+     "n_good": 11
+    },
+    {
+     "track_id": 2,
+     "start": 0.0,
+     "end": 24.0,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 3,
+     "start": 0.0,
+     "end": 8.0,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 4,
+     "start": 0.0,
+     "end": 3.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.11312097311019897,
+     "agg": 0.11227866634726524,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 4,
+     "start": 3.0,
+     "end": 7.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.052340999245643616,
+     "agg": 0.03983374436696371,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 10,
+     "start": 2.5,
+     "end": 20.0,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.07993210852146149,
+     "agg": 0.07993210852146149,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 15,
+     "start": 3.5,
+     "end": 20.0,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.21485067903995514,
+     "agg": 0.18994500736395517,
+     "prob": 0.023963457677596257,
+     "n_good": 8
+    },
+    {
+     "track_id": 21,
+     "start": 9.0,
+     "end": 23.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.0725850909948349,
+     "agg": 0.04875976095596949,
+     "prob": 0.01,
+     "n_good": 4
+    },
+    {
+     "track_id": 26,
+     "start": 12.5,
+     "end": 18.5,
+     "label": "stranger",
+     "person": null,
+     "best": 0.04416337236762047,
+     "agg": 0.041966762393713,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 35,
+     "start": 17.0,
+     "end": 18.0,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 38,
+     "start": 21.0,
+     "end": 24.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.07489259541034698,
+     "agg": 0.048573872074484825,
+     "prob": 0.01,
+     "n_good": 2
+    }
+   ]
+  },
+  {
+   "video": "eval_data/face_demo2/pennington_media.webm",
+   "note": "studio press backdrop",
+   "present": [
+    "Raquel Pennington"
+   ],
+   "recognised": [
+    "Raquel Pennington"
+   ],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 1,
+   "n_known": 1,
+   "n_stranger": 0,
+   "n_unresolved": 0,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 6.0,
+     "end": 254.8,
+     "label": "known",
+     "person": "Raquel Pennington",
+     "best": 0.69500732421875,
+     "agg": 0.6878749330838522,
+     "prob": 0.99,
+     "n_good": 12
+    }
+   ]
+  },
+  {
+   "video": "eval_data/face_demo2/malkovich_play.webm",
+   "note": "stage play 360p, other actors",
+   "present": [
+    "John Malkovich"
+   ],
+   "recognised": [
+    "John Malkovich"
+   ],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 33,
+   "n_known": 2,
+   "n_stranger": 3,
+   "n_unresolved": 16,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 5.3,
+     "end": 234.7,
+     "label": "known",
+     "person": "John Malkovich",
+     "best": 0.6684823036193848,
+     "agg": 0.650309165318807,
+     "prob": 0.99,
+     "n_good": 7
+    },
+    {
+     "track_id": 29,
+     "start": 139.7,
+     "end": 145.9,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 33,
+     "start": 140.2,
+     "end": 145.0,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 34,
+     "start": 140.2,
+     "end": 145.9,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 36,
+     "start": 140.2,
+     "end": 141.6,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 43,
+     "start": 143.0,
+     "end": 145.9,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 58,
+     "start": 218.4,
+     "end": 368.6,
+     "label": "known",
+     "person": "John Malkovich",
+     "best": 0.6591904163360596,
+     "agg": 0.6299863656361898,
+     "prob": 0.99,
+     "n_good": 5
+    },
+    {
+     "track_id": 58,
+     "start": 368.6,
+     "end": 419.0,
+     "label": "stranger",
+     "person": null,
+     "best": 0.09607043117284775,
+     "agg": 0.044780116993933916,
+     "prob": 0.01,
+     "n_good": 2
+    },
+    {
+     "track_id": 63,
+     "start": 218.9,
+     "end": 227.5,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 64,
+     "start": 218.9,
+     "end": 224.6,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 81,
+     "start": 227.5,
+     "end": 234.7,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 86,
+     "start": 228.0,
+     "end": 234.7,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 90,
+     "start": 229.0,
+     "end": 234.7,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 99,
+     "start": 232.3,
+     "end": 234.7,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 113,
+     "start": 285.6,
+     "end": 299.5,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 120,
+     "start": 319.7,
+     "end": 417.1,
+     "label": "unresolved",
+     "person": null,
+     "best": -0.0023392606526613235,
+     "agg": -0.0023392606526613235,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 106,
+     "start": 339.4,
+     "end": 361.9,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.1425124704837799,
+     "agg": 0.1425124704837799,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 125,
+     "start": 339.8,
+     "end": 341.8,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 129,
+     "start": 339.8,
+     "end": 348.5,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.01277829147875309,
+     "agg": 0.01277829147875309,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 109,
+     "start": 341.8,
+     "end": 361.0,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.04916289821267128,
+     "agg": 0.04916289821267128,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 121,
+     "start": 342.2,
+     "end": 349.9,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 141,
+     "start": 343.2,
+     "end": 352.3,
+     "label": "stranger",
+     "person": null,
+     "best": 0.08245030045509338,
+     "agg": 0.04001016542315483,
+     "prob": 0.01,
+     "n_good": 3
+    },
+    {
+     "track_id": 143,
+     "start": 343.7,
+     "end": 369.1,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.024956239387392998,
+     "agg": 0.024956239387392998,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 147,
+     "start": 344.2,
+     "end": 348.5,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 150,
+     "start": 345.6,
+     "end": 369.6,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.025688575580716133,
+     "agg": 0.025688575580716133,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 174,
+     "start": 354.7,
+     "end": 362.4,
+     "label": "unresolved",
+     "person": null,
+     "best": 0.09450069069862366,
+     "agg": 0.09450069069862366,
+     "prob": 0.01,
+     "n_good": 1
+    },
+    {
+     "track_id": 177,
+     "start": 355.7,
+     "end": 367.7,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 191,
+     "start": 359.5,
+     "end": 365.8,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 215,
+     "start": 367.7,
+     "end": 369.1,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 172,
+     "start": 370.1,
+     "end": 381.6,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 233,
+     "start": 375.4,
+     "end": 376.8,
+     "label": "unresolved",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 300,
+     "start": 421.9,
+     "end": 429.6,
+     "label": "stranger_unverified",
+     "person": null,
+     "best": null,
+     "agg": null,
+     "prob": null,
+     "n_good": 0
+    },
+    {
+     "track_id": 303,
+     "start": 422.9,
+     "end": 429.6,
+     "label": "stranger",
+     "person": null,
+     "best": 0.06393590569496155,
+     "agg": 0.05534950643777847,
+     "prob": 0.01,
+     "n_good": 2
+    }
+   ]
+  },
+  {
+   "video": "eval_data/face_demo/kende.webm",
+   "note": "nobody enrolled (negative video)",
+   "present": [],
+   "recognised": [],
+   "missed": [],
+   "false_match": [],
+   "n_tracks": 1,
+   "n_known": 0,
+   "n_stranger": 1,
+   "n_unresolved": 0,
+   "tracks": [
+    {
+     "track_id": 1,
+     "start": 1.0,
+     "end": 234.2,
+     "label": "stranger",
+     "person": null,
+     "best": 0.05314385145902634,
+     "agg": 0.047160682578881584,
+     "prob": 0.01,
+     "n_good": 12
+    }
+   ]
+  }
+ ]
+}

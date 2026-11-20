@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "scenarios": {
+    "1": {
+      "status": "withdrawn",
+      "reason": "excluded per COVERAGE_PLAN: face unlock is an actuation, not an alert (class X)"
+    },
+    "2": {
+      "status": "withdrawn",
+      "reason": "excluded per COVERAGE_PLAN: badge+face+gesture not resolvable at CCTV range (class X)"
+    },
+    "3": {
+      "status": "candidate",
+      "reason": "candidate: enrolment-based stranger rule (scenarios/rules_stranger.py, gallery of known people) implemented but NOT validated: SFace on CCTV-resolution faces resolves few tracks; promotion bar (>=5 positive and >=8 negative cases, 0 false alarms, manual audit file) not met, see docs/KNOWN_PEOPLE.md",
+      "validation_evidence": "evals/stranger_eval.json (own-footage calibration; insufficient for promotion)",
+      "rule_hash": null
+    },
+    "4": {
+      "status": "needs_revalidation",
+      "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "5": {
+      "status": "candidate",
+      "reason": "candidate: 0/3 positives; parcel is not a COCO class, needs an open-vocabulary detector (evals/validation/5.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "6": {
+      "status": "needs_revalidation",
+      "reason": "needs_revalidation: standard edge recipe (YOLOv8n-pose keypoints -> windowed skeleton-dynamics features -> boosted-tree classifier -> hysteresis decode; rules_fall_ml.py, trained on dev only). Held-out test of evals/datasets/fall.jsonl (199 pos / 237 neg videos): precision 0.81, recall 0.63, 16/237 false-alarm videos; excluding the synthetic OmniFall clips (12 of the 16 false alarms are deliberate lie-down / sit-down clips) it is 4/167 real-footage negatives (2.4%) with 54/80 falls found. The bar needs 0 false-alarm videos at recall >= 0.5 (at 0 false-alarm videos recall is ~0.03); see evals/validation/6.md and docs/EVALS.md 3.12",
+      "validation_evidence": "evals/results/fall_ml.md",
+      "rule_hash": null,
+      "alert_unvalidated": true
+    },
+    "7": {
+      "status": "withdrawn",
+      "reason": "excluded per COVERAGE_PLAN: 'heart attack' is not observable; fold person-down into 10 (class X)"
+    },
+    "8": {
+      "status": "withdrawn",
+      "reason": "excluded per COVERAGE_PLAN: sleep quality is not observable in CCTV (class X)"
+    },
+    "9": {
+      "status": "candidate",
+      "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "10": {
+      "status": "candidate",
+      "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (25 pos/36 neg clips, 0 false alarm(s), recall 0.08); see evals/validation/10.md",
+      "validation_evidence": "evals/validation/10.md",
+      "rule_hash": null
+    },
+    "11": {
+      "status": "validated",
+      "reason": "validated (flame + smoke) on two independent held-out sets, no VLM: D-Fire YOLO11s/YOLOv8n specialists -> persistence >= 11.9 s + red-lamp gate -> CLIP verifier 0.716 (all thresholds fit on DEV only). (a) FIRESENSE (Zenodo 836749, CC BY 4.0, real surveillance-style videos, never used for fitting): 24 pos / 25 neg videos, precision 1.00, recall 0.71 (flame 8/11, smoke 9/13), 0 false-alarm videos; (b) evals/datasets/fire.jsonl test: 16 pos / 90 neg, 0 false-alarm videos, recall 0.59. Caveats: positives are video-level (coarse) labels; fine-labelled low-res UCF Arson events are missed (0/5) and the real locker-room demo fire scores below the CLIP threshold; see evals/validation/11.md",
+      "validation_evidence": "evals/results/alerts_fire_firesense__s11.md",
+      "rule_hash": null
+    },
+    "12": {
+      "status": "withdrawn",
+      "reason": "excluded per COVERAGE_PLAN: not observable in CCTV (class X)"
+    },
+    "13": {
+      "status": "candidate",
+      "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "14": {
+      "status": "needs_revalidation",
+      "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "15": {
+      "status": "withdrawn",
+      "reason": "withdrawn by reviewer: overheating is not observable in CCTV (duplicates of fire alerts)",
+      "stub_rule": true
+    },
+    "16": {
+      "status": "candidate",
+      "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "17": {
+      "status": "needs_revalidation",
+      "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "18": {
+      "status": "withdrawn",
+      "reason": "withdrawn by reviewer: elderly night wandering not reliably detectable",
+      "stub_rule": true
+    },
+    "19": {
+      "status": "validated",
+      "reason": "validated without VLM: CLIP verifier + rule, 6 pos / 31 neg clips, 0 false alarms, recall 83% (calibrated on the same clips, optimistic); see evals/validation/19.md",
+      "validation_evidence": "evals/validation/19.md",
+      "rule_hash": null
+    },
+    "20": {
+      "status": "withdrawn",
+      "reason": "withdrawn by reviewer: occupancy alerts were mislabelling intruders",
+      "stub_rule": true
+    },
+    "26": {
+      "status": "needs_revalidation",
+      "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "27": {
+      "status": "candidate",
+      "reason": "candidate, UNVALIDATED alert tier: fine-tuned YOLO11n gun detector (weights/gun_yolo11n_ft.pt, trained on Gun Action Recognition crops) then >=5 temporal votes in 3 s at conf >= 0.75 gives a probable-weapon alert shown with an Unvalidated badge. Held-out test scenes: 13/21 handgun clips alerted, 0/15 negative clips; promotion bar not met (staged dataset footage, own-CCTV recall ~0); see evals/results/gun_frames.md and docs/SCENARIOS.md",
+      "validation_evidence": "evals/validation/27.md",
+      "rule_hash": null,
+      "flag_tier": true,
+      "alert_unvalidated": true
+    },
+    "28": {
+      "status": "needs_revalidation",
+      "reason": "VLM removed; re-gated with the CLIP verifier: bar not met (3 pos/26 neg clips, 0 false alarm(s), recall 0.0); see evals/validation/28.md",
+      "validation_evidence": "evals/validation/28.md",
+      "rule_hash": null
+    },
+    "29": {
+      "status": "candidate",
+      "reason": "candidate: no valid positive footage (on-disk abandoned clips are moving-camera, CAVIAR is COCO-blind); 1 FP on checkout counter (evals/validation/29.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "30": {
+      "status": "candidate",
+      "reason": "candidate: learned pose-interaction window model (rules_violence.py, violence_model.json, fit on dev only) replaces the motion-burst heuristic; hi-res held-out test (XD-Violence, UCF/low-res clips dropped): rule alone P 0.39 / R 0.31 with 2/62 false-alarm videos (old rule: P 0.07 / R 0.23, 29/62); the CLIP verifier does not separate fights (no change); bar not met: recall < 0.5 and not 0 false-alarm videos (evals/validation/30.md) Shipped point is fused with a CLIP zero-shot fight score (SCVD CCTV clips: 6/12 held-out fights, 0/46 normal flagged; clip-level labels, evals/validation/30.md).",
+      "validation_evidence": "evals/validation/30.md",
+      "rule_hash": null,
+      "alert_unvalidated": true
+    },
+    "53": {
+      "status": "candidate",
+      "reason": "candidate: permissive operating point of the same learned pose-interaction model (one-sided strike / push, >= 1 s); hi-res held-out test P 0.29 / R 0.41 with 5/62 false-alarm videos; bar not met (evals/validation/53.md)",
+      "validation_evidence": "evals/validation/53.md",
+      "rule_hash": null,
+      "alert_unvalidated": true
+    },
+    "54": {
+      "status": "candidate",
+      "reason": "candidate: person-at-parked-object rule (rules_vandal.py); no hi-res annotated vandalism footage exists (UCF-Crime vandalism is 320x240, out of scope), so recall is unmeasured; false-alarm control only: 2/48 dev and 1/62 test hi-res normal videos (evals/validation/54.md)",
+      "validation_evidence": "evals/validation/54.md",
+      "rule_hash": null,
+      "alert_unvalidated": true
+    },
+    "31": {
+      "status": "candidate",
+      "reason": "candidate/hidden: no footage with readable plates; gated on vehicle width >= 400 px (evals/validation/31.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "32": {
+      "status": "candidate",
+      "reason": "candidate/unavailable: requires per-camera homography/px_per_meter calibration; only synthetic logic tests (evals/validation/32.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "33": {
+      "status": "candidate",
+      "reason": "candidate/unavailable: requires lane_direction/lanes config; only synthetic reversed-playback logic test (evals/validation/33.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "34": {
+      "status": "candidate",
+      "reason": "candidate: 3 independent fixed-camera positive sites (<5); slot mode and parked-vs-waiting untested (evals/validation/34.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "35": {
+      "status": "candidate",
+      "reason": "candidate: 4 independent positive sites (<5) and vehicle sub-type is not verified; vans/pickups often labelled truck (evals/validation/35.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "36": {
+      "status": "withdrawn",
+      "reason": "withdrawn by reviewer: gunshot not confirmed (flash/fire region only, audio unverified)",
+      "stub_rule": true
+    },
+    "37": {
+      "status": "candidate",
+      "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "38": {
+      "status": "needs_revalidation",
+      "reason": "needs_revalidation: flash/explosion cues do not meet the bar on the larger sets (pipeline fit test 37 pos / 28 neg: recall 0.07, 1 false-alarm video; cue-only redesign recall 0.01 at 0 FA, flash-only 0.25 recall at 32/101 false-alarm videos); see evals/validation/38.md",
+      "validation_evidence": "evals/validation/38.md",
+      "rule_hash": null
+    },
+    "39": {
+      "status": "candidate",
+      "reason": "candidate: 2/9 positives fire, dense crowds under-counted by the detector, no density calibration (evals/validation/39.md)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "40": {
+      "status": "candidate",
+      "reason": "not yet validated (see docs/COVERAGE_PLAN.md); cannot emit alerts or appear in the alerts UI",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "41": {
+      "status": "candidate",
+      "reason": "candidate: no real footage with a person lacking PPE where PPE is mandatory; ppe_yolov8n hallucinates helmets (store aisle) and misses them; see evals/validation/41.md",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "42": {
+      "status": "needs_revalidation",
+      "reason": "VLM removed from the pipeline: formerly validated with Qwen3-VL as the final gate; must be re-validated with the CLIP verifier (scripts/eval_verifier.py). Hidden until then. Not enough labelled footage to re-validate (see evals/validation/verifier_labels.json / docs).",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "43": {
+      "status": "candidate",
+      "reason": "candidate: forklift detector works, but no clip with a person demonstrably at risk (0 clean positives); see evals/validation/43.md",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "44": {
+      "status": "withdrawn",
+      "reason": "withdrawn: fatigue not observable in CCTV (proxy)",
+      "stub_rule": true
+    },
+    "45": {
+      "status": "needs_revalidation",
+      "reason": "needs_revalidation: same detector/rule/calibration as 11 (copied); no construction-site footage evaluated; see evals/validation/45.md",
+      "validation_evidence": "evals/validation/45.md",
+      "rule_hash": null,
+      "alert_unvalidated": true
+    },
+    "51": {
+      "status": "candidate",
+      "reason": "candidate: dashcam/in-cabin driver phone rule (rules_driver.py: hand-to-head or phone box on the driver for >=1.5 s, then CLIP verifier) built; only one labelled positive clip (driver-phone-anomaly.mp4), below the promotion bar (>=5 positives, >=8 negatives)",
+      "validation_evidence": null,
+      "rule_hash": null
+    },
+    "52": {
+      "status": "validated",
+      "reason": "validated without VLM: ArcFace (w600k_r50) + YuNet, calibrated top-3 track statistic; LFW identification (95-99% recall at 28-64 px, 0-0.4% false match) and 6/6 known people recognised, 0 false matches on 22 negative pairs / 79 stranger tracks in 7 public videos (thresholds fitted on LFW, not on the videos); caveats in evals/validation/52.md",
+      "validation_evidence": "evals/validation/52.md",
+      "rule_hash": null
+    }
+  }
+}

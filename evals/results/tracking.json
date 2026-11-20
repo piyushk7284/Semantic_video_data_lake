@@ -1,0 +1,87 @@
+{
+ "model": "yolo11s.pt",
+ "tracker": "bytetrack",
+ "sequences": [
+  {
+   "video": "eval_data/mot15/PETS09-S2L1.mp4",
+   "split": "dev",
+   "frames": 795,
+   "detected": 795,
+   "idf1": 0.7355462739063531,
+   "id_switches": 18,
+   "mota": 0.8033958891867738
+  },
+  {
+   "video": "eval_data/mot15/TUD-Stadtmitte.mp4",
+   "split": "dev",
+   "frames": 36,
+   "detected": 36,
+   "idf1": 0.7906976744186046,
+   "id_switches": 9,
+   "mota": 0.7553648068669527
+  },
+  {
+   "video": "eval_data/mot15/TUD-Campus.mp4",
+   "split": "dev",
+   "frames": 15,
+   "detected": 15,
+   "idf1": 0.4507042253521127,
+   "id_switches": 10,
+   "mota": 0.28
+  },
+  {
+   "video": "eval_data/mot15/ADL-Rundle-6.mp4",
+   "split": "dev",
+   "frames": 88,
+   "detected": 88,
+   "idf1": 0.4973404255319149,
+   "id_switches": 65,
+   "mota": 0.41916167664670656
+  },
+  {
+   "video": "eval_data/mot15/ADL-Rundle-8.mp4",
+   "split": "dev",
+   "frames": 109,
+   "detected": 109,
+   "idf1": 0.28958333333333336,
+   "id_switches": 135,
+   "mota": 0.27601410934744264
+  },
+  {
+   "video": "eval_data/mot15/Venice-2.mp4",
+   "split": "dev",
+   "frames": 100,
+   "detected": 100,
+   "idf1": 0.551857211770381,
+   "id_switches": 27,
+   "mota": 0.4112699747687132
+  },
+  {
+   "video": "eval_data/mot17/MOT17-02.mp4",
+   "split": "test",
+   "frames": 100,
+   "detected": 100,
+   "idf1": 0.30432595573440646,
+   "id_switches": 31,
+   "mota": 0.18531694695989653
+  },
+  {
+   "video": "eval_data/mot17/MOT17-04.mp4",
+   "split": "test",
+   "frames": 175,
+   "detected": 175,
+   "idf1": 0.4285324356291511,
+   "id_switches": 36,
+   "mota": 0.2872474747474747
+  },
+  {
+   "video": "eval_data/mot17/MOT17-09.mp4",
+   "split": "dev",
+   "frames": 88,
+   "detected": 88,
+   "idf1": 0.49615384615384617,
+   "id_switches": 61,
+   "mota": 0.41975308641975306
+  }
+ ]
+}

@@ -1,0 +1,537 @@
+{
+ "generated": "2026-11-15",
+ "sources": [
+  {
+   "id": "src01",
+   "file": "locker_room_fire_315s.mp4",
+   "title": "Equipment/locker room fire, fixed indoor camera ('Camera Lockers', 01:28-01:33 am)",
+   "source_url": "unrecorded in repo (copied from sample_videos_demo/02_warehouse_fire_outbreak_clear.mp4)",
+   "licence": "unknown / not recorded in repo - verify before redistribution",
+   "indoor_outdoor": "indoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 38,
+     "approx_start_s": 13,
+     "approx_end_s": 18,
+     "what_you_saw": "Sudden bright flash plus smoke burst at the left locker/bench at ~15 s (flash, not a firework); treat as ignition flash",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 11,
+     "approx_start_s": 15,
+     "approx_end_s": 315,
+     "what_you_saw": "Indoor fire: small flames at lower-left 20-90 s, flare-up ~95 s and ~135 s, smoke filling room from ~100 s; flames persist at left through ~300 s. NOTE: a locker/equipment room, NOT a kitchen",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 14,
+     "approx_start_s": 13,
+     "approx_end_s": 20,
+     "what_you_saw": "Initial ignition at left bench looks electrical-ish but cause is not determinable from frames",
+     "confidence": "likely"
+    },
+    {
+     "scenario_id": 45,
+     "approx_start_s": 15,
+     "approx_end_s": 315,
+     "what_you_saw": "Industrial/structure fire proxy only (indoor room fire, not a construction site)",
+     "confidence": "likely"
+    }
+   ],
+   "notes": "Genuine fixed CCTV, 1080p H.264, small bottom-right 'Camera Lockers' label and top timestamp only. Camera switches to IR/greyscale at ~160 s (white-out frame) and to purple/blue tint ~255-300 s; ends black ~315 s. No people visible in sampled frames (every 5 s). Previous repo labelling as 'warehouse' is wrong.",
+   "duration_s": 315.5,
+   "resolution": "1920x1080",
+   "size_mb": 213.3
+  },
+  {
+   "id": "src02",
+   "file": "home_ring_indoor_break_in_wm.mp4",
+   "title": "Ring indoor camera - home living/dining room, long idle period with entry events",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Reddit_Mod_Breaks_Into_Neighbors_Home_Full_Original_Unedited_Ring_Security_Footage_No_Commentary.webm",
+   "licence": "Public domain (per Wikimedia Commons)",
+   "indoor_outdoor": "indoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 3,
+     "approx_start_s": 8,
+     "approx_end_s": 20,
+     "what_you_saw": "Unfamiliar person in dark clothing walks in from the left side of the room (frames at 10 s and 15 s)",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 4,
+     "approx_start_s": 65,
+     "approx_end_s": 140,
+     "what_you_saw": "Man at left of frame holding a white door/panel open and raising a phone/camera; present in frames at ~70-75 s and ~120-140 s (door/entry handling)",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 7,
+     "approx_start_s": 65,
+     "approx_end_s": 140,
+     "what_you_saw": "Same man moving/gesturing near the camera, long quiet periods before and after",
+     "confidence": "likely"
+    },
+    {
+     "scenario_id": 3,
+     "approx_start_s": 250,
+     "approx_end_s": 295,
+     "what_you_saw": "Uniformed police officers enter from the left and walk through the room (frames ~255-262 s, ~285-295 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Fixed wide-angle indoor Ring cam, small 'ring' logo top-left and tiny timestamp bottom only. Long idle stretches (event buried in empty room). Real documented incident involving identifiable people (public record, PD on Commons); consider whether to use in a public demo. Converted from VP9 webm to H.264 mp4 (crf 23), audio kept (AAC).",
+   "duration_s": 322.0,
+   "resolution": "1280x720",
+   "size_mb": 27.7
+  },
+  {
+   "id": "src03",
+   "file": "factory_press_line_camA_compilation.mp4",
+   "title": "Factory press-line overhead camera A - COMPILATION of same-camera dataset clips",
+   "source_url": "https://huggingface.co/datasets/Voxel51/Safe_and_Unsafe_Behaviours (Mendeley Data xjmtb22pff); clips 4_tr1,4_tr2,4_tr6,5_tr1-5_tr9,6_tr1-6_tr3 plus 0_tr1,0_tr10,1_tr1,1_tr10 (the last four were already in demo_dataset/unsafe_worker__mendeley_1-4)",
+   "licence": "CC BY 4.0",
+   "indoor_outdoor": "indoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 42,
+     "approx_start_s": 0,
+     "approx_end_s": 42,
+     "what_you_saw": "Walkway/lane use: workers walk the hallway lane beside the press line and one stands at the machine (4_* clips); class label unverified",
+     "confidence": "likely"
+    },
+    {
+     "scenario_id": 41,
+     "approx_start_s": 42,
+     "approx_end_s": 122,
+     "what_you_saw": "Workers around the press machine, some in hi-vis green vests and others in dark overalls/no vest in the same scene (5_* clips) - PPE-presence contrast",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 42,
+     "approx_start_s": 138,
+     "approx_end_s": 181,
+     "what_you_saw": "Walkway-violation and unauthorized-intervention dataset clips (person at the press machine / in machine lane) - labels per dataset, partly checked",
+     "confidence": "likely"
+    }
+   ],
+   "notes": "NOT one continuous recording: 19 short clips (3-21 s each) from the SAME fixed camera concatenated in the order listed (offsets: 4_tr1 0-12.6, 4_tr2 -21.1, 4_tr6 -41.9, 5_tr1..5_tr9 -121.6, 6_tr1..3 -138, unsafe_worker_1..4 -181 s), re-encoded to constant 25 fps H.264, audio dropped. Scene is identical across clips (same camera) but time-of-day/people change at each cut. 1080p, small 'IPC' label top-left only.",
+   "duration_s": 180.9,
+   "resolution": "1920x1080",
+   "size_mb": 109.4
+  },
+  {
+   "id": "src04",
+   "file": "factory_forklift_aisle_compilation.mp4",
+   "title": "Factory aisle with forklift traffic - COMPILATION of same-camera dataset clips",
+   "source_url": "https://huggingface.co/datasets/Voxel51/Safe_and_Unsafe_Behaviours (Mendeley Data xjmtb22pff); clips 3_tr2..3_tr21 (class 3 'carrying overload')",
+   "licence": "CC BY 4.0",
+   "indoor_outdoor": "indoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 43,
+     "approx_start_s": 0,
+     "approx_end_s": 128,
+     "what_you_saw": "Forklifts carrying tall stacks of orange bins crossing the aisle in several clips (e.g. ~0-12 s, ~23-56 s); no pedestrians nearby in sampled frames",
+     "confidence": "likely"
+    },
+    {
+     "scenario_id": 43,
+     "approx_start_s": 168,
+     "approx_end_s": 177,
+     "what_you_saw": "Forklift carrying a tall 3-4 bin stack with a pedestrian walking close at the left (3_tr18)",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 43,
+     "approx_start_s": 186,
+     "approx_end_s": 202,
+     "what_you_saw": "Overloaded stack forklift passing with a person walking near (3_tr20, 3_tr21)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "NOT one continuous recording: 20 consecutively-numbered dataset clips (8-12 s each) from the same fixed camera, concatenated (3_tr2 0-12 s, 3_tr3-8 to 78 s, 3_tr9-10 to 98 s, 3_tr11-17 to 168 s, 3_tr18-19 to 186 s, 3_tr20 to 194 s, 3_tr21 to 202 s), re-encoded 25 fps H.264, no audio. This is a different camera angle than the 3_tr1/3_tr10 clips in demo_dataset/forklift_overload__mendeley_*. 1080p.",
+   "duration_s": 202.1,
+   "resolution": "1920x1080",
+   "size_mb": 130.2
+  },
+  {
+   "id": "src05",
+   "file": "road_intersection_thailand_fixed.mp4",
+   "title": "Kanchanapisek Road - 24 intersection, elevated fixed camera (2012-12-02 14:30-14:35)",
+   "source_url": "unrecorded in repo (copied from demo_videos_hq/highway_traffic_monitoring_1080p.mp4)",
+   "licence": "unknown / not recorded in repo - verify before redistribution",
+   "indoor_outdoor": "outdoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 35,
+     "approx_start_s": 0,
+     "approx_end_s": 290,
+     "what_you_saw": "Continuous mix of cars, SUVs, pickups, taxis, cement mixer truck, flatbed truck, tuk-tuk, motorcycles",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 39,
+     "approx_start_s": 0,
+     "approx_end_s": 290,
+     "what_you_saw": "Pedestrian on crossing (e.g. person in orange vest ~75 s, 12 contact-sheet frames); light traffic, not a crowd",
+     "confidence": "likely"
+    },
+    {
+     "scenario_id": 34,
+     "approx_start_s": 0,
+     "approx_end_s": 290,
+     "what_you_saw": "Large car lot (used-car dealership) in upper half of frame - static parked vehicles, not a monitored parking bay",
+     "confidence": "likely"
+    }
+   ],
+   "notes": "Genuine fixed CCTV, 1080p H.264 at 10 fps, burned-in camera name + timestamp top-right only. License plates NOT legible in the sampled full-res frame (ANPR not claimed). Speeding/wrong-way not verified.",
+   "duration_s": 290.7,
+   "resolution": "1920x1080",
+   "size_mb": 146.4
+  },
+  {
+   "id": "src07",
+   "file": "parking_lot_wide_fixed_0_154s.mp4",
+   "title": "Wide fixed parking-lot camera (first 154 s of PTZ-model sample)",
+   "source_url": "https://commons.wikimedia.org/wiki/File:BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm",
+   "licence": "Public domain (per Wikimedia Commons)",
+   "indoor_outdoor": "outdoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 34,
+     "approx_start_s": 0,
+     "approx_end_s": 154,
+     "what_you_saw": "Large lot with ~100 parked cars and visible empty bays; occasional car moves (e.g. black car ~98 s, red car ~56 s)",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 28,
+     "approx_start_s": 10,
+     "approx_end_s": 110,
+     "what_you_saw": "Isolated pedestrians crossing the lot (~14 s, ~98 s) - walking, not loitering",
+     "confidence": "likely"
+    }
+   ],
+   "notes": "Trimmed 0-154 s ONLY: the source is a PTZ camera that zooms into the tree line/a pole/plate at ~155 s (scene-cut detected at 155.0 s) and later returns to other presets, so the remainder was discarded. Small burned-in 'ID:001' label bottom-right. 1080p. Plates not legible at this distance.",
+   "duration_s": 154.0,
+   "resolution": "1920x1080",
+   "size_mb": 36.1
+  },
+  {
+   "id": "src08",
+   "file": "night_home_invasion_cam11.mp4",
+   "title": "Night IR home camera ('Camera 11'), 2021-10-27 21:53-21:54, hooded group at side door",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Encino_Home_Invasion_Robbery_NR21315dm.webm (trimmed 14-92 s)",
+   "licence": "Public domain (per Wikimedia Commons; police-released footage)",
+   "indoor_outdoor": "outdoor",
+   "scenarios_visible": [
+    {
+     "scenario_id": 19,
+     "approx_start_s": 0,
+     "approx_end_s": 78,
+     "what_you_saw": "Night IR view of a side entrance: 2-3 hooded people crowd at the door and work on it for over a minute",
+     "confidence": "seen"
+    },
+    {
+     "scenario_id": 4,
+     "approx_start_s": 0,
+     "approx_end_s": 78,
+     "what_you_saw": "Door being forced/opened; at ~72-75 s fragments (glass/debris) scatter on the ground",
+     "confidence": "likely"
+    },
+    {
+     "scenario_id": 26,
+     "approx_start_s": 0,
+     "approx_end_s": 78,
+     "what_you_saw": "Perimeter breach of a house entrance at night",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Only 78 s - below the 3-min target, kept because it is the only genuine night-intrusion footage found. The source file is an edited multi-camera export (Camera 07, 11, 02 spliced); this clip is a single-camera segment (Camera 11) only, with a black frame before it removed. Burned-in timestamp top-left + 'Camera 11' bottom-right. A second segment (Camera 02, source 93-198 s) exists but was not used.",
+   "duration_s": 78.0,
+   "resolution": "1920x1080",
+   "size_mb": 7.4
+  },
+  {
+   "id": "src09",
+   "file": "night-intruder.mp4",
+   "title": "Night intruder (user-added)",
+   "duration_s": 128,
+   "scenarios_visible": [
+    {
+     "scenario_id": 19,
+     "what_you_saw": "fixed IR camera, night intrusion (user-selected; vertical, pillarboxed)",
+     "confidence": "user-selected"
+    }
+   ],
+   "notes": "User-selected from demo_videos_hq. Curator flagged it as vertical/pillarboxed and cut together."
+  },
+  {
+   "id": "src10",
+   "file": "dogs_cctv_yard.mp4",
+   "title": "Night yard CCTV: dogs and cats",
+   "duration_s": 130,
+   "scenarios_visible": [
+    {
+     "scenario_id": 17,
+     "what_you_saw": "dogs attacking a cat and kittens at night (graphic); fixed CCTV with timestamp/camera label",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "User-approved. Wikimedia Commons, public domain. Outdoor yard, night glare, graphic content."
+  },
+  {
+   "id": "src11",
+   "file": "weapon_nashville_church_hall_rifle.mp4",
+   "title": "Nashville 2023 CCTV, 'Church' hallway cam: gunman with rifle enters",
+   "duration_s": 15,
+   "resolution": "1280x720",
+   "source_url": "https://commons.wikimedia.org/wiki/File:2023_Nashville_School_Shooting_CCTV_Footage.webm",
+   "licence": "Public domain (Metropolitan Nashville Police Department release, via Wikimedia Commons)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person in red mask carrying a long gun (rifle) enters hallway at ~8-12 s of clip; fixed ceiling cam with OSD timestamp",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Cut t=100-115 s from a multi-camera compilation; single fixed camera in this segment; audio stripped. Distressing real event."
+  },
+  {
+   "id": "src12",
+   "file": "weapon_nashville_lobby_rifle.mp4",
+   "title": "Nashville 2023 CCTV, 'First' lobby cam: gunman with rifle",
+   "duration_s": 20,
+   "resolution": "1280x720",
+   "source_url": "https://commons.wikimedia.org/wiki/File:2023_Nashville_School_Shooting_CCTV_Footage.webm",
+   "licence": "Public domain (Metropolitan Nashville Police Department release, via Wikimedia Commons)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "gunman in red mask raising/holding rifle in lobby in first ~3 s, then walks off; fixed cam with OSD",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Cut t=115-135 s of the same compilation; audio stripped."
+  },
+  {
+   "id": "src13",
+   "file": "weapon_store_counter_handgun_robbery.mp4",
+   "title": "Convenience store armed robbery (handgun), fixed overhead cam",
+   "duration_s": 79,
+   "resolution": "600x360 (native; below 480p vertical)",
+   "source_url": "https://archive.org/details/hctvfl-Sureveillance_-_Armed_Robber_Cuffs_Cashier_Steals_1_000",
+   "licence": "Not stated (Internet Archive, Hollywood Community Television; police-released surveillance footage) - verify before redistribution",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "armed robber with handgun forcing clerk to the floor in first ~5 s, then ransacking till; fixed overhead CCTV with timestamp",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "Native 600x360 is below the 720p bar; faces partly blurred by uploader."
+  },
+  {
+   "id": "neg01",
+   "file": "nonweapon_workers_tools_1.mp4",
+   "title": "Weapon-scenario NEGATIVE: workers tools 1",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/unsafe_worker__mendeley_1.mp4",
+   "licence": "CC BY 4.0 (Mendeley/Voxel51)",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg02",
+   "file": "nonweapon_workers_tools_3.mp4",
+   "title": "Weapon-scenario NEGATIVE: workers tools 3",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/unsafe_worker__mendeley_3.mp4",
+   "licence": "CC BY 4.0 (Mendeley/Voxel51)",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg03",
+   "file": "nonweapon_package_delivery_1.mp4",
+   "title": "Weapon-scenario NEGATIVE: package delivery 1",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/package_delivery__yt_1.mp4",
+   "licence": "see demo_dataset/manifest.json",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg04",
+   "file": "nonweapon_package_delivery_2.mp4",
+   "title": "Weapon-scenario NEGATIVE: package delivery 2",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/package_delivery__yt_2.mp4",
+   "licence": "see demo_dataset/manifest.json",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg05",
+   "file": "nonweapon_retail_occupancy.mp4",
+   "title": "Weapon-scenario NEGATIVE: retail occupancy",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/occupancy_retail__wikimedia_1.mp4 (first 60 s)",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg06",
+   "file": "nonweapon_parking_lot.mp4",
+   "title": "Weapon-scenario NEGATIVE: parking lot",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/parking_lot__yt_1.mp4 (first 60 s)",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg07",
+   "file": "nonweapon_night_intrusion_sapol_1.mp4",
+   "title": "Weapon-scenario NEGATIVE: night intrusion sapol 1",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/night_intrusion__sapol_1.mp4",
+   "licence": "CC BY (YouTube CC flag)",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "neg08",
+   "file": "nonweapon_stranger_near_vehicle.mp4",
+   "title": "Vandalism: person tampering with a parked car (Ring doorbell)",
+   "role": "positive_for_scenario_54",
+   "source": "demo_dataset/stranger_near_vehicle__ring_1.mp4",
+   "licence": "see manifest",
+   "scenarios_visible": [
+    54
+   ],
+   "notes": "Person tampers with a parked car, resident shouts at them; interval 3-22 s labelled by us, positive confirmed by the owner (2026-11-18), see evals/validation/54.md. Also a negative for weapon scenario 27. Copied from demo_dataset/stranger_near_vehicle__ring_1.mp4."
+  },
+  {
+   "id": "neg09",
+   "file": "nonweapon_indoor_fall_staged.mp4",
+   "title": "Weapon-scenario NEGATIVE: indoor fall staged",
+   "role": "negative_for_scenario_27",
+   "source": "demo_dataset/fall_staged__gmdcsa24_1.mp4",
+   "licence": "see manifest",
+   "scenarios_visible": [],
+   "notes": "No weapon visible (contact-sheet checked); copied from existing demo_dataset clip. Not listed in videos.txt."
+  },
+  {
+   "id": "hg01",
+   "file": "weapon_heldout_handgun_1.mp4",
+   "title": "Held-out handgun test clip 1 (Gun Action Recognition Dataset, PAH8_C2_P3_V1_HB_1)",
+   "role": "positive_for_scenario_27",
+   "duration_s": 8,
+   "resolution": "1920x1080",
+   "source": "Gun Action Recognition Dataset (Handgun/PAH8_C2_P3_V1_HB_1), transcoded MPEG-4 -> H.264",
+   "licence": "CC BY-NC (research / non-commercial)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person draws and holds a handgun, fixed 1080p camera (gun visible ~1.5-6.5 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
+  },
+  {
+   "id": "hg02",
+   "file": "weapon_heldout_handgun_2.mp4",
+   "title": "Held-out handgun test clip 2 (Gun Action Recognition Dataset, PAH2_C2_P5_V2_HB_2)",
+   "role": "positive_for_scenario_27",
+   "duration_s": 10,
+   "resolution": "1920x1080",
+   "source": "Gun Action Recognition Dataset (Handgun/PAH2_C2_P5_V2_HB_2), transcoded MPEG-4 -> H.264",
+   "licence": "CC BY-NC (research / non-commercial)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person holds a handgun, fixed 1080p camera (gun visible ~2-8 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
+  },
+  {
+   "id": "hg03",
+   "file": "weapon_heldout_handgun_3.mp4",
+   "title": "Held-out handgun test clip 3 (Gun Action Recognition Dataset, PAH5_C1_P1_V1_HB_2)",
+   "role": "positive_for_scenario_27",
+   "duration_s": 8,
+   "resolution": "640x480",
+   "source": "Gun Action Recognition Dataset (Handgun/PAH5_C1_P1_V1_HB_2), transcoded MPEG-4 -> H.264",
+   "licence": "CC BY-NC (research / non-commercial)",
+   "scenarios_visible": [
+    {
+     "scenario_id": 27,
+     "what_you_saw": "person holds a handgun, 640x480 camera (gun visible ~2.3-6.6 s)",
+     "confidence": "seen"
+    }
+   ],
+   "notes": "From a TEST scene group never used for training or threshold selection of the fine-tuned gun detector (scripts/train_gun.py). Staged dataset footage, not real CCTV."
+  },
+  {
+   "id": "fc01",
+   "file": "fight_cctv_street_grapple.mp4",
+   "title": "Fight: two men fight and grapple on a street (CCTV)",
+   "role": "positive_for_scenario_30",
+   "source": "SCVD (Smart-City CCTV Violence Detection) Train/Violence/v099_converted.avi",
+   "licence": "SCVD dataset, research/non-commercial",
+   "scenarios_visible": [
+    30,
+    53
+   ],
+   "notes": "Re-encoded MPEG-4 -> H.264, audio none. Clip-level label only (Violence); no interval annotation. Fixed CCTV view, 1280x720, 10.3 s. Chosen because the pose model and CLIP zero-shot both score it high; the existing fight model was not trained on SCVD."
+  },
+  {
+   "id": "fc02",
+   "file": "fight_cctv_night_alley.mp4",
+   "title": "Fight: scuffle in a night alley (CCTV)",
+   "role": "positive_for_scenario_30",
+   "source": "SCVD (Smart-City CCTV Violence Detection) Train/Violence/v056_converted.avi",
+   "licence": "SCVD dataset, research/non-commercial",
+   "scenarios_visible": [
+    30,
+    53
+   ],
+   "notes": "Re-encoded MPEG-4 -> H.264, audio none. Clip-level label only (Violence); no interval annotation. 1280x720, 10.7 s."
+  }
+ ],
+ "total_size_mb": 683.7,
+ "uncovered_scenarios": {
+  "no_long_source": [
+   1,
+   2,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12,
+   13,
+   15,
+   16,
+   17,
+   18,
+   20,
+   27,
+   29,
+   31,
+   32,
+   33,
+   36,
+   37,
+   40,
+   44
+  ],
+  "note": "Only short (<=111 s) clips exist for 5 package, 6/10 fall/collapse, 8 sleep, 17 pet, 20 occupancy (demo_dataset/). 'likely'-only: 14,28,45. Nothing found for 1,2,9,12,13,15,16,18,27,29,31,32,33,36,37,40,44 in a genuine fixed CCTV >=480p. YouTube was blocked (bot check) so YouTube-CC search was not possible."
+ }
+}

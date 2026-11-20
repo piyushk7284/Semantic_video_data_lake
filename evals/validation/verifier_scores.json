@@ -1,0 +1,6436 @@
+{
+ "6": {
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_04.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 2.04,
+     "end": 4.59,
+     "rule_score": 0.675,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.5s (drop 0.50 body-heights/s), then down and still for 1.0s (clip ends while down)",
+     "score": 0.9211,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.92 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.675,
+      "duration": 2.55,
+      "hits": 0,
+      "clip_mean": 0.9211,
+      "clip_max": 0.9987
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_04_s6_204_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_04_s6_204_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_04_s6_204_f2.jpg"
+     ],
+     "box": [
+      0.03936121612787247,
+      0.12062375247478485,
+      0.6168690323829651,
+      0.9971377849578857
+     ],
+     "ev_ts": [
+      2.04,
+      3.57,
+      4.59
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.01,
+     "end": 4.04,
+     "rule_score": 0.717,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.0s (drop 0.67 body-heights/s), then down and still for 2.0s",
+     "score": 0.8105,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.81 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.717,
+      "duration": 3.03,
+      "hits": 0,
+      "clip_mean": 0.8105,
+      "clip_max": 0.9985
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_07_s6_101_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_07_s6_101_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_07_s6_101_f2.jpg"
+     ],
+     "box": [
+      0.10666397213935852,
+      0.06656308472156525,
+      0.660004734992981,
+      0.969887375831604
+     ],
+     "ev_ts": [
+      1.01,
+      2.02,
+      4.04
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_10.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.01,
+     "end": 4.06,
+     "rule_score": 0.74,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.5s (drop 0.76 body-heights/s), then down and still for 1.5s",
+     "score": 0.8615,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.86 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.74,
+      "duration": 3.05,
+      "hits": 0,
+      "clip_mean": 0.8615,
+      "clip_max": 0.999
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_10_s6_101_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_10_s6_101_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s1_fall_10_s6_101_f2.jpg"
+     ],
+     "box": [
+      0.43544521927833557,
+      0.17242304980754852,
+      0.804911732673645,
+      1.0
+     ],
+     "ev_ts": [
+      1.01,
+      2.54,
+      4.06
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_13.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_01.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.51,
+     "end": 5.53,
+     "rule_score": 0.673,
+     "hits": null,
+     "reason": "fall: upright->lying in 2.0s (drop 0.49 body-heights/s), then down and still for 2.0s",
+     "score": 0.7283,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.73 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.673,
+      "duration": 4.02,
+      "hits": 0,
+      "clip_mean": 0.7283,
+      "clip_max": 0.9316
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_01_s6_151_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_01_s6_151_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_01_s6_151_f2.jpg"
+     ],
+     "box": [
+      0.18523992598056793,
+      0.1093430370092392,
+      0.605945348739624,
+      1.0
+     ],
+     "ev_ts": [
+      1.51,
+      3.52,
+      5.53
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_06.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 3.52,
+     "end": 6.03,
+     "rule_score": 0.675,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.0s (drop 0.50 body-heights/s), then down and still for 1.5s",
+     "score": 0.82,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.82 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.675,
+      "duration": 2.51,
+      "hits": 0,
+      "clip_mean": 0.82,
+      "clip_max": 0.8742
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_06_s6_352_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_06_s6_352_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_06_s6_352_f2.jpg"
+     ],
+     "box": [
+      0.21786090731620789,
+      0.4984246790409088,
+      0.688414454460144,
+      1.0
+     ],
+     "ev_ts": [
+      3.52,
+      4.52,
+      6.03
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_11.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.07,
+     "end": 8.0,
+     "rule_score": 0.627,
+     "hits": null,
+     "reason": "fall: upright->lying in 2.1s (drop 0.31 body-heights/s), then down and still for 4.8s",
+     "score": 0.7829,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.78 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.627,
+      "duration": 6.93,
+      "hits": 0,
+      "clip_mean": 0.7829,
+      "clip_max": 0.9925
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_11_s6_107_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_11_s6_107_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_11_s6_107_f2.jpg"
+     ],
+     "box": [
+      0.26486441493034363,
+      0.10173285007476807,
+      0.8156576156616211,
+      1.0
+     ],
+     "ev_ts": [
+      1.07,
+      3.2,
+      8.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_16.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.0,
+     "end": 3.52,
+     "rule_score": 0.773,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.0s (drop 0.89 body-heights/s), then down and still for 1.5s",
+     "score": 0.6654,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.67 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.773,
+      "duration": 2.52,
+      "hits": 0,
+      "clip_mean": 0.6654,
+      "clip_max": 0.9075
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_16_s6_100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_16_s6_100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_16_s6_100_f2.jpg"
+     ],
+     "box": [
+      0.02691780962049961,
+      0.0,
+      0.8961509466171265,
+      1.0
+     ],
+     "ev_ts": [
+      1.0,
+      2.01,
+      3.52
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_21.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 6.54,
+     "end": 9.05,
+     "rule_score": 0.714,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.0s (drop 0.66 body-heights/s), then down and still for 1.5s",
+     "score": 0.7315,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.73 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.714,
+      "duration": 2.51,
+      "hits": 0,
+      "clip_mean": 0.7315,
+      "clip_max": 0.9323
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_21_s6_654_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_21_s6_654_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s2_fall_21_s6_654_f2.jpg"
+     ],
+     "box": [
+      0.02080189622938633,
+      0.06525019556283951,
+      0.5371928215026855,
+      0.9613209962844849
+     ],
+     "ev_ts": [
+      6.54,
+      7.54,
+      9.05
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 3.52,
+     "end": 6.53,
+     "rule_score": 0.693,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.0s (drop 0.57 body-heights/s), then down and still for 2.0s",
+     "score": 0.8568,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.86 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.693,
+      "duration": 3.01,
+      "hits": 0,
+      "clip_mean": 0.8568,
+      "clip_max": 0.9632
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s3_fall_05_s6_352_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s3_fall_05_s6_352_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s3_fall_05_s6_352_f2.jpg"
+     ],
+     "box": [
+      0.3912636935710907,
+      0.23159149289131165,
+      0.7134820818901062,
+      1.0
+     ],
+     "ev_ts": [
+      3.52,
+      4.52,
+      6.53
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_09.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_13.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.0,
+     "end": 4.01,
+     "rule_score": 0.627,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.5s (drop 0.31 body-heights/s), then down and still for 1.5s",
+     "score": 0.7989,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.80 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.627,
+      "duration": 3.01,
+      "hits": 0,
+      "clip_mean": 0.7989,
+      "clip_max": 0.9645
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s3_fall_13_s6_100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s3_fall_13_s6_100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s3_fall_13_s6_100_f2.jpg"
+     ],
+     "box": [
+      0.03731974959373474,
+      0.4568859040737152,
+      0.6103271842002869,
+      1.0
+     ],
+     "ev_ts": [
+      1.0,
+      2.51,
+      4.01
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_17.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_04.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_07.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.01,
+     "end": 5.53,
+     "rule_score": 0.655,
+     "hits": null,
+     "reason": "fall: upright->lying in 2.5s (drop 0.42 body-heights/s), then down and still for 2.0s",
+     "score": 0.6805,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.68 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.655,
+      "duration": 4.52,
+      "hits": 0,
+      "clip_mean": 0.6805,
+      "clip_max": 0.9848
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_07_s6_101_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_07_s6_101_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_07_s6_101_f2.jpg"
+     ],
+     "box": [
+      0.20887435972690582,
+      0.0,
+      0.5502476692199707,
+      0.9751974940299988
+     ],
+     "ev_ts": [
+      1.01,
+      3.52,
+      5.53
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_10.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.51,
+     "end": 5.02,
+     "rule_score": 0.613,
+     "hits": null,
+     "reason": "fall: upright->lying in 2.5s (drop 0.25 body-heights/s), then down and still for 1.0s (clip ends while down)",
+     "score": 0.7273,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.73 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.613,
+      "duration": 3.51,
+      "hits": 0,
+      "clip_mean": 0.7273,
+      "clip_max": 0.996
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_10_s6_151_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_10_s6_151_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_10_s6_151_f2.jpg"
+     ],
+     "box": [
+      0.12874388694763184,
+      0.241548091173172,
+      0.5649462938308716,
+      1.0
+     ],
+     "ev_ts": [
+      1.51,
+      4.02,
+      5.02
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_13.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 3.52,
+     "rule_score": 0.626,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.5s (drop 0.30 body-heights/s), then down and still for 2.0s",
+     "score": 0.7519,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.75 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.626,
+      "duration": 3.52,
+      "hits": 0,
+      "clip_mean": 0.7519,
+      "clip_max": 0.9638
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_13_s6_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_13_s6_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/s4_fall_13_s6_0_f2.jpg"
+     ],
+     "box": [
+      0.20219111442565918,
+      0.1927153319120407,
+      0.6053124666213989,
+      0.8578497171401978
+     ],
+     "ev_ts": [
+      0.0,
+      1.51,
+      3.52
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/fall_staged__gmdcsa24_1.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.07,
+     "end": 8.0,
+     "rule_score": 0.627,
+     "hits": null,
+     "reason": "fall: upright->lying in 2.1s (drop 0.31 body-heights/s), then down and still for 4.8s",
+     "score": 0.7829,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.78 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.627,
+      "duration": 6.93,
+      "hits": 0,
+      "clip_mean": 0.7829,
+      "clip_max": 0.9925
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_1_s6_107_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_1_s6_107_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_1_s6_107_f2.jpg"
+     ],
+     "box": [
+      0.26486441493034363,
+      0.10173285007476807,
+      0.8156576156616211,
+      1.0
+     ],
+     "ev_ts": [
+      1.07,
+      3.2,
+      8.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/fall_staged__gmdcsa24_2.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 2.01,
+     "end": 4.52,
+     "rule_score": 0.661,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.5s (drop 0.44 body-heights/s), then down and still for 1.0s (clip ends while down)",
+     "score": 0.8815,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.88 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.661,
+      "duration": 2.51,
+      "hits": 0,
+      "clip_mean": 0.8815,
+      "clip_max": 0.8912
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_2_s6_200_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_2_s6_200_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_2_s6_200_f2.jpg"
+     ],
+     "box": [
+      0.3050072193145752,
+      0.45183685421943665,
+      0.7214945554733276,
+      1.0
+     ],
+     "ev_ts": [
+      2.01,
+      3.52,
+      4.52
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/fall_staged__gmdcsa24_3.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 2.02,
+     "end": 5.05,
+     "rule_score": 0.721,
+     "hits": null,
+     "reason": "fall: upright->lying in 1.0s (drop 0.68 body-heights/s), then down and still for 2.0s",
+     "score": 0.8216,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.82 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.721,
+      "duration": 3.03,
+      "hits": 0,
+      "clip_mean": 0.8216,
+      "clip_max": 0.9978
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_3_s6_202_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_3_s6_202_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/6/fall_staged__gmdcsa24_3_s6_202_f2.jpg"
+     ],
+     "box": [
+      0.23311898112297058,
+      0.104495570063591,
+      0.6972499489784241,
+      0.9584738612174988
+     ],
+     "ev_ts": [
+      2.02,
+      3.03,
+      5.05
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/collapse_staged__gmdcsa24_1.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/collapse_staged__gmdcsa24_2.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_03.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_05.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_09.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_11.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_04.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_10.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_13.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_16.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_04.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_10.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_13.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_16.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_04.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_10.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_13.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_16.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/people-detection.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/street-walking.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/store-aisle-detection.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/lobby-loitering-anomaly.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/retail-aisle-loitering.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/one-by-one-person-detection.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/face-demographics-walking-and-pause.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/restricted-zone-intrusion.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  }
+ },
+ "10": {
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_04.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.01,
+     "end": 5.05,
+     "rule_score": 0.717,
+     "hits": null,
+     "reason": "collapse: upright->lying in 1.0s (drop 0.67 body-heights/s), then down and still for 3.0s (clip ends while down)",
+     "score": 0.8102,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.81 >= 0.50 ('a person lying on the floor after a fall')",
+     "clip_scores": {
+      "rule_score": 0.717,
+      "duration": 4.04,
+      "hits": 0,
+      "clip_mean": 0.8102,
+      "clip_max": 0.9978
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/10/s1_fall_07_s10_101_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/10/s1_fall_07_s10_101_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/10/s1_fall_07_s10_101_f2.jpg"
+     ],
+     "box": [
+      0.10666397213935852,
+      0.06656308472156525,
+      0.660004734992981,
+      0.9711233973503113
+     ],
+     "ev_ts": [
+      1.01,
+      2.02,
+      5.05
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_10.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_fall_13.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_06.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_11.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_16.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_fall_21.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 3.52,
+     "end": 8.54,
+     "rule_score": 0.693,
+     "hits": null,
+     "reason": "collapse: upright->lying in 1.0s (drop 0.57 body-heights/s), then down and still for 4.0s",
+     "score": 0.8015,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.80 >= 0.50 ('a person lying motionless on the floor')",
+     "clip_scores": {
+      "rule_score": 0.693,
+      "duration": 5.02,
+      "hits": 0,
+      "clip_mean": 0.8015,
+      "clip_max": 0.9591
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/10/s3_fall_05_s10_352_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/10/s3_fall_05_s10_352_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/10/s3_fall_05_s10_352_f2.jpg"
+     ],
+     "box": [
+      0.30874428153038025,
+      0.23159149289131165,
+      0.7741678357124329,
+      1.0
+     ],
+     "ev_ts": [
+      3.52,
+      4.52,
+      8.54
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_09.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_13.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_fall_17.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_01.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_04.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_07.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_10.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_fall_13.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/fall_staged__gmdcsa24_1.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/fall_staged__gmdcsa24_2.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/fall_staged__gmdcsa24_3.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/collapse_staged__gmdcsa24_1.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/collapse_staged__gmdcsa24_2.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_03.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_05.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_09.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s1_adl_11.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_04.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_10.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_13.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s2_adl_16.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_04.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_10.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_13.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s3_adl_16.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_01.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_04.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_07.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_10.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_13.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_sources_candidates/person/gmdcsa24/s4_adl_16.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/people-detection.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/street-walking.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/store-aisle-detection.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/lobby-loitering-anomaly.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/retail-aisle-loitering.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/one-by-one-person-detection.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/face-demographics-walking-and-pause.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "uploaded_videos/restricted-zone-intrusion.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  }
+ },
+ "19": {
+  "demo_dataset/night_intrusion__sapol_1.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.5,
+     "end": 5.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9902,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.99 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 3.5,
+      "hits": 0,
+      "clip_mean": 0.9902,
+      "clip_max": 0.9928
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_1_s19_150_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_1_s19_150_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_1_s19_150_f2.jpg"
+     ],
+     "box": [
+      0.681953489780426,
+      0.1250077337026596,
+      0.8310467600822449,
+      0.4245489537715912
+     ],
+     "ev_ts": [
+      1.5,
+      3.25,
+      5.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_2.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 2.01,
+     "end": 8.53,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.7524,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.75 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 6.52,
+      "hits": 0,
+      "clip_mean": 0.7524,
+      "clip_max": 0.999
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_2_s19_200_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_2_s19_200_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_2_s19_200_f2.jpg"
+     ],
+     "box": [
+      0.1273764967918396,
+      0.200584277510643,
+      0.3530799150466919,
+      1.0
+     ],
+     "ev_ts": [
+      2.01,
+      5.27,
+      8.53
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_3.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.92,
+     "end": 5.76,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9975,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 3.84,
+      "hits": 0,
+      "clip_mean": 0.9975,
+      "clip_max": 0.9989
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_192_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_192_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_192_f2.jpg"
+     ],
+     "box": [
+      0.4179166555404663,
+      0.32008856534957886,
+      0.680598258972168,
+      1.0
+     ],
+     "ev_ts": [
+      1.92,
+      3.84,
+      5.76
+     ]
+    },
+    {
+     "start": 11.04,
+     "end": 14.88,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9557,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.96 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 3.84,
+      "hits": 0,
+      "clip_mean": 0.9557,
+      "clip_max": 0.9677
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_1104_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_1104_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_1104_f2.jpg"
+     ],
+     "box": [
+      0.4245048761367798,
+      0.050028812140226364,
+      0.5897538065910339,
+      0.33320868015289307
+     ],
+     "ev_ts": [
+      11.04,
+      12.96,
+      14.88
+     ]
+    },
+    {
+     "start": 12.0,
+     "end": 13.92,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9035,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.90 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 1.92,
+      "hits": 0,
+      "clip_mean": 0.9035,
+      "clip_max": 0.9379
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_1200_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_1200_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_3_s19_1200_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.23029504716396332,
+      0.7516807317733765,
+      1.0
+     ],
+     "ev_ts": [
+      12.0,
+      12.96,
+      13.92
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_4.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 8.0,
+     "end": 31.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8392,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.84 >= 0.50 ('a person trespassing at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 23.0,
+      "hits": 0,
+      "clip_mean": 0.8392,
+      "clip_max": 0.9415
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_800_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_800_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_800_f2.jpg"
+     ],
+     "box": [
+      0.2972813844680786,
+      0.14817702770233154,
+      0.6101534962654114,
+      0.8940736651420593
+     ],
+     "ev_ts": [
+      8.0,
+      19.5,
+      31.0
+     ]
+    },
+    {
+     "start": 14.5,
+     "end": 19.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9823,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.98 >= 0.50 ('a person trespassing at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 5.0,
+      "hits": 0,
+      "clip_mean": 0.9823,
+      "clip_max": 0.9954
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_1450_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_1450_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_1450_f2.jpg"
+     ],
+     "box": [
+      0.22403399646282196,
+      0.05127783492207527,
+      0.6175796389579773,
+      0.9534233212471008
+     ],
+     "ev_ts": [
+      14.5,
+      17.0,
+      19.5
+     ]
+    },
+    {
+     "start": 26.5,
+     "end": 32.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8784,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.88 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 6.0,
+      "hits": 0,
+      "clip_mean": 0.8784,
+      "clip_max": 0.9313
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_2650_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_2650_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_4_s19_2650_f2.jpg"
+     ],
+     "box": [
+      0.15420857071876526,
+      0.0,
+      0.47299280762672424,
+      0.2797463536262512
+     ],
+     "ev_ts": [
+      26.5,
+      29.5,
+      32.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_5.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.6,
+     "end": 11.73,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9996,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 10.13,
+      "hits": 0,
+      "clip_mean": 0.9996,
+      "clip_max": 0.9998
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_5_s19_160_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_5_s19_160_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_5_s19_160_f2.jpg"
+     ],
+     "box": [
+      0.6645980477333069,
+      0.2867686152458191,
+      0.8654193878173828,
+      1.0
+     ],
+     "ev_ts": [
+      1.6,
+      6.67,
+      11.73
+     ]
+    },
+    {
+     "start": 2.13,
+     "end": 3.2,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9998,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 1.07,
+      "hits": 0,
+      "clip_mean": 0.9998,
+      "clip_max": 0.9998
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_5_s19_213_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_5_s19_213_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__sapol_5_s19_213_f2.jpg"
+     ],
+     "box": [
+      0.6764639616012573,
+      0.281166672706604,
+      0.8400753140449524,
+      0.756791889667511
+     ],
+     "ev_ts": [
+      2.13,
+      2.67,
+      3.2
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__wikimedia_1.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 4.8,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9938,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.99 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 4.8,
+      "hits": 0,
+      "clip_mean": 0.9938,
+      "clip_max": 0.9948
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__wikimedia_1_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__wikimedia_1_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/night_intrusion__wikimedia_1_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.4818118214607239,
+      0.5938935875892639,
+      0.6583499312400818,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      2.4,
+      4.8
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/gunshot_audio_candidate__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 5.5,
+     "end": 30.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8243,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.82 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 25.0,
+      "hits": 0,
+      "clip_mean": 0.8243,
+      "clip_max": 0.8457
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-00-45_s19_550_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-00-45_s19_550_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-00-45_s19_550_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5457579493522644,
+      0.08959689736366272,
+      0.8509424924850464
+     ],
+     "ev_ts": [
+      5.5,
+      18.0,
+      30.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 33.5,
+     "end": 37.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8752,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.88 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 3.5,
+      "hits": 0,
+      "clip_mean": 0.8752,
+      "clip_max": 0.9161
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-01-45_s19_3350_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-01-45_s19_3350_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-01-45_s19_3350_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5470377206802368,
+      0.0891876220703125,
+      0.8460398316383362
+     ],
+     "ev_ts": [
+      33.5,
+      35.25,
+      37.0
+     ]
+    },
+    {
+     "start": 55.0,
+     "end": 56.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8631,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.86 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 1.5,
+      "hits": 0,
+      "clip_mean": 0.8631,
+      "clip_max": 0.8869
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-01-45_s19_5500_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-01-45_s19_5500_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-01-45_s19_5500_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.545310914516449,
+      0.08862735331058502,
+      0.8465354442596436
+     ],
+     "ev_ts": [
+      55.0,
+      55.75,
+      56.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 22.5,
+     "end": 27.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8855,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.89 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 5.0,
+      "hits": 0,
+      "clip_mean": 0.8855,
+      "clip_max": 0.9056
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-02-45_s19_2250_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-02-45_s19_2250_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-02-45_s19_2250_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5461225509643555,
+      0.08965595066547394,
+      0.8462403416633606
+     ],
+     "ev_ts": [
+      22.5,
+      25.0,
+      27.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 38.0,
+     "end": 54.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8639,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.86 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 16.5,
+      "hits": 0,
+      "clip_mean": 0.8639,
+      "clip_max": 0.8984
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-03-45_s19_3800_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-03-45_s19_3800_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-03-45_s19_3800_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5452901721000671,
+      0.08972129225730896,
+      0.8483057022094727
+     ],
+     "ev_ts": [
+      38.0,
+      46.25,
+      54.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 8.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8844,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.88 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 8.5,
+      "hits": 0,
+      "clip_mean": 0.8844,
+      "clip_max": 0.9414
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-04-45_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-04-45_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-04-45_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.545160174369812,
+      0.09034264087677002,
+      0.8464820981025696
+     ],
+     "ev_ts": [
+      0.0,
+      4.25,
+      8.5
+     ]
+    },
+    {
+     "start": 48.0,
+     "end": 49.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.7808,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.78 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.7808,
+      "clip_max": 0.7808
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-04-45_s19_4800_f0.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5477156043052673,
+      0.08918285369873047,
+      0.8416087627410889
+     ],
+     "ev_ts": [
+      48.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 8.5,
+     "end": 35.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8665,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.87 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 27.0,
+      "hits": 0,
+      "clip_mean": 0.8665,
+      "clip_max": 0.9145
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-06-45_s19_850_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-06-45_s19_850_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-06-45_s19_850_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5473315119743347,
+      0.08890999853610992,
+      0.8500411510467529
+     ],
+     "ev_ts": [
+      8.5,
+      22.0,
+      35.5
+     ]
+    },
+    {
+     "start": 55.0,
+     "end": 59.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8993,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.90 >= 0.50 ('a prowler sneaking in the dark')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 4.0,
+      "hits": 0,
+      "clip_mean": 0.8993,
+      "clip_max": 0.9193
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-06-45_s19_5500_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-06-45_s19_5500_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-06-45_s19_5500_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5467953681945801,
+      0.08862724900245667,
+      0.8465141654014587
+     ],
+     "ev_ts": [
+      55.0,
+      57.0,
+      59.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 1.0,
+     "end": 36.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8169,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.82 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 35.0,
+      "hits": 0,
+      "clip_mean": 0.8169,
+      "clip_max": 0.8556
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-05-45_s19_100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-05-45_s19_100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-05-45_s19_100_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5406017303466797,
+      0.09060871601104736,
+      0.8560425639152527
+     ],
+     "ev_ts": [
+      1.0,
+      18.5,
+      36.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 43.5,
+     "end": 54.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.8232,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.82 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 11.0,
+      "hits": 0,
+      "clip_mean": 0.8232,
+      "clip_max": 0.8793
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-07-45_s19_4350_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-07-45_s19_4350_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/normanniles1_2025-10-20-06-07-45_s19_4350_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5448200702667236,
+      0.0902995616197586,
+      0.8487480282783508
+     ],
+     "ev_ts": [
+      43.5,
+      49.0,
+      54.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/16714831-hd_1080_1920_30fps.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 3.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.5534,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.55 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 3.5,
+      "hits": 0,
+      "clip_mean": 0.5534,
+      "clip_max": 0.752
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.7415528893470764,
+      0.7354848384857178,
+      1.0,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.75,
+      3.5
+     ]
+    },
+    {
+     "start": 0.0,
+     "end": 2.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.5534,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.55 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 2.0,
+      "hits": 0,
+      "clip_mean": 0.5534,
+      "clip_max": 0.752
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.3266107738018036,
+      0.7135236859321594,
+      0.6245229244232178,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.0,
+      2.0
+     ]
+    },
+    {
+     "start": 0.0,
+     "end": 3.5,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.5534,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.55 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 3.5,
+      "hits": 0,
+      "clip_mean": 0.5534,
+      "clip_max": 0.752
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.6996765732765198,
+      0.3036882281303406,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.75,
+      3.5
+     ]
+    },
+    {
+     "start": 0.0,
+     "end": 2.0,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.5534,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.55 >= 0.50 ('an intruder in a dark house at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 2.0,
+      "hits": 0,
+      "clip_mean": 0.5534,
+      "clip_max": 0.752
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/16714831-hd_1080_1920_30fps_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.5512290000915527,
+      0.7293078303337097,
+      0.9851104021072388,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.0,
+      2.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1838133792.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2202322837.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 13.51,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.9293,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.93 >= 0.50 ('a person trespassing at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 13.51,
+      "hits": 0,
+      "clip_mean": 0.9293,
+      "clip_max": 0.9607
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.5689857006072998,
+      0.3008539378643036,
+      0.9873702526092529
+     ],
+     "ev_ts": [
+      0.0,
+      6.76,
+      13.51
+     ]
+    },
+    {
+     "start": 1.0,
+     "end": 13.01,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.2874,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.29 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 12.01,
+      "hits": 0,
+      "clip_mean": 0.2874,
+      "clip_max": 0.3698
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_100_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.0,
+      0.41470903158187866,
+      0.5612136721611023
+     ],
+     "ev_ts": [
+      1.0,
+      7.01,
+      13.01
+     ]
+    },
+    {
+     "start": 1.5,
+     "end": 13.01,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.4349,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.43 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 11.51,
+      "hits": 0,
+      "clip_mean": 0.4349,
+      "clip_max": 0.6678
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_150_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_150_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2202322837_s19_150_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.0,
+      0.40389883518218994,
+      1.0
+     ],
+     "ev_ts": [
+      1.5,
+      7.26,
+      13.01
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2392279700.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 28.8,
+     "rule_score": 0.45,
+     "hits": null,
+     "reason": "person active in low-light scene (no ROI configured)",
+     "score": 0.6567,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.66 >= 0.50 ('a person trespassing at night')",
+     "clip_scores": {
+      "rule_score": 0.45,
+      "duration": 28.8,
+      "hits": 0,
+      "clip_mean": 0.6567,
+      "clip_max": 0.8848
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2392279700_s19_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2392279700_s19_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/19/2392279700_s19_0_f2.jpg"
+     ],
+     "box": [
+      0.4949079155921936,
+      0.4041655659675598,
+      0.6944522261619568,
+      0.8990057110786438
+     ],
+     "ev_ts": [
+      0.0,
+      14.4,
+      28.8
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/chemical-fire-smoke.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/fire-and-smoke-forest.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/sudden-flame-ignition.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  }
+ },
+ "28": {
+  "demo_dataset/night_intrusion__sapol_1.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__wikimedia_1.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/stranger_near_vehicle__ring_1.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 38.49,
+     "end": 110.67,
+     "rule_score": 0.741,
+     "hits": null,
+     "reason": "upright person stayed 72s within 0.11 of frame (path 1.19), not seated/at a workstation",
+     "score": 0.4697,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.47 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.741,
+      "duration": 72.18,
+      "hits": 0,
+      "clip_mean": 0.4697,
+      "clip_max": 0.5153
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/occupancy_retail__wikimedia_1_s28_3849_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/occupancy_retail__wikimedia_1_s28_3849_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/occupancy_retail__wikimedia_1_s28_3849_f2.jpg"
+     ],
+     "box": [
+      0.015585798770189285,
+      0.16654781997203827,
+      0.1687619537115097,
+      0.5735787153244019
+     ],
+     "ev_ts": [
+      38.49,
+      74.58,
+      110.67
+     ]
+    },
+    {
+     "start": 14.44,
+     "end": 60.95,
+     "rule_score": 0.655,
+     "hits": null,
+     "reason": "upright person stayed 47s within 0.15 of frame (path 0.85), not seated/at a workstation",
+     "score": 0.275,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.28 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.655,
+      "duration": 46.51,
+      "hits": 0,
+      "clip_mean": 0.275,
+      "clip_max": 0.4639
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/occupancy_retail__wikimedia_1_s28_1444_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/occupancy_retail__wikimedia_1_s28_1444_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/occupancy_retail__wikimedia_1_s28_1444_f2.jpg"
+     ],
+     "box": [
+      0.2073325514793396,
+      0.02019953727722168,
+      0.32646551728248596,
+      0.3445271849632263
+     ],
+     "ev_ts": [
+      14.44,
+      37.69,
+      60.95
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/gunshot_audio_candidate__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 137.6,
+     "rule_score": 0.8,
+     "hits": null,
+     "reason": "upright person stayed 138s within 0.24 of frame (path 1.84), not seated/at a workstation",
+     "score": 0.3847,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.38 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.8,
+      "duration": 137.6,
+      "hits": 0,
+      "clip_mean": 0.3847,
+      "clip_max": 0.4308
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_0_f2.jpg"
+     ],
+     "box": [
+      0.3809247314929962,
+      0.16872698068618774,
+      0.5280553698539734,
+      0.616572916507721
+     ],
+     "ev_ts": [
+      0.0,
+      68.8,
+      137.6
+     ]
+    },
+    {
+     "start": 0.0,
+     "end": 235.73,
+     "rule_score": 0.8,
+     "hits": null,
+     "reason": "upright person stayed 236s within 0.12 of frame (path 3.16), not seated/at a workstation",
+     "score": 0.3847,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.38 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.8,
+      "duration": 235.73,
+      "hits": 0,
+      "clip_mean": 0.3847,
+      "clip_max": 0.4308
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_0_f2.jpg"
+     ],
+     "box": [
+      0.6513179540634155,
+      0.17756478488445282,
+      0.8467006683349609,
+      0.5578198432922363
+     ],
+     "ev_ts": [
+      0.0,
+      117.87,
+      235.73
+     ]
+    },
+    {
+     "start": 138.67,
+     "end": 236.27,
+     "rule_score": 0.8,
+     "hits": null,
+     "reason": "upright person stayed 98s within 0.18 of frame (path 2.01), not seated/at a workstation",
+     "score": 0.5349,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.53 >= 0.50 ('a person loitering in the same spot')",
+     "clip_scores": {
+      "rule_score": 0.8,
+      "duration": 97.6,
+      "hits": 0,
+      "clip_mean": 0.5349,
+      "clip_max": 0.6391
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_13866_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_13866_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_13866_f2.jpg"
+     ],
+     "box": [
+      0.34936270117759705,
+      0.1786530762910843,
+      0.507245659828186,
+      0.5952996611595154
+     ],
+     "ev_ts": [
+      138.67,
+      187.47,
+      236.27
+     ]
+    },
+    {
+     "start": 140.8,
+     "end": 179.73,
+     "rule_score": 0.63,
+     "hits": null,
+     "reason": "upright person stayed 39s within 0.18 of frame (path 0.98), not seated/at a workstation",
+     "score": 0.428,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.43 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.63,
+      "duration": 38.93,
+      "hits": 0,
+      "clip_mean": 0.428,
+      "clip_max": 0.5106
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_14080_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_14080_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/28/supermarket_checkout_retail_1080p_s28_14080_f2.jpg"
+     ],
+     "box": [
+      0.7719918489456177,
+      0.08735933899879456,
+      0.9461938142776489,
+      0.47331270575523376
+     ],
+     "ev_ts": [
+      140.8,
+      160.27,
+      179.73
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_3.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_4.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/night_intrusion__sapol_5.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  }
+ },
+ "27": {
+  "test_dataset/10_weapons_shooting/Shooting002_x264.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 60.5,
+     "end": 68.0,
+     "rule_score": 0.695,
+     "hits": 11,
+     "reason": "weapon detector hits 11 over 7.5s, max conf 0.69",
+     "score": 0.4784,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.48 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.695,
+      "duration": 7.5,
+      "hits": 11,
+      "clip_mean": 0.4784,
+      "clip_max": 0.4841
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_6050_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_6050_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_6050_f2.jpg"
+     ],
+     "box": [
+      0.31973716616630554,
+      0.7075223922729492,
+      0.7266644835472107,
+      1.0
+     ],
+     "ev_ts": [
+      60.5,
+      64.5,
+      68.0
+     ]
+    },
+    {
+     "start": 4.0,
+     "end": 33.0,
+     "rule_score": 0.686,
+     "hits": 55,
+     "reason": "weapon detector hits 55 over 29.0s, max conf 0.69",
+     "score": 0.4483,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.45 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.686,
+      "duration": 29.0,
+      "hits": 55,
+      "clip_mean": 0.4483,
+      "clip_max": 0.5148
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_400_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_400_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_400_f2.jpg"
+     ],
+     "box": [
+      0.3197227418422699,
+      0.7076326012611389,
+      0.7350733280181885,
+      1.0
+     ],
+     "ev_ts": [
+      4.0,
+      17.5,
+      33.0
+     ]
+    },
+    {
+     "start": 41.0,
+     "end": 45.0,
+     "rule_score": 0.64,
+     "hits": 9,
+     "reason": "weapon detector hits 9 over 4.0s, max conf 0.64",
+     "score": 0.3917,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.39 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.64,
+      "duration": 4.0,
+      "hits": 9,
+      "clip_mean": 0.3917,
+      "clip_max": 0.4031
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_4100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_4100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_4100_f2.jpg"
+     ],
+     "box": [
+      0.32269248366355896,
+      0.7113847136497498,
+      0.731969952583313,
+      1.0
+     ],
+     "ev_ts": [
+      41.0,
+      42.5,
+      45.0
+     ]
+    },
+    {
+     "start": 47.5,
+     "end": 56.5,
+     "rule_score": 0.628,
+     "hits": 15,
+     "reason": "weapon detector hits 15 over 9.0s, max conf 0.63",
+     "score": 0.5046,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.50 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.628,
+      "duration": 9.0,
+      "hits": 15,
+      "clip_mean": 0.5046,
+      "clip_max": 0.5933
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_4750_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_4750_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/parking_lot__yt_1_s27_4750_f2.jpg"
+     ],
+     "box": [
+      0.3216927945613861,
+      0.7106431722640991,
+      0.7224336266517639,
+      1.0
+     ],
+     "ev_ts": [
+      47.5,
+      52.0,
+      56.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 9.62,
+     "end": 12.3,
+     "rule_score": 0.642,
+     "hits": 4,
+     "reason": "weapon detector hits 4 over 2.7s, max conf 0.64",
+     "score": 0.7319,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.73 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.642,
+      "duration": 2.68,
+      "hits": 4,
+      "clip_mean": 0.7319,
+      "clip_max": 0.8252
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/occupancy_retail__wikimedia_1_s27_961_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/occupancy_retail__wikimedia_1_s27_961_f1.jpg"
+     ],
+     "box": [
+      0.6987318992614746,
+      0.3348647952079773,
+      0.9485371708869934,
+      0.6298777461051941
+     ],
+     "ev_ts": [
+      9.62,
+      12.3
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/gunshot_audio_candidate__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 11.2,
+     "rule_score": 0.799,
+     "hits": 23,
+     "reason": "weapon detector hits 23 over 11.2s, max conf 0.80",
+     "score": 0.1733,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.17 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.799,
+      "duration": 11.2,
+      "hits": 23,
+      "clip_mean": 0.1733,
+      "clip_max": 0.225
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/sleeping_bed__gmdcsa24_2_s27_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/sleeping_bed__gmdcsa24_2_s27_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/sleeping_bed__gmdcsa24_2_s27_0_f2.jpg"
+     ],
+     "box": [
+      0.18491506576538086,
+      0.24481242895126343,
+      0.9677674770355225,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      2.8,
+      11.2
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.5,
+     "rule_score": 0.697,
+     "hits": 3,
+     "reason": "weapon detector hits 3 over 1.5s, max conf 0.70",
+     "score": 0.1175,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.12 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.697,
+      "duration": 1.5,
+      "hits": 3,
+      "clip_mean": 0.1175,
+      "clip_max": 0.1194
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/1870284209_clip_003_s27_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/1870284209_clip_003_s27_0_f1.jpg"
+     ],
+     "box": [
+      0.0,
+      0.63566654920578,
+      0.20705583691596985,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 126.93,
+     "end": 136.53,
+     "rule_score": 0.721,
+     "hits": 13,
+     "reason": "weapon detector hits 13 over 9.6s, max conf 0.72",
+     "score": 0.6775,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.68 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.721,
+      "duration": 9.6,
+      "hits": 13,
+      "clip_mean": 0.6775,
+      "clip_max": 0.6979
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_12693_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_12693_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_12693_f2.jpg"
+     ],
+     "box": [
+      0.6289589405059814,
+      0.17101091146469116,
+      0.8704138994216919,
+      0.5051867365837097
+     ],
+     "ev_ts": [
+      126.93,
+      130.67,
+      136.53
+     ]
+    },
+    {
+     "start": 120.0,
+     "end": 123.2,
+     "rule_score": 0.697,
+     "hits": 6,
+     "reason": "weapon detector hits 6 over 3.2s, max conf 0.70",
+     "score": 0.7642,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.76 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.697,
+      "duration": 3.2,
+      "hits": 6,
+      "clip_mean": 0.7642,
+      "clip_max": 0.7755
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_12000_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_12000_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_12000_f2.jpg"
+     ],
+     "box": [
+      0.6512218117713928,
+      0.0981125757098198,
+      0.935502827167511,
+      0.39272162318229675
+     ],
+     "ev_ts": [
+      120.0,
+      120.53,
+      123.2
+     ]
+    },
+    {
+     "start": 90.13,
+     "end": 93.87,
+     "rule_score": 0.696,
+     "hits": 6,
+     "reason": "weapon detector hits 6 over 3.7s, max conf 0.70",
+     "score": 0.6966,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.70 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.696,
+      "duration": 3.74,
+      "hits": 6,
+      "clip_mean": 0.6966,
+      "clip_max": 0.7064
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_9013_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_9013_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_9013_f2.jpg"
+     ],
+     "box": [
+      0.6606918573379517,
+      0.16595932841300964,
+      0.9590690732002258,
+      0.4865632653236389
+     ],
+     "ev_ts": [
+      90.13,
+      93.33,
+      93.87
+     ]
+    },
+    {
+     "start": 143.47,
+     "end": 145.6,
+     "rule_score": 0.66,
+     "hits": 4,
+     "reason": "weapon detector hits 4 over 2.1s, max conf 0.66",
+     "score": 0.6551,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.66 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.66,
+      "duration": 2.13,
+      "hits": 4,
+      "clip_mean": 0.6551,
+      "clip_max": 0.7249
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_14347_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_14347_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/supermarket_checkout_retail_1080p_s27_14347_f2.jpg"
+     ],
+     "box": [
+      0.6656669974327087,
+      0.15715143084526062,
+      0.9597053527832031,
+      0.4847010374069214
+     ],
+     "ev_ts": [
+      143.47,
+      144.53,
+      145.6
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 75.5,
+     "end": 78.0,
+     "rule_score": 0.694,
+     "hits": 3,
+     "reason": "weapon detector hits 3 over 2.5s, max conf 0.69",
+     "score": 0.4938,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.49 < 0.77",
+     "clip_scores": {
+      "rule_score": 0.694,
+      "duration": 2.5,
+      "hits": 3,
+      "clip_mean": 0.4938,
+      "clip_max": 0.5318
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/highway_traffic_monitoring_1080p_s27_7550_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/highway_traffic_monitoring_1080p_s27_7550_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/27/highway_traffic_monitoring_1080p_s27_7550_f2.jpg"
+     ],
+     "box": [
+      0.22685670852661133,
+      0.2403406798839569,
+      0.7843647003173828,
+      0.6597000360488892
+     ],
+     "ev_ts": [
+      75.5,
+      77.5,
+      78.0
+     ]
+    }
+   ],
+   "error": null
+  }
+ },
+ "11": {
+  "test_dataset/05_fire_smoke_hazards/16714831-hd_1080_1920_30fps.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.5,
+     "end": 3.5,
+     "rule_score": 0.712,
+     "hits": null,
+     "reason": "fire detected in 7 samples (max conf 0.71)",
+     "score": 0.9519,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.95 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.712,
+      "duration": 3.0,
+      "hits": 0,
+      "clip_mean": 0.9519,
+      "clip_max": 0.9669
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/16714831-hd_1080_1920_30fps_s11_50_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/16714831-hd_1080_1920_30fps_s11_50_f1.jpg"
+     ],
+     "box": [
+      0.30073827505111694,
+      0.0040876977145671844,
+      1.0,
+      0.744279146194458
+     ],
+     "ev_ts": [
+      0.5,
+      3.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1838133792.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 33.5,
+     "rule_score": 0.821,
+     "hits": null,
+     "reason": "fire/smoke detected in 68 samples (max conf 0.82)",
+     "score": 0.9996,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.821,
+      "duration": 33.5,
+      "hits": 0,
+      "clip_mean": 0.9996,
+      "clip_max": 0.9997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/1838133792_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/1838133792_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/1838133792_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.14293324947357178,
+      0.0,
+      1.0,
+      0.5515548586845398
+     ],
+     "ev_ts": [
+      0.0,
+      25.5,
+      33.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2202322837.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.0,
+     "end": 13.51,
+     "rule_score": 0.771,
+     "hits": null,
+     "reason": "fire detected in 20 samples (max conf 0.77)",
+     "score": 0.9131,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.91 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.771,
+      "duration": 12.51,
+      "hits": 0,
+      "clip_mean": 0.9131,
+      "clip_max": 0.9902
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/2202322837_s11_100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/2202322837_s11_100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/2202322837_s11_100_f2.jpg"
+     ],
+     "box": [
+      0.5722312331199646,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "ev_ts": [
+      1.0,
+      4.0,
+      13.51
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 7.0,
+     "rule_score": 0.728,
+     "hits": null,
+     "reason": "fire detected in 11 samples (max conf 0.73)",
+     "score": 0.9998,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.728,
+      "duration": 7.0,
+      "hits": 0,
+      "clip_mean": 0.9998,
+      "clip_max": 0.9998
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.0,
+      1.0,
+      0.9954463243484497
+     ],
+     "ev_ts": [
+      0.0,
+      5.0,
+      7.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 13.92,
+     "rule_score": 0.846,
+     "hits": null,
+     "reason": "fire detected in 30 samples (max conf 0.85)",
+     "score": 0.9986,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.846,
+      "duration": 13.92,
+      "hits": 0,
+      "clip_mean": 0.9986,
+      "clip_max": 0.9995
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.003834664821624756,
+      0.0,
+      0.8585232496261597,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      13.44,
+      13.92
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2392279700.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 28.8,
+     "rule_score": 0.806,
+     "hits": null,
+     "reason": "fire detected in 61 samples (max conf 0.81)",
+     "score": 0.9745,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.97 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.806,
+      "duration": 28.8,
+      "hits": 0,
+      "clip_mean": 0.9745,
+      "clip_max": 0.985
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/2392279700_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/2392279700_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/2392279700_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.4321794807910919,
+      0.6030707359313965,
+      0.6189407706260681,
+      0.8087323307991028
+     ],
+     "ev_ts": [
+      0.0,
+      11.04,
+      28.8
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/chemical-fire-smoke.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 2.5,
+     "rule_score": 0.683,
+     "hits": null,
+     "reason": "fire detected in 6 samples (max conf 0.68)",
+     "score": 0.9363,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.94 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.683,
+      "duration": 2.5,
+      "hits": 0,
+      "clip_mean": 0.9363,
+      "clip_max": 0.9392
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/chemical-fire-smoke_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/chemical-fire-smoke_s11_0_f1.jpg"
+     ],
+     "box": [
+      0.136019766330719,
+      0.0,
+      0.8428412079811096,
+      0.6224904656410217
+     ],
+     "ev_ts": [
+      0.0,
+      2.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/fire-and-smoke-forest.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 15.5,
+     "rule_score": 0.968,
+     "hits": null,
+     "reason": "fire/smoke detected in 26 samples (max conf 0.97)",
+     "score": 0.9993,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.968,
+      "duration": 15.5,
+      "hits": 0,
+      "clip_mean": 0.9993,
+      "clip_max": 0.9997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/fire-and-smoke-forest_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/fire-and-smoke-forest_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/fire-and-smoke-forest_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.0798216462135315,
+      0.0,
+      0.9303234815597534,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.5,
+      15.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/sudden-flame-ignition.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 4.0,
+     "rule_score": 0.659,
+     "hits": null,
+     "reason": "fire/smoke detected in 9 samples (max conf 0.66)",
+     "score": 0.9802,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.98 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.659,
+      "duration": 4.0,
+      "hits": 0,
+      "clip_mean": 0.9802,
+      "clip_max": 0.997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/sudden-flame-ignition_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/sudden-flame-ignition_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/sudden-flame-ignition_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.0,
+      1.0,
+      0.8353322744369507
+     ],
+     "ev_ts": [
+      0.0,
+      2.5,
+      4.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 101.28,
+     "end": 106.08,
+     "rule_score": 0.608,
+     "hits": null,
+     "reason": "smoke detected in 10 samples (max conf 0.61)",
+     "score": 0.5363,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.54 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.608,
+      "duration": 4.8,
+      "hits": 0,
+      "clip_mean": 0.5363,
+      "clip_max": 0.5987
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_10128_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_10128_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_10128_f2.jpg"
+     ],
+     "box": [
+      0.32746997475624084,
+      0.19247883558273315,
+      0.5912346243858337,
+      0.9529065489768982
+     ],
+     "ev_ts": [
+      101.28,
+      105.12,
+      106.08
+     ]
+    },
+    {
+     "start": 50.4,
+     "end": 51.84,
+     "rule_score": 0.602,
+     "hits": null,
+     "reason": "smoke detected in 4 samples (max conf 0.60)",
+     "score": 0.3266,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.33 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.602,
+      "duration": 1.44,
+      "hits": 0,
+      "clip_mean": 0.3266,
+      "clip_max": 0.3614
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_5040_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_5040_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_5040_f2.jpg"
+     ],
+     "box": [
+      0.33154481649398804,
+      0.23175525665283203,
+      0.5830055475234985,
+      0.9266383647918701
+     ],
+     "ev_ts": [
+      50.4,
+      50.88,
+      51.84
+     ]
+    },
+    {
+     "start": 15.36,
+     "end": 22.08,
+     "rule_score": 0.496,
+     "hits": null,
+     "reason": "smoke detected in 5 samples (max conf 0.50)",
+     "score": 0.3755,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.38 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.496,
+      "duration": 6.72,
+      "hits": 0,
+      "clip_mean": 0.3755,
+      "clip_max": 0.4355
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_1536_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_1536_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_1536_f2.jpg"
+     ],
+     "box": [
+      0.3330560624599457,
+      0.23409029841423035,
+      0.5798648595809937,
+      0.9301496744155884
+     ],
+     "ev_ts": [
+      15.36,
+      20.16,
+      22.08
+     ]
+    },
+    {
+     "start": 35.52,
+     "end": 36.48,
+     "rule_score": 0.451,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.45)",
+     "score": 0.431,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.43 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.451,
+      "duration": 0.96,
+      "hits": 0,
+      "clip_mean": 0.431,
+      "clip_max": 0.5259
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_3552_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic__tmrqld_1_s11_3552_f1.jpg"
+     ],
+     "box": [
+      0.3471289277076721,
+      0.30906566977500916,
+      0.5757511258125305,
+      0.8894748687744141
+     ],
+     "ev_ts": [
+      35.52,
+      36.48
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 78.59,
+     "end": 79.13,
+     "rule_score": 0.651,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.65)",
+     "score": 0.228,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.23 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.651,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.228,
+      "clip_max": 0.2309
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_7859_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_7859_f1.jpg"
+     ],
+     "box": [
+      0.5092693567276001,
+      0.27960529923439026,
+      0.7545376420021057,
+      0.7371429204940796
+     ],
+     "ev_ts": [
+      78.59,
+      79.13
+     ]
+    },
+    {
+     "start": 75.38,
+     "end": 75.92,
+     "rule_score": 0.61,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.61)",
+     "score": 0.3422,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.34 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.61,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.3422,
+      "clip_max": 0.3688
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_7538_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_7538_f1.jpg"
+     ],
+     "box": [
+      0.41861292719841003,
+      0.4698497951030731,
+      0.7147574424743652,
+      1.0
+     ],
+     "ev_ts": [
+      75.38,
+      75.92
+     ]
+    },
+    {
+     "start": 64.69,
+     "end": 66.83,
+     "rule_score": 0.579,
+     "hits": null,
+     "reason": "smoke detected in 3 samples (max conf 0.58)",
+     "score": 0.3378,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.34 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.579,
+      "duration": 2.14,
+      "hits": 0,
+      "clip_mean": 0.3378,
+      "clip_max": 0.4981
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_6469_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_6469_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/occupancy_retail__wikimedia_1_s11_6469_f2.jpg"
+     ],
+     "box": [
+      0.3819538652896881,
+      0.22688952088356018,
+      0.7302133440971375,
+      0.5981464982032776
+     ],
+     "ev_ts": [
+      64.69,
+      65.76,
+      66.83
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/gunshot_audio_candidate__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 9.6,
+     "rule_score": 0.803,
+     "hits": null,
+     "reason": "smoke detected in 21 samples (max conf 0.80)",
+     "score": 0.9967,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.803,
+      "duration": 9.6,
+      "hits": 0,
+      "clip_mean": 0.9967,
+      "clip_max": 0.9982
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/fire28_clip_007_s11_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/fire28_clip_007_s11_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/fire28_clip_007_s11_0_f2.jpg"
+     ],
+     "box": [
+      0.3026745319366455,
+      0.3413144052028656,
+      0.49384886026382446,
+      0.5364250540733337
+     ],
+     "ev_ts": [
+      0.0,
+      1.92,
+      9.6
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 101.33,
+     "end": 101.87,
+     "rule_score": 0.617,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.62)",
+     "score": 0.0784,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.08 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.617,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.0784,
+      "clip_max": 0.0885
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/supermarket_checkout_retail_1080p_s11_10133_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/supermarket_checkout_retail_1080p_s11_10133_f1.jpg"
+     ],
+     "box": [
+      0.8474546074867249,
+      0.22920411825180054,
+      0.9889733195304871,
+      0.4956296384334564
+     ],
+     "ev_ts": [
+      101.33,
+      101.87
+     ]
+    },
+    {
+     "start": 160.53,
+     "end": 161.07,
+     "rule_score": 0.441,
+     "hits": null,
+     "reason": "fire/smoke detected in 2 samples (max conf 0.44)",
+     "score": 0.0874,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.09 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.441,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.0874,
+      "clip_max": 0.1015
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/supermarket_checkout_retail_1080p_s11_16053_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/supermarket_checkout_retail_1080p_s11_16053_f1.jpg"
+     ],
+     "box": [
+      0.7562943696975708,
+      0.34080424904823303,
+      1.0,
+      0.5913142561912537
+     ],
+     "ev_ts": [
+      160.53,
+      161.07
+     ]
+    },
+    {
+     "start": 132.8,
+     "end": 133.33,
+     "rule_score": 0.425,
+     "hits": null,
+     "reason": "fire detected in 2 samples (max conf 0.43)",
+     "score": 0.0401,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.04 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.425,
+      "duration": 0.53,
+      "hits": 0,
+      "clip_mean": 0.0401,
+      "clip_max": 0.0405
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/supermarket_checkout_retail_1080p_s11_13280_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/supermarket_checkout_retail_1080p_s11_13280_f1.jpg"
+     ],
+     "box": [
+      0.8528311848640442,
+      0.5990796685218811,
+      0.9965023398399353,
+      0.8410870432853699
+     ],
+     "ev_ts": [
+      132.8,
+      133.33
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 163.5,
+     "end": 166.0,
+     "rule_score": 0.75,
+     "hits": null,
+     "reason": "fire detected in 3 samples (max conf 0.75)",
+     "score": 0.1813,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.18 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.75,
+      "duration": 2.5,
+      "hits": 0,
+      "clip_mean": 0.1813,
+      "clip_max": 0.2958
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_16350_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_16350_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_16350_f2.jpg"
+     ],
+     "box": [
+      0.15326854586601257,
+      0.5930893421173096,
+      0.5374468564987183,
+      1.0
+     ],
+     "ev_ts": [
+      163.5,
+      164.5,
+      166.0
+     ]
+    },
+    {
+     "start": 196.0,
+     "end": 201.5,
+     "rule_score": 0.642,
+     "hits": null,
+     "reason": "fire detected in 11 samples (max conf 0.64)",
+     "score": 0.1283,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.13 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.642,
+      "duration": 5.5,
+      "hits": 0,
+      "clip_mean": 0.1283,
+      "clip_max": 0.1928
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_19600_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_19600_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_19600_f2.jpg"
+     ],
+     "box": [
+      0.12151647359132767,
+      0.5371954441070557,
+      0.912361204624176,
+      1.0
+     ],
+     "ev_ts": [
+      196.0,
+      199.0,
+      201.5
+     ]
+    },
+    {
+     "start": 267.0,
+     "end": 267.5,
+     "rule_score": 0.571,
+     "hits": null,
+     "reason": "fire detected in 2 samples (max conf 0.57)",
+     "score": 0.276,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.28 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.571,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.276,
+      "clip_max": 0.4193
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_26700_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_26700_f1.jpg"
+     ],
+     "box": [
+      0.2780751883983612,
+      0.6745948195457458,
+      0.4038473069667816,
+      0.8346977829933167
+     ],
+     "ev_ts": [
+      267.0,
+      267.5
+     ]
+    },
+    {
+     "start": 56.5,
+     "end": 57.0,
+     "rule_score": 0.49,
+     "hits": null,
+     "reason": "fire detected in 2 samples (max conf 0.49)",
+     "score": 0.1446,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.14 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.49,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.1446,
+      "clip_max": 0.2005
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_5650_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/11/highway_traffic_monitoring_1080p_s11_5650_f1.jpg"
+     ],
+     "box": [
+      0.7765780091285706,
+      0.5975373387336731,
+      0.9469536542892456,
+      0.800477921962738
+     ],
+     "ev_ts": [
+      56.5,
+      57.0
+     ]
+    }
+   ],
+   "error": null
+  }
+ },
+ "45": {
+  "test_dataset/05_fire_smoke_hazards/16714831-hd_1080_1920_30fps.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.5,
+     "end": 3.5,
+     "rule_score": 0.712,
+     "hits": null,
+     "reason": "fire detected in 7 samples (max conf 0.71)",
+     "score": 0.9519,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.95 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.712,
+      "duration": 3.0,
+      "hits": 0,
+      "clip_mean": 0.9519,
+      "clip_max": 0.9669
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/16714831-hd_1080_1920_30fps_s45_50_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/16714831-hd_1080_1920_30fps_s45_50_f1.jpg"
+     ],
+     "box": [
+      0.30073827505111694,
+      0.0040876977145671844,
+      1.0,
+      0.744279146194458
+     ],
+     "ev_ts": [
+      0.5,
+      3.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1838133792.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 33.5,
+     "rule_score": 0.821,
+     "hits": null,
+     "reason": "fire/smoke detected in 68 samples (max conf 0.82)",
+     "score": 0.9996,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.821,
+      "duration": 33.5,
+      "hits": 0,
+      "clip_mean": 0.9996,
+      "clip_max": 0.9997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/1838133792_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/1838133792_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/1838133792_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.14293324947357178,
+      0.0,
+      1.0,
+      0.5515548586845398
+     ],
+     "ev_ts": [
+      0.0,
+      25.5,
+      33.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2202322837.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 1.0,
+     "end": 13.51,
+     "rule_score": 0.771,
+     "hits": null,
+     "reason": "fire detected in 20 samples (max conf 0.77)",
+     "score": 0.9131,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.91 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.771,
+      "duration": 12.51,
+      "hits": 0,
+      "clip_mean": 0.9131,
+      "clip_max": 0.9902
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/2202322837_s45_100_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/2202322837_s45_100_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/2202322837_s45_100_f2.jpg"
+     ],
+     "box": [
+      0.5722312331199646,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "ev_ts": [
+      1.0,
+      4.0,
+      13.51
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 7.0,
+     "rule_score": 0.728,
+     "hits": null,
+     "reason": "fire detected in 11 samples (max conf 0.73)",
+     "score": 0.9998,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.728,
+      "duration": 7.0,
+      "hits": 0,
+      "clip_mean": 0.9998,
+      "clip_max": 0.9998
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.0,
+      1.0,
+      0.9954463243484497
+     ],
+     "ev_ts": [
+      0.0,
+      5.0,
+      7.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 13.92,
+     "rule_score": 0.846,
+     "hits": null,
+     "reason": "fire detected in 30 samples (max conf 0.85)",
+     "score": 0.9986,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.846,
+      "duration": 13.92,
+      "hits": 0,
+      "clip_mean": 0.9986,
+      "clip_max": 0.9995
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.003834664821624756,
+      0.0,
+      0.8585232496261597,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      13.44,
+      13.92
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2392279700.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 28.8,
+     "rule_score": 0.806,
+     "hits": null,
+     "reason": "fire detected in 61 samples (max conf 0.81)",
+     "score": 0.9745,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.97 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.806,
+      "duration": 28.8,
+      "hits": 0,
+      "clip_mean": 0.9745,
+      "clip_max": 0.985
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/2392279700_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/2392279700_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/2392279700_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.4321794807910919,
+      0.6030707359313965,
+      0.6189407706260681,
+      0.8087323307991028
+     ],
+     "ev_ts": [
+      0.0,
+      11.04,
+      28.8
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/chemical-fire-smoke.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 2.5,
+     "rule_score": 0.683,
+     "hits": null,
+     "reason": "fire detected in 6 samples (max conf 0.68)",
+     "score": 0.9363,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.94 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.683,
+      "duration": 2.5,
+      "hits": 0,
+      "clip_mean": 0.9363,
+      "clip_max": 0.9392
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/chemical-fire-smoke_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/chemical-fire-smoke_s45_0_f1.jpg"
+     ],
+     "box": [
+      0.136019766330719,
+      0.0,
+      0.8428412079811096,
+      0.6224904656410217
+     ],
+     "ev_ts": [
+      0.0,
+      2.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/fire-and-smoke-forest.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 15.5,
+     "rule_score": 0.968,
+     "hits": null,
+     "reason": "fire/smoke detected in 26 samples (max conf 0.97)",
+     "score": 0.9993,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.968,
+      "duration": 15.5,
+      "hits": 0,
+      "clip_mean": 0.9993,
+      "clip_max": 0.9997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/fire-and-smoke-forest_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/fire-and-smoke-forest_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/fire-and-smoke-forest_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.0798216462135315,
+      0.0,
+      0.9303234815597534,
+      1.0
+     ],
+     "ev_ts": [
+      0.0,
+      1.5,
+      15.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/sudden-flame-ignition.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 4.0,
+     "rule_score": 0.659,
+     "hits": null,
+     "reason": "fire/smoke detected in 9 samples (max conf 0.66)",
+     "score": 0.9802,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.98 >= 0.50 ('a fire with visible flames')",
+     "clip_scores": {
+      "rule_score": 0.659,
+      "duration": 4.0,
+      "hits": 0,
+      "clip_mean": 0.9802,
+      "clip_max": 0.997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/sudden-flame-ignition_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/sudden-flame-ignition_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/sudden-flame-ignition_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.0,
+      0.0,
+      1.0,
+      0.8353322744369507
+     ],
+     "ev_ts": [
+      0.0,
+      2.5,
+      4.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 101.28,
+     "end": 106.08,
+     "rule_score": 0.608,
+     "hits": null,
+     "reason": "smoke detected in 10 samples (max conf 0.61)",
+     "score": 0.5363,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.54 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.608,
+      "duration": 4.8,
+      "hits": 0,
+      "clip_mean": 0.5363,
+      "clip_max": 0.5987
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_10128_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_10128_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_10128_f2.jpg"
+     ],
+     "box": [
+      0.32746997475624084,
+      0.19247883558273315,
+      0.5912346243858337,
+      0.9529065489768982
+     ],
+     "ev_ts": [
+      101.28,
+      105.12,
+      106.08
+     ]
+    },
+    {
+     "start": 50.4,
+     "end": 51.84,
+     "rule_score": 0.602,
+     "hits": null,
+     "reason": "smoke detected in 4 samples (max conf 0.60)",
+     "score": 0.3266,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.33 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.602,
+      "duration": 1.44,
+      "hits": 0,
+      "clip_mean": 0.3266,
+      "clip_max": 0.3614
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_5040_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_5040_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_5040_f2.jpg"
+     ],
+     "box": [
+      0.33154481649398804,
+      0.23175525665283203,
+      0.5830055475234985,
+      0.9266383647918701
+     ],
+     "ev_ts": [
+      50.4,
+      50.88,
+      51.84
+     ]
+    },
+    {
+     "start": 15.36,
+     "end": 22.08,
+     "rule_score": 0.496,
+     "hits": null,
+     "reason": "smoke detected in 5 samples (max conf 0.50)",
+     "score": 0.3755,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.38 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.496,
+      "duration": 6.72,
+      "hits": 0,
+      "clip_mean": 0.3755,
+      "clip_max": 0.4355
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_1536_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_1536_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_1536_f2.jpg"
+     ],
+     "box": [
+      0.3330560624599457,
+      0.23409029841423035,
+      0.5798648595809937,
+      0.9301496744155884
+     ],
+     "ev_ts": [
+      15.36,
+      20.16,
+      22.08
+     ]
+    },
+    {
+     "start": 35.52,
+     "end": 36.48,
+     "rule_score": 0.451,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.45)",
+     "score": 0.431,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.43 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.451,
+      "duration": 0.96,
+      "hits": 0,
+      "clip_mean": 0.431,
+      "clip_max": 0.5259
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_3552_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic__tmrqld_1_s45_3552_f1.jpg"
+     ],
+     "box": [
+      0.3471289277076721,
+      0.30906566977500916,
+      0.5757511258125305,
+      0.8894748687744141
+     ],
+     "ev_ts": [
+      35.52,
+      36.48
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 78.59,
+     "end": 79.13,
+     "rule_score": 0.651,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.65)",
+     "score": 0.228,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.23 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.651,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.228,
+      "clip_max": 0.2309
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_7859_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_7859_f1.jpg"
+     ],
+     "box": [
+      0.5092693567276001,
+      0.27960529923439026,
+      0.7545376420021057,
+      0.7371429204940796
+     ],
+     "ev_ts": [
+      78.59,
+      79.13
+     ]
+    },
+    {
+     "start": 75.38,
+     "end": 75.92,
+     "rule_score": 0.61,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.61)",
+     "score": 0.3422,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.34 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.61,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.3422,
+      "clip_max": 0.3688
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_7538_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_7538_f1.jpg"
+     ],
+     "box": [
+      0.41861292719841003,
+      0.4698497951030731,
+      0.7147574424743652,
+      1.0
+     ],
+     "ev_ts": [
+      75.38,
+      75.92
+     ]
+    },
+    {
+     "start": 64.69,
+     "end": 66.83,
+     "rule_score": 0.579,
+     "hits": null,
+     "reason": "smoke detected in 3 samples (max conf 0.58)",
+     "score": 0.3378,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.34 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.579,
+      "duration": 2.14,
+      "hits": 0,
+      "clip_mean": 0.3378,
+      "clip_max": 0.4981
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_6469_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_6469_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/occupancy_retail__wikimedia_1_s45_6469_f2.jpg"
+     ],
+     "box": [
+      0.3819538652896881,
+      0.22688952088356018,
+      0.7302133440971375,
+      0.5981464982032776
+     ],
+     "ev_ts": [
+      64.69,
+      65.76,
+      66.83
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/gunshot_audio_candidate__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 9.6,
+     "rule_score": 0.803,
+     "hits": null,
+     "reason": "smoke detected in 21 samples (max conf 0.80)",
+     "score": 0.9967,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('thick smoke rising from a fire')",
+     "clip_scores": {
+      "rule_score": 0.803,
+      "duration": 9.6,
+      "hits": 0,
+      "clip_mean": 0.9967,
+      "clip_max": 0.9982
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/fire28_clip_007_s45_0_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/fire28_clip_007_s45_0_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/fire28_clip_007_s45_0_f2.jpg"
+     ],
+     "box": [
+      0.3026745319366455,
+      0.3413144052028656,
+      0.49384886026382446,
+      0.5364250540733337
+     ],
+     "ev_ts": [
+      0.0,
+      1.92,
+      9.6
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 101.33,
+     "end": 101.87,
+     "rule_score": 0.617,
+     "hits": null,
+     "reason": "smoke detected in 2 samples (max conf 0.62)",
+     "score": 0.0784,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.08 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.617,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.0784,
+      "clip_max": 0.0885
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/supermarket_checkout_retail_1080p_s45_10133_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/supermarket_checkout_retail_1080p_s45_10133_f1.jpg"
+     ],
+     "box": [
+      0.8474546074867249,
+      0.22920411825180054,
+      0.9889733195304871,
+      0.4956296384334564
+     ],
+     "ev_ts": [
+      101.33,
+      101.87
+     ]
+    },
+    {
+     "start": 160.53,
+     "end": 161.07,
+     "rule_score": 0.441,
+     "hits": null,
+     "reason": "fire/smoke detected in 2 samples (max conf 0.44)",
+     "score": 0.0874,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.09 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.441,
+      "duration": 0.54,
+      "hits": 0,
+      "clip_mean": 0.0874,
+      "clip_max": 0.1015
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/supermarket_checkout_retail_1080p_s45_16053_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/supermarket_checkout_retail_1080p_s45_16053_f1.jpg"
+     ],
+     "box": [
+      0.7562943696975708,
+      0.34080424904823303,
+      1.0,
+      0.5913142561912537
+     ],
+     "ev_ts": [
+      160.53,
+      161.07
+     ]
+    },
+    {
+     "start": 132.8,
+     "end": 133.33,
+     "rule_score": 0.425,
+     "hits": null,
+     "reason": "fire detected in 2 samples (max conf 0.43)",
+     "score": 0.0401,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.04 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.425,
+      "duration": 0.53,
+      "hits": 0,
+      "clip_mean": 0.0401,
+      "clip_max": 0.0405
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/supermarket_checkout_retail_1080p_s45_13280_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/supermarket_checkout_retail_1080p_s45_13280_f1.jpg"
+     ],
+     "box": [
+      0.8528311848640442,
+      0.5990796685218811,
+      0.9965023398399353,
+      0.8410870432853699
+     ],
+     "ev_ts": [
+      132.8,
+      133.33
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 163.5,
+     "end": 166.0,
+     "rule_score": 0.75,
+     "hits": null,
+     "reason": "fire detected in 3 samples (max conf 0.75)",
+     "score": 0.1813,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.18 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.75,
+      "duration": 2.5,
+      "hits": 0,
+      "clip_mean": 0.1813,
+      "clip_max": 0.2958
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_16350_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_16350_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_16350_f2.jpg"
+     ],
+     "box": [
+      0.15326854586601257,
+      0.5930893421173096,
+      0.5374468564987183,
+      1.0
+     ],
+     "ev_ts": [
+      163.5,
+      164.5,
+      166.0
+     ]
+    },
+    {
+     "start": 196.0,
+     "end": 201.5,
+     "rule_score": 0.642,
+     "hits": null,
+     "reason": "fire detected in 11 samples (max conf 0.64)",
+     "score": 0.1283,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.13 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.642,
+      "duration": 5.5,
+      "hits": 0,
+      "clip_mean": 0.1283,
+      "clip_max": 0.1928
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_19600_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_19600_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_19600_f2.jpg"
+     ],
+     "box": [
+      0.12151647359132767,
+      0.5371954441070557,
+      0.912361204624176,
+      1.0
+     ],
+     "ev_ts": [
+      196.0,
+      199.0,
+      201.5
+     ]
+    },
+    {
+     "start": 267.0,
+     "end": 267.5,
+     "rule_score": 0.571,
+     "hits": null,
+     "reason": "fire detected in 2 samples (max conf 0.57)",
+     "score": 0.276,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.28 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.571,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.276,
+      "clip_max": 0.4193
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_26700_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_26700_f1.jpg"
+     ],
+     "box": [
+      0.2780751883983612,
+      0.6745948195457458,
+      0.4038473069667816,
+      0.8346977829933167
+     ],
+     "ev_ts": [
+      267.0,
+      267.5
+     ]
+    },
+    {
+     "start": 56.5,
+     "end": 57.0,
+     "rule_score": 0.49,
+     "hits": null,
+     "reason": "fire detected in 2 samples (max conf 0.49)",
+     "score": 0.1446,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.14 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.49,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.1446,
+      "clip_max": 0.2005
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_5650_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/45/highway_traffic_monitoring_1080p_s45_5650_f1.jpg"
+     ],
+     "box": [
+      0.7765780091285706,
+      0.5975373387336731,
+      0.9469536542892456,
+      0.800477921962738
+     ],
+     "ev_ts": [
+      56.5,
+      57.0
+     ]
+    }
+   ],
+   "error": null
+  }
+ },
+ "38": {
+  "test_dataset/06_explosions/Explosion001_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 4.8,
+     "end": 5.3,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.212",
+     "score": 0.7135,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.71 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.7135,
+      "clip_max": 0.9515
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_480_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_480_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_480_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      4.5,
+      4.8,
+      5.1
+     ]
+    },
+    {
+     "start": 6.7,
+     "end": 7.2,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.409",
+     "score": 0.938,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.94 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.938,
+      "clip_max": 0.9605
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_670_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_670_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_670_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      6.4,
+      6.7,
+      7.0
+     ]
+    },
+    {
+     "start": 9.3,
+     "end": 9.8,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.067",
+     "score": 0.9702,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.97 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.9702,
+      "clip_max": 0.9752
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_930_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_930_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_930_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      9.0,
+      9.3,
+      9.6
+     ]
+    },
+    {
+     "start": 13.7,
+     "end": 14.2,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.852",
+     "score": 0.4486,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.45 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.4486,
+      "clip_max": 0.9957
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_1370_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_1370_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion001_x264_s38_1370_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      13.4,
+      13.7,
+      14.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion003_x264.mp4": {
+   "role": "pos",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion002_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 52.5,
+     "end": 53.5,
+     "rule_score": 0.803,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9564,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.96 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.803,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9564,
+      "clip_max": 0.9564
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion002_x264_s38_5250_f0.jpg"
+     ],
+     "box": [
+      0.6043946146965027,
+      0.18323880434036255,
+      0.8395863771438599,
+      0.46831023693084717
+     ],
+     "ev_ts": [
+      53.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion004_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 3.2,
+     "end": 4.5,
+     "rule_score": 0.523,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9984,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.523,
+      "duration": 1.3,
+      "hits": 0,
+      "clip_mean": 0.9984,
+      "clip_max": 0.9984
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion004_x264_s38_320_f0.jpg"
+     ],
+     "box": [
+      0.31991246342658997,
+      0.12639197707176208,
+      0.9221919178962708,
+      0.8267954587936401
+     ],
+     "ev_ts": [
+      4.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion006_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 7.0,
+     "end": 8.0,
+     "rule_score": 0.757,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.597,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.60 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.757,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.597,
+      "clip_max": 0.597
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion006_x264_s38_700_f0.jpg"
+     ],
+     "box": [
+      0.18698839843273163,
+      0.1757151335477829,
+      0.4032650887966156,
+      0.350909024477005
+     ],
+     "ev_ts": [
+      7.5
+     ]
+    },
+    {
+     "start": 30.4,
+     "end": 30.9,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.108",
+     "score": 0.2045,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.20 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.2045,
+      "clip_max": 0.2197
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion006_x264_s38_3040_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion006_x264_s38_3040_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion006_x264_s38_3040_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      30.1,
+      30.4,
+      30.7
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion009_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 8.0,
+     "end": 9.0,
+     "rule_score": 0.814,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.999,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.814,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.999,
+      "clip_max": 0.999
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion009_x264_s38_800_f0.jpg"
+     ],
+     "box": [
+      0.43033522367477417,
+      0.3782588243484497,
+      0.9993956685066223,
+      0.8624063730239868
+     ],
+     "ev_ts": [
+      8.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion008_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 34.5,
+     "end": 35.5,
+     "rule_score": 0.813,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9987,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.813,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9987,
+      "clip_max": 0.9987
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_3450_f0.jpg"
+     ],
+     "box": [
+      0.06764411926269531,
+      0.0714898556470871,
+      1.0,
+      0.4952712953090668
+     ],
+     "ev_ts": [
+      35.0
+     ]
+    },
+    {
+     "start": 36.7,
+     "end": 37.2,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.076",
+     "score": 0.9391,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.94 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.9391,
+      "clip_max": 0.9922
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_3670_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_3670_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_3670_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      36.4,
+      36.7,
+      37.0
+     ]
+    },
+    {
+     "start": 48.3,
+     "end": 50.6,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "8 flash frames, peak area 0.510",
+     "score": 0.9939,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.99 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 2.3,
+      "hits": 0,
+      "clip_mean": 0.9939,
+      "clip_max": 0.9995
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_4830_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_4830_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_4830_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      48.0,
+      48.9,
+      50.4
+     ]
+    },
+    {
+     "start": 52.5,
+     "end": 58.4,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "19 flash frames, peak area 0.401",
+     "score": 0.9804,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.98 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 5.9,
+      "hits": 0,
+      "clip_mean": 0.9804,
+      "clip_max": 0.9997
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_5250_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_5250_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion008_x264_s38_5250_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      52.2,
+      56.4,
+      58.2
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion010_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 25.5,
+     "end": 26.5,
+     "rule_score": 0.508,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9099,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.91 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.508,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9099,
+      "clip_max": 0.9099
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_2550_f0.jpg"
+     ],
+     "box": [
+      0.26063328981399536,
+      0.21078096330165863,
+      0.4404222369194031,
+      0.3800797760486603
+     ],
+     "ev_ts": [
+      26.0
+     ]
+    },
+    {
+     "start": 0.1,
+     "end": 2.2,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "14 flash frames, peak area 0.127",
+     "score": 0.2393,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.24 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 2.1,
+      "hits": 0,
+      "clip_mean": 0.2393,
+      "clip_max": 0.3227
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_10_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_10_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_10_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      0.0,
+      0.3,
+      2.0
+     ]
+    },
+    {
+     "start": 48.6,
+     "end": 49.1,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.157",
+     "score": 0.5868,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.59 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.5868,
+      "clip_max": 0.8398
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_4860_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_4860_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_4860_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      48.3,
+      48.6,
+      48.9
+     ]
+    },
+    {
+     "start": 79.5,
+     "end": 81.8,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "15 flash frames, peak area 0.350",
+     "score": 0.4378,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.44 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 2.3,
+      "hits": 0,
+      "clip_mean": 0.4378,
+      "clip_max": 0.9486
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_7950_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_7950_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion010_x264_s38_7950_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      79.2,
+      79.5,
+      81.6
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion005_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 8.5,
+     "end": 9.5,
+     "rule_score": 0.878,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9818,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.98 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.878,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9818,
+      "clip_max": 0.9818
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion005_x264_s38_850_f0.jpg"
+     ],
+     "box": [
+      0.49030962586402893,
+      0.2848643958568573,
+      0.755589485168457,
+      0.4803521931171417
+     ],
+     "ev_ts": [
+      9.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion012_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 11.4,
+     "end": 11.9,
+     "rule_score": 0.4,
+     "hits": null,
+     "reason": "1 flash frames, peak area 0.407",
+     "score": 0.3673,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.37 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.4,
+      "duration": 0.5,
+      "hits": 0,
+      "clip_mean": 0.3673,
+      "clip_max": 0.5289
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion012_x264_s38_1140_f0.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion012_x264_s38_1140_f1.jpg",
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion012_x264_s38_1140_f2.jpg"
+     ],
+     "box": null,
+     "ev_ts": [
+      11.1,
+      11.4,
+      11.7
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion011_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 29.0,
+     "end": 30.0,
+     "rule_score": 0.692,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9689,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.97 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.692,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9689,
+      "clip_max": 0.9689
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion011_x264_s38_2900_f0.jpg"
+     ],
+     "box": [
+      0.39851513504981995,
+      0.37145015597343445,
+      0.5294544100761414,
+      0.7048059105873108
+     ],
+     "ev_ts": [
+      29.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/06_explosions/Explosion013_x264.mp4": {
+   "role": "pos",
+   "cands": [
+    {
+     "start": 85.0,
+     "end": 86.5,
+     "rule_score": 0.716,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9056,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.91 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.716,
+      "duration": 1.5,
+      "hits": 0,
+      "clip_mean": 0.9056,
+      "clip_max": 0.9056
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/Explosion013_x264_s38_8500_f0.jpg"
+     ],
+     "box": [
+      0.5847581624984741,
+      0.05518167093396187,
+      0.9928995370864868,
+      0.3093583881855011
+     ],
+     "ev_ts": [
+      86.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 50.4,
+     "end": 51.4,
+     "rule_score": 0.501,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.4454,
+     "verdict": "no",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.45 < 0.50",
+     "clip_scores": {
+      "rule_score": 0.501,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.4454,
+      "clip_max": 0.4454
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/highway_traffic__tmrqld_1_s38_5040_f0.jpg"
+     ],
+     "box": [
+      0.3764035105705261,
+      0.3514774739742279,
+      0.5395859479904175,
+      0.8716594576835632
+     ],
+     "ev_ts": [
+      50.9
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 75.38,
+     "end": 76.38,
+     "rule_score": 0.605,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.58,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.58 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.605,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.58,
+      "clip_max": 0.58
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/occupancy_retail__wikimedia_1_s38_7538_f0.jpg"
+     ],
+     "box": [
+      0.45861291885375977,
+      0.5397837162017822,
+      0.6273999214172363,
+      0.9006891250610352
+     ],
+     "ev_ts": [
+      75.88
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_dataset/gunshot_audio_candidate__wikimedia_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_2.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1816720483_clip_001.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1870284209_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1885952980_clip_003.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/fire28_clip_007.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-00-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-01-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-02-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-03-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-04-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-06-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-05-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/08_traffic_mobility/normanniles1_2025-10-20-06-07-45.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/classroom.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/16714831-hd_1080_1920_30fps.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 1.0,
+     "end": 2.0,
+     "rule_score": 0.512,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.993,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.99 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.512,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.993,
+      "clip_max": 0.993
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/16714831-hd_1080_1920_30fps_s38_100_f0.jpg"
+     ],
+     "box": [
+      0.4081290364265442,
+      0.23383812606334686,
+      0.6002114415168762,
+      0.46276140213012695
+     ],
+     "ev_ts": [
+      1.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/1838133792.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "rule_score": 0.79,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9865,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.99 >= 0.50 ('a big blast with smoke')",
+     "clip_scores": {
+      "rule_score": 0.79,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9865,
+      "clip_max": 0.9865
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/1838133792_s38_0_f0.jpg"
+     ],
+     "box": [
+      0.20305109024047852,
+      0.00019120110664516687,
+      0.9997133016586304,
+      0.5061822533607483
+     ],
+     "ev_ts": [
+      0.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2202322837.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 2.5,
+     "end": 3.5,
+     "rule_score": 0.727,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9621,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.96 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.727,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9621,
+      "clip_max": 0.9621
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/2202322837_s38_250_f0.jpg"
+     ],
+     "box": [
+      0.6199408769607544,
+      0.02121683768928051,
+      1.0,
+      0.8110573887825012
+     ],
+     "ev_ts": [
+      3.0
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "rule_score": 0.595,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9938,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.99 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.595,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9938,
+      "clip_max": 0.9938
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/240_F_1243984490_0VnKlJGRR1o1RUgnFdQmENnp8xIPEMgT_ST_s38_0_f0.jpg"
+     ],
+     "box": [
+      0.05486798286437988,
+      0.00038066660636104643,
+      0.5604597926139832,
+      0.7775253653526306
+     ],
+     "ev_ts": [
+      0.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "rule_score": 0.561,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9463,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 0.95 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.561,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9463,
+      "clip_max": 0.9463
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/700_F_176038377_s1HshVJIOtjwAFuDjVE3ugv7EKSY84pq_ST_s38_0_f0.jpg"
+     ],
+     "box": [
+      0.10761692374944687,
+      0.4377908408641815,
+      0.2656778395175934,
+      0.6798251867294312
+     ],
+     "ev_ts": [
+      0.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "test_dataset/05_fire_smoke_hazards/2392279700.mp4": {
+   "role": "neg",
+   "cands": [],
+   "error": null
+  },
+  "demo_videos_hq/chemical-fire-smoke.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "rule_score": 0.683,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9981,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.683,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9981,
+      "clip_max": 0.9981
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/chemical-fire-smoke_s38_0_f0.jpg"
+     ],
+     "box": [
+      0.2695273458957672,
+      0.1283801794052124,
+      0.7092382311820984,
+      0.548987090587616
+     ],
+     "ev_ts": [
+      0.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/fire-and-smoke-forest.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "rule_score": 0.961,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 0.9963,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.961,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 0.9963,
+      "clip_max": 0.9963
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/fire-and-smoke-forest_s38_0_f0.jpg"
+     ],
+     "box": [
+      0.3414011597633362,
+      0.0176552664488554,
+      0.6960762739181519,
+      0.9483094811439514
+     ],
+     "ev_ts": [
+      0.5
+     ]
+    }
+   ],
+   "error": null
+  },
+  "demo_videos_hq/sudden-flame-ignition.mp4": {
+   "role": "neg",
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "rule_score": 0.605,
+     "hits": null,
+     "reason": "large fire/smoke region",
+     "score": 1.0,
+     "verdict": "yes",
+     "method": "zeroshot",
+     "vreason": "zeroshot margin 1.00 >= 0.50 ('an explosion with a fireball')",
+     "clip_scores": {
+      "rule_score": 0.605,
+      "duration": 1.0,
+      "hits": 0,
+      "clip_mean": 1.0,
+      "clip_max": 1.0
+     },
+     "evidence": [
+      "/Users/piyushkumar/Desktop/work/video_lakehouse/git_repos/mvp/evals/validation/verifier_evidence/38/sudden-flame-ignition_s38_0_f0.jpg"
+     ],
+     "box": [
+      0.5051010847091675,
+      0.5535328388214111,
+      0.7989643216133118,
+      0.7953322529792786
+     ],
+     "ev_ts": [
+      0.5
+     ]
+    }
+   ],
+   "error": null
+  }
+ }
+}

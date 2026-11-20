@@ -1,0 +1,2701 @@
+{
+ "35": {
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "n": 8,
+   "cands": [
+    {
+     "start": 20.64,
+     "end": 67.68,
+     "score": 0.55,
+     "reason": "2 cars (COCO class, track count) 21-68s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.205,
+      0.479,
+      0.306,
+      0.587
+     ],
+     "n_timeline": 16,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 26.88,
+     "end": 52.32,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 27-52s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.635,
+      0.674,
+      0.751,
+      0.822
+     ],
+     "n_timeline": 3,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 39.36,
+     "end": 89.76,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 39-90s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.631,
+      0.444,
+      0.727,
+      0.548
+     ],
+     "n_timeline": 18,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 39.84,
+     "end": 71.52,
+     "score": 0.55,
+     "reason": "2 cars (COCO class, track count) 40-72s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.664,
+      0.513,
+      0.77,
+      0.635
+     ],
+     "n_timeline": 15,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 52.32,
+     "end": 97.92,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 52-98s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.548,
+      0.304,
+      0.617,
+      0.376
+     ],
+     "n_timeline": 13,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 53.76,
+     "end": 98.4,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 54-98s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.575,
+      0.352,
+      0.65,
+      0.43
+     ],
+     "n_timeline": 15,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 54.24,
+     "end": 98.88,
+     "score": 0.55,
+     "reason": "2 cars (COCO class, track count) 54-99s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.599,
+      0.396,
+      0.683,
+      0.484
+     ],
+     "n_timeline": 22,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    },
+    {
+     "start": 86.4,
+     "end": 96.96,
+     "score": 0.55,
+     "reason": "7 cars (COCO class, track count) 86-97s; clip totals {'car': 17}; EV/sub-type not observable",
+     "box": [
+      0.772,
+      0.39,
+      0.905,
+      0.616
+     ],
+     "n_timeline": 23,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 7,
+      "type_counts": {
+       "car": 17
+      }
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "highway, cars+trucks",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 125.4,
+   "camera_static": true
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 8.3,
+   "camera_static": true
+  },
+  "demo_sources/parking_lot_wide_fixed_0_154s.mp4": {
+   "n": 10,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 8.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 0-8s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.535,
+      0.733,
+      0.722,
+      1.0
+     ],
+     "n_timeline": 13,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 153.5,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 0-154s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.433,
+      0.403,
+      0.538,
+      0.544
+     ],
+     "n_timeline": 306,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 153.5,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 0-154s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.534,
+      0.733,
+      0.721,
+      1.0
+     ],
+     "n_timeline": 304,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 153.5,
+     "score": 0.65,
+     "reason": "2 trucks (COCO class, track count) 0-154s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.426,
+      0.823,
+      0.619,
+      1.0
+     ],
+     "n_timeline": 308,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 38.5,
+     "end": 41.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 38-41s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.427,
+      0.822,
+      0.619,
+      1.0
+     ],
+     "n_timeline": 6,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 67.0,
+     "end": 68.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 67-68s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.533,
+      0.735,
+      0.72,
+      1.0
+     ],
+     "n_timeline": 3,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 103.0,
+     "end": 104.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 103-104s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.033,
+      0.81,
+      0.341,
+      1.0
+     ],
+     "n_timeline": 3,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 68.0,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-68s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.328,
+      0.611,
+      0.449,
+      0.762
+     ],
+     "n_timeline": 137,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 153.0,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-153s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.733,
+      0.884,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 305,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 153.5,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-154s; clip totals {'car': 38, 'truck': 8}; EV/sub-type not observable",
+     "box": [
+      0.561,
+      0.586,
+      0.687,
+      0.728
+     ],
+     "n_timeline": 308,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 38,
+       "truck": 8
+      }
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "parked cars/trucks",
+   "rule_sec": 0.03,
+   "obs_sec": 0.1,
+   "dur": 154.0,
+   "camera_static": true
+  },
+  "demo_sources/road_intersection_thailand_fixed.mp4": {
+   "n": 10,
+   "cands": [
+    {
+     "start": 19.5,
+     "end": 25.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 20-25s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.0,
+      0.339,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 10,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 66.5,
+     "end": 73.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 66-73s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.571,
+      0.206,
+      0.92,
+      0.511
+     ],
+     "n_timeline": 14,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 106.0,
+     "end": 113.5,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 106-114s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.273,
+      0.355,
+      0.509,
+      0.606
+     ],
+     "n_timeline": 16,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 226.5,
+     "end": 234.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 226-234s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.26,
+      0.268,
+      0.604,
+      0.623
+     ],
+     "n_timeline": 16,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 251.0,
+     "end": 255.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 251-255s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.13,
+      0.408,
+      0.916,
+      1.0
+     ],
+     "n_timeline": 8,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 231.5,
+     "end": 234.0,
+     "score": 0.65,
+     "reason": "1 motorcycle (COCO class, track count) 232-234s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.489,
+      0.11,
+      0.558,
+      0.236
+     ],
+     "n_timeline": 6,
+     "meta": {
+      "vehicle_type": "motorcycle",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 1.0,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-1s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.124,
+      0.554,
+      0.453,
+      0.833
+     ],
+     "n_timeline": 3,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 275.5,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-276s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.164,
+      0.159,
+      0.411,
+      0.361
+     ],
+     "n_timeline": 552,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 290.5,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-290s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.404,
+      0.063,
+      0.499,
+      0.226
+     ],
+     "n_timeline": 575,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 290.5,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-290s; clip totals {'car': 90, 'truck': 5, 'motorcycle': 1}; EV/sub-type not observable",
+     "box": [
+      0.369,
+      0.0,
+      0.546,
+      0.141
+     ],
+     "n_timeline": 582,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 90,
+       "truck": 5,
+       "motorcycle": 1
+      }
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "intersection, motorbikes",
+   "rule_sec": 0.01,
+   "obs_sec": 0.1,
+   "dur": 290.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 42.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 35.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Rest_InChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 40.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 24.7,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 42.5,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/wikimedia/jane_byrne_interchange_traffic.webm": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "wikimedia aerial interchange (moving/aerial camera; expected refusal-free but weak)",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 31.3,
+   "camera_static": false
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 299.0,
+   "camera_static": true
+  },
+  "demo_videos_hq/traffic_intersection_dense_1080p.mp4": {
+   "n": 10,
+   "cands": [
+    {
+     "start": 25.0,
+     "end": 65.5,
+     "score": 0.65,
+     "reason": "2 trucks (COCO class, track count) 25-66s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.001,
+      0.256,
+      0.28,
+      0.99
+     ],
+     "n_timeline": 53,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 31.5,
+     "end": 76.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 32-76s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.403,
+      0.613,
+      0.575,
+      1.0
+     ],
+     "n_timeline": 60,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 63.0,
+     "end": 84.0,
+     "score": 0.65,
+     "reason": "2 trucks (COCO class, track count) 63-84s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.0,
+      0.496,
+      0.234,
+      0.94
+     ],
+     "n_timeline": 44,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 97.0,
+     "end": 113.0,
+     "score": 0.65,
+     "reason": "2 trucks (COCO class, track count) 97-113s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.163,
+      0.603,
+      0.319,
+      0.885
+     ],
+     "n_timeline": 14,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 173.0,
+     "end": 181.0,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 173-181s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.14,
+      0.58,
+      0.339,
+      0.971
+     ],
+     "n_timeline": 15,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 188.5,
+     "end": 216.5,
+     "score": 0.65,
+     "reason": "1 truck (COCO class, track count) 188-216s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.296,
+      0.044,
+      0.375,
+      0.184
+     ],
+     "n_timeline": 23,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 213.5,
+     "end": 228.5,
+     "score": 0.65,
+     "reason": "2 trucks (COCO class, track count) 214-228s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.088,
+      0.247,
+      0.346,
+      0.977
+     ],
+     "n_timeline": 24,
+     "meta": {
+      "vehicle_type": "truck",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 28.0,
+     "end": 48.0,
+     "score": 0.65,
+     "reason": "2 buses (COCO class, track count) 28-48s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.591,
+      0.403,
+      0.969,
+      1.0
+     ],
+     "n_timeline": 25,
+     "meta": {
+      "vehicle_type": "bus",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 112.0,
+     "end": 114.0,
+     "score": 0.65,
+     "reason": "1 bus (COCO class, track count) 112-114s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.183,
+      0.184,
+      0.396,
+      0.774
+     ],
+     "n_timeline": 5,
+     "meta": {
+      "vehicle_type": "bus",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    },
+    {
+     "start": 130.0,
+     "end": 144.5,
+     "score": 0.65,
+     "reason": "2 buses (COCO class, track count) 130-144s; clip totals {'car': 139, 'truck': 11, 'bus': 6}; EV/sub-type not observable",
+     "box": [
+      0.0,
+      0.26,
+      0.325,
+      0.91
+     ],
+     "n_timeline": 20,
+     "meta": {
+      "vehicle_type": "bus",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 139,
+       "truck": 11,
+       "bus": 6
+      }
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "intersection van+cars",
+   "rule_sec": 0.02,
+   "obs_sec": 0.1,
+   "dur": 306.1,
+   "camera_static": true
+  },
+  "sample_videos/classroom.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 32.8,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/wikimedia/queen_victoria_street_fremantle_traffic.webm": {
+   "n": 5,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 5.0,
+     "score": 0.55,
+     "reason": "2 cars (COCO class, track count) 0-5s; clip totals {'car': 14}; EV/sub-type not observable",
+     "box": [
+      0.914,
+      0.587,
+      1.0,
+      0.781
+     ],
+     "n_timeline": 15,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 2,
+      "type_counts": {
+       "car": 14
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 32.53,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-33s; clip totals {'car': 14}; EV/sub-type not observable",
+     "box": [
+      0.611,
+      0.563,
+      0.71,
+      0.704
+     ],
+     "n_timeline": 12,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 14
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 39.54,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-40s; clip totals {'car': 14}; EV/sub-type not observable",
+     "box": [
+      0.262,
+      0.604,
+      0.441,
+      0.792
+     ],
+     "n_timeline": 79,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 14
+      }
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 42.54,
+     "score": 0.55,
+     "reason": "4 cars (COCO class, track count) 0-43s; clip totals {'car': 14}; EV/sub-type not observable",
+     "box": [
+      0.349,
+      0.546,
+      0.505,
+      0.767
+     ],
+     "n_timeline": 113,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 4,
+      "type_counts": {
+       "car": 14
+      }
+     }
+    },
+    {
+     "start": 21.52,
+     "end": 43.04,
+     "score": 0.55,
+     "reason": "6 cars (COCO class, track count) 22-43s; clip totals {'car': 14}; EV/sub-type not observable",
+     "box": [
+      0.744,
+      0.577,
+      0.975,
+      0.812
+     ],
+     "n_timeline": 29,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 6,
+      "type_counts": {
+       "car": 14
+      }
+     }
+    }
+   ],
+   "role": "invalid",
+   "note": "dash-cam (moving)",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 43.3,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/tirana_traffic_lights.webm": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 3.84,
+     "score": 0.55,
+     "reason": "1 car (COCO class, track count) 0-4s; clip totals {'car': 1}; EV/sub-type not observable",
+     "box": [
+      0.169,
+      0.616,
+      0.297,
+      0.742
+     ],
+     "n_timeline": 7,
+     "meta": {
+      "vehicle_type": "car",
+      "n_tracks": 1,
+      "type_counts": {
+       "car": 1
+      }
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "wikimedia fixed street, 1 car",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 12.8,
+   "camera_static": false
+  }
+ },
+ "34": {
+  "demo_dataset/occupancy_retail__wikimedia_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "retail interior",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 110.9,
+   "camera_static": true
+  },
+  "demo_dataset/parking_lot__yt_1.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 68.5,
+     "score": 0.6,
+     "reason": "15 vehicles stationary >= 30s (parked); no slot polygons configured, count by stationary clustering (no free-slot count)",
+     "box": [
+      0.0,
+      0.614,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 1575,
+     "meta": {
+      "occupied": 15,
+      "slots_used": null,
+      "total_slots": null,
+      "free_slots": null,
+      "events": [
+       {
+        "kind": "arrive",
+        "t": 7.5,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 21.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 32.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 49.0,
+        "cls": "car"
+       }
+      ],
+      "is_count_not_alert": true
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "720p wide lot, many parked cars",
+   "rule_sec": 0.14,
+   "obs_sec": 0.0,
+   "dur": 68.8,
+   "camera_static": true
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 8.3,
+   "camera_static": true
+  },
+  "demo_dataset/stranger_near_vehicle__ring_1.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 28.8,
+     "score": 0.6,
+     "reason": "2 vehicles stationary >= 10s (parked); no slot polygons configured, count by stationary clustering (no free-slot count)",
+     "box": [
+      0.304,
+      0.129,
+      0.882,
+      0.732
+     ],
+     "n_timeline": 110,
+     "meta": {
+      "occupied": 2,
+      "slots_used": null,
+      "total_slots": null,
+      "free_slots": null,
+      "events": [],
+      "is_count_not_alert": true
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "driveway, 2 parked vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 29.0,
+   "camera_static": true
+  },
+  "demo_sources/parking_lot_wide_fixed_0_154s.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 153.5,
+     "score": 0.6,
+     "reason": "33 vehicles stationary >= 30s (parked); no slot polygons configured, count by stationary clustering (no free-slot count)",
+     "box": [
+      0.0,
+      0.404,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 9475,
+     "meta": {
+      "occupied": 33,
+      "slots_used": null,
+      "total_slots": null,
+      "free_slots": null,
+      "events": [
+       {
+        "kind": "arrive",
+        "t": 38.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 42.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 68.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 68.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 68.5,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 71.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 72.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 73.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 80.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 115.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 139.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 146.0,
+        "cls": "car"
+       }
+      ],
+      "is_count_not_alert": true
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "1080p lot; SAME site as perimeter clip below",
+   "rule_sec": 1.65,
+   "obs_sec": 0.1,
+   "dur": 154.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 42.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 35.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Rest_InChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 40.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 24.7,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 42.5,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/wikimedia/blk_hdptz12_parking_lot_surveillance.webm": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 316.0,
+     "score": 0.6,
+     "reason": "35 vehicles stationary >= 30s (parked); no slot polygons configured, count by stationary clustering (no free-slot count)",
+     "box": [
+      0.0,
+      0.244,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 9992,
+     "meta": {
+      "occupied": 35,
+      "slots_used": null,
+      "total_slots": null,
+      "free_slots": null,
+      "events": [
+       {
+        "kind": "depart",
+        "t": 34.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 38.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 43.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 60.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 68.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 68.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 69.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 69.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 91.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 119.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 145.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 152.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 154.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       }
+      ],
+      "is_count_not_alert": true
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "wikimedia PD PTZ parking-lot cam",
+   "rule_sec": 2.22,
+   "obs_sec": 0.1,
+   "dur": 316.7,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/wikimedia/estacionamiento_ley_mazatlan.webm": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "wikimedia supermarket lot",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 50.5,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/rain_officemax_parking_lot.webm": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "wikimedia CC0 lot in rain",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 3.9,
+   "camera_static": null
+  },
+  "demo_videos_hq/parking_lot_perimeter_cctv_1080p.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 316.0,
+     "score": 0.6,
+     "reason": "35 vehicles stationary >= 30s (parked); no slot polygons configured, count by stationary clustering (no free-slot count)",
+     "box": [
+      0.0,
+      0.247,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 9996,
+     "meta": {
+      "occupied": 35,
+      "slots_used": null,
+      "total_slots": null,
+      "free_slots": null,
+      "events": [
+       {
+        "kind": "depart",
+        "t": 34.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 39.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 59.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 68.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 69.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 70.5,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 71.0,
+        "cls": "car"
+       },
+       {
+        "kind": "arrive",
+        "t": 105.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 119.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 141.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 145.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 152.5,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       },
+       {
+        "kind": "depart",
+        "t": 155.0,
+        "cls": "car"
+       }
+      ],
+      "is_count_not_alert": true
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "same lot as previous (not independent)",
+   "rule_sec": 2.2,
+   "obs_sec": 0.2,
+   "dur": 316.1,
+   "camera_static": true
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 299.0,
+   "camera_static": true
+  },
+  "sample_videos/classroom.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no vehicles",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 32.8,
+   "camera_static": true
+  }
+ },
+ "29": {
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 8.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 42.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 35.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/LeftBag.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "bag left by wall",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 57.8,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/LeftBag_AtChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "bag at chairs",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 44.8,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/LeftBag_BehindChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "bag behind chairs",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 43.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/LeftBag_PickedUp.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "bag left then picked up",
+   "rule_sec": 0.03,
+   "obs_sec": 0.0,
+   "dur": 54.5,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/LeftBox.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "box left (not COCO class)",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 34.8,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Rest_InChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 40.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 24.7,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 42.5,
+   "camera_static": true
+  },
+  "demo_videos_hq/highway_traffic_monitoring_1080p.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "benign control",
+   "rule_sec": 0.1,
+   "obs_sec": 0.1,
+   "dur": 290.6,
+   "camera_static": true
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 184.0,
+     "score": 0.55,
+     "reason": "handbag static 184s, no person within 0.41 of it for 75s (fixed camera)",
+     "box": [
+      0.435,
+      0.668,
+      0.627,
+      0.943
+     ],
+     "n_timeline": 251,
+     "meta": {
+      "object": "handbag",
+      "unattended_sec": 74.7,
+      "camera_static": true
+     }
+    }
+   ],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.16,
+   "obs_sec": 0.1,
+   "dur": 299.0,
+   "camera_static": true
+  },
+  "sample_videos/1080p_abandoned_package_4min.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "invalid",
+   "note": "MOVING-camera robot footage; not a fixed camera",
+   "rule_sec": 0.11,
+   "obs_sec": 0.1,
+   "dur": 240.1,
+   "camera_static": false
+  },
+  "sample_videos/classroom.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no abandoned object",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 32.8,
+   "camera_static": true
+  },
+  "sample_videos_demo/05_abandoned_package_and_loitering_1080p.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "invalid",
+   "note": "MOVING-camera robot footage",
+   "rule_sec": 0.09,
+   "obs_sec": 0.1,
+   "dur": 230.1,
+   "camera_static": false
+  }
+ },
+ "28": {
+  "demo_sources/factory_forklift_aisle_compilation.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "working",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 202.1,
+   "camera_static": true
+  },
+  "demo_sources/factory_press_line_camA_compilation.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "seated/at-machine operator (withdrawn false alarm)",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 180.9,
+   "camera_static": true
+  },
+  "demo_sources/night-intruder.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "intruder walking",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 128.4,
+   "camera_static": true
+  },
+  "demo_sources/parking_lot_wide_fixed_0_154s.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "check",
+   "note": "audit: validated alert on this clip?",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 154.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse_WhileWaiting1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos?",
+   "note": "person waits at shop window",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 50.9,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse_WhileWaiting2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos?",
+   "note": "person waits",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 76.1,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Rest_InChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "seated person",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 40.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "walking",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 24.7,
+   "camera_static": true
+  },
+  "demo_videos_hq/retail-aisle-loitering.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "retail aisle",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 65.4,
+   "camera_static": true
+  },
+  "demo_videos_hq/street_pedestrians_1080p.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "street",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 10.6,
+   "camera_static": false
+  },
+  "sample_videos/lobby-loitering-anomaly.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "lobby",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 90.9,
+   "camera_static": true
+  }
+ },
+ "31": {
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "n": 0,
+   "unavailable": "largest vehicle is 246px wide < 400px: plates are not legible at this camera distance",
+   "max_vehicle_px": 246,
+   "cands": [],
+   "role": "scan",
+   "note": "",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 125.4,
+   "camera_static": true
+  },
+  "demo_dataset/stranger_near_vehicle__ring_1.mp4": {
+   "n": 0,
+   "unavailable": "largest vehicle is 351px wide < 400px: plates are not legible at this camera distance",
+   "max_vehicle_px": 351,
+   "cands": [],
+   "role": "scan",
+   "note": "close driveway cam",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 29.0,
+   "camera_static": true
+  },
+  "demo_sources/parking_lot_wide_fixed_0_154s.mp4": {
+   "n": 0,
+   "unavailable": null,
+   "max_vehicle_px": 514,
+   "cands": [],
+   "role": "scan",
+   "note": "",
+   "rule_sec": 0.01,
+   "obs_sec": 0.1,
+   "dur": 154.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/wikimedia/jane_byrne_interchange_traffic.webm": {
+   "n": 0,
+   "unavailable": "largest vehicle is 0px wide < 400px: plates are not legible at this camera distance",
+   "max_vehicle_px": 0,
+   "cands": [],
+   "role": "scan",
+   "note": "",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 31.3,
+   "camera_static": false
+  },
+  "demo_videos_hq/traffic_intersection_dense_1080p.mp4": {
+   "n": 0,
+   "unavailable": null,
+   "max_vehicle_px": 699,
+   "cands": [],
+   "role": "scan",
+   "note": "",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 306.1,
+   "camera_static": true
+  }
+ },
+ "32": {
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "n": 4,
+   "cands": [
+    {
+     "start": 20.64,
+     "end": 67.68,
+     "score": 0.878,
+     "reason": "~165 km/h > limit 120 km/h (calibrated px/m, median of 8 windows)",
+     "box": [
+      0.215,
+      0.354,
+      0.405,
+      0.577
+     ],
+     "n_timeline": 9,
+     "meta": {
+      "kmh": 165,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 39.36,
+     "end": 89.76,
+     "score": 0.768,
+     "reason": "~152 km/h > limit 120 km/h (calibrated px/m, median of 16 windows)",
+     "box": [
+      0.584,
+      0.346,
+      0.721,
+      0.557
+     ],
+     "n_timeline": 18,
+     "meta": {
+      "kmh": 152,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 40.32,
+     "end": 67.68,
+     "score": 0.724,
+     "reason": "~147 km/h > limit 120 km/h (calibrated px/m, median of 6 windows)",
+     "box": [
+      0.635,
+      0.449,
+      0.767,
+      0.652
+     ],
+     "n_timeline": 8,
+     "meta": {
+      "kmh": 147,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 54.72,
+     "end": 71.04,
+     "score": 0.723,
+     "reason": "~147 km/h > limit 120 km/h (calibrated px/m, median of 7 windows)",
+     "box": [
+      0.583,
+      0.351,
+      0.673,
+      0.474
+     ],
+     "n_timeline": 8,
+     "meta": {
+      "kmh": 147,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    }
+   ],
+   "unavailable_uncalibrated": "speeding needs per-camera calibration (homography image->ground metres, or px_per_meter / px_per_meter_rows for a side-on camera) - unavailable, not estimated",
+   "role": "logic",
+   "note": "REAL 1x; calibration by assumption median=100 km/h",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 125.4,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/synthetic/highway_tmrqld_2x.mp4": {
+   "n": 7,
+   "cands": [
+    {
+     "start": 2.88,
+     "end": 28.8,
+     "score": 0.9,
+     "reason": "~193 km/h > limit 120 km/h (calibrated px/m, median of 17 windows)",
+     "box": [
+      0.546,
+      0.293,
+      0.664,
+      0.463
+     ],
+     "n_timeline": 19,
+     "meta": {
+      "kmh": 193,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 3.36,
+     "end": 26.4,
+     "score": 0.9,
+     "reason": "~332 km/h > limit 120 km/h (calibrated px/m, median of 14 windows)",
+     "box": [
+      0.565,
+      0.324,
+      0.709,
+      0.535
+     ],
+     "n_timeline": 15,
+     "meta": {
+      "kmh": 332,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 3.84,
+     "end": 8.64,
+     "score": 0.9,
+     "reason": "~185 km/h > limit 120 km/h (calibrated px/m, median of 2 windows)",
+     "box": [
+      0.694,
+      0.546,
+      0.769,
+      0.659
+     ],
+     "n_timeline": 3,
+     "meta": {
+      "kmh": 185,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 11.04,
+     "end": 13.44,
+     "score": 0.9,
+     "reason": "~429 km/h > limit 120 km/h (calibrated px/m, median of 2 windows)",
+     "box": [
+      0.099,
+      0.466,
+      0.182,
+      0.563
+     ],
+     "n_timeline": 3,
+     "meta": {
+      "kmh": 429,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 10.08,
+     "end": 29.76,
+     "score": 0.791,
+     "reason": "~155 km/h > limit 120 km/h (calibrated px/m, median of 4 windows)",
+     "box": [
+      0.213,
+      0.437,
+      0.321,
+      0.59
+     ],
+     "n_timeline": 6,
+     "meta": {
+      "kmh": 155,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 6.72,
+     "end": 25.44,
+     "score": 0.748,
+     "reason": "~150 km/h > limit 120 km/h (calibrated px/m, median of 5 windows)",
+     "box": [
+      0.567,
+      0.446,
+      0.64,
+      0.565
+     ],
+     "n_timeline": 7,
+     "meta": {
+      "kmh": 150,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 7.2,
+     "end": 21.12,
+     "score": 0.654,
+     "reason": "~138 km/h > limit 120 km/h (calibrated px/m, median of 4 windows)",
+     "box": [
+      0.598,
+      0.522,
+      0.68,
+      0.663
+     ],
+     "n_timeline": 6,
+     "meta": {
+      "kmh": 138,
+      "limit_kmh": 120.0,
+      "calibrated": true
+     }
+    }
+   ],
+   "unavailable_uncalibrated": "speeding needs per-camera calibration (homography image->ground metres, or px_per_meter / px_per_meter_rows for a side-on camera) - unavailable, not estimated",
+   "role": "logic",
+   "note": "SYNTHETIC 2x playback: logic test only",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 30.1,
+   "camera_static": true
+  }
+ },
+ "33": {
+  "demo_dataset/highway_traffic__tmrqld_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "logic",
+   "note": "REAL 1x, lane direction from config",
+   "rule_sec": 0.0,
+   "obs_sec": 0.1,
+   "dur": 125.4,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/synthetic/highway_tmrqld_reversed.mp4": {
+   "n": 6,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 48.0,
+     "score": 0.6,
+     "reason": "car moves against the configured lane direction (cos -1.00, net 0.20 of frame in 48s)",
+     "box": [
+      0.588,
+      0.36,
+      0.726,
+      0.567
+     ],
+     "n_timeline": 18,
+     "meta": {
+      "cos": -1.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 0.0,
+     "end": 55.2,
+     "score": 0.6,
+     "reason": "car moves against the configured lane direction (cos -1.00, net 0.18 of frame in 55s)",
+     "box": [
+      0.537,
+      0.273,
+      0.65,
+      0.438
+     ],
+     "n_timeline": 24,
+     "meta": {
+      "cos": -1.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 5.28,
+     "end": 46.56,
+     "score": 0.6,
+     "reason": "car moves against the configured lane direction (cos -1.00, net 0.17 of frame in 41s)",
+     "box": [
+      0.634,
+      0.443,
+      0.761,
+      0.63
+     ],
+     "n_timeline": 12,
+     "meta": {
+      "cos": -1.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 7.2,
+     "end": 52.8,
+     "score": 0.6,
+     "reason": "car moves against the configured lane direction (cos -1.00, net 0.20 of frame in 46s)",
+     "box": [
+      0.579,
+      0.347,
+      0.712,
+      0.543
+     ],
+     "n_timeline": 14,
+     "meta": {
+      "cos": -1.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 7.68,
+     "end": 58.08,
+     "score": 0.6,
+     "reason": "car moves against the configured lane direction (cos -1.00, net 0.30 of frame in 50s)",
+     "box": [
+      0.571,
+      0.331,
+      0.743,
+      0.598
+     ],
+     "n_timeline": 16,
+     "meta": {
+      "cos": -1.0,
+      "calibrated": true
+     }
+    },
+    {
+     "start": 8.16,
+     "end": 59.52,
+     "score": 0.6,
+     "reason": "car moves against the configured lane direction (cos -1.00, net 0.13 of frame in 51s)",
+     "box": [
+      0.565,
+      0.319,
+      0.677,
+      0.485
+     ],
+     "n_timeline": 17,
+     "meta": {
+      "cos": -1.0,
+      "calibrated": true
+     }
+    }
+   ],
+   "role": "logic",
+   "note": "SYNTHETIC reversed playback: logic test only",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 60.0,
+   "camera_static": true
+  }
+ },
+ "5": {
+  "demo_dataset/package_delivery__yt_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "porch fisheye",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 36.8,
+   "camera_static": true
+  },
+  "demo_dataset/package_delivery__yt_2.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "driveway",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 24.1,
+   "camera_static": true
+  },
+  "demo_dataset/package_delivery__yt_3.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "doorbell, wide",
+   "rule_sec": 0.03,
+   "obs_sec": 0.0,
+   "dur": 70.9,
+   "camera_static": true
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 8.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 42.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 35.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Rest_InChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 40.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 24.7,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.02,
+   "obs_sec": 0.0,
+   "dur": 42.5,
+   "camera_static": true
+  },
+  "demo_videos_hq/supermarket_checkout_retail_1080p.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 255.53,
+     "end": 275.2,
+     "score": 0.35,
+     "reason": "person visit 257-267s then a new static object remains at the spot for 6s+ (residual blob, class unknown)",
+     "box": [
+      0.873,
+      0.337,
+      1.0,
+      0.691
+     ],
+     "n_timeline": 1,
+     "meta": {
+      "cue": "residual_blob"
+     }
+    }
+   ],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.16,
+   "obs_sec": 0.1,
+   "dur": 299.0,
+   "camera_static": true
+  },
+  "sample_videos/classroom.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "no delivery",
+   "rule_sec": 0.01,
+   "obs_sec": 0.0,
+   "dur": 32.8,
+   "camera_static": true
+  }
+ },
+ "39": {
+  "demo_dataset/protest_rally__wikimedia_1.mp4": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 0.0,
+     "end": 10.0,
+     "score": 0.717,
+     "reason": "crowd density 13.0 persons per frame-area (threshold 10.0): 13 persons at peak, mean 11.8, 10s. Density event, not an occupancy/identity count",
+     "box": [
+      0.224,
+      0.156,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 11,
+     "meta": {
+      "peak": 13,
+      "density": 13.0,
+      "density_unit": "persons per frame-area",
+      "calibrated": false
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "rally",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 25.3,
+   "camera_static": true
+  },
+  "demo_dataset/protest_rally__wikimedia_2.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "rally",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 32.5,
+   "camera_static": true
+  },
+  "demo_dataset/sleeping_bed__gmdcsa24_1.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 8.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 42.0,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Browse2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 35.3,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Rest_InChair.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 40.6,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk1.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 24.7,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/caviar/Walk2.mpg": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 42.5,
+   "camera_static": true
+  },
+  "demo_sources_candidates/site/wikimedia/gdansk_main_bus_station.webm": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "indoor station, few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 18.1,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/main_square_tomaszow.ogg": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "town square (5 s)",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 5.6,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/moscow_semyonovskaya_square_2007.webm": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "square",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 57.0,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/piazza_del_popolo_rome.ogv": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "piazza overview",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 9.0,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/plaza_mayor_madrid.ogv": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "plaza",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 27.9,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/shibuya_crossing.webm": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "dense crossing",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 58.6,
+   "camera_static": false
+  },
+  "demo_sources_candidates/site/wikimedia/yonge_dundas_diagonal_crosswalk.webm": {
+   "n": 1,
+   "cands": [
+    {
+     "start": 21.52,
+     "end": 32.03,
+     "score": 0.683,
+     "reason": "crowd density 11.0 persons per frame-area (threshold 10.0): 11 persons at peak, mean 10.5, 11s. Density event, not an occupancy/identity count",
+     "box": [
+      0.253,
+      0.476,
+      1.0,
+      1.0
+     ],
+     "n_timeline": 12,
+     "meta": {
+      "peak": 11,
+      "density": 11.0,
+      "density_unit": "persons per frame-area",
+      "calibrated": false
+     }
+    }
+   ],
+   "role": "pos",
+   "note": "busy crosswalk",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 56.6,
+   "camera_static": true
+  },
+  "sample_videos/classroom.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 32.8,
+   "camera_static": true
+  },
+  "sample_videos/people-detection.mp4": {
+   "n": 0,
+   "cands": [],
+   "role": "neg",
+   "note": "a few people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 49.7,
+   "camera_static": true
+  },
+  "sample_videos/town-center-pedestrians.avi": {
+   "n": 0,
+   "cands": [],
+   "role": "pos",
+   "note": "town centre, 10+ people",
+   "rule_sec": 0.0,
+   "obs_sec": 0.0,
+   "dur": 79.5,
+   "camera_static": true
+  }
+ }
+}

@@ -47,3 +47,57 @@ build/
 thumbnails/
 *.bak
 
+
+# ── Refactor additions ───────────────────────────────────────────────────────
+weights/
+*.mlpackage
+blue_lancedb_*/
+lake_crops_test/
+lance_db*/
+benchmark_snippets_cache/
+test_thumbnails_output/
+tests/benchmarks/*_results.json
+test_bounded_snippets_benchmark_results.json
+.venv/
+
+# demo data & generated artifacts
+demo_dataset/*.mp4
+evals/scenario_evidence/
+vitasense_uploads/
+.vitasense/
+
+# --- local data, models, caches (never push) ---
+models/
+weights/
+*.onnx
+*.pt
+*.mlpackage
+demo_sources/*
+!demo_sources/videos.txt
+!demo_sources/sources.json
+demo_sources_candidates/
+demo_sources_removed/
+demo_dataset/
+demo_lancedb*/
+uploaded_videos/
+vitasense_uploads/
+.vitasense/
+evals/site_obs_cache/
+evals/scenario_evidence/
+*.log
+evals/site_evidence/
+evals/validation/_cache/
+evals/validation/**/*.jpg
+evals/stranger_labels.json
+bench_work/
+evals/validation/_obs_full/
+bench_work/
+vitasense_lancedb*/
+blue_lancedb*/
+
+# eval datasets (downloaded media; see scripts/fetch_eval_data.py)
+eval_data/
+demo_lancedb_stitched*/
+
+# fine-tuning runs (ultralytics output)
+runs/

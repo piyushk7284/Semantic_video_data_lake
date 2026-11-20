@@ -1,0 +1,14 @@
+demo_sources/locker_room_fire_315s.mp4	11,14,38,45
+demo_sources/home_ring_indoor_break_in_wm.mp4	3,4,7
+demo_sources/night_home_invasion_cam11.mp4	4,19,26
+demo_sources/night-intruder.mp4	19
+demo_sources/dogs_cctv_yard.mp4	17
+demo_sources/weapon_nashville_church_hall_rifle.mp4	27
+demo_sources/weapon_nashville_lobby_rifle.mp4	27
+demo_sources/weapon_store_counter_handgun_robbery.mp4	27
+demo_sources/weapon_heldout_handgun_1.mp4	27
+demo_sources/weapon_heldout_handgun_2.mp4	27
+demo_sources/weapon_heldout_handgun_3.mp4	27
+demo_sources/nonweapon_stranger_near_vehicle.mp4	30,53,54
+demo_sources/fight_cctv_street_grapple.mp4	30,53
+demo_sources/fight_cctv_night_alley.mp4	30,53

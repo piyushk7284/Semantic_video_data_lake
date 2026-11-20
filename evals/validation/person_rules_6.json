@@ -1,0 +1,2124 @@
+[
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_04.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s1_fall_04.mp4",
+    "start_ts": 2.04,
+    "end_ts": 4.59,
+    "score": 0.675,
+    "reason": "fall: upright->lying in 1.5s (drop 0.50 body-heights/s), then down and still for 1.0s (clip ends while down)",
+    "evidence_ts": [
+     2.04,
+     3.57,
+     4.59
+    ],
+    "box": [
+     0.03936121612787247,
+     0.12062375247478485,
+     0.6168690323829651,
+     0.9971377849578857
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.5",
+     "down_s": 1.0,
+     "recovered": false,
+     "truncated_by_clip_end": true,
+     "event_group": "person_down@4",
+     "bbox_timeline": [
+      {
+       "start_ts": 1.79,
+       "end_ts": 2.3,
+       "bbox": [
+        0.4483,
+        0.1506,
+        0.5869,
+        0.8291
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.3,
+       "end_ts": 2.8,
+       "bbox": [
+        0.3962,
+        0.2884,
+        0.5279,
+        0.8745
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 3.32,
+       "end_ts": 3.83,
+       "bbox": [
+        0.0826,
+        0.6346,
+        0.5753,
+        0.9526
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 3.83,
+       "end_ts": 4.34,
+       "bbox": [
+        0.0755,
+        0.6366,
+        0.5744,
+        0.9584
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 4.34,
+       "end_ts": 4.84,
+       "bbox": [
+        0.0694,
+        0.6367,
+        0.5817,
+        0.9671
+       ],
+       "label": "person",
+       "track_id": 3
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4",
+    "start_ts": 1.01,
+    "end_ts": 4.04,
+    "score": 0.717,
+    "reason": "fall: upright->lying in 1.0s (drop 0.67 body-heights/s), then down and still for 2.0s",
+    "evidence_ts": [
+     1.01,
+     2.02,
+     4.04
+    ],
+    "box": [
+     0.10666397213935852,
+     0.06656308472156525,
+     0.660004734992981,
+     0.969887375831604
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.67",
+     "down_s": 2.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@2",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.76,
+       "end_ts": 1.27,
+       "bbox": [
+        0.4928,
+        0.0966,
+        0.63,
+        0.8551
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.27,
+       "end_ts": 1.77,
+       "bbox": [
+        0.423,
+        0.3453,
+        0.5312,
+        0.9122
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.77,
+       "end_ts": 2.27,
+       "bbox": [
+        0.3268,
+        0.6014,
+        0.4033,
+        0.9377
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.78,
+       "end_ts": 3.29,
+       "bbox": [
+        0.1367,
+        0.6862,
+        0.5214,
+        0.9399
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 3.29,
+       "end_ts": 3.79,
+       "bbox": [
+        0.1426,
+        0.6879,
+        0.5228,
+        0.9387
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 3.79,
+       "end_ts": 4.29,
+       "bbox": [
+        0.1469,
+        0.6883,
+        0.5236,
+        0.9369
+       ],
+       "label": "person",
+       "track_id": 3
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_10.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s1_fall_10.mp4",
+    "start_ts": 1.01,
+    "end_ts": 4.06,
+    "score": 0.74,
+    "reason": "fall: upright->lying in 1.5s (drop 0.76 body-heights/s), then down and still for 1.5s",
+    "evidence_ts": [
+     1.01,
+     2.54,
+     4.06
+    ],
+    "box": [
+     0.43544521927833557,
+     0.17242304980754852,
+     0.804911732673645,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.76",
+     "down_s": 1.5,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@3",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.76,
+       "end_ts": 1.26,
+       "bbox": [
+        0.6223,
+        0.2024,
+        0.7749,
+        0.8163
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.78,
+       "end_ts": 2.29,
+       "bbox": [
+        0.5053,
+        0.6759,
+        0.7006,
+        0.996
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.29,
+       "end_ts": 2.79,
+       "bbox": [
+        0.4779,
+        0.7227,
+        0.6476,
+        0.9993
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.79,
+       "end_ts": 3.3,
+       "bbox": [
+        0.4699,
+        0.7305,
+        0.6365,
+        1.0
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.3,
+       "end_ts": 3.81,
+       "bbox": [
+        0.4658,
+        0.7299,
+        0.6342,
+        1.0
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.81,
+       "end_ts": 4.31,
+       "bbox": [
+        0.4654,
+        0.7258,
+        0.6379,
+        1.0
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_13.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_01.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s2_fall_01.mp4",
+    "start_ts": 1.51,
+    "end_ts": 5.53,
+    "score": 0.673,
+    "reason": "fall: upright->lying in 2.0s (drop 0.49 body-heights/s), then down and still for 2.0s",
+    "evidence_ts": [
+     1.51,
+     3.52,
+     5.53
+    ],
+    "box": [
+     0.18523992598056793,
+     0.1093430370092392,
+     0.605945348739624,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.49",
+     "down_s": 2.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@4",
+     "bbox_timeline": [
+      {
+       "start_ts": 1.26,
+       "end_ts": 1.76,
+       "bbox": [
+        0.4319,
+        0.1393,
+        0.5733,
+        0.9889
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.76,
+       "end_ts": 2.26,
+       "bbox": [
+        0.4306,
+        0.2807,
+        0.5598,
+        0.9937
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.26,
+       "end_ts": 2.76,
+       "bbox": [
+        0.4272,
+        0.4916,
+        0.5364,
+        0.9915
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.2152,
+        0.7297,
+        0.5759,
+        0.9901
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.77,
+       "end_ts": 4.28,
+       "bbox": [
+        0.2228,
+        0.7515,
+        0.5584,
+        0.9922
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.28,
+       "end_ts": 4.78,
+       "bbox": [
+        0.2223,
+        0.7542,
+        0.5606,
+        0.9949
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.78,
+       "end_ts": 5.28,
+       "bbox": [
+        0.2275,
+        0.7574,
+        0.5625,
+        0.9933
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 5.28,
+       "end_ts": 5.78,
+       "bbox": [
+        0.2254,
+        0.7574,
+        0.5662,
+        0.9944
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_06.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s2_fall_06.mp4",
+    "start_ts": 3.52,
+    "end_ts": 6.03,
+    "score": 0.675,
+    "reason": "fall: upright->lying in 1.0s (drop 0.50 body-heights/s), then down and still for 1.5s",
+    "evidence_ts": [
+     3.52,
+     4.52,
+     6.03
+    ],
+    "box": [
+     0.21786090731620789,
+     0.4984246790409088,
+     0.688414454460144,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.5",
+     "down_s": 1.5,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@5",
+     "bbox_timeline": [
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.4312,
+        0.5284,
+        0.5354,
+        0.9887
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 4.27,
+       "end_ts": 4.77,
+       "bbox": [
+        0.2479,
+        0.7598,
+        0.6442,
+        0.9969
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 4.77,
+       "end_ts": 5.78,
+       "bbox": [
+        0.3168,
+        0.791,
+        0.6584,
+        0.992
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 5.78,
+       "end_ts": 6.28,
+       "bbox": [
+        0.2548,
+        0.7927,
+        0.5999,
+        0.9925
+       ],
+       "label": "person",
+       "track_id": 3
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_11.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s2_fall_11.mp4",
+    "start_ts": 1.07,
+    "end_ts": 8.0,
+    "score": 0.627,
+    "reason": "fall: upright->lying in 2.1s (drop 0.31 body-heights/s), then down and still for 4.8s",
+    "evidence_ts": [
+     1.07,
+     3.2,
+     8.0
+    ],
+    "box": [
+     0.26486441493034363,
+     0.10173285007476807,
+     0.8156576156616211,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.31",
+     "down_s": 4.8,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@3",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.82,
+       "end_ts": 1.35,
+       "bbox": [
+        0.384,
+        0.1317,
+        0.484,
+        0.7396
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.35,
+       "end_ts": 1.88,
+       "bbox": [
+        0.4339,
+        0.232,
+        0.5257,
+        0.736
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.88,
+       "end_ts": 2.38,
+       "bbox": [
+        0.5026,
+        0.2903,
+        0.5863,
+        0.7195
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.95,
+       "end_ts": 3.48,
+       "bbox": [
+        0.3801,
+        0.3187,
+        0.6201,
+        0.5826
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.48,
+       "end_ts": 4.01,
+       "bbox": [
+        0.3886,
+        0.3466,
+        0.6025,
+        0.5785
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.01,
+       "end_ts": 4.55,
+       "bbox": [
+        0.3991,
+        0.3604,
+        0.5965,
+        0.5695
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.55,
+       "end_ts": 5.08,
+       "bbox": [
+        0.4579,
+        0.3616,
+        0.6843,
+        0.5663
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 5.08,
+       "end_ts": 5.58,
+       "bbox": [
+        0.4617,
+        0.3721,
+        0.7334,
+        0.6243
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 7.75,
+       "end_ts": 8.25,
+       "bbox": [
+        0.2949,
+        0.7005,
+        0.7857,
+        1.0
+       ],
+       "label": "person",
+       "track_id": 6
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_16.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s2_fall_16.mp4",
+    "start_ts": 1.0,
+    "end_ts": 3.52,
+    "score": 0.773,
+    "reason": "fall: upright->lying in 1.0s (drop 0.89 body-heights/s), then down and still for 1.5s",
+    "evidence_ts": [
+     1.0,
+     2.01,
+     3.52
+    ],
+    "box": [
+     0.02691780962049961,
+     0.0,
+     0.8961509466171265,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "bbox",
+     "drop_bh_per_s": "0.89",
+     "down_s": 1.5,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@2",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.75,
+       "end_ts": 1.26,
+       "bbox": [
+        0.2456,
+        0.0056,
+        0.3853,
+        0.8318
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.26,
+       "end_ts": 1.76,
+       "bbox": [
+        0.38,
+        0.2811,
+        0.4972,
+        0.8862
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.76,
+       "end_ts": 2.26,
+       "bbox": [
+        0.0569,
+        0.6504,
+        0.8662,
+        0.9889
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.26,
+       "end_ts": 2.76,
+       "bbox": [
+        0.2196,
+        0.6595,
+        0.7661,
+        0.9973
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.76,
+       "end_ts": 3.27,
+       "bbox": [
+        0.2265,
+        0.6741,
+        0.7538,
+        0.9994
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.2216,
+        0.6613,
+        0.7653,
+        0.9963
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_21.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s2_fall_21.mp4",
+    "start_ts": 6.54,
+    "end_ts": 9.05,
+    "score": 0.714,
+    "reason": "fall: upright->lying in 1.0s (drop 0.66 body-heights/s), then down and still for 1.5s",
+    "evidence_ts": [
+     6.54,
+     7.54,
+     9.05
+    ],
+    "box": [
+     0.02080189622938633,
+     0.06525019556283951,
+     0.5371928215026855,
+     0.9613209962844849
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.66",
+     "down_s": 1.5,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@8",
+     "bbox_timeline": [
+      {
+       "start_ts": 6.29,
+       "end_ts": 6.79,
+       "bbox": [
+        0.3641,
+        0.0953,
+        0.5072,
+        0.7855
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 7.29,
+       "end_ts": 7.8,
+       "bbox": [
+        0.0508,
+        0.5518,
+        0.4685,
+        0.9313
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 7.8,
+       "end_ts": 8.3,
+       "bbox": [
+        0.1019,
+        0.6337,
+        0.4272,
+        0.9248
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 8.3,
+       "end_ts": 8.8,
+       "bbox": [
+        0.1134,
+        0.6568,
+        0.4197,
+        0.9253
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 8.8,
+       "end_ts": 9.3,
+       "bbox": [
+        0.1106,
+        0.6615,
+        0.4186,
+        0.9244
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4",
+    "start_ts": 3.52,
+    "end_ts": 6.53,
+    "score": 0.693,
+    "reason": "fall: upright->lying in 1.0s (drop 0.57 body-heights/s), then down and still for 2.0s",
+    "evidence_ts": [
+     3.52,
+     4.52,
+     6.53
+    ],
+    "box": [
+     0.3912636935710907,
+     0.23159149289131165,
+     0.7134820818901062,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "bbox",
+     "drop_bh_per_s": "0.57",
+     "down_s": 2.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@5",
+     "bbox_timeline": [
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.4263,
+        0.2616,
+        0.5125,
+        0.8143
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 4.27,
+       "end_ts": 4.78,
+       "bbox": [
+        0.4213,
+        0.5801,
+        0.6703,
+        0.8905
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 4.78,
+       "end_ts": 5.28,
+       "bbox": [
+        0.4275,
+        0.6344,
+        0.6708,
+        0.9358
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 5.28,
+       "end_ts": 5.78,
+       "bbox": [
+        0.4235,
+        0.6511,
+        0.6835,
+        0.9706
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 5.78,
+       "end_ts": 6.28,
+       "bbox": [
+        0.4229,
+        0.6569,
+        0.6797,
+        0.9691
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 6.28,
+       "end_ts": 6.78,
+       "bbox": [
+        0.4242,
+        0.6625,
+        0.6768,
+        0.9655
+       ],
+       "label": "person",
+       "track_id": 4
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_09.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_13.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s3_fall_13.mp4",
+    "start_ts": 1.0,
+    "end_ts": 4.01,
+    "score": 0.627,
+    "reason": "fall: upright->lying in 1.5s (drop 0.31 body-heights/s), then down and still for 1.5s",
+    "evidence_ts": [
+     1.0,
+     2.51,
+     4.01
+    ],
+    "box": [
+     0.03731974959373474,
+     0.4568859040737152,
+     0.6103271842002869,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.31",
+     "down_s": 1.5,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@3",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.75,
+       "end_ts": 1.26,
+       "bbox": [
+        0.3044,
+        0.4869,
+        0.5479,
+        0.8709
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.26,
+       "end_ts": 1.76,
+       "bbox": [
+        0.3019,
+        0.5355,
+        0.5189,
+        0.8709
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.26,
+       "end_ts": 2.76,
+       "bbox": [
+        0.1052,
+        0.6539,
+        0.5803,
+        0.9826
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.76,
+       "end_ts": 3.26,
+       "bbox": [
+        0.0921,
+        0.6501,
+        0.5744,
+        0.9837
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.26,
+       "end_ts": 3.76,
+       "bbox": [
+        0.0673,
+        0.6516,
+        0.5514,
+        0.9871
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.76,
+       "end_ts": 4.26,
+       "bbox": [
+        0.0682,
+        0.6527,
+        0.5576,
+        0.9924
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_17.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_04.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_07.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s4_fall_07.mp4",
+    "start_ts": 1.01,
+    "end_ts": 5.53,
+    "score": 0.655,
+    "reason": "fall: upright->lying in 2.5s (drop 0.42 body-heights/s), then down and still for 2.0s",
+    "evidence_ts": [
+     1.01,
+     3.52,
+     5.53
+    ],
+    "box": [
+     0.20887435972690582,
+     0.0,
+     0.5502476692199707,
+     0.9751974940299988
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.42",
+     "down_s": 2.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@4",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.76,
+       "end_ts": 1.26,
+       "bbox": [
+        0.2512,
+        0.0071,
+        0.3679,
+        0.9007
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.26,
+       "end_ts": 1.76,
+       "bbox": [
+        0.3158,
+        0.0516,
+        0.4356,
+        0.9235
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.76,
+       "end_ts": 2.27,
+       "bbox": [
+        0.3626,
+        0.2052,
+        0.4732,
+        0.9308
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.27,
+       "end_ts": 2.77,
+       "bbox": [
+        0.3908,
+        0.3932,
+        0.4856,
+        0.931
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.2508,
+        0.653,
+        0.5202,
+        0.9424
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.77,
+       "end_ts": 4.28,
+       "bbox": [
+        0.2451,
+        0.6687,
+        0.506,
+        0.9452
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.28,
+       "end_ts": 4.78,
+       "bbox": [
+        0.2461,
+        0.6729,
+        0.4997,
+        0.9361
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.78,
+       "end_ts": 5.28,
+       "bbox": [
+        0.244,
+        0.6747,
+        0.5062,
+        0.9406
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 5.28,
+       "end_ts": 5.78,
+       "bbox": [
+        0.2389,
+        0.6736,
+        0.5093,
+        0.9403
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_10.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s4_fall_10.mp4",
+    "start_ts": 1.51,
+    "end_ts": 5.02,
+    "score": 0.613,
+    "reason": "fall: upright->lying in 2.5s (drop 0.25 body-heights/s), then down and still for 1.0s (clip ends while down)",
+    "evidence_ts": [
+     1.51,
+     4.02,
+     5.02
+    ],
+    "box": [
+     0.12874388694763184,
+     0.241548091173172,
+     0.5649462938308716,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.25",
+     "down_s": 1.0,
+     "recovered": false,
+     "truncated_by_clip_end": true,
+     "event_group": "person_down@4",
+     "bbox_timeline": [
+      {
+       "start_ts": 1.26,
+       "end_ts": 1.76,
+       "bbox": [
+        0.3056,
+        0.2715,
+        0.5349,
+        0.9833
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.76,
+       "end_ts": 2.26,
+       "bbox": [
+        0.2945,
+        0.3497,
+        0.5041,
+        0.9853
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.26,
+       "end_ts": 2.76,
+       "bbox": [
+        0.2547,
+        0.4366,
+        0.4454,
+        0.9846
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 3.77,
+       "end_ts": 4.27,
+       "bbox": [
+        0.1587,
+        0.7042,
+        0.5091,
+        0.99
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.27,
+       "end_ts": 4.77,
+       "bbox": [
+        0.1603,
+        0.7098,
+        0.503,
+        0.9893
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.77,
+       "end_ts": 5.27,
+       "bbox": [
+        0.1593,
+        0.7167,
+        0.5017,
+        0.9918
+       ],
+       "label": "person",
+       "track_id": 7
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_13.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s4_fall_13.mp4",
+    "start_ts": 0.0,
+    "end_ts": 3.52,
+    "score": 0.626,
+    "reason": "fall: upright->lying in 1.5s (drop 0.30 body-heights/s), then down and still for 2.0s",
+    "evidence_ts": [
+     0.0,
+     1.51,
+     3.52
+    ],
+    "box": [
+     0.20219111442565918,
+     0.1927153319120407,
+     0.6053124666213989,
+     0.8578497171401978
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.3",
+     "down_s": 2.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@2",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.0,
+       "end_ts": 0.25,
+       "bbox": [
+        0.37,
+        0.2227,
+        0.5232,
+        0.8278
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 0.25,
+       "end_ts": 0.75,
+       "bbox": [
+        0.355,
+        0.3152,
+        0.4868,
+        0.8227
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.26,
+       "end_ts": 1.76,
+       "bbox": [
+        0.2462,
+        0.4112,
+        0.5615,
+        0.594
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 1.76,
+       "end_ts": 2.26,
+       "bbox": [
+        0.2416,
+        0.4087,
+        0.5687,
+        0.5983
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.26,
+       "end_ts": 2.77,
+       "bbox": [
+        0.2458,
+        0.4103,
+        0.5749,
+        0.6012
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 2.77,
+       "end_ts": 3.27,
+       "bbox": [
+        0.2322,
+        0.408,
+        0.5753,
+        0.6073
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.2387,
+        0.4125,
+        0.5721,
+        0.606
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_dataset/fall_staged__gmdcsa24_1.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_dataset/fall_staged__gmdcsa24_1.mp4",
+    "start_ts": 1.07,
+    "end_ts": 8.0,
+    "score": 0.627,
+    "reason": "fall: upright->lying in 2.1s (drop 0.31 body-heights/s), then down and still for 4.8s",
+    "evidence_ts": [
+     1.07,
+     3.2,
+     8.0
+    ],
+    "box": [
+     0.26486441493034363,
+     0.10173285007476807,
+     0.8156576156616211,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.31",
+     "down_s": 4.8,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@3",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.82,
+       "end_ts": 1.35,
+       "bbox": [
+        0.384,
+        0.1317,
+        0.484,
+        0.7396
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.35,
+       "end_ts": 1.88,
+       "bbox": [
+        0.4339,
+        0.232,
+        0.5257,
+        0.736
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.88,
+       "end_ts": 2.38,
+       "bbox": [
+        0.5026,
+        0.2903,
+        0.5863,
+        0.7195
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.95,
+       "end_ts": 3.48,
+       "bbox": [
+        0.3801,
+        0.3187,
+        0.6201,
+        0.5826
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.48,
+       "end_ts": 4.01,
+       "bbox": [
+        0.3886,
+        0.3466,
+        0.6025,
+        0.5785
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.01,
+       "end_ts": 4.55,
+       "bbox": [
+        0.3991,
+        0.3604,
+        0.5965,
+        0.5695
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.55,
+       "end_ts": 5.08,
+       "bbox": [
+        0.4579,
+        0.3616,
+        0.6843,
+        0.5663
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 5.08,
+       "end_ts": 5.58,
+       "bbox": [
+        0.4617,
+        0.3721,
+        0.7334,
+        0.6243
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 7.75,
+       "end_ts": 8.25,
+       "bbox": [
+        0.2949,
+        0.7005,
+        0.7857,
+        1.0
+       ],
+       "label": "person",
+       "track_id": 6
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_dataset/fall_staged__gmdcsa24_2.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_dataset/fall_staged__gmdcsa24_2.mp4",
+    "start_ts": 2.01,
+    "end_ts": 4.52,
+    "score": 0.661,
+    "reason": "fall: upright->lying in 1.5s (drop 0.44 body-heights/s), then down and still for 1.0s (clip ends while down)",
+    "evidence_ts": [
+     2.01,
+     3.52,
+     4.52
+    ],
+    "box": [
+     0.3050072193145752,
+     0.45183685421943665,
+     0.7214945554733276,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.44",
+     "down_s": 1.0,
+     "recovered": false,
+     "truncated_by_clip_end": true,
+     "event_group": "person_down@4",
+     "bbox_timeline": [
+      {
+       "start_ts": 1.76,
+       "end_ts": 2.26,
+       "bbox": [
+        0.335,
+        0.4818,
+        0.4858,
+        0.9156
+       ],
+       "label": "person",
+       "track_id": 5
+      },
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.5362,
+        0.7704,
+        0.6892,
+        0.9996
+       ],
+       "label": "person",
+       "track_id": 7
+      },
+      {
+       "start_ts": 3.77,
+       "end_ts": 4.27,
+       "bbox": [
+        0.5357,
+        0.766,
+        0.6915,
+        0.9999
+       ],
+       "label": "person",
+       "track_id": 7
+      },
+      {
+       "start_ts": 4.27,
+       "end_ts": 4.77,
+       "bbox": [
+        0.5356,
+        0.7653,
+        0.6902,
+        0.9976
+       ],
+       "label": "person",
+       "track_id": 7
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_dataset/fall_staged__gmdcsa24_3.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 6,
+    "video_path": "demo_dataset/fall_staged__gmdcsa24_3.mp4",
+    "start_ts": 2.02,
+    "end_ts": 5.05,
+    "score": 0.721,
+    "reason": "fall: upright->lying in 1.0s (drop 0.68 body-heights/s), then down and still for 2.0s",
+    "evidence_ts": [
+     2.02,
+     3.03,
+     5.05
+    ],
+    "box": [
+     0.23311898112297058,
+     0.104495570063591,
+     0.6972499489784241,
+     0.9584738612174988
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.68",
+     "down_s": 2.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@3",
+     "bbox_timeline": [
+      {
+       "start_ts": 1.77,
+       "end_ts": 2.27,
+       "bbox": [
+        0.5416,
+        0.1345,
+        0.6672,
+        0.8712
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.78,
+       "end_ts": 3.29,
+       "bbox": [
+        0.2725,
+        0.6432,
+        0.5915,
+        0.9272
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 3.29,
+       "end_ts": 4.29,
+       "bbox": [
+        0.2722,
+        0.6758,
+        0.5593,
+        0.9285
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.29,
+       "end_ts": 4.8,
+       "bbox": [
+        0.2679,
+        0.685,
+        0.5465,
+        0.9248
+       ],
+       "label": "person",
+       "track_id": 2
+      },
+      {
+       "start_ts": 4.8,
+       "end_ts": 5.3,
+       "bbox": [
+        0.2631,
+        0.6855,
+        0.5506,
+        0.9266
+       ],
+       "label": "person",
+       "track_id": 2
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_dataset/collapse_staged__gmdcsa24_1.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/collapse_staged__gmdcsa24_2.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_03.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_05.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_09.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_11.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_04.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_13.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_16.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_04.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_13.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_16.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_04.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_13.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_16.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/sleeping_bed__gmdcsa24_1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/sleeping_bed__gmdcsa24_2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/classroom.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/people-detection.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/street-walking.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/store-aisle-detection.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/lobby-loitering-anomaly.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/retail-aisle-loitering.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/supermarket_checkout_retail_1080p.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/one-by-one-person-detection.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/face-demographics-walking-and-pause.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/restricted-zone-intrusion.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ }
+]

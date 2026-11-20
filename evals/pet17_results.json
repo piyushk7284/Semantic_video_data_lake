@@ -1,0 +1,415 @@
+[
+ {
+  "clip": "demo_sources/dogs_cctv_yard.mp4",
+  "cand": {
+   "scenario_id": 17,
+   "video_path": "demo_sources/dogs_cctv_yard.mp4",
+   "start_ts": 14.4,
+   "end_ts": 31.68,
+   "score": 0.95,
+   "reason": "4 samples of unexplained small motion blobs near animals (possible undetected small animal); 17 samples with >=2 animals touching/crowded, mean motion 0.3 BL/s; 12 samples of unexplained small motion blobs near animals (possible undetected ",
+   "evidence_ts": [
+    14.4,
+    20.16,
+    24.96,
+    31.68
+   ],
+   "box": [
+    0.057321428571428565,
+    0.37043650793650795,
+    0.75,
+    "0.9675687"
+   ],
+   "track_ids": [],
+   "meta": {
+    "kinds": [
+     "interaction",
+     "unseen_motion"
+    ],
+    "frames_plus_crop": true,
+    "boxes_t": {
+     "17.28": [
+      "0.40226832",
+      "0.58466613",
+      "0.56565607",
+      "0.84489805"
+     ],
+     "17.76": [
+      "0.3866002",
+      "0.59125334",
+      "0.5651339",
+      "0.84382856"
+     ],
+     "18.24": [
+      "0.4045906",
+      "0.5926546",
+      "0.5669076",
+      "0.83997786"
+     ],
+     "18.72": [
+      "0.2549311",
+      "0.49601406",
+      "0.56382596",
+      "0.72511137"
+     ],
+     "20.16": [
+      "0.2432495",
+      "0.48574957",
+      "0.4475553",
+      "0.7255895"
+     ],
+     "21.12": [
+      "0.25626284",
+      "0.48431006",
+      "0.6105066",
+      "0.8198318"
+     ],
+     "21.60": [
+      "0.27059874",
+      "0.5152556",
+      "0.48377982",
+      "0.8197797"
+     ],
+     "22.08": [
+      "0.24990709",
+      "0.52123445",
+      "0.47150403",
+      "0.81955874"
+     ],
+     "22.56": [
+      "0.22314072",
+      "0.5064764",
+      "0.47589403",
+      "0.81929636"
+     ],
+     "23.04": [
+      "0.21217255",
+      "0.4873962",
+      "0.47403178",
+      "0.82009023"
+     ],
+     "23.52": [
+      "0.204373",
+      "0.47397822",
+      "0.47751904",
+      "0.8207147"
+     ],
+     "24.00": [
+      "0.36128122",
+      "0.53247565",
+      "0.569537",
+      "0.8186523"
+     ],
+     "24.48": [
+      "0.20219031",
+      "0.45012397",
+      "0.45039496",
+      "0.8325726"
+     ],
+     "24.96": [
+      "0.1993359",
+      "0.44796774",
+      "0.44135714",
+      "0.8483048"
+     ],
+     "25.44": [
+      "0.20242472",
+      "0.45629373",
+      "0.43814555",
+      "0.83604896"
+     ],
+     "26.40": [
+      "0.31491128",
+      "0.5631907",
+      "0.5330052",
+      "0.8267909"
+     ],
+     "29.28": [
+      "0.30547488",
+      "0.5827104",
+      "0.41607627",
+      "0.9375687"
+     ]
+    },
+    "status": "proxy"
+   }
+  },
+  "ver": {
+   "scenario_id": 17,
+   "verdict": "no",
+   "confidence": 0.95,
+   "reason": "[play_rest] Dogs playfully interact, no small animals detected. | No aggression or injury; animals appear relaxed and playing.",
+   "evidence_paths": [
+    "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f0.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f1.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f2.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_1440_f3.jpg"
+   ],
+   "sheet_path": "evals/scenario_evidence/dogs_cctv_yard_s17_1440_sheet.jpg",
+   "raw": "{\"description\": \"Dogs playfully interact, no small animals detected.\", \"category\": \"play_rest\", \"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No aggression or injury; animals appear relaxed and playing.\"} || FOCUSED: No. The animals appear to be interacting playfully, with no clear evidence of biting, holding, pinning down, or harmful attacking behavior.",
+   "scope": "verify"
+  }
+ },
+ {
+  "clip": "demo_sources/dogs_cctv_yard.mp4",
+  "cand": {
+   "scenario_id": 17,
+   "video_path": "demo_sources/dogs_cctv_yard.mp4",
+   "start_ts": 36.48,
+   "end_ts": 46.56,
+   "score": 0.883,
+   "reason": "9 samples with >=2 animals touching/crowded, mean motion 0.3 BL/s; 4 samples of unexplained small motion blobs near animals (possible undetected small animal); 3 samples of unexplained small motion blobs near animals (possible undetected sm",
+   "evidence_ts": [
+    36.48,
+    40.32,
+    43.2,
+    46.56
+   ],
+   "box": [
+    "0.092669316",
+    0.2638888888888889,
+    "0.4296529",
+    1
+   ],
+   "track_ids": [],
+   "meta": {
+    "kinds": [
+     "interaction",
+     "unseen_motion"
+    ],
+    "frames_plus_crop": true,
+    "boxes_t": {
+     "36.48": [
+      "0.14592724",
+      "0.4432961",
+      "0.2884088",
+      "0.7913364"
+     ],
+     "37.44": [
+      "0.17426331",
+      "0.6532647",
+      "0.3529161",
+      "0.9963867"
+     ],
+     "37.92": [
+      "0.17251979",
+      "0.44268435",
+      "0.32202557",
+      "0.8294013"
+     ],
+     "38.40": [
+      "0.17135946",
+      "0.43555602",
+      "0.33149138",
+      "0.81761813"
+     ],
+     "40.32": [
+      "0.21690395",
+      "0.61023104",
+      "0.3996529",
+      "0.9967734"
+     ],
+     "42.72": [
+      "0.15310432",
+      "0.42580193",
+      "0.3673973",
+      "0.8071004"
+     ],
+     "43.20": [
+      "0.12266932",
+      "0.38825265",
+      "0.34427613",
+      "0.79215807"
+     ],
+     "44.16": [
+      "0.12467538",
+      "0.44810203",
+      "0.2946229",
+      "0.7473115"
+     ],
+     "44.64": [
+      "0.12829438",
+      "0.4626258",
+      "0.2833889",
+      "0.7347703"
+     ]
+    },
+    "status": "proxy"
+   }
+  },
+  "ver": {
+   "scenario_id": 17,
+   "verdict": "yes",
+   "confidence": 0.9,
+   "reason": "[aggression] Dogs playfully interact, one small dog is pinned down. | Small dog appears pinned by larger dog, indicating aggression.",
+   "evidence_paths": [
+    "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f0.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f1.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f2.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_3647_f3.jpg"
+   ],
+   "sheet_path": "evals/scenario_evidence/dogs_cctv_yard_s17_3647_sheet.jpg",
+   "raw": "{\"description\": \"Dogs playfully interact, one small dog is pinned down.\", \"category\": \"aggression\", \"verdict\": \"yes\", \"confidence\": 0.9, \"reason\": \"Small dog appears pinned by larger dog, indicating aggression.\"}",
+   "scope": "verify"
+  }
+ },
+ {
+  "clip": "demo_sources/dogs_cctv_yard.mp4",
+  "cand": {
+   "scenario_id": 17,
+   "video_path": "demo_sources/dogs_cctv_yard.mp4",
+   "start_ts": 73.44,
+   "end_ts": 87.84,
+   "score": 0.796,
+   "reason": "19 samples of unexplained small motion blobs near animals (possible undetected small animal); sudden burst 1.9 BL/s vs median 0.16; 3 samples with >=2 animals touching/crowded, mean motion 0.2 BL/s",
+   "evidence_ts": [
+    73.44,
+    76.8,
+    82.08,
+    87.84
+   ],
+   "box": [
+    0.08732638888888887,
+    0.29484126984126985,
+    0.7400297619047619,
+    "0.78677124"
+   ],
+   "track_ids": [],
+   "meta": {
+    "kinds": [
+     "burst",
+     "interaction",
+     "unseen_motion"
+    ],
+    "frames_plus_crop": true,
+    "boxes_t": {
+     "82.08": [
+      "0.49516106",
+      "0.45688006",
+      "0.68339866",
+      "0.725048"
+     ],
+     "83.52": [
+      "0.42887664",
+      "0.48480007",
+      "0.6586557",
+      "0.74312186"
+     ],
+     "84.96": [
+      "0.44118062",
+      "0.4961917",
+      "0.6381213",
+      "0.75677127"
+     ]
+    },
+    "status": "proxy"
+   }
+  },
+  "ver": {
+   "scenario_id": 17,
+   "verdict": "no",
+   "confidence": 0.95,
+   "reason": "[play_rest] Multiple dogs play actively, some tumbling, no small animal detected. | No aggression or injury; dogs are playing freely together.",
+   "evidence_paths": [
+    "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f0.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f1.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f2.jpg",
+    "evals/scenario_evidence/dogs_cctv_yard_s17_7344_f3.jpg"
+   ],
+   "sheet_path": "evals/scenario_evidence/dogs_cctv_yard_s17_7344_sheet.jpg",
+   "raw": "{\"description\": \"Multiple dogs play actively, some tumbling, no small animal detected.\", \"category\": \"play_rest\", \"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"No aggression or injury; dogs are playing freely together.\"} || FOCUSED: No. The animals appear to be interacting playfully, with some dogs wrestling or running around each other in a typical social manner, and none show clear signs of aggression or harm toward a smaller or vulnerable animal.",
+   "scope": "verify"
+  }
+ },
+ {
+  "clip": "demo_sources_candidates/pet/cats_playfight_bed.mp4",
+  "cand": {
+   "scenario_id": 17,
+   "video_path": "demo_sources_candidates/pet/cats_playfight_bed.mp4",
+   "start_ts": 135.36,
+   "end_ts": 145.92,
+   "score": 0.85,
+   "reason": "21 samples of unexplained small motion blobs near animals (possible undetected small animal); 7 samples with >=2 animals touching/crowded, mean motion 0.4 BL/s",
+   "evidence_ts": [
+    135.36,
+    139.2,
+    142.08,
+    145.92
+   ],
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "track_ids": [],
+   "meta": {
+    "kinds": [
+     "interaction",
+     "unseen_motion"
+    ],
+    "frames_plus_crop": true,
+    "boxes_t": {
+     "138.24": [
+      "0.19581226",
+      "0.07391721",
+      "0.9182595",
+      "0.98907554"
+     ],
+     "138.72": [
+      "0.6295173",
+      "0.119967416",
+      "0.8972971",
+      "0.99007535"
+     ],
+     "139.20": [
+      "0.18948008",
+      "0.18268107",
+      "0.8549415",
+      "0.9882498"
+     ],
+     "140.64": [
+      "0.17939076",
+      "0.05084884",
+      "0.8799802",
+      "0.8374466"
+     ],
+     "142.08": [
+      "0.16698954",
+      "0.13618919",
+      "0.84838474",
+      "0.95916057"
+     ],
+     "142.56": [
+      "0.122230805",
+      "0.28628483",
+      "0.8685719",
+      "0.9916744"
+     ],
+     "144.96": [
+      "0.0034165352",
+      "0.015216344",
+      "0.77007735",
+      "0.8309093"
+     ]
+    },
+    "status": "proxy"
+   }
+  },
+  "ver": {
+   "scenario_id": 17,
+   "verdict": "no",
+   "confidence": 0.95,
+   "reason": "[play_rest] Two cats playfully wrestle on a bed. | Cats engage in mutual play, no aggression or distress.",
+   "evidence_paths": [
+    "evals/scenario_evidence/cats_playfight_bed_s17_13536_f0.jpg",
+    "evals/scenario_evidence/cats_playfight_bed_s17_13536_f1.jpg",
+    "evals/scenario_evidence/cats_playfight_bed_s17_13536_f2.jpg",
+    "evals/scenario_evidence/cats_playfight_bed_s17_13536_f3.jpg"
+   ],
+   "sheet_path": "evals/scenario_evidence/cats_playfight_bed_s17_13536_sheet.jpg",
+   "raw": "{\"description\": \"Two cats playfully wrestle on a bed.\", \"category\": \"play_rest\", \"verdict\": \"no\", \"confidence\": 0.95, \"reason\": \"Cats engage in mutual play, no aggression or distress.\"} || FOCUSED: No. The cats are engaged in typical playful wrestling, with no signs of aggression, biting, or harm toward the other animal.",
+   "scope": "verify"
+  }
+ }
+]

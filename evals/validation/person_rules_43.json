@@ -1,0 +1,546 @@
+[
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/0_tr1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/0_tr2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/0_tr3.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/0_tr4.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/0_tr5.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/0_tr6.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/3_tr2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/3_tr3.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/3_tr4.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/3_tr5.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_te1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_te2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr3.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr4.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr5.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr6.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr7.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr8.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/mendeley_safe_unsafe/7_tr9.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources/factory_forklift_aisle_compilation.mp4",
+  "role": "neg",
+  "n": 3,
+  "cands": [
+   {
+    "scenario_id": 43,
+    "video_path": "demo_sources/factory_forklift_aisle_compilation.mp4",
+    "start_ts": 50.4,
+    "end_ts": 53.28,
+    "score": 0.756,
+    "reason": "person within 0.39 forklift-lengths of a moving forklift (0.18 L/s, heading near the person)",
+    "evidence_ts": [
+     52.32,
+     53.28
+    ],
+    "box": [
+     0.24641376733779907,
+     0.0,
+     0.8872162699699402,
+     0.8214197158813477
+    ],
+    "track_ids": [
+     76
+    ],
+    "meta": {
+     "vehicle_source": "forklift_detector",
+     "min_gap_lengths": "0.39",
+     "forklift_track": 30,
+     "bbox_timeline": [
+      {
+       "start_ts": 52.07,
+       "end_ts": 52.55,
+       "bbox": [
+        0.4276,
+        0.1257,
+        0.7229,
+        0.7271
+       ],
+       "label": "forklift",
+       "track_id": 30
+      },
+      {
+       "start_ts": 52.07,
+       "end_ts": 52.55,
+       "bbox": [
+        0.239,
+        0.1388,
+        0.2647,
+        0.2916
+       ],
+       "label": "person at risk",
+       "track_id": 76
+      },
+      {
+       "start_ts": 52.55,
+       "end_ts": 53.03,
+       "bbox": [
+        0.4499,
+        0.049,
+        0.7918,
+        0.7541
+       ],
+       "label": "forklift",
+       "track_id": 30
+      },
+      {
+       "start_ts": 52.55,
+       "end_ts": 53.03,
+       "bbox": [
+        0.2607,
+        0.1477,
+        0.2878,
+        0.3067
+       ],
+       "label": "person at risk",
+       "track_id": 76
+      },
+      {
+       "start_ts": 53.03,
+       "end_ts": 53.53,
+       "bbox": [
+        0.4821,
+        0.0187,
+        0.8472,
+        0.7814
+       ],
+       "label": "forklift",
+       "track_id": 30
+      },
+      {
+       "start_ts": 53.03,
+       "end_ts": 53.53,
+       "bbox": [
+        0.2864,
+        0.1578,
+        0.3153,
+        0.3243
+       ],
+       "label": "person at risk",
+       "track_id": 76
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   },
+   {
+    "scenario_id": 43,
+    "video_path": "demo_sources/factory_forklift_aisle_compilation.mp4",
+    "start_ts": 61.44,
+    "end_ts": 63.84,
+    "score": 0.735,
+    "reason": "person within 0.43 forklift-lengths of a moving forklift (0.29 L/s, heading towards the person)",
+    "evidence_ts": [
+     61.44,
+     63.84
+    ],
+    "box": [
+     0.14946943521499634,
+     0.07510801404714584,
+     0.499301552772522,
+     0.5210949182510376
+    ],
+    "track_ids": [
+     92
+    ],
+    "meta": {
+     "vehicle_source": "forklift_detector",
+     "min_gap_lengths": "0.43",
+     "forklift_track": 42,
+     "bbox_timeline": [
+      {
+       "start_ts": 61.19,
+       "end_ts": 61.67,
+       "bbox": [
+        0.4611,
+        0.1419,
+        0.6342,
+        0.6104
+       ],
+       "label": "forklift",
+       "track_id": 42
+      },
+      {
+       "start_ts": 61.19,
+       "end_ts": 61.67,
+       "bbox": [
+        0.177,
+        0.0794,
+        0.2027,
+        0.2039
+       ],
+       "label": "person at risk",
+       "track_id": 92
+      },
+      {
+       "start_ts": 61.67,
+       "end_ts": 62.15,
+       "bbox": [
+        0.4278,
+        0.1445,
+        0.5959,
+        0.5789
+       ],
+       "label": "forklift",
+       "track_id": 42
+      },
+      {
+       "start_ts": 61.67,
+       "end_ts": 62.15,
+       "bbox": [
+        0.1729,
+        0.0874,
+        0.1999,
+        0.2172
+       ],
+       "label": "person at risk",
+       "track_id": 92
+      },
+      {
+       "start_ts": 62.15,
+       "end_ts": 62.63,
+       "bbox": [
+        0.392,
+        0.1327,
+        0.5622,
+        0.5554
+       ],
+       "label": "forklift",
+       "track_id": 42
+      },
+      {
+       "start_ts": 62.15,
+       "end_ts": 62.63,
+       "bbox": [
+        0.1715,
+        0.0974,
+        0.199,
+        0.2283
+       ],
+       "label": "person at risk",
+       "track_id": 92
+      },
+      {
+       "start_ts": 62.63,
+       "end_ts": 63.11,
+       "bbox": [
+        0.359,
+        0.1211,
+        0.5292,
+        0.5277
+       ],
+       "label": "forklift",
+       "track_id": 42
+      },
+      {
+       "start_ts": 62.63,
+       "end_ts": 63.11,
+       "bbox": [
+        0.1753,
+        0.102,
+        0.203,
+        0.2334
+       ],
+       "label": "person at risk",
+       "track_id": 92
+      },
+      {
+       "start_ts": 63.11,
+       "end_ts": 63.59,
+       "bbox": [
+        0.3249,
+        0.1165,
+        0.4937,
+        0.5058
+       ],
+       "label": "forklift",
+       "track_id": 42
+      },
+      {
+       "start_ts": 63.11,
+       "end_ts": 63.59,
+       "bbox": [
+        0.1812,
+        0.1088,
+        0.2102,
+        0.2453
+       ],
+       "label": "person at risk",
+       "track_id": 92
+      },
+      {
+       "start_ts": 63.59,
+       "end_ts": 64.09,
+       "bbox": [
+        0.2974,
+        0.1207,
+        0.4593,
+        0.4811
+       ],
+       "label": "forklift",
+       "track_id": 42
+      },
+      {
+       "start_ts": 63.59,
+       "end_ts": 64.09,
+       "bbox": [
+        0.1895,
+        0.1151,
+        0.2192,
+        0.255
+       ],
+       "label": "person at risk",
+       "track_id": 92
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   },
+   {
+    "scenario_id": 43,
+    "video_path": "demo_sources/factory_forklift_aisle_compilation.mp4",
+    "start_ts": 141.6,
+    "end_ts": 142.56,
+    "score": 0.669,
+    "reason": "person within 0.56 forklift-lengths of a moving forklift (0.18 L/s, heading towards the person)",
+    "evidence_ts": [
+     141.6,
+     142.56
+    ],
+    "box": [
+     0.5594999194145203,
+     0.018953625112771988,
+     0.9737741351127625,
+     0.8645888566970825
+    ],
+    "track_ids": [
+     198
+    ],
+    "meta": {
+     "vehicle_source": "forklift_detector",
+     "min_gap_lengths": "0.56",
+     "forklift_track": 73,
+     "bbox_timeline": [
+      {
+       "start_ts": 141.35,
+       "end_ts": 141.83,
+       "bbox": [
+        0.5397,
+        0.097,
+        0.8012,
+        0.9104
+       ],
+       "label": "forklift",
+       "track_id": 73
+      },
+      {
+       "start_ts": 141.35,
+       "end_ts": 141.83,
+       "bbox": [
+        0.9156,
+        0.1015,
+        0.9343,
+        0.1812
+       ],
+       "label": "person at risk",
+       "track_id": 198
+      },
+      {
+       "start_ts": 141.83,
+       "end_ts": 142.31,
+       "bbox": [
+        0.5775,
+        0.0732,
+        0.8345,
+        0.8512
+       ],
+       "label": "forklift",
+       "track_id": 73
+      },
+      {
+       "start_ts": 141.83,
+       "end_ts": 142.31,
+       "bbox": [
+        0.9153,
+        0.1002,
+        0.9338,
+        0.1793
+       ],
+       "label": "person at risk",
+       "track_id": 198
+      },
+      {
+       "start_ts": 142.31,
+       "end_ts": 142.81,
+       "bbox": [
+        0.5995,
+        0.059,
+        0.8614,
+        0.8246
+       ],
+       "label": "forklift",
+       "track_id": 73
+      },
+      {
+       "start_ts": 142.31,
+       "end_ts": 142.81,
+       "bbox": [
+        0.915,
+        0.0995,
+        0.9338,
+        0.1799
+       ],
+       "label": "person at risk",
+       "track_id": 198
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_dataset/forklift_accident__yt_1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/forklift_overload__mendeley_1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/forklift_overload__mendeley_2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources/factory_press_line_camA_compilation.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/unsafe_worker__mendeley_1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ }
+]

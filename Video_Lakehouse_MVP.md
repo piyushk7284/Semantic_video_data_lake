@@ -1,4 +1,6 @@
-# AGENT BUILD SPECIFICATION: BLUE Semantic Video Data Lake MVP (Apple M1 8GB Edition)
+> **Historical document.** This is the original MVP design and agent build specification. It is kept for reference and is no longer kept in sync with the code (for example, the detector is now YOLO11s on MPS, the embedding model is OpenCLIP ViT-B-32 rather than MobileCLIP, and the VLM stage described below, Qwen2.5-VL/MLX, has been removed entirely and replaced by a lightweight CLIP verifier). The package is now `vitasense` and the env vars are `VITASENSE_*`; class names such as `BlueVLMVerifierM1` below no longer exist. For current documentation see [README.md](README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SCENARIOS.md](docs/SCENARIOS.md) and [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
+# AGENT BUILD SPECIFICATION: VitaSense Semantic Video Data Lake MVP (Apple M1 8GB Edition)
 
 ## 1. Objective & Role
 You are an autonomous AI software engineer running inside **Antigravity**. Your task is to build, verify, and test a complete, working end-to-end MVP of a **3-Layer Semantic Video Data Lake** (modeled after `myblue.ai`), engineered specifically for an **Apple Silicon M1 Mac with 8 GB of Unified Memory**.
@@ -255,7 +257,7 @@ from pathlib import Path
 from ultralytics import YOLO
 
 class SemanticVideoDataLake:
-    def __init__(self, db_path="./blue_lancedb", crops_dir="./lake_crops"):
+    def __init__(self, db_path="./vitasense_lancedb", crops_dir="./lake_crops"):
         self.crops_dir = Path(crops_dir)
         self.crops_dir.mkdir(parents=True, exist_ok=True)
 
@@ -485,8 +487,8 @@ from codec_ingest import BlueSemanticCodecM1
 from data_lake import SemanticVideoDataLake
 from agent_query import BlueVLMVerifierM1
 
-st.set_page_config(page_title="BLUE Semantic Video Data Lake (M1 8GB MVP)", layout="wide")
-st.title("BLUE AI-Native Video Data Lake — Apple M1 (8 GB) MVP")
+st.set_page_config(page_title="VitaSense Semantic Video Data Lake (M1 8GB MVP)", layout="wide")
+st.title("VitaSense AI-Native Video Data Lake — Apple M1 (8 GB) MVP")
 st.caption("Layer 1: Stale-Pixel Semantic Codec (VideoToolbox) · Layer 2: ANE Tracklet Lakehouse (LanceDB) · Layer 3: MLX 4-bit VLM Agent")
 
 @st.cache_resource

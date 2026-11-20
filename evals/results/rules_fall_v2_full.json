@@ -1,0 +1,164 @@
+{
+ "dev": {
+  "n_pos": 55,
+  "n_neg": 54,
+  "n_videos": 109,
+  "thr": null,
+  "tp": 31,
+  "fp": 12,
+  "fn": 24,
+  "precision": 0.7209302325581395,
+  "recall": 0.5636363636363636,
+  "f1": 0.6326530612244898,
+  "fa_videos": 8,
+  "fp_events_in_neg": 12,
+  "fa_per_hour": 24.411551636647612,
+  "video_recall": 0.5636363636363636,
+  "hours": 0.4915705555555556,
+  "ci95": {
+   "precision": [
+    0.543,
+    0.9
+   ],
+   "recall": [
+    0.433,
+    0.694
+   ],
+   "fa_video_rate": [
+    0.057,
+    0.254
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 15,
+    "pos_hit": 8,
+    "neg": 9,
+    "neg_fa": 0
+   },
+   "demo_dataset": {
+    "pos": 2,
+    "pos_hit": 2,
+    "neg": 2,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 15,
+    "pos_hit": 12,
+    "neg": 9,
+    "neg_fa": 1
+   },
+   "OmniFall OF-": {
+    "pos": 14,
+    "pos_hit": 4,
+    "neg": 9,
+    "neg_fa": 1
+   },
+   "UR Fall": {
+    "pos": 9,
+    "pos_hit": 5,
+    "neg": 5,
+    "neg_fa": 2
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 7,
+    "neg_fa": 2
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 8,
+    "neg_fa": 2
+   }
+  }
+ },
+ "test": {
+  "n_pos": 55,
+  "n_neg": 57,
+  "n_videos": 112,
+  "thr": null,
+  "tp": 23,
+  "fp": 14,
+  "fn": 32,
+  "precision": 0.6216216216216216,
+  "recall": 0.41818181818181815,
+  "f1": 0.5,
+  "fa_videos": 6,
+  "fp_events_in_neg": 9,
+  "fa_per_hour": 23.315598366612814,
+  "video_recall": 0.41818181818181815,
+  "hours": 0.6004563888888886,
+  "ci95": {
+   "precision": [
+    0.44,
+    0.815
+   ],
+   "recall": [
+    0.291,
+    0.549
+   ],
+   "fa_video_rate": [
+    0.033,
+    0.183
+   ]
+  },
+  "by_source": {
+   "CAUCAFall": {
+    "pos": 15,
+    "pos_hit": 6,
+    "neg": 8,
+    "neg_fa": 1
+   },
+   "demo_dataset": {
+    "pos": 3,
+    "pos_hit": 2,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "GMDCSA24": {
+    "pos": 14,
+    "pos_hit": 9,
+    "neg": 8,
+    "neg_fa": 1
+   },
+   "OmniFall OF-": {
+    "pos": 14,
+    "pos_hit": 1,
+    "neg": 8,
+    "neg_fa": 1
+   },
+   "UR Fall": {
+    "pos": 9,
+    "pos_hit": 5,
+    "neg": 5,
+    "neg_fa": 0
+   },
+   "CUHK Avenue": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 8,
+    "neg_fa": 0
+   },
+   "UCF-Crime": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 8,
+    "neg_fa": 0
+   },
+   "XD-Violence": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 7,
+    "neg_fa": 3
+   }
+  }
+ }
+}

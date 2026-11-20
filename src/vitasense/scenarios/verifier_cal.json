@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "model": "ViT-B-32/openai",
+ "scenarios": {
+  "6": {
+   "mode": "specialist",
+   "threshold": 0.8,
+   "note": "the learned fall classifier (rules_fall_ml.py) is its own verifier: score = peak window probability >= the dev-fit threshold; a CLIP stage 2 (scenario-6 prompts) lowered dev F0.5, see evals/results/fall_ml_verifier.md",
+   "calibrated": "2026-11-18"
+  },
+  "10": {
+   "mode": "zeroshot",
+   "threshold": 0.5,
+   "n_pos": 25,
+   "n_neg": 36,
+   "max_neg_score": 0.0,
+   "recall_at_threshold": 0.08,
+   "calibrated": "2026-11-17"
+  },
+  "11": {
+   "mode": "zeroshot",
+   "threshold": 0.7164,
+   "min": {
+    "duration": 11.9
+   },
+   "n_pos": 12,
+   "n_neg": 85,
+   "fit_split": "dev",
+   "calibrated": "2026-11-17",
+   "test_recall": 0.5882352941176471,
+   "test_fa_videos": 0,
+   "temporal": true,
+   "max": {
+    "cue_red_ratio": 0.5
+   },
+   "note": "threshold + duration fitted on DEV by scripts/eval_fit.py; cue_red_ratio<=0.5 (brake-light / red-lamp rejection, detectors/fire_cues) added by design; shot_dur and agree_hits (second detector) were evaluated and cost recall on dev, so they are available but off"
+  },
+  "45": {
+   "mode": "zeroshot",
+   "threshold": 0.7164,
+   "min": {
+    "duration": 11.9
+   },
+   "n_pos": 12,
+   "n_neg": 85,
+   "fit_split": "dev",
+   "calibrated": "2026-11-17",
+   "test_recall": 0.5882352941176471,
+   "test_fa_videos": 0,
+   "temporal": true,
+   "max": {
+    "cue_red_ratio": 0.5
+   },
+   "note": "copied from 11 (same detector and rule); not separately validated on construction-site footage"
+  },
+  "38": {
+   "mode": "zeroshot",
+   "threshold": 0.995,
+   "n_pos": 12,
+   "n_neg": 31,
+   "max_neg_score": 1.0,
+   "recall_at_threshold": 0.25,
+   "calibrated": "2026-11-17"
+  },
+  "27": {
+   "min_hits": 3,
+   "min_duration": 1.0,
+   "specialist_min": 0.5,
+   "mode": "zeroshot",
+   "threshold": 0.774,
+   "n_pos": 1,
+   "n_neg": 22,
+   "max_neg_score": 0.764,
+   "recall_at_threshold": 0.0,
+   "calibrated": "2026-11-17",
+   "flag_threshold": 0.8,
+   "flag_threshold_note": "flag tier only: lowest CLIP score with 0 false-alarm negative videos on DEV (0.8018, evals/results/flags_weapon.md); not a validation"
+  },
+  "28": {
+   "mode": "zeroshot",
+   "threshold": 0.545,
+   "n_pos": 3,
+   "n_neg": 26,
+   "max_neg_score": 0.535,
+   "recall_at_threshold": 0.0,
+   "calibrated": "2026-11-17"
+  },
+  "19": {
+   "mode": "zeroshot",
+   "threshold": 0.939,
+   "n_pos": 6,
+   "n_neg": 31,
+   "max_neg_score": 0.929,
+   "recall_at_threshold": 0.833,
+   "calibrated": "2026-11-17"
+  },
+  "51": {
+   "mode": "specialist",
+   "threshold": 0.25,
+   "min_duration": 2.0,
+   "min_hits": 2,
+   "n_pos": 3,
+   "n_neg": 0,
+   "fit_split": "none (single clip, in-sample)",
+   "note": "the rule is itself a calibrated per-second CLIP score (rules_driver.py); re-scoring pooled evidence crops diluted true events (2/3 lost), so the rule's mean CLIP mass is the verdict. One labelled clip only, not validated",
+   "calibrated": "2026-11-17"
+  }
+ }
+}

@@ -1,0 +1,542 @@
+{
+ "fight|pose-only (shipped model)|dev": {
+  "n_pos": 36,
+  "n_neg": 43,
+  "n_videos": 79,
+  "thr": null,
+  "tp": 37,
+  "fp": 32,
+  "fn": 47,
+  "precision": 0.5362318840579711,
+  "recall": 0.44047619047619047,
+  "f1": 0.48366013071895425,
+  "fa_videos": 1,
+  "fp_events_in_neg": 1,
+  "fa_per_hour": 14.927281979077703,
+  "video_recall": 0.6111111111111112,
+  "hours": 2.1437258333333333,
+  "ci95": {
+   "precision": [
+    0.4,
+    0.688
+   ],
+   "recall": [
+    0.323,
+    0.562
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.071
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 36,
+    "pos_hit": 22,
+    "neg": 42,
+    "neg_fa": 1
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ },
+ "fight|pose-only (retrained, same dev videos)|dev": {
+  "n_pos": 36,
+  "n_neg": 43,
+  "n_videos": 79,
+  "thr": null,
+  "tp": 34,
+  "fp": 29,
+  "fn": 50,
+  "precision": 0.5396825396825397,
+  "recall": 0.40476190476190477,
+  "f1": 0.46258503401360546,
+  "fa_videos": 1,
+  "fp_events_in_neg": 1,
+  "fa_per_hour": 13.52784929353917,
+  "video_recall": 0.5833333333333334,
+  "hours": 2.1437258333333333,
+  "ci95": {
+   "precision": [
+    0.386,
+    0.707
+   ],
+   "recall": [
+    0.286,
+    0.532
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.071
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 36,
+    "pos_hit": 21,
+    "neg": 42,
+    "neg_fa": 1
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ },
+ "fight|pose + audio (AudioSet)|dev": {
+  "n_pos": 36,
+  "n_neg": 43,
+  "n_videos": 79,
+  "thr": null,
+  "tp": 44,
+  "fp": 26,
+  "fn": 40,
+  "precision": 0.6285714285714286,
+  "recall": 0.5238095238095238,
+  "f1": 0.5714285714285715,
+  "fa_videos": 3,
+  "fp_events_in_neg": 3,
+  "fa_per_hour": 12.128416608000634,
+  "video_recall": 0.7222222222222222,
+  "hours": 2.1437258333333333,
+  "ci95": {
+   "precision": [
+    0.511,
+    0.747
+   ],
+   "recall": [
+    0.419,
+    0.626
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.152
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 36,
+    "pos_hit": 26,
+    "neg": 42,
+    "neg_fa": 3
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ },
+ "aggression|pose-only (shipped model)|dev": {
+  "n_pos": 36,
+  "n_neg": 43,
+  "n_videos": 79,
+  "thr": null,
+  "tp": 39,
+  "fp": 53,
+  "fn": 45,
+  "precision": 0.42391304347826086,
+  "recall": 0.4642857142857143,
+  "f1": 0.44318181818181823,
+  "fa_videos": 3,
+  "fp_events_in_neg": 3,
+  "fa_per_hour": 24.72331077784745,
+  "video_recall": 0.5833333333333334,
+  "hours": 2.1437258333333333,
+  "ci95": {
+   "precision": [
+    0.293,
+    0.564
+   ],
+   "recall": [
+    0.338,
+    0.583
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.152
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 36,
+    "pos_hit": 21,
+    "neg": 42,
+    "neg_fa": 3
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ },
+ "aggression|pose-only (retrained, same dev videos)|dev": {
+  "n_pos": 36,
+  "n_neg": 43,
+  "n_videos": 79,
+  "thr": null,
+  "tp": 47,
+  "fp": 78,
+  "fn": 37,
+  "precision": 0.376,
+  "recall": 0.5595238095238095,
+  "f1": 0.44976076555023925,
+  "fa_videos": 7,
+  "fp_events_in_neg": 13,
+  "fa_per_hour": 36.3852498240019,
+  "video_recall": 0.6944444444444444,
+  "hours": 2.1437258333333333,
+  "ci95": {
+   "precision": [
+    0.263,
+    0.505
+   ],
+   "recall": [
+    0.432,
+    0.692
+   ],
+   "fa_video_rate": [
+    0.051,
+    0.286
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 36,
+    "pos_hit": 25,
+    "neg": 42,
+    "neg_fa": 7
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ },
+ "aggression|pose + audio (AudioSet)|dev": {
+  "n_pos": 36,
+  "n_neg": 43,
+  "n_videos": 79,
+  "thr": null,
+  "tp": 51,
+  "fp": 64,
+  "fn": 33,
+  "precision": 0.4434782608695652,
+  "recall": 0.6071428571428571,
+  "f1": 0.5125628140703518,
+  "fa_videos": 5,
+  "fp_events_in_neg": 10,
+  "fa_per_hour": 29.854563958155406,
+  "video_recall": 0.6944444444444444,
+  "hours": 2.1437258333333333,
+  "ci95": {
+   "precision": [
+    0.318,
+    0.6
+   ],
+   "recall": [
+    0.476,
+    0.732
+   ],
+   "fa_video_rate": [
+    0.024,
+    0.222
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 36,
+    "pos_hit": 25,
+    "neg": 42,
+    "neg_fa": 5
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 1,
+    "neg_fa": 0
+   }
+  }
+ },
+ "fight|pose-only (shipped model)|test": {
+  "n_pos": 20,
+  "n_neg": 50,
+  "n_videos": 70,
+  "thr": null,
+  "tp": 12,
+  "fp": 19,
+  "fn": 27,
+  "precision": 0.3870967741935484,
+  "recall": 0.3076923076923077,
+  "f1": 0.34285714285714286,
+  "fa_videos": 2,
+  "fp_events_in_neg": 5,
+  "fa_per_hour": 11.045889047920266,
+  "video_recall": 0.45,
+  "hours": 1.7200969444444443,
+  "ci95": {
+   "precision": [
+    0.205,
+    0.636
+   ],
+   "recall": [
+    0.162,
+    0.471
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.098
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 20,
+    "pos_hit": 9,
+    "neg": 47,
+    "neg_fa": 2
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 3,
+    "neg_fa": 0
+   }
+  }
+ },
+ "fight|pose-only (retrained, same dev videos)|test": {
+  "n_pos": 20,
+  "n_neg": 50,
+  "n_videos": 70,
+  "thr": null,
+  "tp": 11,
+  "fp": 17,
+  "fn": 28,
+  "precision": 0.39285714285714285,
+  "recall": 0.28205128205128205,
+  "f1": 0.32835820895522383,
+  "fa_videos": 2,
+  "fp_events_in_neg": 5,
+  "fa_per_hour": 9.88316388498129,
+  "video_recall": 0.4,
+  "hours": 1.7200969444444443,
+  "ci95": {
+   "precision": [
+    0.194,
+    0.625
+   ],
+   "recall": [
+    0.143,
+    0.452
+   ],
+   "fa_video_rate": [
+    0.0,
+    0.098
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 20,
+    "pos_hit": 8,
+    "neg": 47,
+    "neg_fa": 2
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 3,
+    "neg_fa": 0
+   }
+  }
+ },
+ "fight|pose + audio (AudioSet)|test": {
+  "n_pos": 20,
+  "n_neg": 50,
+  "n_videos": 70,
+  "thr": null,
+  "tp": 10,
+  "fp": 26,
+  "fn": 29,
+  "precision": 0.2777777777777778,
+  "recall": 0.2564102564102564,
+  "f1": 0.26666666666666666,
+  "fa_videos": 4,
+  "fp_events_in_neg": 5,
+  "fa_per_hour": 15.115427118206679,
+  "video_recall": 0.4,
+  "hours": 1.7200969444444443,
+  "ci95": {
+   "precision": [
+    0.121,
+    0.553
+   ],
+   "recall": [
+    0.114,
+    0.44
+   ],
+   "fa_video_rate": [
+    0.019,
+    0.163
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 20,
+    "pos_hit": 8,
+    "neg": 47,
+    "neg_fa": 4
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 3,
+    "neg_fa": 0
+   }
+  }
+ },
+ "aggression|pose-only (shipped model)|test": {
+  "n_pos": 20,
+  "n_neg": 50,
+  "n_videos": 70,
+  "thr": null,
+  "tp": 16,
+  "fp": 39,
+  "fn": 23,
+  "precision": 0.2909090909090909,
+  "recall": 0.41025641025641024,
+  "f1": 0.3404255319148936,
+  "fa_videos": 5,
+  "fp_events_in_neg": 14,
+  "fa_per_hour": 22.67314067731002,
+  "video_recall": 0.55,
+  "hours": 1.7200969444444443,
+  "ci95": {
+   "precision": [
+    0.162,
+    0.46
+   ],
+   "recall": [
+    0.25,
+    0.576
+   ],
+   "fa_video_rate": [
+    0.02,
+    0.184
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 20,
+    "pos_hit": 11,
+    "neg": 47,
+    "neg_fa": 5
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 3,
+    "neg_fa": 0
+   }
+  }
+ },
+ "aggression|pose-only (retrained, same dev videos)|test": {
+  "n_pos": 20,
+  "n_neg": 50,
+  "n_videos": 70,
+  "thr": null,
+  "tp": 17,
+  "fp": 56,
+  "fn": 22,
+  "precision": 0.2328767123287671,
+  "recall": 0.4358974358974359,
+  "f1": 0.30357142857142855,
+  "fa_videos": 8,
+  "fp_events_in_neg": 20,
+  "fa_per_hour": 32.55630456229131,
+  "video_recall": 0.6,
+  "hours": 1.7200969444444443,
+  "ci95": {
+   "precision": [
+    0.125,
+    0.375
+   ],
+   "recall": [
+    0.286,
+    0.607
+   ],
+   "fa_video_rate": [
+    0.068,
+    0.267
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 20,
+    "pos_hit": 12,
+    "neg": 47,
+    "neg_fa": 8
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 3,
+    "neg_fa": 0
+   }
+  }
+ },
+ "aggression|pose + audio (AudioSet)|test": {
+  "n_pos": 20,
+  "n_neg": 50,
+  "n_videos": 70,
+  "thr": null,
+  "tp": 13,
+  "fp": 61,
+  "fn": 26,
+  "precision": 0.17567567567567569,
+  "recall": 0.3333333333333333,
+  "f1": 0.23008849557522124,
+  "fa_videos": 11,
+  "fp_events_in_neg": 27,
+  "fa_per_hour": 35.463117469638746,
+  "video_recall": 0.5,
+  "hours": 1.7200969444444443,
+  "ci95": {
+   "precision": [
+    0.089,
+    0.294
+   ],
+   "recall": [
+    0.191,
+    0.516
+   ],
+   "fa_video_rate": [
+    0.114,
+    0.333
+   ]
+  },
+  "by_source": {
+   "XD-Violence": {
+    "pos": 20,
+    "pos_hit": 10,
+    "neg": 47,
+    "neg_fa": 11
+   },
+   "demo_dataset": {
+    "pos": 0,
+    "pos_hit": 0,
+    "neg": 3,
+    "neg_fa": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+[
+ {
+  "sid": 43,
+  "clip": "demo_sources/factory_forklift_aisle_compilation.mp4",
+  "role": "neg",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.9,
+  "reason": "Person near moving forklift, close distance",
+  "sheet": "evals/validation/sheets/43/factory_forklift_aisle_compilation_s43_5040_sheet.jpg",
+  "s": 11.4
+ }
+]

@@ -1,0 +1,178 @@
+[
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_04.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person fell and lies motionless on floor",
+  "sheet": "evals/validation/sheets/6/s1_fall_04_s6_204_sheet.jpg",
+  "s": 3.3
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person fallen and lying on floor",
+  "sheet": "evals/validation/sheets/6/s1_fall_07_s6_101_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_10.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.9,
+  "reason": "Person fell and lies still on floor",
+  "sheet": "evals/validation/sheets/6/s1_fall_10_s6_101_sheet.jpg",
+  "s": 3.2
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_01.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person falls and lies still on floor",
+  "sheet": "evals/validation/sheets/6/s2_fall_01_s6_151_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_06.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 1.0,
+  "reason": "Person lying still on floor after fall",
+  "sheet": "evals/validation/sheets/6/s2_fall_06_s6_352_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_11.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person lying on floor after fall",
+  "sheet": "evals/validation/sheets/6/s2_fall_11_s6_107_sheet.jpg",
+  "s": 3.2
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_16.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.99,
+  "reason": "Person fell and is lying motionless on floor",
+  "sheet": "evals/validation/sheets/6/s2_fall_16_s6_100_sheet.jpg",
+  "s": 3.3
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_21.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person fallen and lying still on floor",
+  "sheet": "evals/validation/sheets/6/s2_fall_21_s6_654_sheet.jpg",
+  "s": 3.2
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person falls and lies still on floor",
+  "sheet": "evals/validation/sheets/6/s3_fall_05_s6_352_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_13.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person fallen and lying still on floor",
+  "sheet": "evals/validation/sheets/6/s3_fall_13_s6_100_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_07.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.99,
+  "reason": "Person falls and lies motionless on floor",
+  "sheet": "evals/validation/sheets/6/s4_fall_07_s6_101_sheet.jpg",
+  "s": 3.2
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_10.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 1.0,
+  "reason": "Person fallen and lying still on floor",
+  "sheet": "evals/validation/sheets/6/s4_fall_10_s6_151_sheet.jpg",
+  "s": 3.0
+ },
+ {
+  "sid": 6,
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_13.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.95,
+  "reason": "Person falls and lies still on bed",
+  "sheet": "evals/validation/sheets/6/s4_fall_13_s6_0_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_dataset/fall_staged__gmdcsa24_1.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 1.0,
+  "reason": "Person lying on floor at t=8.0s",
+  "sheet": "evals/validation/sheets/6/fall_staged__gmdcsa24_1_s6_107_sheet.jpg",
+  "s": 3.2
+ },
+ {
+  "sid": 6,
+  "clip": "demo_dataset/fall_staged__gmdcsa24_2.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 0.98,
+  "reason": "Person fallen and lying still on floor",
+  "sheet": "evals/validation/sheets/6/fall_staged__gmdcsa24_2_s6_200_sheet.jpg",
+  "s": 3.1
+ },
+ {
+  "sid": 6,
+  "clip": "demo_dataset/fall_staged__gmdcsa24_3.mp4",
+  "role": "pos",
+  "cand": 0,
+  "verdict": "yes",
+  "conf": 1.0,
+  "reason": "Person fallen and lying on floor",
+  "sheet": "evals/validation/sheets/6/fall_staged__gmdcsa24_3_s6_202_sheet.jpg",
+  "s": 3.0
+ }
+]

@@ -8,9 +8,10 @@ pandas>=2.2.0
 open-clip-torch>=2.26.1
 torch>=2.4.0
 torchvision>=0.19.0
-mlx>=0.19.0
-mlx-vlm>=0.1.11
 Pillow>=10.4.0
 streamlit>=1.39.0
 lapx>=0.5.9
 
+pyobjc-framework-Vision; sys_platform=="darwin"
+onnxruntime
+psutil

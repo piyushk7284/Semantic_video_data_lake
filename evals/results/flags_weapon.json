@@ -1,0 +1,1182 @@
+{
+ "scenario": "weapon",
+ "note": "flag tier; positives: real_cctv_demo (3 clips, coarse windows) vs derived_shooting (UCF/XD event labels, movies, weapon not always visible)",
+ "rows": [
+  {
+   "variant": "BEFORE strict (>=3 hits conf>=.5 >=1s)",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 4,
+   "fp": 77,
+   "fn": 51,
+   "precision": 0.04938271604938271,
+   "recall": 0.07272727272727272,
+   "f1": 0.058823529411764705,
+   "video_hit_recall": 0.4375,
+   "fa_videos": 24,
+   "fa_per_hour": 71.28625822060918
+  },
+  {
+   "variant": "BEFORE strict (>=3 hits conf>=.5 >=1s)",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 61,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.5,
+   "fa_videos": 24,
+   "fa_per_hour": 71.28625822060918
+  },
+  {
+   "variant": "BEFORE strict (>=3 hits conf>=.5 >=1s)",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 4,
+   "fp": 76,
+   "fn": 49,
+   "precision": 0.05,
+   "recall": 0.07547169811320754,
+   "f1": 0.06015037593984963,
+   "video_hit_recall": 0.43333333333333335,
+   "fa_videos": 24,
+   "fa_per_hour": 71.28625822060918
+  },
+  {
+   "variant": "BEFORE strict (>=3 hits conf>=.5 >=1s)",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 7,
+   "fp": 97,
+   "fn": 50,
+   "precision": 0.0673076923076923,
+   "recall": 0.12280701754385964,
+   "f1": 0.08695652173913045,
+   "video_hit_recall": 0.5161290322580645,
+   "fa_videos": 27,
+   "fa_per_hour": 87.38299731553136
+  },
+  {
+   "variant": "BEFORE strict (>=3 hits conf>=.5 >=1s)",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 74,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.0,
+   "fa_videos": 27,
+   "fa_per_hour": 87.38299731553136
+  },
+  {
+   "variant": "BEFORE strict (>=3 hits conf>=.5 >=1s)",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 7,
+   "fp": 97,
+   "fn": 49,
+   "precision": 0.0673076923076923,
+   "recall": 0.125,
+   "f1": 0.08750000000000001,
+   "video_hit_recall": 0.5333333333333333,
+   "fa_videos": 27,
+   "fa_per_hour": 87.38299731553136
+  },
+  {
+   "variant": "BEFORE flag_any (single hit conf>=.6)",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 4,
+   "fp": 218,
+   "fn": 51,
+   "precision": 0.018018018018018018,
+   "recall": 0.07272727272727272,
+   "f1": 0.028880866425992777,
+   "video_hit_recall": 0.6875,
+   "fa_videos": 32,
+   "fa_per_hour": 171.08701972946207
+  },
+  {
+   "variant": "BEFORE flag_any (single hit conf>=.6)",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 1,
+   "fp": 146,
+   "fn": 1,
+   "precision": 0.006802721088435374,
+   "recall": 0.5,
+   "f1": 0.013422818791946308,
+   "video_hit_recall": 1.0,
+   "fa_videos": 32,
+   "fa_per_hour": 171.08701972946207
+  },
+  {
+   "variant": "BEFORE flag_any (single hit conf>=.6)",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 3,
+   "fp": 216,
+   "fn": 50,
+   "precision": 0.0136986301369863,
+   "recall": 0.05660377358490566,
+   "f1": 0.022058823529411766,
+   "video_hit_recall": 0.6666666666666666,
+   "fa_videos": 32,
+   "fa_per_hour": 171.08701972946207
+  },
+  {
+   "variant": "BEFORE flag_any (single hit conf>=.6)",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 3,
+   "fp": 226,
+   "fn": 54,
+   "precision": 0.013100436681222707,
+   "recall": 0.05263157894736842,
+   "f1": 0.020979020979020976,
+   "video_hit_recall": 0.6451612903225806,
+   "fa_videos": 38,
+   "fa_per_hour": 178.30854857628697
+  },
+  {
+   "variant": "BEFORE flag_any (single hit conf>=.6)",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 152,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 1.0,
+   "fa_videos": 38,
+   "fa_per_hour": 178.30854857628697
+  },
+  {
+   "variant": "BEFORE flag_any (single hit conf>=.6)",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 3,
+   "fp": 225,
+   "fn": 53,
+   "precision": 0.013157894736842105,
+   "recall": 0.05357142857142857,
+   "f1": 0.021126760563380285,
+   "video_hit_recall": 0.6333333333333333,
+   "fa_videos": 38,
+   "fa_per_hour": 178.30854857628697
+  },
+  {
+   "variant": "AFTER tiered default (possible+probable)",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 6,
+   "fp": 129,
+   "fn": 49,
+   "precision": 0.044444444444444446,
+   "recall": 0.10909090909090909,
+   "f1": 0.06315789473684211,
+   "video_hit_recall": 0.53125,
+   "fa_videos": 27,
+   "fa_per_hour": 105.74128302723696
+  },
+  {
+   "variant": "AFTER tiered default (possible+probable)",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 91,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 1.0,
+   "fa_videos": 27,
+   "fa_per_hour": 105.74128302723696
+  },
+  {
+   "variant": "AFTER tiered default (possible+probable)",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 6,
+   "fp": 127,
+   "fn": 47,
+   "precision": 0.045112781954887216,
+   "recall": 0.11320754716981132,
+   "f1": 0.06451612903225806,
+   "video_hit_recall": 0.5,
+   "fa_videos": 27,
+   "fa_per_hour": 105.74128302723696
+  },
+  {
+   "variant": "AFTER tiered default (possible+probable)",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 7,
+   "fp": 124,
+   "fn": 50,
+   "precision": 0.05343511450381679,
+   "recall": 0.12280701754385964,
+   "f1": 0.07446808510638298,
+   "video_hit_recall": 0.6129032258064516,
+   "fa_videos": 28,
+   "fa_per_hour": 103.91491572657783
+  },
+  {
+   "variant": "AFTER tiered default (possible+probable)",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 88,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.0,
+   "fa_videos": 28,
+   "fa_per_hour": 103.91491572657783
+  },
+  {
+   "variant": "AFTER tiered default (possible+probable)",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 7,
+   "fp": 124,
+   "fn": 49,
+   "precision": 0.05343511450381679,
+   "recall": 0.125,
+   "f1": 0.0748663101604278,
+   "video_hit_recall": 0.6333333333333333,
+   "fa_videos": 28,
+   "fa_per_hour": 103.91491572657783
+  },
+  {
+   "variant": "AFTER probable tier only",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 3,
+   "fp": 43,
+   "fn": 52,
+   "precision": 0.06521739130434782,
+   "recall": 0.05454545454545454,
+   "f1": 0.0594059405940594,
+   "video_hit_recall": 0.28125,
+   "fa_videos": 16,
+   "fa_per_hour": 39.207442021335055
+  },
+  {
+   "variant": "AFTER probable tier only",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 34,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.5,
+   "fa_videos": 16,
+   "fa_per_hour": 39.207442021335055
+  },
+  {
+   "variant": "AFTER probable tier only",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 3,
+   "fp": 42,
+   "fn": 50,
+   "precision": 0.06666666666666667,
+   "recall": 0.05660377358490566,
+   "f1": 0.061224489795918366,
+   "video_hit_recall": 0.26666666666666666,
+   "fa_videos": 16,
+   "fa_per_hour": 39.207442021335055
+  },
+  {
+   "variant": "AFTER probable tier only",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 5,
+   "fp": 43,
+   "fn": 52,
+   "precision": 0.10416666666666667,
+   "recall": 0.08771929824561403,
+   "f1": 0.09523809523809523,
+   "video_hit_recall": 0.2903225806451613,
+   "fa_videos": 18,
+   "fa_per_hour": 40.148944712541436
+  },
+  {
+   "variant": "AFTER probable tier only",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 34,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.0,
+   "fa_videos": 18,
+   "fa_per_hour": 40.148944712541436
+  },
+  {
+   "variant": "AFTER probable tier only",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 5,
+   "fp": 43,
+   "fn": 51,
+   "precision": 0.10416666666666667,
+   "recall": 0.08928571428571429,
+   "f1": 0.09615384615384615,
+   "video_hit_recall": 0.3,
+   "fa_videos": 18,
+   "fa_per_hour": 40.148944712541436
+  },
+  {
+   "variant": "AFTER dev-fit {'vote_conf': 0.5, 'single_conf': 0.85, 'min_possible_votes': 3}",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 3,
+   "fp": 52,
+   "fn": 52,
+   "precision": 0.05454545454545454,
+   "recall": 0.05454545454545454,
+   "f1": 0.05454545454545454,
+   "video_hit_recall": 0.3125,
+   "fa_videos": 18,
+   "fa_per_hour": 45.14796353971916
+  },
+  {
+   "variant": "AFTER dev-fit {'vote_conf': 0.5, 'single_conf': 0.85, 'min_possible_votes': 3}",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 39,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.5,
+   "fa_videos": 18,
+   "fa_per_hour": 45.14796353971916
+  },
+  {
+   "variant": "AFTER dev-fit {'vote_conf': 0.5, 'single_conf': 0.85, 'min_possible_votes': 3}",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 3,
+   "fp": 51,
+   "fn": 50,
+   "precision": 0.05555555555555555,
+   "recall": 0.05660377358490566,
+   "f1": 0.056074766355140186,
+   "video_hit_recall": 0.3,
+   "fa_videos": 18,
+   "fa_per_hour": 45.14796353971916
+  },
+  {
+   "variant": "AFTER dev-fit {'vote_conf': 0.5, 'single_conf': 0.85, 'min_possible_votes': 3}",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 5,
+   "fp": 53,
+   "fn": 52,
+   "precision": 0.08620689655172414,
+   "recall": 0.08771929824561403,
+   "f1": 0.08695652173913043,
+   "video_hit_recall": 0.3870967741935484,
+   "fa_videos": 18,
+   "fa_per_hour": 44.872349972840425
+  },
+  {
+   "variant": "AFTER dev-fit {'vote_conf': 0.5, 'single_conf': 0.85, 'min_possible_votes': 3}",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 38,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.0,
+   "fa_videos": 18,
+   "fa_per_hour": 44.872349972840425
+  },
+  {
+   "variant": "AFTER dev-fit {'vote_conf': 0.5, 'single_conf': 0.85, 'min_possible_votes': 3}",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 5,
+   "fp": 53,
+   "fn": 51,
+   "precision": 0.08620689655172414,
+   "recall": 0.08928571428571429,
+   "f1": 0.08771929824561403,
+   "video_hit_recall": 0.4,
+   "fa_videos": 18,
+   "fa_per_hour": 44.872349972840425
+  },
+  {
+   "variant": "loose tiers, no verifier",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 6,
+   "fp": 149,
+   "fn": 49,
+   "precision": 0.03870967741935484,
+   "recall": 0.10909090909090909,
+   "f1": 0.05714285714285714,
+   "video_hit_recall": 0.625,
+   "fa_videos": 28,
+   "fa_per_hour": 127.12716049341972
+  },
+  {
+   "variant": "loose tiers + CLIP verifier (thr fit on dev, 0 FA videos)",
+   "split": "dev",
+   "pos_set": "all",
+   "n_pos": 32,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 7,
+   "fn": 55,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.09375,
+   "fa_videos": 0,
+   "fa_per_hour": 0.0
+  },
+  {
+   "variant": "loose tiers, no verifier",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 109,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 1.0,
+   "fa_videos": 28,
+   "fa_per_hour": 127.12716049341972
+  },
+  {
+   "variant": "loose tiers + CLIP verifier (thr fit on dev, 0 FA videos)",
+   "split": "dev",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 2,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 1,
+   "fn": 2,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.5,
+   "fa_videos": 0,
+   "fa_per_hour": 0.0
+  },
+  {
+   "variant": "loose tiers, no verifier",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 6,
+   "fp": 147,
+   "fn": 47,
+   "precision": 0.0392156862745098,
+   "recall": 0.11320754716981132,
+   "f1": 0.05825242718446602,
+   "video_hit_recall": 0.6,
+   "fa_videos": 28,
+   "fa_per_hour": 127.12716049341972
+  },
+  {
+   "variant": "loose tiers + CLIP verifier (thr fit on dev, 0 FA videos)",
+   "split": "dev",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 44,
+   "tp": 0,
+   "fp": 6,
+   "fn": 53,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.06666666666666667,
+   "fa_videos": 0,
+   "fa_per_hour": 0.0
+  },
+  {
+   "variant": "loose tiers, no verifier",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 8,
+   "fp": 141,
+   "fn": 49,
+   "precision": 0.053691275167785234,
+   "recall": 0.14035087719298245,
+   "f1": 0.07766990291262135,
+   "video_hit_recall": 0.6451612903225806,
+   "fa_videos": 30,
+   "fa_per_hour": 123.98938808284855
+  },
+  {
+   "variant": "loose tiers + CLIP verifier (thr fit on dev, 0 FA videos)",
+   "split": "test",
+   "pos_set": "all",
+   "n_pos": 31,
+   "n_neg": 45,
+   "tp": 1,
+   "fp": 10,
+   "fn": 56,
+   "precision": 0.09090909090909091,
+   "recall": 0.017543859649122806,
+   "f1": 0.029411764705882353,
+   "video_hit_recall": 0.16129032258064516,
+   "fa_videos": 3,
+   "fa_per_hour": 3.542553945224244
+  },
+  {
+   "variant": "loose tiers, no verifier",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 105,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.0,
+   "fa_videos": 30,
+   "fa_per_hour": 123.98938808284855
+  },
+  {
+   "variant": "loose tiers + CLIP verifier (thr fit on dev, 0 FA videos)",
+   "split": "test",
+   "pos_set": "real_cctv_demo",
+   "n_pos": 1,
+   "n_neg": 45,
+   "tp": 0,
+   "fp": 3,
+   "fn": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "video_hit_recall": 0.0,
+   "fa_videos": 3,
+   "fa_per_hour": 3.542553945224244
+  },
+  {
+   "variant": "loose tiers, no verifier",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 8,
+   "fp": 141,
+   "fn": 48,
+   "precision": 0.053691275167785234,
+   "recall": 0.14285714285714285,
+   "f1": 0.07804878048780488,
+   "video_hit_recall": 0.6666666666666666,
+   "fa_videos": 30,
+   "fa_per_hour": 123.98938808284855
+  },
+  {
+   "variant": "loose tiers + CLIP verifier (thr fit on dev, 0 FA videos)",
+   "split": "test",
+   "pos_set": "derived_shooting",
+   "n_pos": 30,
+   "n_neg": 45,
+   "tp": 1,
+   "fp": 10,
+   "fn": 55,
+   "precision": 0.09090909090909091,
+   "recall": 0.017857142857142856,
+   "f1": 0.029850746268656716,
+   "video_hit_recall": 0.16666666666666666,
+   "fa_videos": 3,
+   "fa_per_hour": 3.542553945224244
+  }
+ ],
+ "grid": [
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 0.85, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 18,
+   "dev_video_hit": 0.3125,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.05454545454545454
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 1.01, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 18,
+   "dev_video_hit": 0.3125,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.05555555555555555
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 0.75, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 19,
+   "dev_video_hit": 0.34375,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.04918032786885246
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 0.85, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 21,
+   "dev_video_hit": 0.46875,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.03409090909090909
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 1.01, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 21,
+   "dev_video_hit": 0.46875,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.03409090909090909
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 0.65, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 22,
+   "dev_video_hit": 0.46875,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.03296703296703297
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 0.75, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 22,
+   "dev_video_hit": 0.46875,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.03333333333333333
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.5, \"single_conf\": 0.65, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 23,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.05454545454545454,
+   "dev_precision": 0.028037383177570093
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 0.75, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 23,
+   "dev_video_hit": 0.4375,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.06896551724137931
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 0.85, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 23,
+   "dev_video_hit": 0.4375,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.07228915662650602
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 1.01, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 23,
+   "dev_video_hit": 0.4375,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.07317073170731707
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 0.65, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 25,
+   "dev_video_hit": 0.5625,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.05
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 0.65, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 25,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.05555555555555555
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 0.75, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 25,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.05660377358490566
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 0.85, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 25,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.05825242718446602
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 1.01, \"min_possible_votes\": 3}",
+   "dev_fa_videos": 25,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.058823529411764705
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 0.65, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 27,
+   "dev_video_hit": 0.53125,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.044444444444444446
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 0.75, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 27,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.04580152671755725
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 0.85, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 27,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.046153846153846156
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.4, \"single_conf\": 1.01, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 27,
+   "dev_video_hit": 0.5,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.046153846153846156
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 0.65, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 28,
+   "dev_video_hit": 0.625,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.03870967741935484
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 0.75, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 28,
+   "dev_video_hit": 0.59375,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.039473684210526314
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 0.85, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 28,
+   "dev_video_hit": 0.59375,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.039473684210526314
+  },
+  {
+   "cfg": "{\"vote_conf\": 0.35, \"single_conf\": 1.01, \"min_possible_votes\": 2}",
+   "dev_fa_videos": 28,
+   "dev_video_hit": 0.59375,
+   "dev_recall": 0.10909090909090909,
+   "dev_precision": 0.039473684210526314
+  }
+ ],
+ "dev_fit_cfg": {
+  "vote_conf": 0.5,
+  "single_conf": 0.85,
+  "min_possible_votes": 3
+ },
+ "verifier_loose_cfg": {
+  "vote_conf": 0.35,
+  "single_conf": 0.65,
+  "min_possible_votes": 2
+ },
+ "verifier_flag_thr_fit_on_dev": 0.8018,
+ "clip_best_score_per_video": {
+  "dev_neg": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.165,
+   0.22,
+   0.229,
+   0.304,
+   0.319,
+   0.324,
+   0.326,
+   0.353,
+   0.373,
+   0.377,
+   0.39,
+   0.403,
+   0.42,
+   0.448,
+   0.453,
+   0.456,
+   0.49,
+   0.51,
+   0.525,
+   0.539,
+   0.56,
+   0.564,
+   0.588,
+   0.658,
+   0.677,
+   0.691,
+   0.722,
+   0.801
+  ],
+  "dev_pos": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.322,
+   0.37,
+   0.381,
+   0.418,
+   0.445,
+   0.453,
+   0.492,
+   0.506,
+   0.555,
+   0.561,
+   0.596,
+   0.637,
+   0.686,
+   0.692,
+   0.733,
+   0.756,
+   0.797,
+   0.8,
+   0.854,
+   0.953,
+   0.968,
+   0.974
+  ],
+  "test_neg": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.06,
+   0.076,
+   0.247,
+   0.253,
+   0.309,
+   0.31,
+   0.313,
+   0.333,
+   0.356,
+   0.357,
+   0.358,
+   0.379,
+   0.387,
+   0.393,
+   0.411,
+   0.442,
+   0.453,
+   0.483,
+   0.489,
+   0.504,
+   0.516,
+   0.526,
+   0.559,
+   0.568,
+   0.585,
+   0.635,
+   0.691,
+   0.815,
+   0.819,
+   0.934
+  ],
+  "test_pos": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.237,
+   0.372,
+   0.392,
+   0.399,
+   0.424,
+   0.454,
+   0.459,
+   0.558,
+   0.599,
+   0.608,
+   0.64,
+   0.66,
+   0.664,
+   0.715,
+   0.76,
+   0.786,
+   0.802,
+   0.869,
+   0.914,
+   0.97,
+   0.975,
+   0.976,
+   0.994
+  ]
+ },
+ "clip_demo_clips": {
+  "demo_sources/weapon_nashville_church_hall_rifle.mp4": [
+   {
+    "t": [
+     9.0,
+     9.0
+    ],
+    "tier": "possible",
+    "clip": 0.968
+   }
+  ],
+  "demo_sources/weapon_nashville_lobby_rifle.mp4": [
+   {
+    "t": [
+     1.5,
+     9.5
+    ],
+    "tier": "probable",
+    "clip": 0.445
+   }
+  ],
+  "demo_sources/weapon_store_counter_handgun_robbery.mp4": [],
+  "demo_sources/nonweapon_workers_tools_1.mp4": [],
+  "demo_sources/nonweapon_workers_tools_3.mp4": [],
+  "demo_sources/nonweapon_package_delivery_1.mp4": [],
+  "demo_sources/nonweapon_package_delivery_2.mp4": [
+   {
+    "t": [
+     0.0,
+     1.54
+    ],
+    "tier": "probable",
+    "clip": 0.313
+   }
+  ],
+  "demo_sources/nonweapon_retail_occupancy.mp4": [
+   {
+    "t": [
+     9.62,
+     14.97
+    ],
+    "tier": "probable",
+    "clip": 0.52
+   },
+   {
+    "t": [
+     19.25,
+     20.85
+    ],
+    "tier": "possible",
+    "clip": 0.179
+   },
+   {
+    "t": [
+     26.2,
+     27.27
+    ],
+    "tier": "possible",
+    "clip": 0.255
+   },
+   {
+    "t": [
+     39.03,
+     43.31
+    ],
+    "tier": "probable",
+    "clip": 0.691
+   },
+   {
+    "t": [
+     51.33,
+     52.39
+    ],
+    "tier": "probable",
+    "clip": 0.209
+   },
+   {
+    "t": [
+     54.53,
+     56.14
+    ],
+    "tier": "possible",
+    "clip": 0.527
+   }
+  ],
+  "demo_sources/nonweapon_parking_lot.mp4": [],
+  "demo_sources/nonweapon_night_intrusion_sapol_1.mp4": [],
+  "demo_sources/nonweapon_stranger_near_vehicle.mp4": [],
+  "demo_sources/nonweapon_indoor_fall_staged.mp4": []
+ },
+ "demo_clips": {
+  "demo_sources/weapon_nashville_church_hall_rifle.mp4": [
+   {
+    "t": [
+     9.0,
+     9.0
+    ],
+    "tier": "possible"
+   }
+  ],
+  "demo_sources/weapon_nashville_lobby_rifle.mp4": [
+   {
+    "t": [
+     1.5,
+     8.5
+    ],
+    "tier": "probable"
+   }
+  ],
+  "demo_sources/weapon_store_counter_handgun_robbery.mp4": [],
+  "demo_sources/nonweapon_workers_tools_1.mp4": [],
+  "demo_sources/nonweapon_workers_tools_3.mp4": [],
+  "demo_sources/nonweapon_package_delivery_1.mp4": [],
+  "demo_sources/nonweapon_package_delivery_2.mp4": [
+   {
+    "t": [
+     0.0,
+     1.54
+    ],
+    "tier": "probable"
+   }
+  ],
+  "demo_sources/nonweapon_retail_occupancy.mp4": [
+   {
+    "t": [
+     9.62,
+     12.3
+    ],
+    "tier": "probable"
+   },
+   {
+    "t": [
+     39.03,
+     39.56
+    ],
+    "tier": "possible"
+   },
+   {
+    "t": [
+     41.7,
+     43.31
+    ],
+    "tier": "probable"
+   },
+   {
+    "t": [
+     51.33,
+     52.39
+    ],
+    "tier": "probable"
+   }
+  ],
+  "demo_sources/nonweapon_parking_lot.mp4": [],
+  "demo_sources/nonweapon_night_intrusion_sapol_1.mp4": [],
+  "demo_sources/nonweapon_stranger_near_vehicle.mp4": [],
+  "demo_sources/nonweapon_indoor_fall_staged.mp4": []
+ },
+ "verdict_test_all_default": [
+  "28 false-alarm video(s)",
+  "recall 0.12 < 0.5"
+ ]
+}

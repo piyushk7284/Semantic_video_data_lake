@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "doc": "Every tunable number the pipeline uses that is not an algorithm. Read through vitasense/tuning.py (typed, validated, env-overridable as VITASENSE_TUNE__<section>__<key>=<json>). Keys starting with '_' are provenance notes, not values: where the number came from and how it was measured.",
+  "weapon_ft": {
+    "_provenance": "Fine-tuned single-class YOLO11n gun detector (scripts/train_gun*, eval_gun_frames.py): frame benchmark handgun AP 0.956 at 1280 px / 0.981 at 960 px on held-out scene groups of the SAME dataset; own CCTV weapon clips are still missed.",
+    "weights": "gun_yolo11n_ft.pt",
+    "conf": 0.3,
+    "imgsz": 960,
+    "max_side": 1280
+  },
+  "weapon_ft_flags": {
+    "_provenance": "Probable tier = >= 5 votes in 3 s at conf >= 0.75 with a person nearby; the 'possible' tier is off (4 true / 7 false on held-out clips). evals/validation/27.md.",
+    "vote_conf": 0.45,
+    "probable_conf": 0.75,
+    "single_conf": 1.1,
+    "min_possible_votes": 99,
+    "min_probable_votes": 5,
+    "hand_pad": 0.3,
+    "max_rel_area": 0.6,
+    "ctx_frac_probable": 0.0
+  },
+  "fight_fused": {
+    "_provenance": "Fixed 50/50 average of the pose-interaction window probability and the CLIP zero-shot fight score. hi/lo chosen on SCVD TRAIN only (highest recall with <= ~5% of normal clips flagged): train 49/99 fights, 8/200 normal flagged; held-out SCVD test 6/12 and 0/46; RWF-2000 shows ~18% of look-alike non-fight clips flagged (evals/validation/30.md).",
+    "hi": 0.65,
+    "lo": 0.49,
+    "gap": 2.0,
+    "smooth": 3,
+    "min_len": 2.0,
+    "max_len": 20.0,
+    "pad": 0.5,
+    "w_pose": 0.5
+  },
+  "fight_clip": {
+    "_provenance": "Hand-written zero-shot prompts, ViT-B/32; AUC 0.86 Violence-vs-Normal on SCVD, 0.72 on hi-res RWF-2000 (evals/results/fight_cctv_feats.jsonl).",
+    "step": 1.0,
+    "fight_prompts": [
+      "a surveillance camera photo of people fighting",
+      "a photo of people punching and kicking each other",
+      "a photo of a violent brawl between people"
+    ],
+    "calm_prompts": [
+      "a surveillance camera photo of people walking normally",
+      "a photo of people standing and talking",
+      "a photo of an empty street or room",
+      "a photo of people playing or dancing"
+    ]
+  },
+  "pets": {
+    "_provenance": "High-resolution cat/dog pass (a cat lying on 1080p footage is ~55 px, ~18 px at the 640 px primary input). Evidence floor: >= 3 detections, one >= 0.30; an animal that a stored row already owns (IoU >= 0.3 or cover >= 0.6) is not stored twice.",
+    "conf": 0.2,
+    "imgsz": 1280,
+    "min_hits": 3,
+    "min_conf": 0.3,
+    "assoc_iou": 0.3,
+    "owned_iou": 0.3,
+    "owned_cover": 0.6
+  },
+  "pose_orphan": {
+    "_provenance": "A pose-only 'person' box needs >= 3 detections and primary-detector person evidence on the padded crop (real people score 0.59-0.88, clutter nothing).",
+    "min_hits": 3,
+    "person_conf": 0.3
+  },
+  "specialists": {
+    "_provenance": "Detector confidence floors of the lake specialist passes and the track-id block each specialist writes into (ids >= first block belong to specialist rows; lake/stitch.py groups them).",
+    "conf": {
+      "hazard": 0.18,
+      "weapon": 0.2,
+      "pose": 0.25,
+      "ppe": 0.2,
+      "pets": 0.2
+    },
+    "id_base": {
+      "hazard": 50001,
+      "weapon": 60001,
+      "pose": 70001,
+      "ppe": 80001,
+      "pets": 90001
+    },
+    "id_block": 10000,
+    "assoc_iou": {
+      "hazard": 0.1,
+      "pose": 0.15,
+      "pose_person": 0.15
+    },
+    "person_cover": {
+      "weapon": [
+        0.0,
+        0.85
+      ],
+      "ppe": [
+        0.15,
+        0.75
+      ]
+    },
+    "track_gap_sec": 3.0
+  },
+  "detector": {
+    "_provenance": "Primary COCO detector and crop re-detection confidences (ingest).",
+    "primary_conf": 0.22,
+    "hazard_conf": 0.2,
+    "crop_conf": 0.25
+  },
+  "gunshot": {
+    "_provenance": "Audio gunshot heuristics (spectral/onset thresholds). Hand-set when the detector was written; not fit by a script in this repo. Gunshot scenario 36 is withdrawn (evals/validation/36.md).",
+    "rms_percentile": 85,
+    "onset_ratio": 4.5,
+    "centroid_min_hz": 2500.0,
+    "band_energy_ratio_min": 0.35,
+    "attack_max_ms": 80.0,
+    "decay_max_ms": 500.0,
+    "backfire_centroid_max": 1500.0,
+    "doorslam_dur_max_ms": 30.0,
+    "thunder_dur_min_s": 2.0,
+    "burst_merge_s": 0.2,
+    "fusion_threshold": 0.48
+  },
+  "intrusion": {
+    "_provenance": "Hand-set thresholds of the night-intrusion detector (luminance, motion spike, edge zone, score tiers). Scenario 19 is 'validated' in enabled.json on 6 positive / 31 negative clips whose thresholds were calibrated on the same clips (optimistic; evals/validation/19.md).",
+    "night_lum_thresh": 55,
+    "twilight_lum_high": 100,
+    "night_frame_ratio": 0.4,
+    "yolo_conf_day": 0.3,
+    "yolo_conf_night": 0.25,
+    "motion_prev_static_frames": 3,
+    "motion_static_mag": 2.0,
+    "motion_spike_mag": 4.5,
+    "border_frac": 0.15,
+    "score_alert": 0.52,
+    "score_suspicious": 0.35
+  },
+  "feedback": {
+    "_provenance": "Operator-feedback adaptation: cosine of event signatures that counts as 'the same false alarm again' / 'a confirmed event again', and the bounded verifier-threshold relaxation. Hand-set; not evaluated on real operator data.",
+    "neg_sim": 0.965,
+    "pos_sim": 0.96,
+    "pos_step": 0.02,
+    "pos_max": 0.06,
+    "thr_floor": 0.15
+  },
+  "verifier": {
+    "_provenance": "Verifier defaults when a scenario has no calibrated entry in verifier_cal.json: evidence frames per candidate and crop padding.",
+    "default_threshold": 0.5,
+    "top_k": 3,
+    "crop_pad": 0.4
+  },
+  "alerts": {
+    "_provenance": "Alert generation: candidates verified per scenario and video; no extra global confidence floor (the per-scenario verifier threshold is the gate).",
+    "min_alert_conf": 0.0,
+    "top_k_candidates": 4
+  },
+  "display": {
+    "_provenance": "Result presentation: seconds of context around a clip, shortest clip shown, default minimum merged event length (search_old.md vs round 2 in docs/EVALS.md).",
+    "display_pad": 1.25,
+    "display_min_len": 3.0,
+    "search_min_dur": 1.0
+  }
+}

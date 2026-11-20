@@ -1,0 +1,26 @@
+{
+ "coco": {
+  "n": 21,
+  "infer_s": 24.3,
+  "video_s": 203.0,
+  "x_realtime": 0.12
+ },
+ "pose": {
+  "n": 8,
+  "infer_s": 46.6,
+  "video_s": 762.7,
+  "x_realtime": 0.061
+ },
+ "ppe": {
+  "n": 15,
+  "infer_s": 107.4,
+  "video_s": 743.4,
+  "x_realtime": 0.144
+ },
+ "forklift": {
+  "n": 27,
+  "infer_s": 80.7,
+  "video_s": 653.0,
+  "x_realtime": 0.124
+ }
+}

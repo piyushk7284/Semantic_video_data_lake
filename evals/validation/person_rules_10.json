@@ -1,0 +1,652 @@
+[
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_04.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 10,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s1_fall_07.mp4",
+    "start_ts": 1.01,
+    "end_ts": 5.05,
+    "score": 0.717,
+    "reason": "collapse: upright->lying in 1.0s (drop 0.67 body-heights/s), then down and still for 3.0s (clip ends while down)",
+    "evidence_ts": [
+     1.01,
+     2.02,
+     5.05
+    ],
+    "box": [
+     0.10666397213935852,
+     0.06656308472156525,
+     0.660004734992981,
+     0.9711233973503113
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "pose",
+     "drop_bh_per_s": "0.67",
+     "down_s": 3.0,
+     "recovered": false,
+     "truncated_by_clip_end": true,
+     "event_group": "person_down@2",
+     "bbox_timeline": [
+      {
+       "start_ts": 0.76,
+       "end_ts": 1.27,
+       "bbox": [
+        0.4928,
+        0.0966,
+        0.63,
+        0.8551
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.27,
+       "end_ts": 1.77,
+       "bbox": [
+        0.423,
+        0.3453,
+        0.5312,
+        0.9122
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 1.77,
+       "end_ts": 2.27,
+       "bbox": [
+        0.3268,
+        0.6014,
+        0.4033,
+        0.9377
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 2.78,
+       "end_ts": 3.29,
+       "bbox": [
+        0.1367,
+        0.6862,
+        0.5214,
+        0.9399
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 3.29,
+       "end_ts": 3.79,
+       "bbox": [
+        0.1426,
+        0.6879,
+        0.5228,
+        0.9387
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 3.79,
+       "end_ts": 4.3,
+       "bbox": [
+        0.1469,
+        0.6883,
+        0.5236,
+        0.9369
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 4.3,
+       "end_ts": 4.8,
+       "bbox": [
+        0.1428,
+        0.6893,
+        0.5239,
+        0.9411
+       ],
+       "label": "person",
+       "track_id": 3
+      },
+      {
+       "start_ts": 4.8,
+       "end_ts": 5.3,
+       "bbox": [
+        0.144,
+        0.6879,
+        0.5252,
+        0.9403
+       ],
+       "label": "person",
+       "track_id": 3
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_10.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_fall_13.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_06.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_11.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_16.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_fall_21.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4",
+  "role": "pos",
+  "n": 1,
+  "cands": [
+   {
+    "scenario_id": 10,
+    "video_path": "demo_sources_candidates/person/gmdcsa24/s3_fall_05.mp4",
+    "start_ts": 3.52,
+    "end_ts": 8.54,
+    "score": 0.693,
+    "reason": "collapse: upright->lying in 1.0s (drop 0.57 body-heights/s), then down and still for 4.0s",
+    "evidence_ts": [
+     3.52,
+     4.52,
+     8.54
+    ],
+    "box": [
+     0.30874428153038025,
+     0.23159149289131165,
+     0.7741678357124329,
+     1.0
+    ],
+    "track_ids": [
+     0
+    ],
+    "meta": {
+     "posture_source": "bbox",
+     "drop_bh_per_s": "0.57",
+     "down_s": 4.0,
+     "recovered": false,
+     "truncated_by_clip_end": false,
+     "event_group": "person_down@5",
+     "bbox_timeline": [
+      {
+       "start_ts": 3.27,
+       "end_ts": 3.77,
+       "bbox": [
+        0.4263,
+        0.2616,
+        0.5125,
+        0.8143
+       ],
+       "label": "person",
+       "track_id": 1
+      },
+      {
+       "start_ts": 4.27,
+       "end_ts": 4.78,
+       "bbox": [
+        0.4213,
+        0.5801,
+        0.6703,
+        0.8905
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 4.78,
+       "end_ts": 5.28,
+       "bbox": [
+        0.4275,
+        0.6344,
+        0.6708,
+        0.9358
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 5.28,
+       "end_ts": 5.78,
+       "bbox": [
+        0.4235,
+        0.6511,
+        0.6835,
+        0.9706
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 5.78,
+       "end_ts": 6.28,
+       "bbox": [
+        0.4229,
+        0.6569,
+        0.6797,
+        0.9691
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 6.28,
+       "end_ts": 6.78,
+       "bbox": [
+        0.4242,
+        0.6625,
+        0.6768,
+        0.9655
+       ],
+       "label": "person",
+       "track_id": 4
+      },
+      {
+       "start_ts": 6.79,
+       "end_ts": 7.29,
+       "bbox": [
+        0.3888,
+        0.6685,
+        0.7072,
+        0.8947
+       ],
+       "label": "person",
+       "track_id": 5
+      },
+      {
+       "start_ts": 7.29,
+       "end_ts": 7.79,
+       "bbox": [
+        0.3556,
+        0.6713,
+        0.7408,
+        0.946
+       ],
+       "label": "person",
+       "track_id": 5
+      },
+      {
+       "start_ts": 7.79,
+       "end_ts": 8.29,
+       "bbox": [
+        0.367,
+        0.6738,
+        0.7286,
+        0.9321
+       ],
+       "label": "person",
+       "track_id": 5
+      },
+      {
+       "start_ts": 8.29,
+       "end_ts": 8.79,
+       "bbox": [
+        0.3387,
+        0.6727,
+        0.7442,
+        0.9645
+       ],
+       "label": "person",
+       "track_id": 5
+      }
+     ],
+     "bbox_source": "rule"
+    }
+   }
+  ]
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_09.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_13.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_fall_17.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_01.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_04.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_07.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_10.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_fall_13.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/fall_staged__gmdcsa24_1.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/fall_staged__gmdcsa24_2.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/fall_staged__gmdcsa24_3.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/collapse_staged__gmdcsa24_1.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/collapse_staged__gmdcsa24_2.mp4",
+  "role": "pos",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_03.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_05.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_09.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s1_adl_11.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_04.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_13.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s2_adl_16.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_04.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_13.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s3_adl_16.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_01.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_04.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_07.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_10.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_13.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_sources_candidates/person/gmdcsa24/s4_adl_16.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/sleeping_bed__gmdcsa24_1.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "demo_dataset/sleeping_bed__gmdcsa24_2.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/classroom.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/people-detection.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/street-walking.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/store-aisle-detection.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/lobby-loitering-anomaly.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/retail-aisle-loitering.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/supermarket_checkout_retail_1080p.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/one-by-one-person-detection.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/face-demographics-walking-and-pause.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ },
+ {
+  "clip": "uploaded_videos/restricted-zone-intrusion.mp4",
+  "role": "neg",
+  "n": 0,
+  "cands": []
+ }
+]

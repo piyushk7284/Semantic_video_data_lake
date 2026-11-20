@@ -1,0 +1,101 @@
+{
+ "scenario": "fire_firesense__s11",
+ "scenario_id": 11,
+ "fitted_threshold_dev": null,
+ "splits": {
+  "test": {
+   "current_verdict": {
+    "n_pos": 24,
+    "n_neg": 25,
+    "n_videos": 49,
+    "thr": null,
+    "tp": 17,
+    "fp": 0,
+    "fn": 7,
+    "precision": 1.0,
+    "recall": 0.7083333333333334,
+    "f1": 0.8292682926829268,
+    "fa_videos": 0,
+    "fp_events_in_neg": 0,
+    "fa_per_hour": 0.0,
+    "video_recall": 0.7083333333333334,
+    "hours": 0.486672222222222
+   },
+   "at_dev_fitted_thr": null,
+   "verifier_scores": {
+    "pos": {
+     "n": 24,
+     "min": 0.0,
+     "p50": 0.8908499999999999,
+     "max": 0.9998,
+     "per_video_best": [
+      0.997,
+      0.0,
+      0.0,
+      0.535,
+      0.997,
+      1.0,
+      0.996,
+      1.0,
+      0.809,
+      0.999,
+      0.977,
+      0.978,
+      0.993,
+      0.0,
+      0.98,
+      0.0,
+      0.535,
+      0.0,
+      0.786,
+      0.984,
+      0.881,
+      0.901,
+      0.856,
+      0.858
+     ]
+    },
+    "neg": {
+     "n": 25,
+     "min": 0.0,
+     "p50": 0.0,
+     "max": 0.0,
+     "per_video_best": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "promotion_verdict": {
+  "promote": true,
+  "reasons": [
+   "bar met"
+  ]
+ },
+ "promotion_basis": "test split, current calibration (no dev data to fit)"
+}
